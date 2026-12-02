@@ -3878,3 +3878,43 @@ DE LA CREACION DE VARIOS INCOMINGS A LA VEZ.»* Anotado sin analizar todavía.
 **Va junto con el tema pendiente de «el incoming y el entry como una sola
 cosa»** (ver la nota del 409 de este documento): no tiene sentido mejorar cómo
 se crean varios si está por decidirse si son dos pasos o uno.
+
+---
+
+## 🟡 MU-09 · El desbordamiento no es de la ventana de etiquetas: es de TODOS los cuadros de confirmar
+
+**Encontrado arreglando lo de Jose del 2/12** (la ventana de etiquetas que se
+sale por arriba y por abajo). La causa no está en la ventana de etiquetas:
+
+```css
+.cconfirm-overlay{position:fixed;inset:0;display:none;align-items:center;…}
+.cconfirm-dialog{…;width:100%;max-width:420px;overflow:hidden;…}
+```
+
+**`.cconfirm-dialog` no tiene `max-height`, y el overlay centra con flex.** Así
+que cualquier cuadro más alto que la pantalla se sale **por los dos lados a la
+vez**, y como el overlay es `position:fixed`, no hay nada que desplazar: lo que
+quedó fuera no se puede alcanzar. Si lo que quedó fuera es el pie, **el botón de
+confirmar deja de existir para quien lo mira.**
+
+**La v16.6 lo arregló sólo para `#labelsOverlay`**, a propósito: el fallo lo
+tienen los treinta y pico cuadros que usan esa clase, pero los demás son cuatro
+líneas y un botón y nunca se acercan al alto de la pantalla. Tocar la clase
+compartida habría sido cambiar treinta ventanas para arreglar una, en la misma
+versión en que Jose está probando otra cosa.
+
+**Lo que queda abierto, y es un caso real que llegará:** el cuadro de confirmar
+**crece con su contenido**, y hay varios cuyo texto depende de los datos — el de
+borrar varios movimientos nombra lo que se va, el de fusionar lista los nombres,
+el de «¿también llegó esto?» lleva una casilla por entrega. Con una tanda
+grande, cualquiera de esos llega al mismo sitio. **Y en un teléfono llegan
+antes.**
+
+**Sugerencia:** mover las cuatro líneas de la v16.6 de `#labelsOverlay` a
+`.cconfirm-dialog` y revisar los cuadros uno por uno con la prueba de
+`test-labels-caben.js` como molde — cuatro altos, incluido un teléfono. Es media
+hora de trabajo y una tarde de repaso visual, y por eso no va suelto en una
+versión de arreglos: **va cuando se pueda mirar cada ventana.**
+
+**Estado: anotado. No es urgente hasta que alguien borre cuarenta movimientos
+de una vez desde el móvil.**

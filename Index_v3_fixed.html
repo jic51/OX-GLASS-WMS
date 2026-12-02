@@ -4540,22 +4540,56 @@
     .sc-pista{font-size:var(--fs-xs);font-weight:400;opacity:.8}
     .lbl-papel{margin:var(--sp-3) 0 0;font-size:var(--fs-xs);color:var(--muted);
       line-height:var(--lh-normal);text-align:left}
+    /* EL ZOOM DE LA MINIATURA, UN SOLO NÚMERO.
+       Estaba escrito CINCO veces —el scale, el alto del carril y el ancho y el
+       alto del hueco— y los cinco tienen que ser el mismo o la vista previa
+       reserva un sitio que no ocupa. Cambiarlo era cambiar cinco cosas que
+       nada obligaba a coincidir. Ahora es éste. */
+    #labelPreview{--lbl-zoom:.32}
     #labelPreview{display:flex;gap:var(--sp-4);overflow-x:auto;padding:var(--sp-3) 0 .2rem}
-    #labelPreview .lbl{flex:none;transform:scale(.42);transform-origin:top left;
+    #labelPreview .lbl{flex:none;transform:scale(var(--lbl-zoom));transform-origin:top left;
       width:101.6mm;height:152.4mm;border:1px solid var(--border);border-radius:3mm;
       page-break-after:auto}
     /* scale() no cambia el sitio que ocupa el elemento, así que sin esto la
        vista previa reserva el alto entero de una etiqueta de 15 cm y deja medio
        cuadro en blanco debajo. */
-    #labelPreview{height:calc(152.4mm * .42 + .7rem)}
-    #labelPreview .lbl-wrap{flex:none;width:calc(101.6mm * .42);height:calc(152.4mm * .42)}
+    #labelPreview{height:calc(152.4mm * var(--lbl-zoom) + .7rem)}
+    #labelPreview .lbl-wrap{flex:none;width:calc(101.6mm * var(--lbl-zoom));
+      height:calc(152.4mm * var(--lbl-zoom))}
+
+    /* ── EL CUADRO NO PUEDE SALIRSE DE LA PANTALLA ─────────────────────────
+       Jose, 2/12, con captura: *"al tener muchos label se hace muy grande y se
+       sale de la ventana (arriba y abajo)"*. Y salirse por ARRIBA es lo que lo
+       hace grave: `.cconfirm-overlay` centra con flex, así que lo que sobra se
+       va por los dos lados a la vez y **no hay forma de llegar al botón de
+       imprimir** — el cuadro se ve entero menos lo único que hay que pulsar.
+
+       Va en `#labelsOverlay` y no en `.cconfirm-dialog` a propósito: el fallo
+       lo tienen todos los cuadros de confirmar, pero los demás son cuatro
+       líneas y un botón. Tocar la clase compartida sería cambiar treinta
+       ventanas para arreglar una. Queda anotado en HALLAZGOS. */
+    #labelsOverlay .cconfirm-dialog{max-height:100%;display:flex;flex-direction:column}
+    #labelsOverlay .cconfirm-icon-row,
+    #labelsOverlay .cconfirm-footer{flex:none}
+    /* El cuerpo es lo que cede. `min-height:0` porque sin él un hijo flex no
+       se deja encoger por debajo de su contenido y el cuadro volvería a crecer. */
+    #labelsOverlay .cconfirm-body{flex:1 1 auto;min-height:0;overflow:auto}
+
     .lbl-row{display:flex;align-items:center;gap:.55rem;padding:var(--sp-3) .15rem;
       border-bottom:1px solid var(--border)}
     .lbl-row:last-child{border-bottom:none}
     .lbl-row input[type=checkbox]{flex:none;width:16px;height:16px;cursor:pointer}
     .lbl-row-body{flex:1;min-width:0}
-    .lbl-row-name{font-size:.82rem;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
-    .lbl-row-sub{font-size:.72rem;color:var(--muted);line-height:1.35}
+    /* EL NOMBRE Y LO QUE LLEVA DENTRO, EN DOS RENGLONES.
+       Jose, 2/12: *"si el nombre termina en número y empieza la descripción con
+       la cantidad se confunde"*. Y tenía delante la prueba:
+       `VINEYARD13C.P1-TTPART1OF2` seguido de `20 UNIT` se lee **1OF220 UNIT**.
+       Los dos ya eran `span` distintos; lo que faltaba era que uno fuera
+       debajo del otro, porque un `span` es de renglón y se pega al anterior. */
+    .lbl-row-name{display:block;font-size:.82rem;font-weight:600;line-height:1.3;
+      overflow-wrap:anywhere}
+    .lbl-row-sub{display:block;font-size:.68rem;color:var(--muted);line-height:1.35;
+      margin-top:.1rem}
     /* "Una por unidad". Va DEBAJO del renglón del bulto y sangrada, porque
        pertenece a esa fila y no es una fila más: sin la sangría, en una lista de
        diez materiales parecen veinte cosas que marcar. */
@@ -5661,7 +5695,12 @@
         <button type="button" class="btn btn-ghost btn-sm" onclick="_labelsAll(true)">Select all</button>
         <button type="button" class="btn btn-ghost btn-sm" onclick="_labelsAll(false)">Select none</button>
       </div>
-      <div id="labelsList" style="max-height:min(38vh,260px);overflow:auto;text-align:left;margin-top:.3rem"></div>
+      <!-- 30vh y no 38: desde que las filas llevan el nombre y lo que hay dentro
+           en DOS renglones (2/12) cada una ocupa la mitad más, y con el tope
+           viejo la lista se comía la vista previa y la nota del papel en una
+           ventana baja. El tope en píxeles manda en una pantalla alta; el de
+           vh, en una corta. -->
+      <div id="labelsList" style="max-height:min(30vh,240px);overflow:auto;text-align:left;margin-top:.3rem"></div>
       <div id="labelPreview"></div>
       <!-- ── EL TAMAÑO DE PAPEL, DICHO ANTES DE IMPRIMIR ───────────────────
            Jose, 13/10, con un vídeo de cuatro minutos: su impresora térmica SÍ
@@ -6563,7 +6602,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '16.5';
+var APP_VERSION = '16.6';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -6575,7 +6614,7 @@ var APP_VERSION = '16.5';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'a4bc3b8c';
+var APP_BUILD = 'c7649367';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -34919,6 +34958,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '16.6',
+    titulo: 'The label window fits the screen, and the name no longer runs into the quantity',
+    puntos: [
+      '<b>With many labels the window grew past the top and the bottom of the screen at once</b>, and that is what made it serious: the dialog is centred, so what does not fit goes off <i>both</i> ends and <b>there is no way to reach the Print button</b> — you can see the whole window except the one thing you have to press.',
+      '<b>It is now capped to the screen and the middle scrolls</b>, so the button is always there. Checked on four screen sizes, phone included.',
+      '<b>And the name no longer runs into the quantity.</b> They were on the same line, so <i>VINEYARD13C.P1-TTPART1OF2</i> followed by <i>20 UNIT</i> read as <i>…TTPART1OF<b>220 UNIT</b></i>. The quantity, rack and PO now sit on their own line under the name, and a little smaller.',
+      'The preview thumbnails are smaller too, which is most of what gave the window its height. Nothing else changed.'
+    ],
+    antes:  'TTPART1OF220 UNIT, and no Print button in sight',
+    ahora:  'Two lines, and the button always on the screen' },
+
   { ver: '16.5',
     titulo: 'Settings catches up on its own, without closing and reopening it',
     puntos: [
@@ -34952,18 +35002,6 @@ var NOVEDADES = [
     ],
     antes:  'A return, then a reassignment, in two trips',
     ahora:  'One action, three rows, and the return still on the record' },
-
-  { ver: '16.2',
-    titulo: 'Correcting a delivery offers to correct its entry, and the Dashboard fits a phone',
-    puntos: [
-      '<b>When you correct a delivery that already has its entry, the app now asks whether to correct the entry too</b> \u2014 naming the material and <b>what changed, from what to what</b> \u2014 with two real answers: yes and no. It never does it on its own.',
-      '<b>And there are two things it will not offer, which is the whole point.</b> If the entry already says something different, somebody corrected it by hand and <b>they were right</b>: a delivery that said 24, an entry that recorded 22 because two arrived broken, and a delivery now changed to 25 \u2014 the warehouse has 22. Offering to put 25 there would be offering to break the only correct number of the three. And the quantity is not offered at all when the delivery became several movements, one per rack: \u201cmake it 25\u201d has no single answer there. When something is not offered, the app says so and says why.',
-      '<b>Changing a quantity moves your stock, and the dialog says that in those words.</b> It is not a text correction.',
-      '<b>The Stock Dashboard is cards on a phone now</b>, like Movements. What matters stays in front without touching anything \u2014 the status badge and the stock bar, because they are what tells you at a glance whether there is a problem; hiding them behind a tap would leave the card pretty and mute. The date it came in, the last note and the documents wait for the tap, and that same tap also opens the rack photos: one gesture, one thing.',
-      'On a computer it is exactly the same table it always was, with the same columns.'
-    ],
-    antes:  'A delivery and its entry drifted apart in silence',
-    ahora:  'It asks, naming what changed, and waits for an answer' },
 
 ];
 
