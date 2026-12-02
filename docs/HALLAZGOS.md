@@ -3554,14 +3554,21 @@ serán muchos más, porque cada pallet se toca dos veces (ver MU-05).
 **Sugerencia (sigue siendo la misma, con el alcance corregido):** un «Move
 everything» que tome **un origen y un destino, ambos a nivel de bay**, enseñe la
 lista de lo que hay dentro con sus cantidades, deje **quitar líneas** de la lista
-antes de confirmar, y escriba **un REASSIGN por línea** en una sola llamada. El
+antes de confirmar, y escriba **un TRANSFER por línea** en una sola llamada. El
 origen y el destino salen del mismo desplegable de locaciones, sin reglas sobre
 qué letra puede ir a qué letra.
 
+> **CORRECCIÓN DEL 2/12 — esto decía «un REASSIGN por línea», y está mal.**
+> REASSIGN contesta *«¿de quién es?»*; TRANSFER contesta *«¿dónde está?»*. Una
+> mudanza cambia **dónde**, no **de quién**: el material sigue siendo del mismo
+> proyecto, sólo que en otro estante. Escribirlo como REASSIGN habría contado
+> una historia falsa en el historial y habría tocado la atribución de proyecto,
+> que es justo lo que no cambia aquí.
+
 **Lo que la prueba tiene que ejecutar es el motor, no un doble:** `A1A → B1A` y
 `P1C → C3B`, no sólo «origen → destino». Y tiene que comprobar que **las
-reservas del origen se sueltan** (`_soltarCandadoPorReasignacion_`) y que el
-coste viaja con las unidades, igual que en el REASSIGN de uno.
+reservas del origen se respetan** (`enforceMaterialLock_` ya bloquea un
+TRANSFER de material apartado) y que no se mueve más de lo que hay.
 
 ### Lo que propuso Jose el 2/12, y lo que encontré al ir a mirarlo
 
@@ -3626,6 +3633,42 @@ arrastrando abanicas un bay en tres. En la mudanza eso pasa.
 **Propuesta: v16.7 la lista (con el proyecto por línea, traído del servidor), y
 v16.8 los dos paneles con arrastre encima del mismo motor, que entonces es puro
 añadido y no puede romper nada.**
+
+### Y lo que ya existe, que es MUCHO más de lo que yo di a entender
+
+Fui a mirarlo el 2/12 para contestar a su *«explícame mejor qué es lo que
+necesitamos y no tenemos»*, y la respuesta corrige mi propio tamaño:
+
+**EL MOTOR DE «UN MATERIAL A VARIOS DESTINOS» YA ESTÁ HECHO Y YA SE USA.**
+`processMovement('TRANSFER')` acepta `transferLocations`: una lista de pares
+*(estante de origen → estante de destino)* **con su propia cantidad cada uno**,
+escritos como **una fila de archivo por par, en una sola escritura atómica**
+(`Code_v3_fixed.gs` ~4223). Y el formulario de Transfer ya lo expone: varias
+filas, cada una con su origen, su destino y su cantidad (~14244).
+
+O sea que **hoy Jose ya puede repartir un material de un bay entre tres bays,
+en un solo guardado**. Lo que no puede es hacerlo con **todo un bay de una vez**,
+porque un bay tiene varias líneas.
+
+**ENTONCES LO QUE FALTA SON EXACTAMENTE TRES COSAS, Y UNA ADVERTENCIA:**
+
+1. **Una lectura: qué hay de verdad en un bay.** El navegador sólo tiene
+   `warehouseLocs[rack]`, el total sumado entre proyectos. Hace falta una
+   función de servidor que devuelva las líneas reales —categoría, nombre,
+   **proyecto**, cantidad, unidad— de `LIVE_STOCK`. **Pequeña.**
+2. **Una escritura que abarque VARIOS materiales.** Hoy una llamada = un
+   material con sus pares. Un bay tiene varias líneas, y hacerlo con N llamadas
+   **no vale**: no sería atómico —media mudanza registrada es peor que
+   ninguna— y cada llamada reconstruye las hojas derivadas. Hace falta **un
+   envoltorio que meta las líneas de todos los materiales en un
+   `addMovementsBatch_`**. **Mediana.**
+3. **La pantalla**, que es la idea de Jose.
+
+**La advertencia:** `processMovement` toma `data.project` como **un solo valor
+para toda la llamada**. Un bay con el mismo material para dos proyectos necesita
+el proyecto **por línea**, no por llamada. Si el envoltorio no lo lleva, inventa
+la atribución — que es el hallazgo de arriba visto desde el lado de la
+escritura.
 
 **Estado: esperando su decisión sobre partirlo en dos.**
 
@@ -3985,34 +4028,56 @@ de una vez desde el móvil.**
 
 ---
 
-## 🔵 MU-10 · El mapa 3D y los dos estantes que se llaman igual son LA MISMA PIEZA
+## 🔵 MU-10 · El mapa isométrico: una VISTA, y es mucho más pequeño de lo que yo dije
 
-> *«También hablemos más adelante del mapa 3D del que habíamos hablado antes,
-> con opción para mover las locaciones con racks, espacios abiertos que yo llamo
-> warehouse y carts, sólo arrastrándose.»* — Jose, 2/12
+> *«El mapa 3D es sólo para visualizar: alguien puede ver y mover los estantes y
+> racks y lugares para visualizar cómo se ve su bodega y puede planificar
+> también cómo mejorarla, no debe haber nada más que eso. A lo mucho darle clic
+> y que le diga el nombre y lo lleve a la lista de los materiales en el lugar.
+> No necesitamos que haga nada más ni que se mueva la cámara por las
+> locaciones: será sólo una vista isométrica de la bodega donde se podrá
+> reacomodar y mover las locaciones.»* — Jose, 2/12
 
-**Pendiente de hablar, sin diseñar.** Pero hay una cosa que conviene saber antes
-de ponerle fecha, y sale de MU-05:
+**CORRECCIÓN. Yo escribí que el mapa y «dos estantes que se llaman igual» eran
+la misma pieza. Para el mapa que él quiere, no lo son.**
 
-**Hoy una locación no es una cosa: es un nombre.** Una columna de texto en
-CONFIG, y en cada movimiento una cadena. No tiene posición, no pertenece a un
-estante, no sabe qué bay ni qué nivel es, y no puede haber dos con el mismo
-nombre. Por eso renombrar no mueve material, por eso el mapa se dibuja contando
-nombres, y por eso el A1A de la bodega vieja y el A1A de la nueva no pueden
-existir a la vez.
+Lo que yo describí era un mapa que *entiende* la bodega: que sabe que A1B
+pertenece al estante A, que distingue dos estantes del mismo nombre, que navega
+por dentro. Ese sí necesita que una locación deje de ser un nombre. **El suyo no
+hace nada de eso.** El suyo es un **dibujo**, y la clave del dibujo es el
+nombre — que hoy ya es único y ya funciona.
 
-**Un mapa 3D necesita exactamente lo que falta ahí:** que una locación tenga
-identidad propia —un sitio, un tipo (estante, *warehouse*, carro), y la caja a
-la que pertenece— y que el nombre sea una **etiqueta** suya, no su identidad.
+**Lo que necesita de verdad, pieza por pieza:**
 
-**Así que el mapa 3D y «dos estantes que se llaman igual en zonas distintas» no
-son dos trabajos: son el mismo, visto desde los dos lados.** Lo que hoy duele
-—el choque de nombres de la mudanza— es el síntoma barato de lo que el mapa
-necesita.
+| Lo que hace | Qué hace falta |
+|---|---|
+| Dibujar cajas en isométrica | Nada nuevo: proyección isométrica son seis líneas de cuentas sobre un `canvas`. **Sin librería** — y tiene que ser sin librería, porque la app es UN SOLO ARCHIVO sin `<script src>` |
+| Saber dónde va cada caja | Una hoja nueva con *nombre, x, y, ancho, fondo*. **Es lo único que no existe**, y es pequeño |
+| Arrastrar para reacomodar | Guarda x e y. **No mueve material**, y él no quiere que lo mueva |
+| Clic → nombre → los materiales de ahí | **Ya funciona hoy**: el nombre es la clave con la que todo se busca |
 
-**La consecuencia práctica, que es lo único que hay que decidir ahora:** el mapa
-3D no es «una pantalla bonita que se puede hacer cuando haya tiempo». Es **el
-cambio de la locación de nombre a cosa**, y por eso hay que hablarlo entero
-antes de empezarlo, y mejor **después** de la mudanza, no durante.
+**Y la pieza que yo creía que faltaba ya existe, en Ajustes.** Él quiere mover
+*«racks, espacios abiertos que yo llamo warehouse, y carts»* — o sea
+**contenedores**, no bays sueltos. Cada locación ya lleva un **tipo/grupo**
+(`locationTypes`, `getSettings` ~15500), y la pantalla de Locations ya deja
+crear grupos y arrastrar locaciones dentro. **El mapa puede dibujar una caja por
+grupo**, y entonces mover «el rack A» es mover su grupo. Esa agrupación ya la
+hizo él a mano; nadie la ha dibujado nunca.
 
-**Estado: pendiente de hablar.**
+**LA ÚNICA REGLA QUE HAY QUE PONER, y es la de siempre:** el mapa **nunca es
+dueño de la lista de locaciones**. Lee la lista de CONFIG y guarda sólo *dónde
+se dibuja cada una*. Una locación sin posición guardada aparece en una bandeja
+de «sin colocar». Sin esa regla serían **dos listas que tienen que coincidir sin
+que nada lo obligue**: borras una locación y queda su caja fantasma, creas una y
+es invisible.
+
+**Un aviso honesto, el mismo de siempre:** arrastrar necesita ratón. Para una
+vista de planificación eso está bien — se planifica en un escritorio, no en el
+suelo de la bodega.
+
+**Tamaño: dos o tres días con su prueba. No es un proyecto.** Es bastante menos
+de lo que yo di a entender, y la razón es que él le quitó todo lo que lo
+habría hecho grande.
+
+**Estado: pendiente de su «hazlo», y va después de la mudanza por orden de
+urgencia, no por dependencia.**
