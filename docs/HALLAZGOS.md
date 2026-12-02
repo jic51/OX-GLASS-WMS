@@ -3563,7 +3563,71 @@ qué letra puede ir a qué letra.
 reservas del origen se sueltan** (`_soltarCandadoPorReasignacion_`) y que el
 coste viaja con las unidades, igual que en el REASSIGN de uno.
 
-**Estado: propuesto, esperando su «hazlo».**
+### Lo que propuso Jose el 2/12, y lo que encontré al ir a mirarlo
+
+> *«¿Qué tal si hacemos eso como lo hicimos con los datos de entrada de un
+> archivo, una ventana con opción para mover con drag and drop, le damos la
+> oportunidad de seleccionar qué se va a mover, de qué locación a otra y sólo se
+> mueve eso? Eso me haría la vida mucho más fácil en este momento, sólo que en
+> el teléfono no sería igual.»*
+
+**EL HALLAZGO QUE CAMBIA EL PLAN: la app no sabe, en el navegador, de qué
+proyecto es lo que hay en un bay.** `calculateStock` agrupa por
+`getMaterialId(category, name)` — **sin el proyecto** (`Code_v3_fixed.gs` ~3747).
+Así que `warehouseLocs['A1A'] = 157` es la suma de **todos** los proyectos, y
+`s.project` es el del primer movimiento que tocó ese material, no el de esas
+unidades.
+
+Si A1A tiene 117 WINDOW SCREEN de RIVER MEADOWS y 40 de VINEYARD, la pantalla
+dice **una línea de 157** y el navegador no puede partirla. Una ventana que
+escribiera un REASSIGN de 157 con un solo proyecto de origen **inventaría la
+atribución de 40 unidades** — y el proyecto de origen es justo lo que la v16.3
+arregló para el REASSIGN de uno.
+
+**El dato existe, pero en el servidor:** `LIVE_STOCK` es *Category, Name,
+**Project**, Location, Qty, Unit* (~8988). O sea que la ventana **no se puede
+armar con lo que el navegador ya tiene**: necesita una llamada que devuelva *las
+líneas de verdad de ese bay*. Es pequeña, pero es una pieza más que «reusar la
+ventana de importar».
+
+**Y es un hallazgo con vida propia fuera de esto:** cualquier pantalla que diga
+«hay N de esto en este estante» está diciendo un total de varios proyectos sin
+avisar.
+
+### Sobre el drag and drop: mi recomendación es que vaya SEGUNDO
+
+Lo que de verdad hace útil la ventana de importar **no es arrastrar** —no
+arrastra nada—: es *verlo todo, marcar lo que quieres, corregir los números, un
+botón, y o entra todo o no entra nada*. **Eso es exactamente lo que el
+movimiento masivo necesita, y es lo que él mismo describe** cuando dice
+«seleccionar qué se va a mover… y sólo se mueve eso». El arrastre es el adorno
+de su propia propuesta.
+
+**Dónde el arrastre SÍ gana, y no es adorno:** en **repartir un bay entre
+varios**. Dos paneles —lo que hay en A1A a la izquierda, los bays de destino a
+la derecha— y arrastras líneas. Con un desplegable haces un destino cada vez;
+arrastrando abanicas un bay en tres. En la mudanza eso pasa.
+
+**Por qué aun así va segundo, y no es por prudencia:**
+
+1. **El teléfono.** La pantalla de Locations ya lleva escrita la frase: *«Dragging
+   needs a mouse — on a phone this list is read-only for now»*. Jose va a estar
+   en el suelo de la bodega con el teléfono, no en un escritorio. Una ventana
+   sólo-arrastre **no sirve para la mudanza**. Él ya lo vio: *«en el teléfono no
+   sería igual»*.
+2. **Lo arriesgado es el motor, no el gesto.** Escribir N reasignaciones en una
+   escritura, soltar las reservas, llevar el coste y no inventar el proyecto de
+   origen. Estrenar eso detrás de la interfaz más simple posible es cómo se
+   sabe, si algo sale mal, que la culpa no es de la pantalla.
+3. **Y es el camino más corto a lo que pide.** La lista se puede tener en un día;
+   los dos paneles son dos o tres más. *«Me haría la vida mucho más fácil en este
+   momento»* se contesta antes con la lista.
+
+**Propuesta: v16.7 la lista (con el proyecto por línea, traído del servidor), y
+v16.8 los dos paneles con arrastre encima del mismo motor, que entonces es puro
+añadido y no puede romper nada.**
+
+**Estado: esperando su decisión sobre partirlo en dos.**
 
 ---
 
@@ -3918,3 +3982,37 @@ versión de arreglos: **va cuando se pueda mirar cada ventana.**
 
 **Estado: anotado. No es urgente hasta que alguien borre cuarenta movimientos
 de una vez desde el móvil.**
+
+---
+
+## 🔵 MU-10 · El mapa 3D y los dos estantes que se llaman igual son LA MISMA PIEZA
+
+> *«También hablemos más adelante del mapa 3D del que habíamos hablado antes,
+> con opción para mover las locaciones con racks, espacios abiertos que yo llamo
+> warehouse y carts, sólo arrastrándose.»* — Jose, 2/12
+
+**Pendiente de hablar, sin diseñar.** Pero hay una cosa que conviene saber antes
+de ponerle fecha, y sale de MU-05:
+
+**Hoy una locación no es una cosa: es un nombre.** Una columna de texto en
+CONFIG, y en cada movimiento una cadena. No tiene posición, no pertenece a un
+estante, no sabe qué bay ni qué nivel es, y no puede haber dos con el mismo
+nombre. Por eso renombrar no mueve material, por eso el mapa se dibuja contando
+nombres, y por eso el A1A de la bodega vieja y el A1A de la nueva no pueden
+existir a la vez.
+
+**Un mapa 3D necesita exactamente lo que falta ahí:** que una locación tenga
+identidad propia —un sitio, un tipo (estante, *warehouse*, carro), y la caja a
+la que pertenece— y que el nombre sea una **etiqueta** suya, no su identidad.
+
+**Así que el mapa 3D y «dos estantes que se llaman igual en zonas distintas» no
+son dos trabajos: son el mismo, visto desde los dos lados.** Lo que hoy duele
+—el choque de nombres de la mudanza— es el síntoma barato de lo que el mapa
+necesita.
+
+**La consecuencia práctica, que es lo único que hay que decidir ahora:** el mapa
+3D no es «una pantalla bonita que se puede hacer cuando haya tiempo». Es **el
+cambio de la locación de nombre a cosa**, y por eso hay que hablarlo entero
+antes de empezarlo, y mejor **después** de la mudanza, no durante.
+
+**Estado: pendiente de hablar.**
