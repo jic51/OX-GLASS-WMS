@@ -110,6 +110,30 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v16.7 no se podia abrir: un renombrado dejo el onclick huerfano. -->
+    <div class="entry" id="v16-8">
+      <span class="ver">v16.8</span>
+      <span class="tag fix">Arreglo</span>
+      <h3>Arregla la v16.7, que no se pod&iacute;a abrir</h3>
+      <p><b>El bot&oacute;n nuevo de &laquo;Move everything out&raquo; daba error al pulsarlo</b> y
+         la app se pon&iacute;a en rojo. Un renombrado dej&oacute; el bot&oacute;n llamando a un
+         nombre que ya no exist&iacute;a. Una l&iacute;nea.</p>
+      <p><b>La comprobaci&oacute;n que coge justo esto ya exist&iacute;a y no se ejecut&oacute;.</b>
+         Busca llamadas a funciones que no est&eacute;n definidas en ninguna parte, y nombra
+         &eacute;sta. Se qued&oacute; fuera por c&oacute;mo se estaban corriendo todas las
+         comprobaciones. Arreglado en el procedimiento, y la prueba nueva ahora <b>abre el
+         caj&oacute;n del estante y pulsa el bot&oacute;n de verdad</b> en vez de llamar a la
+         funci&oacute;n &mdash; que es por lo que pas&oacute; en verde sobre una versi&oacute;n
+         que no se pod&iacute;a abrir.</p>
+      <p><b>Y la cabecera del caj&oacute;n ya no echa fuera su bot&oacute;n de cerrar.</b> Un
+         nombre largo &mdash;MIRRORS/SHOWERS WAREHOUSE&mdash; empujaba la &times; fuera de la
+         caja, y la &times; es lo &uacute;nico con lo que se cierra. Ahora el nombre se corta con
+         puntos suspensivos y el entero sale al pasar por encima. El bot&oacute;n de mover tampoco
+         repite el nombre del estante: la cabecera, dos cent&iacute;metros m&aacute;s arriba, ya
+         lo dice.</p>
+      <p class="meta">No cambi&oacute; nada m&aacute;s. Lo de la v16.7 sigue igual &mdash;
+         s&oacute;lo que ahora funciona.</p>
+    </div>
     <!-- MU-03 · Vaciar una locacion en otras. Jose, 24/11 y 27/11. -->
     <div class="entry" id="v16-7">
       <span class="ver">v16.7</span>

@@ -245,11 +245,67 @@ Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return 
         warehouseQty:152, warehouseLocs:{ A1A:152 } }
     };
     materialLocks = [];
-    openMoveContents('A1A');
   });
 
+  /* SE ENTRA PULSANDO EL BOTÓN DE VERDAD, Y NO LLAMANDO A LA FUNCIÓN.
+   *
+   * La primera versión de esta prueba hacía `openMoveContents('A1A')` a secas,
+   * y pasó en verde sobre una v16.7 que **no se podía abrir**: un renombrado
+   * dejó el `onclick` del cajón llamando a `_mcAbrirDesdeEstante` mientras la
+   * función ya se llamaba `_vacAbrirDesdeEstante`. Jose lo encontró en treinta
+   * segundos, con la pantalla roja: *«Uncaught ReferenceError»*.
+   *
+   * Es el fallo de siempre —dos cosas que tienen que coincidir sin que nada lo
+   * obligue— y la prueba estaba justo en el único sitio desde el que se podía
+   * ver, mirando para otro lado: medía la ventana, no el camino hasta ella.
+   * Por eso ahora abre el cajón del estante y PULSA. */
+  const abrirPorElBoton = async (rack) => {
+    await p.evaluate((r) => { openRackDrawer(r); }, rack);
+    await p.waitForTimeout(150);
+    await p.click('.rdw-mover-barra button');
+    await p.waitForTimeout(200);
+  };
+
   await sembrar();
-  await p.waitForTimeout(200);
+  await abrirPorElBoton('A1A');
+
+  check('el cajón del estante ofrece el botón de mover todo',
+        await p.evaluate(() => !!document.querySelector('.rdw-mover-barra button')));
+  check('...y pulsarlo ABRE la ventana — el camino entero, no sólo la función',
+        await p.evaluate(() =>
+          document.getElementById('moveContentsOverlay').classList.contains('show')));
+  /* Y el botón no repite el nombre del estante: con «MIRRORS/SHOWERS
+   * WAREHOUSE» dentro, el texto se desbordaba. La cabecera ya lo dice. */
+  check('el botón no mete el nombre del estante dentro, que es lo que lo desbordaba',
+        !/A1A/.test(await p.textContent('.rdw-mover-barra button')),
+        await p.textContent('.rdw-mover-barra button'));
+
+  /* LA ✕ NO SE PUEDE IR DE LA CAJA. Jose, 2/12, con «MIRRORS/SHOWERS
+   * WAREHOUSE» en la cabecera: *"el símbolo que se sale"*. El título no tenía
+   * corte ni `min-width:0`, así que un nombre largo empujaba fuera la ✕ — y la
+   * ✕ es lo único con lo que se cierra el cajón. Se prueba con un nombre
+   * largo DE VERDAD, no con «A1A», porque con tres letras no pasa nunca. */
+  const largo = await p.evaluate(() => {
+    const N = 'MIRRORS/SHOWERS WAREHOUSE';
+    stockData[N] = { matId:'X|||Y', category:'WINDOWS', name:'QUAIL RUN RESIDENCE',
+                     unit:'UNIT', warehouseQty:63, warehouseLocs:{ [N]: 63 } };
+    closeModal('moveContentsOverlay');
+    openRackDrawer(N);
+    const d = document.getElementById('rackDrawer').getBoundingClientRect();
+    const x = document.querySelector('.rack-drawer-hdr button').getBoundingClientRect();
+    const b = document.querySelector('.rdw-mover-barra button').getBoundingClientRect();
+    const h = document.getElementById('rackDrawerTitle');
+    return { equisDentro: x.right <= d.right + 1 && x.left >= d.left - 1,
+             botonDentro: b.right <= d.right + 1 && b.left >= d.left - 1,
+             tituloEntero: h.title };
+  });
+  check('con un nombre largo la ✕ del cajón sigue dentro de la caja',
+        largo.equisDentro, largo);
+  check('...y el botón de mover todo también', largo.botonDentro, largo);
+  check('...y el nombre completo no se pierde: queda al pasar por encima',
+        /MIRRORS\/SHOWERS WAREHOUSE/.test(largo.tituloEntero || ''), largo.tituloEntero);
+
+  await abrirPorElBoton('A1A');
 
   const abierto = await p.evaluate(() => ({
     filas:    document.querySelectorAll('#vacList .vac-row').length,
@@ -320,6 +376,9 @@ Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return 
         env && env.carga.lines.every(l => l.hay === undefined), env && env.carga.lines[0]);
 
   /* UNA LOCACIÓN VACÍA NO PUEDE DEJAR UN CUADRO QUE PAREZCA USABLE. */
+  /* A1B no tiene nada, así que su cajón no pinta el botón: se entra por la
+     función, que es el único camino que queda. Lo que se mide aquí es que el
+     cuadro no parezca usable, no cómo se llegó. */
   await p.evaluate(() => { closeModal('moveContentsOverlay'); openMoveContents('A1B'); });
   await p.waitForTimeout(150);
   const vacio = await p.evaluate(() => ({

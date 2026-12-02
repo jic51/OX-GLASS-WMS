@@ -4185,3 +4185,58 @@ es *«no hay fotos»* o *«hay N»*, y el visor es lo que se abre al pulsar. Men
 pantalla, menos decisiones.
 
 **Estado: decidido. v16.8, junto con MU-11.**
+
+---
+
+## 🔴 MU-12 · El barrido se saltaba una puerta, y por eso llegó rota la v16.7
+
+**Lo encontró Jose el 2/12, en treinta segundos, con la pantalla en rojo:**
+
+> *Uncaught ReferenceError: `_mcAbrirDesdeEstante` is not defined*
+
+**Qué pasó.** Al renombrar las clases `mc-` (que chocaban con las columnas de la
+tabla de movimientos) renombré también las funciones, pero **el `onclick` que
+las llama vive en `openRackDrawer`, fuera de las tres regiones que toqué.** La
+función pasó a llamarse `_vacAbrirDesdeEstante` y el botón siguió pidiendo
+`_mcAbrirDesdeEstante`. **El fallo de siempre: dos cosas que tienen que
+coincidir sin que nada lo obligue.**
+
+### Lo grave no es el renombrado. Es que la red SÍ estaba puesta
+
+`tools/check-refs.py` existe exactamente para esto —*«encuentra funciones que la
+app llama y no define en ningún sitio»*— y lo coge:
+
+```
+Index_v3_fixed.html: 1 call(s) to an app helper that is not defined anywhere
+   _mcAbrirDesdeEstante()
+```
+
+**No saltó porque yo no la ejecuté.** El barrido que corro sacaba los comandos
+del README con un filtro que empezaba en la primera línea `node tools/`, y
+`check-refs.py` es la **primera** línea del bloque y es `python3`. Llevaba toda
+la sesión saltándomela. Y el README la pasa por **los dos archivos**; yo, las
+veces que la corrí a mano, sólo por el HTML.
+
+**La segunda red tampoco estaba puesta donde hacía falta:** mi prueba nueva
+llamaba a `openMoveContents('A1A')` directamente, así que pasó en verde sobre
+una versión que no se podía abrir. **Medía la ventana, no el camino hasta
+ella** — y estaba en el único sitio desde el que se podía ver. Corregido: ahora
+abre el cajón del estante y **pulsa el botón**, y comprobado en rojo contra la
+versión rota.
+
+### Lo que hay que arreglar de verdad
+
+**Que correr «todas las puertas» sea un solo comando que no pueda saltarse
+ninguna línea.** Hoy el bloque del README es una lista que alguien copia a mano,
+y copiarla mal no avisa. `check-suite.js` comprueba que la lista esté
+**completa**, pero nadie comprueba que se haya **ejecutado entera**.
+
+**Sugerencia:** un `tools/run-suite.js` que lea el bloque del README y ejecute
+cada línea, sea `node` o `python3`, y falle si alguna falla. Las dos líneas de
+`node --check <js extracted…>` son prosa, no comandos, así que harían falta como
+excepción escrita — y eso es exactamente lo que hay que mirar antes de
+escribirlo, porque una excepción sin argumentar es por donde se cuela la
+siguiente.
+
+**Estado: la v16.8 lo arregló en la prueba y en mi procedimiento. El runner
+queda propuesto.**

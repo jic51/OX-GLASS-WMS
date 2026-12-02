@@ -108,6 +108,28 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v16.7 no se podia abrir: un renombrado dejo el onclick huerfano. -->
+    <div class="entry" id="v16-8">
+      <span class="ver">v16.8</span>
+      <span class="tag fix">Fix</span>
+      <h3>Fixes v16.7, which could not be opened at all</h3>
+      <p><b>The new &ldquo;Move everything out&rdquo; button threw an error the moment you pressed
+         it</b>, and the app went red. A rename left the button calling a name that no longer
+         existed. One line.</p>
+      <p><b>The check that catches exactly this already existed and was not run.</b> It reports
+         calls to functions that are defined nowhere, and it names this one. It was skipped by the
+         way the full set of checks was being run. That is fixed in the procedure, and the new
+         test now <b>opens the rack drawer and presses the real button</b> instead of calling the
+         function directly &mdash; which is why it passed over a version that could not be
+         opened.</p>
+      <p><b>And the drawer header no longer pushes its close button off the edge.</b> A long
+         location name &mdash; MIRRORS/SHOWERS WAREHOUSE &mdash; used to shove the &times; out of
+         the box, and the &times; is the only way to close the drawer. The name is now cut with an
+         ellipsis and shown in full on hover. The move button no longer repeats the location
+         name either: the header two centimetres above already says it.</p>
+      <p class="meta">Nothing else changed. v16.7's feature is unchanged &mdash; it just works
+         now.</p>
+    </div>
     <!-- MU-03 · Vaciar una locacion en otras. Jose, 24/11 y 27/11. -->
     <div class="entry" id="v16-7">
       <span class="ver">v16.7</span>
