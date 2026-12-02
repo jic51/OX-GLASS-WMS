@@ -170,7 +170,18 @@ console.log('\n═══ qué mueve el sello, y sobre todo qué no ═══\n')
    *
    * Lo que NO cabe aquí es una acción que hoy no avisa y mañana sí. Por eso es
    * una pareja escrita y no una regla de nombres. */
-  const MISMA_PUERTA_QUE = { deleteMovements: 'manageMaterial' };
+  /* `moveLocationContents` (v16.7) entra aquí y NO gasta techo, con el mismo
+   * razonamiento que su vecino de arriba:
+   *
+   *   · ¿Es un aviso NUEVO? No. Escribe filas TRANSFER, que es exactamente lo
+   *     que escribe `addMovement`, y quien tuviera otra pestaña abierta se
+   *     enteraba igual cuando esas mismas filas se guardaban de una en una.
+   *   · ¿Sube el tráfico? BAJA: vaciar un estante de quince materiales eran
+   *     quince guardados y quince sellos; ahora es uno.
+   *
+   * Es el plural de `addMovement` por la misma puerta. */
+  const MISMA_PUERTA_QUE = { deleteMovements: 'manageMaterial',
+                             moveLocationContents: 'addMovement' };
   const esOtraPuerta = a => !!MISMA_PUERTA_QUE[a] &&
                             dentro.indexOf(MISMA_PUERTA_QUE[a]) !== -1;
 

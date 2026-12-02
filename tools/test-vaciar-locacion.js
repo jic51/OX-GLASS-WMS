@@ -1,0 +1,337 @@
+// MU-03 · VACIAR UNA LOCACIÓN EN OTRAS, DE CUALQUIERA A CUALQUIERA.
+//
+// Jose, 24/11, con la mudanza de su bodega encima: *"¿la app actualmente puede
+// manejar el movimiento masivo de materiales entre locaciones? ¿O hace falta
+// algo más para hacerlo?"*. Y el 27/11, corrigiéndome el alcance, que es la
+// mitad de lo que esta prueba vigila:
+//
+//   *"NO NECESARIAMENTE ES P EN D SINO TAMBIÉN PUEDE SER A1A EN B1A, O P1C EN
+//   C3B, O ASÍ, DEBEMOS MANEJAR CUALQUIER MOVIMIENTO ENTRE LOCACIONES."*
+//
+// ── ES UN «TRANSFER», Y ESO ES LO PRIMERO QUE SE COMPRUEBA ─────────────────
+//
+// Yo lo escribí mal en `docs/HALLAZGOS.md` —puse «un REASSIGN por línea»— y se
+// corrigió el 2/12. REASSIGN contesta *¿de quién es?*; TRANSFER contesta
+// *¿dónde está?*. Una mudanza cambia DÓNDE, no DE QUIÉN. Escribirlo como
+// REASSIGN habría contado una historia falsa en el historial y habría tocado la
+// atribución de proyecto, que es lo único que aquí no cambia. La primera
+// comprobación de esta prueba existe para que ese error no pueda volver.
+//
+// ── POR QUÉ AQUÍ NO SE VUELVE A CORRER EL MOTOR DE STOCK ───────────────────
+//
+// Porque `moveLocationContents` **no tiene** motor de stock, y eso es el
+// diseño, no un atajo: no valida existencias, no mira candados, no lleva el
+// coste y no escribe en la hoja. Arma filas y se las da a
+// `addMovementsBatch_`, que es por donde pasan las entradas y las salidas de
+// varios materiales desde hace versiones y que tiene sus propias pruebas
+// (`test-concurrency`, `test-adjust`, `test-el-dinero-no-se-desvia`,
+// `test-fractional-qty`).
+//
+// Así que lo que se mide aquí es **lo único que es nuevo**: qué filas se arman,
+// qué se rechaza antes de armarlas, y —la comprobación que de verdad importa—
+// que esto NO lleve aritmética de existencias propia. Un segundo motor que
+// contestara por su cuenta a «¿cuánto hay en A1A?» sería la peor versión
+// posible del fallo que este proyecto repite: dos cosas que tienen que
+// coincidir sin que nada lo obligue.
+//
+// La pantalla sí se prueba en un navegador de verdad, abajo, porque sus avisos
+// dependen de teclear, marcar y elegir.
+//
+// Uso:  NODE_PATH="$(npm root -g)" CHROME_PATH=$(ls -d /opt/pw-browsers/chromium-*/chrome-linux*/chrome|head -1) \
+//       node tools/test-vaciar-locacion.js
+
+const fs = require('fs'), path = require('path'), os = require('os'), vm = require('vm');
+const A    = require(path.join(__dirname, 'andamio.js'));
+const ROOT = path.join(__dirname, '..');
+const GS   = fs.readFileSync(path.join(ROOT, 'Code_v3_fixed.gs'), 'utf8');
+const HTML = fs.readFileSync(path.join(ROOT, 'Index_v3_fixed.html'), 'utf8');
+const CHROME = process.env.CHROME_PATH || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
+
+const m = A.marcador('vaciar una locación');
+const check = m.check.bind(m);
+
+// ─────────────────────────────────────────────────────────────────────────────
+m.seccion('1 · es un TRANSFER, y no lleva motor propio');
+
+const src = A.sinComentarios(A.fnSrc(GS, 'moveLocationContents') || '');
+check('la función existe', !!src);
+check('escribe filas de tipo TRANSFER', /moveType:\s*'TRANSFER'/.test(src));
+check('...y NO de tipo REASSIGN, que contesta otra pregunta', !/REASSIGN/.test(src));
+check('se lo da a `addMovementsBatch_`, el motor de siempre',
+      /addMovementsBatch_\s*\(/.test(src));
+
+/* LA COMPROBACIÓN QUE EVITA UN QUINTO LECTOR DE EXISTENCIAS. Si mañana alguien
+ * «mejora» esto metiéndole su propia cuenta de lo que hay en un estante,
+ * habrá dos respuestas a la misma pregunta y se separarán. */
+check('no construye su propia foto del almacén', !/buildStockSnapshot_/.test(src));
+check('no lee las existencias por su cuenta',
+      !/calculateStock|getCurrentStockForItem|LIVE_STOCK/.test(src));
+check('no mira los candados por su cuenta: eso es del motor',
+      !/getActiveLocksMap_|enforceMaterialLock_/.test(src));
+
+/* EL PROYECTO VA EN BLANCO, Y ESTO ES LO QUE LO HACE HONESTO.
+ * La app no guarda el proyecto por (material + estante) en ningún sitio: los
+ * cuatro lectores agrupan por material. Mandarlo desde la pantalla sería
+ * inventarlo. Se manda vacío y lo rellena el motor con el que el material
+ * tiene — la misma línea que ya usa el TRANSFER de uno. */
+check('manda el proyecto en blanco, para que lo lleve el motor',
+      /project:\s*''/.test(src));
+
+const batch = A.sinComentarios(A.fnSrc(GS, 'addMovementsBatch_') || '');
+check('y el motor de verdad SIGUE llevándolo en un TRANSFER — si se quitara, ' +
+      'este blanco pasaría a ser un hueco', /mt === 'TRANSFER' && \(!proj/.test(batch));
+
+// ─────────────────────────────────────────────────────────────────────────────
+m.seccion('2 · qué filas arma, y qué rechaza antes de armarlas');
+
+function mundo(){
+  const escritas = [];
+  const auditadas = [];
+  const ctx = {
+    console, Math, Number, String, Object, Array, JSON, Date, isFinite,
+    normalizeString: s => String(s || '').trim().toUpperCase().replace(/\s+/g, ' '),
+    requireAuth_: () => ({ email: 'jose@ox.test', role: 'ADMIN' }),
+    addMovementsBatch_: (ss, archive, filas) => {
+      escritas.push.apply(escritas, filas);
+      return { status: 'success', rowCount: filas.length, firstRowIdx: 10 };
+    },
+    auditLog_: function(){ auditadas.push(Array.prototype.slice.call(arguments, 1)); },
+    Utilities: { formatDate: () => '2026-12-02' },
+    Session:   { getScriptTimeZone: () => 'UTC' }
+  };
+  vm.createContext(ctx);
+  vm.runInContext([
+    A.constantes(GS, ['MOVE_CONTENTS_MAX']),
+    A.levantar(GS, ['moveLocationContents'], {
+      dobles: ['requireAuth_', 'normalizeString', 'addMovementsBatch_', 'auditLog_']
+    })
+  ].join('\n'), ctx);
+  return { ctx, escritas, auditadas };
+}
+
+const L = (o) => Object.assign(
+  { category: 'WINDOWS', name: 'WINDOW SCREEN', unit: 'UNIT', qty: 10,
+    sourceLoc: 'A1A', destLoc: 'B1A' }, o || {});
+
+function mover(lineas, extra){
+  const w = mundo();
+  const res = w.ctx.moveLocationContents({}, {}, Object.assign({ lines: lineas }, extra || {}), null);
+  return { w, res };
+}
+
+function falla(lineas, extra){
+  try { mover(lineas, extra); return null; }
+  catch (e) { return e.message; }
+}
+
+{
+  /* LOS DOS PARES DE JOSE, PALABRA POR PALABRA. No «origen → destino»: A1A en
+     B1A y P1C en C3B, que es lo que él escribió cuando me corrigió. */
+  const { w } = mover([
+    L({ sourceLoc: 'A1A', destLoc: 'B1A', qty: 117 }),
+    L({ name: 'MIRRORS 4 CONSTRUCTIONS', category: 'MIRRORS',
+        sourceLoc: 'P1C', destLoc: 'C3B', qty: 8 })
+  ]);
+  check('se arman las dos filas en UNA sola escritura — media mudanza ' +
+        'registrada es peor que ninguna', w.escritas.length === 2, w.escritas.length);
+  check('A1A → B1A llega entero',
+        w.escritas[0].sourceLoc === 'A1A' && w.escritas[0].destLoc === 'B1A',
+        [w.escritas[0].sourceLoc, w.escritas[0].destLoc]);
+  check('P1C → C3B también: cualquier par, sin reglas sobre qué letra va a cuál',
+        w.escritas[1].sourceLoc === 'P1C' && w.escritas[1].destLoc === 'C3B',
+        [w.escritas[1].sourceLoc, w.escritas[1].destLoc]);
+  check('las dos son TRANSFER',
+        w.escritas.every(f => f.moveType === 'TRANSFER'));
+  check('las dos llevan el proyecto en blanco',
+        w.escritas.every(f => f.project === ''));
+  check('cada una lleva SU cantidad, no la misma para todas',
+        w.escritas[0].qty === 117 && w.escritas[1].qty === 8,
+        w.escritas.map(f => f.qty));
+}
+
+{
+  const { w } = mover([L({ sourceLoc: 'a1a', destLoc: ' b1a ' })]);
+  check('los nombres de estante se guardan en mayúsculas y sin espacios — el ' +
+        'motor compara así, y «a1a» sería otro estante',
+        w.escritas[0].sourceLoc === 'A1A' && w.escritas[0].destLoc === 'B1A',
+        [w.escritas[0].sourceLoc, w.escritas[0].destLoc]);
+}
+
+{
+  /* MISMO ORIGEN Y MISMO DESTINO ES LO QUE MÁS FÁCIL SE CUELA EN UNA MUDANZA,
+     porque media lista SÍ se queda igual. Y no es un movimiento: es una fila
+     de historial que dice que algo se quedó donde estaba. */
+  const e = falla([L({ sourceLoc: 'A1A', destLoc: 'a1a' })]);
+  check('A1A → a1a se rechaza, comparando como compara el motor', !!e, e);
+  check('...y el mensaje dice el nombre del material y qué hacer',
+        /WINDOW SCREEN/.test(e || '') && /Untick it/.test(e || ''), e);
+}
+
+check('una lista vacía se rechaza', !!falla([]));
+check('sin destino se rechaza, nombrando el material',
+      /WINDOW SCREEN/.test(falla([L({ destLoc: '' })]) || ''));
+check('sin cantidad se rechaza', !!falla([L({ qty: 0 })]));
+check('una cantidad negativa se rechaza', !!falla([L({ qty: -5 })]));
+
+{
+  const muchas = [];
+  for (let i = 0; i < 61; i++) muchas.push(L({ name: 'MAT ' + i }));
+  const e = falla(muchas);
+  check('más del tope se rechaza antes de llamar al motor', !!e, e);
+  check('...y el mensaje dice cuántas son y cuál es el tope',
+        /61/.test(e || '') && /60/.test(e || ''), e);
+}
+
+{
+  const { w } = mover([L()], { sourceLabel: 'A1A' });
+  check('queda registrado en la auditoría', w.auditadas.length === 1);
+  check('...diciendo de qué locación salió y cuántas líneas fueron',
+        JSON.stringify(w.auditadas[0]).indexOf('A1A') !== -1 &&
+        JSON.stringify(w.auditadas[0]).indexOf('1 line') !== -1,
+        w.auditadas[0]);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+m.seccion('3 · el tope está escrito dos veces y los dos tienen que decir lo mismo');
+
+/* Es la clase de pareja con la que este proyecto tropieza. El servidor es el
+ * que manda; el del navegador existe para avisar ANTES de mandar sesenta y una
+ * líneas y esperar a que las rechacen. Si se separan, la pantalla deja pasar
+ * algo que el servidor va a rechazar — o avisa de algo que sí cabía. */
+const topeGS   = (GS.match(/var MOVE_CONTENTS_MAX\s*=\s*(\d+)/)   || [])[1];
+const topeHTML = (HTML.match(/var MOVE_CONTENTS_MAX\s*=\s*(\d+)/) || [])[1];
+check('el tope existe en Code.gs', !!topeGS, topeGS);
+check('...y en Index.html', !!topeHTML, topeHTML);
+check('...y los dos dicen lo mismo', topeGS === topeHTML, { gs: topeGS, html: topeHTML });
+
+// ─────────────────────────────────────────────────────────────────────────────
+(async () => {
+  m.seccion('4 · la pantalla, en un navegador de verdad');
+
+  let chromium;
+  try { chromium = require('playwright').chromium; }
+  catch (e) { console.error('playwright is not installed'); process.exit(2); }
+
+  const stub = `<script>
+window.google=window.google||{};window.google.charts={load:function(){},setOnLoadCallback:function(){}};
+window.__enviado=null;
+Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return function(){
+ if(k==='withSuccessHandler'){t._ok=arguments[0];return window.google.script.run;}
+ if(k==='withFailureHandler'){t._no=arguments[0];return window.google.script.run;}
+ if(k==='processMovement'){ window.__enviado={accion:arguments[0],carga:arguments[1]};
+   var ok=t._ok; setTimeout(function(){ok&&ok({status:'success',moved:2});},5); return; }
+ var ok=t._ok; setTimeout(function(){ok&&ok({});},5);};}})}});
+<\/script>`;
+
+  const file = path.join(os.tmpdir(), 'acopio-vaciar.html');
+  fs.writeFileSync(file, HTML.replace('</head>', stub + '</head>'));
+
+  const browser = await chromium.launch({ executablePath: CHROME });
+  const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  p.on('console', c => { if (c.type() === 'error') errs.push('console: ' + c.text()); });
+  await p.goto('file://' + file, { waitUntil: 'domcontentloaded' });
+  await p.waitForTimeout(600);
+
+  const sembrar = () => p.evaluate(() => {
+    userRole = 'ADMIN';
+    _settingsData = { locations: ['A1A','A1B','B1A','C3B','P1C'], locationTypes: {} };
+    stockData = {
+      'WINDOWS|||WINDOW SCREEN': { matId:'WINDOWS|||WINDOW SCREEN', category:'WINDOWS',
+        name:'WINDOW SCREEN', unit:'UNIT', warehouseQty:237, warehouseLocs:{ A1A:117, C3B:120 } },
+      'MIRRORS|||MIRRORS 4 CONSTRUCTIONS': { matId:'MIRRORS|||MIRRORS 4 CONSTRUCTIONS',
+        category:'MIRRORS', name:'MIRRORS 4 CONSTRUCTIONS', unit:'UNIT',
+        warehouseQty:152, warehouseLocs:{ A1A:152 } }
+    };
+    materialLocks = [];
+    openMoveContents('A1A');
+  });
+
+  await sembrar();
+  await p.waitForTimeout(200);
+
+  const abierto = await p.evaluate(() => ({
+    filas:    document.querySelectorAll('#vacList .vac-row').length,
+    titulo:   document.getElementById('vacTitle').textContent,
+    destinos: [...document.querySelectorAll('#vacDestAll option')].map(o => o.value),
+    aviso:    document.getElementById('vacWarn').textContent,
+    apagado:  document.getElementById('vacGo').disabled
+  }));
+  check('lista lo que hay en A1A, y sólo eso', abierto.filas === 2, abierto);
+  check('el título dice de dónde sale', /A1A/.test(abierto.titulo), abierto.titulo);
+  /* EL ORIGEN NO SE OFRECE COMO DESTINO. Mover A1A a A1A no es un movimiento,
+     y ofrecerlo sería ofrecer el error que más fácil se cuela. */
+  check('A1A no está entre los destinos que se ofrecen',
+        abierto.destinos.indexOf('A1A') === -1, abierto.destinos);
+  check('sin destino elegido el botón está apagado y dice por qué',
+        abierto.apagado && /Pick where this goes/.test(abierto.aviso), abierto);
+
+  await p.selectOption('#vacDestAll', 'B1A');
+  await p.waitForTimeout(120);
+  check('elegir arriba pone el destino en todas las líneas',
+        (await p.evaluate(() => [...document.querySelectorAll('#vacList select[data-vacdest]')]
+          .map(s => s.value))).join(',') === 'B1A,B1A');
+
+  /* EL REPARTO, que es lo que Jose describía como arrastrar de un panel a otro:
+     un bay que se abre en varios. Con el desplegable de cada línea ya se puede. */
+  await p.selectOption('#vacList select[data-vacdest="1"]', 'C3B');
+  await p.fill('#vacList input[data-vacqty="0"]', '50');
+  await p.waitForTimeout(120);
+  check('el botón cuenta lo que se va a mover',
+        /Move 2 materials/.test(await p.textContent('#vacGo')));
+
+  /* PEDIR MÁS DE LO QUE HAY: el aviso tiene que saltar MIENTRAS se teclea. Con
+     `onchange` no saltaba hasta soltar la casilla, así que se podía pulsar
+     Move con un número imposible y el clic iba por delante del aviso. Lo
+     encontró esta prueba. */
+  await p.fill('#vacList input[data-vacqty="0"]', '999');
+  await p.waitForTimeout(120);
+  const demas = await p.evaluate(() => ({
+    aviso: document.getElementById('vacWarn').textContent,
+    apagado: document.getElementById('vacGo').disabled
+  }));
+  check('pedir 999 donde hay 152 se avisa al teclear, sin salir de la casilla',
+        /999/.test(demas.aviso) && /152/.test(demas.aviso), demas);
+  check('...y el botón se apaga', demas.apagado, demas);
+
+  /* Y EL CINTURÓN: aunque se fuerce el clic con el aviso puesto, no se manda. */
+  await p.evaluate(() => { document.getElementById('vacGo').disabled = false; _vacSubmit(); });
+  await p.waitForTimeout(200);
+  check('forzar el clic con un número imposible NO manda nada',
+        (await p.evaluate(() => window.__enviado)) === null);
+
+  await p.fill('#vacList input[data-vacqty="0"]', '50');
+  await p.waitForTimeout(120);
+  await p.click('#vacGo');
+  await p.waitForTimeout(300);
+
+  const env = await p.evaluate(() => window.__enviado);
+  check('se manda la acción nueva', env && env.accion === 'moveLocationContents', env && env.accion);
+  check('con las dos líneas', env && env.carga.lines.length === 2, env && env.carga.lines.length);
+  check('cada una con su destino: una a B1A y otra a C3B — el reparto llega entero',
+        env && env.carga.lines.map(l => l.destLoc).sort().join(',') === 'B1A,C3B',
+        env && env.carga.lines.map(l => l.destLoc));
+  check('y con la cantidad parcial que se tecleó',
+        env && env.carga.lines.some(l => l.qty === 50), env && env.carga.lines.map(l => l.qty));
+  /* `hay` es de la pantalla y NO viaja: el servidor tiene su propia cuenta y es
+     la que manda. Mandarlo sería invitarle a creerse la nuestra. */
+  check('la pantalla NO le manda al servidor su propia cuenta de lo que hay',
+        env && env.carga.lines.every(l => l.hay === undefined), env && env.carga.lines[0]);
+
+  /* UNA LOCACIÓN VACÍA NO PUEDE DEJAR UN CUADRO QUE PAREZCA USABLE. */
+  await p.evaluate(() => { closeModal('moveContentsOverlay'); openMoveContents('A1B'); });
+  await p.waitForTimeout(150);
+  const vacio = await p.evaluate(() => ({
+    lead: document.getElementById('vacLead').textContent,
+    filas: document.querySelectorAll('#vacList .vac-row').length,
+    apagado: document.getElementById('vacGo').disabled
+  }));
+  check('una locación vacía lo dice y deja el botón apagado',
+        vacio.filas === 0 && vacio.apagado && /nothing in A1B/.test(vacio.lead), vacio);
+
+  check('la página no lanzó ningún error', errs.length === 0, errs);
+
+  await browser.close();
+  m.fin();
+})();

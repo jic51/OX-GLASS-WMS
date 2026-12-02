@@ -4575,6 +4575,49 @@
        se deja encoger por debajo de su contenido y el cuadro volvería a crecer. */
     #labelsOverlay .cconfirm-body{flex:1 1 auto;min-height:0;overflow:auto}
 
+    /* ── MU-03 · VACIAR UNA LOCACIÓN EN OTRAS ─────────────────────────────
+       La fila es la misma idea que `.lbl-row`: casilla, lo que es, cuánto, y
+       a dónde. Y por lo mismo que allí (2/12), el nombre y lo que lleva
+       debajo van en RENGLONES DISTINTOS — un nombre que acaba en número
+       pegado a una cantidad se lee como un número solo. */
+    .rdw-mover-barra{padding:.45rem .5rem .1rem}
+    .rdw-mover-barra .btn{width:100%;justify-content:center}
+    .vac-lead{font-size:.82rem;color:var(--muted);line-height:var(--lh-normal);margin:.1rem 0 .9rem}
+    .vac-hint{font-size:.72rem;color:var(--muted);line-height:1.4;margin:.3rem 0 0}
+    .vac-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+      margin:.9rem 0 .2rem;font-size:.75rem;color:var(--muted);font-weight:600}
+    .vac-toolbar-btns{display:flex;gap:.35rem}
+    .vac-list{max-height:min(34vh,290px);overflow:auto;text-align:left;
+      border:1px solid var(--border);border-radius:8px}
+    .vac-row{display:flex;align-items:center;gap:.55rem;padding:var(--sp-3) .55rem;
+      border-bottom:1px solid var(--border)}
+    .vac-row:last-child{border-bottom:none}
+    .vac-row.vac-off{opacity:.45}
+    .vac-row > input[type=checkbox]{flex:none;width:16px;height:16px;cursor:pointer}
+    .vac-body{flex:1;min-width:0}
+    .vac-name{display:block;font-size:.82rem;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+    .vac-sub{display:block;font-size:.68rem;color:var(--muted);line-height:1.35;margin-top:.1rem}
+    .vac-qty{flex:none;display:flex;align-items:center;gap:.3rem;font-size:.7rem;color:var(--muted)}
+    .vac-qty input{width:4.2rem;padding:var(--sp-1) .35rem;font-size:.8rem;text-align:right;
+      border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text)}
+    .vac-dest{flex:none}
+    .vac-dest select{font-size:.76rem;padding:var(--sp-1) .3rem;max-width:8.5rem;
+      border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text)}
+    /* El aviso NO ocupa sitio cuando no hay nada que avisar: un hueco rojo
+       vacío debajo de una lista enseña a no mirar ahí. */
+    .vac-warn{font-size:.76rem;color:var(--red);line-height:1.4;margin:.7rem 0 0;display:none}
+    .vac-warn.visible{display:block}
+    /* Una fila que no cabe en el móvil se parte, no se encoge hasta que el
+       número de la cantidad deja de poder teclearse. */
+    @media (max-width:560px){
+      .vac-row{flex-wrap:wrap}
+      .vac-body{flex:1 1 100%;order:1}
+      .vac-row > input[type=checkbox]{order:0}
+      .vac-qty{order:2;margin-left:1.6rem}
+      .vac-dest{order:3;margin-left:auto}
+      .vac-dest select{max-width:7rem}
+    }
+
     .lbl-row{display:flex;align-items:center;gap:.55rem;padding:var(--sp-3) .15rem;
       border-bottom:1px solid var(--border)}
     .lbl-row:last-child{border-bottom:none}
@@ -5881,6 +5924,63 @@
   </div>
 </div>
 
+<!-- ══ MU-03 · VACIAR UNA LOCACIÓN EN OTRAS ══════════════════════════════════
+     Jose, 24/11, con la mudanza encima: *"¿la app actualmente puede manejar el
+     movimiento masivo de materiales entre locaciones?"*. Y el 27/11: *"no
+     necesariamente es P en D sino también A1A en B1A, o P1C en C3B"*.
+
+     LA FORMA SALE DE LA VENTANA DE IMPORTAR, y él mismo la nombró: *"¿qué tal
+     si hacemos eso como lo hicimos con los datos de entrada de un archivo?"*.
+     Lo que la hace útil no es arrastrar —la de importar no arrastra nada— sino
+     **verlo todo, marcar lo que quieres, corregir los números, un botón, y o
+     entra todo o no entra nada**.
+
+     EL DESTINO ESTÁ DOS VECES, Y NO SOBRA NINGUNO. Arriba, uno que vale para
+     todo: es el caso normal de la mudanza —un bay entero a otro bay— y ahí
+     tener que elegirlo quince veces sería la propia tarea convertida en
+     castigo. Y en cada línea, porque un bay también se reparte entre varios, y
+     ése es el caso que él describió como arrastrar de un panel a otro. Con el
+     de cada línea ya se puede repartir hoy, sin arrastrar nada. ════════════-->
+<div class="overlay" id="moveContentsOverlay">
+  <div class="modal" id="moveContentsModal">
+    <div class="mhdr">
+      <h3 id="vacTitle">Move what is in this location</h3>
+      <button class="modal-x" onclick="closeModal('moveContentsOverlay')" title="Close">✕</button>
+    </div>
+    <div id="vacBody">
+      <p class="vac-lead" id="vacLead"></p>
+
+      <div class="field">
+        <label for="vacDestAll">Send everything to</label>
+        <select id="vacDestAll" onchange="_vacDestAllChanged()"></select>
+        <p class="vac-hint">Pick one here and every ticked line follows it. Change a
+          single line below if part of it goes somewhere else.</p>
+      </div>
+
+      <div class="vac-toolbar">
+        <span id="vacCount"></span>
+        <span class="vac-toolbar-btns">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="_vacAll(true)">Select all</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="_vacAll(false)">Select none</button>
+        </span>
+      </div>
+
+      <div id="vacList" class="vac-list"></div>
+
+      <div class="field">
+        <label for="vacNote">Note (optional)</label>
+        <input type="text" id="vacNote" maxlength="200" placeholder="e.g. Warehouse move — rack A rebuilt">
+      </div>
+
+      <p class="vac-warn" id="vacWarn"></p>
+    </div>
+    <div class="modal-actions" style="margin-top:1.1rem">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('moveContentsOverlay')">Cancel</button>
+      <button class="btn btn-primary btn-sm" id="vacGo" onclick="_vacSubmit()">Move</button>
+    </div>
+  </div>
+</div>
+
 <div class="system-footer">
   <span id="footerCompany"></span><br>
   Powered by <strong>Acopio</strong> — Warehouse Management System. Built by Jose Castro.
@@ -6602,7 +6702,18 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '16.6';
+var APP_VERSION = '16.7';
+
+/* MU-03 · Cuántos materiales se pueden mover de una locación a otra de una
+ * sola vez. **Tiene que valer lo mismo que `MOVE_CONTENTS_MAX` en Code.gs**, y
+ * ésta es exactamente la clase de pareja con la que este proyecto tropieza:
+ * dos números que tienen que coincidir sin que nada lo obligue.
+ *
+ * Así que se declara aquí y `tools/test-vaciar-locacion.js` compara los dos
+ * archivos y falla si se separan — la misma forma en que se vigila la versión.
+ * El servidor es el que manda; esto sólo existe para avisar ANTES de mandar
+ * sesenta y una líneas y esperar a que las rechacen. */
+var MOVE_CONTENTS_MAX = 60;
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -6614,7 +6725,7 @@ var APP_VERSION = '16.6';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'c7649367';
+var APP_BUILD = '1597e6a4';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -25969,12 +26080,25 @@ function openRackDrawer(rackName) {
     document.getElementById('rackDrawerBody').innerHTML =
       '<p style="padding:1rem;color:var(--muted);font-size:.85rem">No items in this rack.</p>';
   } else {
+    /* MU-03 · «Mover todo» va ARRIBA DEL TODO y no en el menú de una fila,
+     * porque no es una acción sobre un material: es una acción sobre ESTE
+     * estante. Ponerla dentro de la fila de un material diría lo contrario de
+     * lo que hace. Y va aquí, en el cajón, porque es donde está Jose cuando se
+     * le ocurre — mirando lo que hay en el estante. */
+    var barraMover = (userRole !== 'VIEWER')
+      ? '<div class="rdw-mover-barra">' +
+          '<button type="button" class="btn btn-ghost btn-sm" ' +
+            'onclick="_mcAbrirDesdeEstante(' + JSON.stringify(rackName).replace(/"/g, '&quot;') + ')">' +
+            '⇄ Move everything out of ' + _he(rackName) + '</button>' +
+        '</div>'
+      : '';
     var isAdmin = userRole === 'ADMIN';
     // Indexed here rather than re-read from the DOM when a Exit/Transfer/Waste
     // button is clicked — a material name can contain quotes (36" GLASS,
     // O'BRIEN), so it travels through a JS array instead of an HTML attribute.
     _rdwItems = items.map(function(item){ return { category: item.category, name: item.name, rack: rackName }; });
     document.getElementById('rackDrawerBody').innerHTML =
+      barraMover +
       '<div style="padding:.35rem .5rem .15rem;display:flex;justify-content:space-between;font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">'+
         '<span>Material — tap for actions</span><span>In Rack&nbsp;/&nbsp;Total WH</span>'+
       '</div>'+
@@ -26085,6 +26209,270 @@ function _rdwReassignFromDrawer(idx){
   if (!item) return;
   closeRackDrawer();
   openReassignModal(item.category, item.name, item.rack);
+}
+
+/* ═══ MU-03 · VACIAR UNA LOCACIÓN EN OTRAS ═════════════════════════════════
+ *
+ * Jose, 24/11: *"¿la app actualmente puede manejar el movimiento masivo de
+ * materiales entre locaciones?"*. Podía, material por material: ~48
+ * formularios en su bodega de hoy, y muchos más en la mudanza.
+ *
+ * ── LO QUE YA EXISTÍA, Y ES CASI TODO ────────────────────────────────────
+ *
+ * El motor de «un material a varios destinos» lleva versiones hecho:
+ * `transferLocations` manda pares *(origen → destino)* con su cantidad cada
+ * uno y los escribe de una vez. Lo que faltaba era hacerlo con **varios
+ * materiales** — un bay tiene varias líneas — y por eso lo único nuevo en el
+ * servidor es `moveLocationContents`, que arma las filas y se las da al motor
+ * de siempre. Aquí no se valida nada que el servidor vaya a validar luego:
+ * dos respuestas a «¿cuánto hay en A1A?» acabarían separándose.
+ *
+ * Lo que SÍ se mira aquí es lo que ahorra un viaje y una espera: una lista
+ * vacía, un destino sin elegir, y pedir más de lo que hay. Eso es cortesía,
+ * no autoridad — el servidor lo vuelve a comprobar y es el que manda.
+ */
+var _vacLineas = [];      // lo que hay en la locación de origen, ahora mismo
+var _vacOrigen = '';
+
+function _vacAbrirDesdeEstante(rack){
+  closeRackDrawer();
+  openMoveContents(rack);
+}
+
+function openMoveContents(rack){
+  _vacOrigen = String(rack || '').trim();
+  if (!_vacOrigen) return;
+
+  var mapa = _buildRackMap('', '');
+  _vacLineas = (mapa[_vacOrigen] || []).slice().sort(function(a, b){ return b.qty - a.qty; });
+
+  var t = document.getElementById('vacTitle');
+  if (t) t.textContent = 'Move what is in ' + _vacOrigen;
+
+  var lead = document.getElementById('vacLead');
+  if (!_vacLineas.length){
+    if (lead) lead.textContent = 'There is nothing in ' + _vacOrigen + ' to move.';
+    document.getElementById('vacList').innerHTML = '';
+    document.getElementById('vacCount').textContent = '';
+    document.getElementById('vacDestAll').innerHTML = '';
+    _vacAviso('');
+    var vacio = document.getElementById('vacGo');
+    if (vacio){ vacio.disabled = true; vacio.textContent = 'Move'; }
+    document.getElementById('moveContentsOverlay').classList.add('show');
+    return;
+  }
+
+  if (lead){
+    lead.textContent = _vacLineas.length === 1
+      ? 'One material is in ' + _vacOrigen + '. Pick where it goes, or change how much of it moves.'
+      : _vacLineas.length + ' materials are in ' + _vacOrigen + '. Untick what stays, ' +
+        'and change the quantity on anything that only moves in part.';
+  }
+
+  /* El desplegable de destinos NO incluye el origen: mover A1A a A1A no es un
+   * movimiento, es una fila de historial que dice que algo se quedó donde
+   * estaba. El servidor lo rechaza igual; aquí ni se ofrece. */
+  var opciones = '<option value="">— pick a destination —</option>' +
+    _vacDestinos().map(function(n){
+      return '<option value="' + _he(n) + '">' + _he(n) + '</option>';
+    }).join('');
+
+  var sel = document.getElementById('vacDestAll');
+  if (sel) sel.innerHTML = opciones;
+
+  document.getElementById('vacList').innerHTML = _vacLineas.map(function(l, i){
+    return '<label class="vac-row" data-row="' + i + '">' +
+      '<input type="checkbox" checked data-vac="' + i + '" onchange="_vacRedibujar()">' +
+      '<span class="vac-body">' +
+        '<span class="vac-name">' + _he(l.name) + '</span>' +
+        '<span class="vac-sub">' + _he(l.category) + ' · ' + _he(l.qty) + ' ' +
+          _he(l.unit) + ' here</span>' +
+      '</span>' +
+      /* `oninput` y NO `onchange`, y esto lo encontró la prueba del navegador.
+       * `onchange` en una casilla de número no salta hasta que sales de ella,
+       * así que se podía teclear 999 donde hay 152 y pulsar Move: el clic
+       * quita el foco, el aviso se calcula, y para entonces el envío ya va
+       * en camino. Con `oninput` cada tecla recalcula. (Y `_vacSubmit` lo
+       * vuelve a comprobar antes de mandar, que es el cinturón.) */
+      '<span class="vac-qty">' +
+        '<input type="number" min="0" step="any" value="' + _he(l.qty) + '" ' +
+          'data-vacqty="' + i + '" oninput="_vacRedibujar()" ' +
+          'onclick="event.preventDefault()"> of ' + _he(l.qty) +
+      '</span>' +
+      '<span class="vac-dest">' +
+        '<select data-vacdest="' + i + '" onchange="_vacRedibujar()" ' +
+          'onclick="event.preventDefault()">' + opciones + '</select>' +
+      '</span>' +
+    '</label>';
+  }).join('');
+
+  _vacRedibujar();
+  document.getElementById('moveContentsOverlay').classList.add('show');
+}
+
+/* Las locaciones a las que se puede mandar algo: las del catálogo, menos la de
+ * origen. Sale de `_settingsData.locations` cuando Ajustes ya se abrió alguna
+ * vez, y si no, de los estantes que tienen material — porque un bodeguero que
+ * nunca abrió Ajustes tiene que poder mover igual. */
+function _vacDestinos(){
+  var origen = _normKey(_vacOrigen);
+  var lista  = (_settingsData && _settingsData.locations) || [];
+  if (!lista.length){
+    lista = Object.keys(_buildRackMap('', ''));
+    lista.sort();
+  }
+  return lista.filter(function(n){ return _normKey(n) !== origen; });
+}
+
+/* UN DESTINO ARRIBA QUE MANDA SOBRE LOS DE ABAJO, pero sólo cuando se toca.
+ *
+ * El caso normal de la mudanza es un bay entero a otro bay, y elegir el mismo
+ * destino quince veces sería convertir la tarea en el castigo. Pero machacar
+ * en silencio un destino que alguien ya puso a mano en una línea sería peor:
+ * por eso esto corre al CAMBIAR el de arriba, y no en cada repintado. */
+function _vacDestAllChanged(){
+  var v = document.getElementById('vacDestAll').value;
+  document.querySelectorAll('#vacList select[data-vacdest]').forEach(function(s){ s.value = v; });
+  _vacRedibujar();
+}
+
+function _vacAll(si){
+  document.querySelectorAll('#vacList input[data-vac]').forEach(function(cb){ cb.checked = !!si; });
+  _vacRedibujar();
+}
+
+function _vacAviso(txt){
+  var el = document.getElementById('vacWarn');
+  if (!el) return;
+  el.textContent = txt || '';
+  el.classList.toggle('visible', !!txt);
+}
+
+/** Lo marcado, leído del cuadro una sola vez. Lo usan el aviso, el botón y el
+ *  envío — así lo que se ve es exactamente lo que se manda. */
+function _vacElegidas(){
+  var out = [];
+  document.querySelectorAll('#vacList input[data-vac]').forEach(function(cb){
+    if (!cb.checked) return;
+    var i = parseInt(cb.getAttribute('data-vac'), 10);
+    var l = _vacLineas[i];
+    if (!l) return;
+    var qEl = document.querySelector('#vacList input[data-vacqty="' + i + '"]');
+    var dEl = document.querySelector('#vacList select[data-vacdest="' + i + '"]');
+    out.push({
+      category: l.category, name: l.name, unit: l.unit,
+      qty: _qty(qEl ? qEl.value : 0),
+      hay: Number(l.qty) || 0,
+      sourceLoc: _vacOrigen,
+      destLoc: (dEl ? dEl.value : '') || ''
+    });
+  });
+  return out;
+}
+
+function _vacRedibujar(){
+  document.querySelectorAll('#vacList .vac-row').forEach(function(row){
+    var cb = row.querySelector('input[data-vac]');
+    row.classList.toggle('vac-off', !(cb && cb.checked));
+  });
+
+  var elegidas = _vacElegidas();
+  var cnt = document.getElementById('vacCount');
+  if (cnt){
+    cnt.textContent = elegidas.length
+      ? elegidas.length + ' of ' + _vacLineas.length + ' selected'
+      : 'Nothing selected';
+  }
+
+  /* LOS TRES NOES, DICHOS ANTES DE PULSAR Y DE UNO EN UNO. Un botón apagado
+   * que no dice por qué es un callejón sin salida; y tres motivos a la vez
+   * serían un párrafo que nadie lee. Se dice el primero que haya. */
+  var aviso = '';
+  var sinDestino = elegidas.filter(function(l){ return !l.destLoc; });
+  var sinCant    = elegidas.filter(function(l){ return !(l.qty > 0); });
+  var pasados    = elegidas.filter(function(l){ return l.qty > l.hay; });
+
+  if (!elegidas.length) {
+    aviso = '';
+  } else if (elegidas.length > MOVE_CONTENTS_MAX) {
+    aviso = 'That is ' + elegidas.length + ' materials in one move, and the limit is ' +
+            MOVE_CONTENTS_MAX + '. Untick some and do it in two goes.';
+  } else if (sinCant.length) {
+    aviso = '"' + sinCant[0].name + '" has no quantity. Type one, or untick it.';
+  } else if (pasados.length) {
+    aviso = '"' + pasados[0].name + '": trying to move ' + pasados[0].qty +
+            ', but there are only ' + pasados[0].hay + ' in ' + _vacOrigen + '.';
+  } else if (sinDestino.length) {
+    aviso = sinDestino.length === elegidas.length
+      ? 'Pick where this goes — above for all of them, or one line at a time.'
+      : '"' + sinDestino[0].name + '" has no destination yet.';
+  }
+  _vacAviso(aviso);
+
+  var btn = document.getElementById('vacGo');
+  if (btn){
+    btn.disabled = !elegidas.length || !!aviso;
+    btn.textContent = elegidas.length
+      ? 'Move ' + elegidas.length + (elegidas.length === 1 ? ' material' : ' materials')
+      : 'Move';
+  }
+}
+
+function _vacSubmit(){
+  /* EL CINTURÓN. `_vacRedibujar` apaga el botón cuando algo no cuadra, pero un
+   * botón apagado es una pantalla, no una regla: basta un clic que llegue en
+   * el mismo instante en que el campo pierde el foco. Así que se vuelve a
+   * preguntar aquí, con la misma función, y si hay aviso no se manda nada.
+   * (Y el servidor lo comprueba otra vez, que es quien de verdad manda.) */
+  _vacRedibujar();
+  var pega = document.getElementById('vacWarn');
+  if (pega && pega.classList.contains('visible')) return;
+
+  var elegidas = _vacElegidas();
+  if (!elegidas.length) return;
+
+  var btn = document.getElementById('vacGo');
+  _btnBusy(btn);
+
+  /* `hay` es de la pantalla y no viaja: el servidor tiene su propia cuenta y
+   * es la que manda. Mandarlo sería invitarle a creerse la nuestra. */
+  var lineas = elegidas.map(function(l){
+    return { category: l.category, name: l.name, unit: l.unit,
+             qty: l.qty, sourceLoc: l.sourceLoc, destLoc: l.destLoc };
+  });
+
+  var destinos = {};
+  elegidas.forEach(function(l){ destinos[l.destLoc] = 1; });
+  var aDonde = Object.keys(destinos);
+  var resumen = lineas.length + (lineas.length === 1 ? ' material' : ' materials') +
+                ' from ' + _vacOrigen + ' to ' +
+                (aDonde.length === 1 ? aDonde[0] : aDonde.length + ' locations');
+
+  _marcarGuardando(resumen);
+
+  _acWrite({
+    args: ['moveLocationContents', _h({
+      lines: lineas,
+      sourceLabel: _vacOrigen,
+      comments: (document.getElementById('vacNote') || {}).value || ''
+    })],
+    ok: function(res){
+      _btnDone(btn);
+      closeModal('moveContentsOverlay');
+      showToast('Moved ' + resumen.replace(/^\d+ /, (res && res.moved ? res.moved : lineas.length) + ' '),
+                'ok', 5000);
+      loadDataFromGoogle(true, true);
+    },
+    fail: function(e, ocupado){
+      _btnDone(btn);
+      _vacAviso(ocupado
+        ? 'The system has been busy for a while. Nothing moved — try again in a few seconds.'
+        : _humanErr(e));
+      // La fila gris y su aviso se van aquí: el error se cuenta DENTRO del
+      // cuadro, que es donde está mirando quien lo va a corregir.
+      _limpiarGuardando();
+    }
+  });
 }
 
 function openReassignModal(cat, name, rack){
@@ -34958,6 +35346,18 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '16.7',
+    titulo: 'Move everything out of a rack in one go \u2014 to one place or to several',
+    puntos: [
+      '<b>Emptying a rack meant one form per material.</b> In a warehouse this size that is around fifty forms, and during a warehouse move it is far more, because most pallets get handled twice. There is now a <b>Move everything out of\u2026</b> button at the top of the rack drawer.',
+      '<b>It lists what is actually in that rack</b>, with every line ticked and its full quantity already filled in. Untick what stays, change the number on anything that only moves in part, and pick where it goes \u2014 <b>once at the top for all of them</b>, which is the normal case, <b>or line by line</b> when one rack fans out into several.',
+      '<b>It is one write: either every line is recorded or none is.</b> Half a warehouse move on the record is worse than none at all.',
+      '<b>The rack it came from is never offered as a destination</b> \u2014 moving A1A to A1A is not a move, and in a warehouse move that is the mistake that slips in most easily, because half the list really does stay put. And asking for more than is there is said <b>while you type it</b>, not after you press.',
+      'These are transfers, not reassignments: the material stays with the same job, it just sits somewhere else. Up to 60 materials in one move.'
+    ],
+    antes:  'One form per material, about fifty of them',
+    ahora:  'One window, one button, one write' },
+
   { ver: '16.6',
     titulo: 'The label window fits the screen, and the name no longer runs into the quantity',
     puntos: [
@@ -34990,18 +35390,6 @@ var NOVEDADES = [
     ],
     antes:  'Announced, and broken from day one',
     ahora:  'On the screen, and measured there' },
-
-  { ver: '16.3',
-    titulo: 'Material coming back from a job and changing hands is one action, not two',
-    puntos: [
-      '<b>Windows, IGUs, mirrors and showers get moved between jobs constantly</b>, and until now that took two trips to the screen: record the return to a rack, then reassign them. Two actions for one thing that happened once.',
-      '<b>Now the reassign window asks where they are right now.</b> Say they are coming back from a job, pick the rack they land on, and the app records <b>the return and the reassignment together</b> \u2014 three rows, one go, either all of them or none.',
-      '<b>The return is really written, not skipped.</b> Those units did come back: that is a fact about the warehouse, and it is what makes them count in the left-over reports that already exist. What goes away is the second trip to the screen, not the record.',
-      'The option only appears when there <i>is</i> material out on a job. Offering it with none out would be offering an answer the app is about to refuse.',
-      '<b>And a fix:</b> a reassignment was not recording which job the units came from. It passed the value and the row writer dropped it \u2014 its list of movement types had not been told about reassignments. The readable trail was never lost (each row names the other and the job), but the column reports group by was empty.'
-    ],
-    antes:  'A return, then a reassignment, in two trips',
-    ahora:  'One action, three rows, and the return still on the record' },
 
 ];
 

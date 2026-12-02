@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '16.6';
+var APP_VERSION = '16.7';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '16.6';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'c7649367';
+var APP_BUILD = '1597e6a4';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -4385,6 +4385,7 @@ function processMovementInner_(ss, action, data, auth) {
   if (action === 'saveMaterialPack')   return saveMaterialPack(data, auth);
   if (action === 'setMaterialPrice')   return setMaterialPrice(data, auth);
   if (action === 'deleteMaterialPack') return deleteMaterialPack(data, auth);
+  if (action === 'moveLocationContents') return moveLocationContents(ss, archive, data, auth);
   throw new Error('Unknown action: ' + action);
 }
 
@@ -4447,6 +4448,12 @@ function processMovementInner_(ss, action, data, auth) {
 // El texto que va detrás se sigue enseñando cuando los reintentos se agotan,
 // así que tiene que seguir leyéndose bien por sí solo.
 var BUSY_PREFIX = 'SYSTEM_BUSY|';
+
+/* Cuántos materiales se pueden mover de una locación a otra de una sola vez.
+ * Vive aquí, suelto, porque lo tienen que leer los dos lados: el servidor para
+ * negarse y la pantalla para avisar ANTES de mandar. Ver moveLocationContents.
+ * El número sale de los seis minutos de Apps Script, no de la bodega. */
+var MOVE_CONTENTS_MAX = 60;
 
 // GONE| — "no está, y devolverla a la pantalla sería mentir". La tercera marca,
 // por el mismo motivo que las otras dos y para un caso concreto.
@@ -4764,6 +4771,10 @@ var DATA_STAMP_ACTIONS = {
   addIncoming:         true,
   updateIncoming:      true,
   deleteIncoming:      true,
+  // Vaciar una locación en otras mueve el almacén entero de un estante de
+  // golpe. Es exactamente el caso que este sello existe para cubrir: la
+  // persona de al lado tiene delante un mapa que acaba de dejar de ser verdad.
+  moveLocationContents: true,
   // Los candados. Estuvieron fuera con esta razón escrita: "cambian permisos
   // sobre el material, no cuánto hay". Esa razón era la regla vieja —la de
   // AVAILABLE— aplicada a otra cosa, y con la regla nueva no se sostiene: el
@@ -5975,6 +5986,130 @@ function addMultiEntry(ss, archive, data, auth) {
  * de una salida — ver `cuentaComoAjuste_`. Si alguien además quiere cambiarlas
  * de sitio, eso es un `TRANSFER`, que es otra pregunta y tiene su botón.
  */
+/* ═══ MU-03 · VACIAR UNA LOCACIÓN EN OTRAS, EN UNA SOLA ESCRITURA ═══════════
+ *
+ * Jose, 24/11, con la mudanza de su bodega encima: *"¿la app actualmente puede
+ * manejar el movimiento masivo de materiales entre locaciones?"*. Y el 27/11,
+ * corrigiéndome el alcance: *"no necesariamente es P en D sino también puede
+ * ser A1A en B1A, o P1C en C3B, o así — debemos manejar CUALQUIER movimiento
+ * entre locaciones"*.
+ *
+ * ── ES UN «TRANSFER», NO UN «REASSIGN», Y LA DIFERENCIA NO ES DE PALABRA ──
+ *
+ * Yo lo escribí mal en `docs/HALLAZGOS.md` y se corrigió el 2/12. REASSIGN
+ * contesta *¿de quién es?*; TRANSFER contesta *¿dónde está?*. Una mudanza
+ * cambia DÓNDE, no DE QUIÉN: las ventanas siguen siendo de la misma obra, sólo
+ * que en otro estante. Escribirlo como REASSIGN habría contado una historia
+ * falsa en el historial y habría tocado la atribución de proyecto, que es justo
+ * lo único que aquí no cambia.
+ *
+ * ── LO QUE ESTA FUNCIÓN **NO** HACE, Y ES LO IMPORTANTE ───────────────────
+ *
+ * No valida existencias, no comprueba candados, no lleva el coste, no decide
+ * el proyecto y no escribe en la hoja. **Todo eso ya lo hace
+ * `addMovementsBatch_`**, que es el motor por el que pasan las entradas y las
+ * salidas de varios materiales desde hace versiones. Esto sólo arma las filas y
+ * se las da.
+ *
+ * Y eso es deliberado hasta la terquedad: este proyecto lleva meses tropezando
+ * con «dos cosas que tienen que coincidir sin que nada lo obligue», y un
+ * segundo motor que validara existencias por su cuenta sería la peor versión
+ * posible de esa falta — dos respuestas a «¿cuánto hay en A1A?» que se
+ * separarían el día que alguien arreglara una de las dos.
+ *
+ * ── EL PROYECTO VA EN BLANCO A PROPÓSITO ──────────────────────────────────
+ *
+ * Y esto corrige otra cosa que yo había dado por hecha. **La app no guarda el
+ * proyecto por (material + estante). No lo guarda en ningún sitio**: los cuatro
+ * lectores de existencias —`calculateStock`, `buildStockSnapshot_`,
+ * `getCurrentStockForItem` y las hojas derivadas— agrupan por
+ * `getMaterialId(categoría, nombre)` y guardan UN proyecto por material, con la
+ * regla de «gana el último real».
+ *
+ * Así que la pregunta «¿de qué obra son las 50 que se mueven?» no tiene
+ * respuesta guardada, y nunca la tuvo. Mandar el proyecto desde el navegador
+ * sería inventarla. Se manda vacío y lo rellena el motor con el que el material
+ * tiene — que es exactamente lo que ya hace el TRANSFER de uno desde que se
+ * añadió esa línea (ver el `if (mt === 'TRANSFER' && (!proj …))`).
+ *
+ * ── EL TOPE ───────────────────────────────────────────────────────────────
+ *
+ * 60 líneas. No es un número redondo por gusto: `addMovementsBatch_` valida
+ * cada fila contra una foto del almacén que va mutando, y Apps Script corta a
+ * los seis minutos. Un bay con sesenta materiales distintos no existe en la
+ * bodega de Jose; sesenta filas mandadas por un bucle, sí.
+ */
+function moveLocationContents(ss, archive, data, auth) {
+  auth = requireAuth_('WRITE');   // ignores any caller-supplied `auth`
+
+  var lineas = (data && data.lines) || [];
+  if (!Array.isArray(lineas) || !lineas.length) {
+    throw new Error('Nothing to move — pick at least one material.');
+  }
+  if (lineas.length > MOVE_CONTENTS_MAX) {
+    throw new Error('Too many materials in one go (' + lineas.length + '). ' +
+      'The limit is ' + MOVE_CONTENTS_MAX + ' per move — split it into two.');
+  }
+
+  var hoy  = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  var nota = String((data && data.comments) || '').trim();
+  var filas = [];
+
+  for (var i = 0; i < lineas.length; i++) {
+    var l    = lineas[i] || {};
+    var qty  = Number(l.qty || 0);
+    var src  = String(l.sourceLoc || '').toUpperCase().trim();
+    var dest = String(l.destLoc   || '').toUpperCase().trim();
+    var nom  = String(l.name || '').trim();
+
+    if (!nom) throw new Error('Line ' + (i + 1) + ' has no material.');
+    if (!(qty > 0)) {
+      throw new Error('"' + nom + '" has no quantity to move. Untick it or type one.');
+    }
+    if (!src)  throw new Error('"' + nom + '" has no source location.');
+    if (!dest) throw new Error('"' + nom + '" has no destination — pick where it goes.');
+    /* MISMO ORIGEN Y MISMO DESTINO NO ES UN MOVIMIENTO: es una fila de
+     * historial que dice que algo se quedó donde estaba. Y en una mudanza eso
+     * es lo que más fácil se cuela, porque media lista SÍ se queda igual. */
+    if (normalizeString(src) === normalizeString(dest)) {
+      throw new Error('"' + nom + '" would go from ' + src + ' to ' + src +
+        ' — that is not a move. Untick it, or pick a different destination.');
+    }
+
+    filas.push({
+      moveType:    'TRANSFER',
+      category:    l.category,
+      name:        nom,
+      // En blanco a propósito — ver la cabecera. Lo rellena el motor.
+      project:     '',
+      qty:         qty,
+      unit:        l.unit,
+      dateRec:     hoy,
+      sourceLoc:   src,
+      destLoc:     dest,
+      comments:    nota,
+      responsible: String((data && data.responsible) || '').trim(),
+      /* `forceSubmit` sólo en la primera, igual que el TRANSFER de varios
+       * pares: el aviso que se salta es uno por tanda, no uno por fila. */
+      forceSubmit: i === 0 ? !!(data && data.forceSubmit) : true
+    });
+  }
+
+  var res = addMovementsBatch_(ss, archive, filas, auth);
+
+  auditLog_(ss, 'MOVE_LOCATION_CONTENTS', auth.email,
+            String((data && data.sourceLabel) || ''), String(filas.length) + ' line(s)', '');
+
+  return {
+    status:     'success',
+    rowIdx:     res.firstRowIdx,
+    rowCount:   res.rowCount,
+    moved:      filas.length,
+    fileError:  res.fileError,
+    emailError: res.emailError
+  };
+}
+
 function reassignMaterial(ss, archive, data, auth) {
   auth = requireAuth_('WRITE');   // ignores any caller-supplied `auth`
 
