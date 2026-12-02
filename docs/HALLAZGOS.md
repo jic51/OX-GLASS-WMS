@@ -4028,7 +4028,22 @@ de una vez desde el móvil.**
 
 ---
 
-## 🔵 MU-10 · El mapa isométrico: una VISTA, y es mucho más pequeño de lo que yo dije
+## 🔵 MU-10 · El mapa de la bodega — lo que hablamos y lo que Jose quiere
+
+**Esta ficha es el registro de la conversación, que él pidió expresamente:**
+*«lo del mapa anótalo para saber lo que habíamos dicho y lo que yo quería»*.
+
+### 1 · Lo que YO dije primero, y estaba de más
+
+Escribí que el mapa y «dos estantes que se llaman igual» (MU-05) eran **la
+misma pieza**, y que por eso el mapa era en realidad *«el cambio de la locación
+de nombre a cosa»*, o sea un proyecto grande.
+
+**Eso valía para el mapa que yo estaba imaginando**, uno que *entiende* la
+bodega: que sabe que A1B pertenece al estante A, que distingue dos estantes del
+mismo nombre, que navega por dentro.
+
+### 2 · Lo que ÉL quiere, en sus palabras (2/12)
 
 > *«El mapa 3D es sólo para visualizar: alguien puede ver y mover los estantes y
 > racks y lugares para visualizar cómo se ve su bodega y puede planificar
@@ -4036,48 +4051,137 @@ de una vez desde el móvil.**
 > y que le diga el nombre y lo lleve a la lista de los materiales en el lugar.
 > No necesitamos que haga nada más ni que se mueva la cámara por las
 > locaciones: será sólo una vista isométrica de la bodega donde se podrá
-> reacomodar y mover las locaciones.»* — Jose, 2/12
+> reacomodar y mover las locaciones.»*
 
-**CORRECCIÓN. Yo escribí que el mapa y «dos estantes que se llaman igual» eran
-la misma pieza. Para el mapa que él quiere, no lo son.**
+Y precisando después, cuando yo escribí «cajas» y él lo leyó literal:
 
-Lo que yo describí era un mapa que *entiende* la bodega: que sabe que A1B
-pertenece al estante A, que distingue dos estantes del mismo nombre, que navega
-por dentro. Ese sí necesita que una locación deje de ser un nombre. **El suyo no
-hace nada de eso.** El suyo es un **dibujo**, y la clave del dibujo es el
-nombre — que hoy ya es único y ya funciona.
+> *«NO QUIERO CAJAS, quiero estantes, áreas abiertas, cajas y oficinas. Quiero
+> un área donde se pueda elegir y poner 4 o 5 áreas diferentes, nombrarlas y
+> reordenarlas al arrastrar, y que al dar clic se pueda saber qué hay en esa
+> área. Tal vez es mucho para GS y HTML, no sé.»*
 
-**Lo que necesita de verdad, pieza por pieza:**
+**Entonces son CUATRO O CINCO TIPOS DE ÁREA, no una forma genérica:**
+estantería, **área abierta** (lo que él llama *warehouse*), **caja/pallet**,
+**oficina**, y el **carrito** que nombró antes. Cada tipo con su aspecto, para
+que la planta se lea de un vistazo.
+
+### 3 · Mi corrección: para ESE mapa, no hace falta cambiar nada de fondo
+
+**Tiene razón y yo lo exageré.** Su mapa es un **dibujo**, y la clave del dibujo
+es el nombre — que hoy ya es único y ya funciona.
 
 | Lo que hace | Qué hace falta |
 |---|---|
-| Dibujar cajas en isométrica | Nada nuevo: proyección isométrica son seis líneas de cuentas sobre un `canvas`. **Sin librería** — y tiene que ser sin librería, porque la app es UN SOLO ARCHIVO sin `<script src>` |
-| Saber dónde va cada caja | Una hoja nueva con *nombre, x, y, ancho, fondo*. **Es lo único que no existe**, y es pequeño |
+| Dibujar en isométrica | **Nada nuevo.** La proyección isométrica son seis líneas de cuentas sobre un `canvas`. **Sin librería**, que además es obligatorio: la app es UN SOLO ARCHIVO sin `<script src>` |
+| Cuatro o cinco tipos de área | Un tipo por figura y su dibujo. Trabajo de pintar, no de arquitectura |
+| Saber dónde va cada una | Una hoja con *nombre, tipo, x, y, ancho, fondo*. **Es lo único que no existe** |
 | Arrastrar para reacomodar | Guarda x e y. **No mueve material**, y él no quiere que lo mueva |
-| Clic → nombre → los materiales de ahí | **Ya funciona hoy**: el nombre es la clave con la que todo se busca |
+| Clic → qué hay en esa área | **Ya funciona hoy**: el nombre es la clave con la que todo se busca |
 
-**Y la pieza que yo creía que faltaba ya existe, en Ajustes.** Él quiere mover
-*«racks, espacios abiertos que yo llamo warehouse, y carts»* — o sea
-**contenedores**, no bays sueltos. Cada locación ya lleva un **tipo/grupo**
-(`locationTypes`, `getSettings` ~15500), y la pantalla de Locations ya deja
-crear grupos y arrastrar locaciones dentro. **El mapa puede dibujar una caja por
-grupo**, y entonces mover «el rack A» es mover su grupo. Esa agrupación ya la
-hizo él a mano; nadie la ha dibujado nunca.
+**¿Es mucho para GS y HTML?** No. Lo pesado de un 3D es la librería y la
+cámara, y él quitó las dos: isométrica fija y sin navegar. Lo que queda son
+polígonos sobre un `canvas` y aritmética de instituto. **Donde sí hay que tener
+cuidado es en el número de figuras**: con 63 locaciones dibujadas una a una el
+arrastre se nota. Por eso van **ÁREAS**, que es lo que él pide — un estante es
+una figura, no quince bays.
 
-**LA ÚNICA REGLA QUE HAY QUE PONER, y es la de siempre:** el mapa **nunca es
-dueño de la lista de locaciones**. Lee la lista de CONFIG y guarda sólo *dónde
-se dibuja cada una*. Una locación sin posición guardada aparece en una bandeja
-de «sin colocar». Sin esa regla serían **dos listas que tienen que coincidir sin
-que nada lo obligue**: borras una locación y queda su caja fantasma, creas una y
-es invisible.
+**Y la pieza que yo creía que faltaba ya existe, en Ajustes.** Cada locación ya
+lleva un **tipo/grupo** (`locationTypes`, `getSettings` ~15500) y la pantalla de
+Locations ya deja crear grupos y arrastrar locaciones dentro. **El mapa dibuja
+una figura por grupo**; esa agrupación ya la hizo él a mano y nadie la ha
+dibujado nunca.
 
-**Un aviso honesto, el mismo de siempre:** arrastrar necesita ratón. Para una
-vista de planificación eso está bien — se planifica en un escritorio, no en el
-suelo de la bodega.
+### 4 · La única regla que hay que poner
 
-**Tamaño: dos o tres días con su prueba. No es un proyecto.** Es bastante menos
-de lo que yo di a entender, y la razón es que él le quitó todo lo que lo
-habría hecho grande.
+**El mapa NUNCA es dueño de la lista de locaciones.** Lee la lista de CONFIG y
+guarda sólo *dónde se dibuja cada área*. Una locación sin posición aparece en
+una bandeja de «sin colocar». Sin esa regla serían **dos listas que tienen que
+coincidir sin que nada lo obligue**: borras una locación y queda su figura
+fantasma; creas una y es invisible.
 
-**Estado: pendiente de su «hazlo», y va después de la mudanza por orden de
-urgencia, no por dependencia.**
+**Un aviso honesto:** arrastrar necesita ratón. Para una vista de
+planificación está bien — se planifica en un escritorio, no en el suelo de la
+bodega.
+
+### 5 · Tamaño y orden
+
+**Dos o tres días con su prueba. No es un proyecto.** Va **después de la
+mudanza por urgencia, no por dependencia** — eso también lo dije mal la primera
+vez: no depende de MU-05 en absoluto.
+
+**Estado: anotado tal y como él lo quiere. Pendiente de su «hazlo».**
+
+---
+
+## 🔴 MU-11 · La Básica deja hacer el trabajo entero y LUEGO dice que no se puede
+
+> *«En Básico me permite elegir una imagen y luego subirla, aunque no se guarda
+> y manda ese error. Quedamos en que no debe dejar que el usuario haga nada que
+> es de Pro y debe avisarle al hacer clic en eso, en lugar de dejar que termine
+> para luego decirle que no se puede.»* — Jose, 2/12, con dos capturas
+
+**Es una regla que ya habíamos acordado y que este camino no cumple.** En su
+captura: pulsa el `+` de la foto, elige el archivo del disco, espera la subida,
+y **entonces** sale el error rojo:
+
+> *Error uploading photo: Rack photos is not part of Acopio Basic.*
+
+**Dónde está, y por qué pasa:** la negativa vive en el SERVIDOR
+(`uploadRackPhoto` empieza con `basicNiega_('Rack photos')`,
+`Code_v3_fixed.gs` ~9812). O sea que la puerta está al final del pasillo: el
+botón se pinta, el selector de archivos se abre, el archivo se lee, se manda, y
+el «no» llega de vuelta. **Todo el trabajo de la persona se tira.**
+
+Y hay un agravante en la misma captura: debajo sale también un toast gris que
+dice **«The photo was not saved»** — dos avisos para un solo hecho, uno de
+ellos sin decir por qué.
+
+**El servidor TIENE que seguir negando** — es la frontera de verdad y no se
+toca. Lo que falta es que **el botón no deje empezar**: apagado, con el candado
+de Pro, y al pulsarlo la oferta de Pro, que es lo que ya hace
+`_basicApagarZona` en el resto de la app. El mecanismo existe; a este botón
+nadie se lo puso.
+
+**Hay que repasar los demás caminos de Pro con el mismo criterio**, porque si
+éste se quedó fuera puede haber más: la regla es **la puerta al principio del
+pasillo, no al final**.
+
+**Sugerencia: va junto con MU-04**, que reescribe esta misma pantalla de fotos
+de arriba abajo. Arreglarlo suelto ahora sería tocar dos veces el mismo código
+en dos versiones seguidas.
+
+**Estado: anotado, propuesto para la v16.8 junto con MU-04.**
+
+---
+
+## 🔴 MU-04 bis · Las fotos, precisado por Jose el 2/12
+
+> *«En lugar de las 3 cámaras con las cantidades y las locaciones debe decir NO
+> PHOTOS ATTACHED y no mostrar nada, sólo el botón de subir la foto — pero como
+> es Básico, inhabilitado; en la Pro habilitado, pero el usuario debe elegir en
+> cuál de las locaciones quiere adjuntar la imagen.»*
+
+Esto **cierra** la discusión de MU-04 y la hace más simple de lo que yo
+proponía. Queda así:
+
+1. **Sin fotos → no se enseña nada**, sólo *«No photos attached»* y el botón de
+   subir. **Se acaban las tres tarjetas por estante**, que es lo que él venía
+   diciendo desde el 24/11: *«cuando pones 3 opciones para las fotos porque hay
+   3 lugares estás cerrando las posibilidades»*.
+2. **El botón, apagado en Básico** con la oferta de Pro al pulsarlo — que es
+   MU-11, y por eso van juntos.
+3. **En Pro, al pulsarlo la app pregunta A QUÉ LOCACIÓN se adjunta.** Y esto es
+   lo que de verdad lo resuelve: hoy la foto se cuelga del estante *por la
+   tarjeta en la que pulsaste*, o sea que la pantalla elegía por ti. Ahora
+   eliges tú, y la lista de dónde puedes elegir sale de los estantes donde ese
+   material está.
+4. Y sigue en pie lo decidido el 27/11: **una fila por foto** (no una por
+   locación), **tope 10**, a la papelera al borrar, la foto sigue al material, y
+   una fusión puede pasar de 10 diciendo que no entran más.
+
+**Lo que esto SIMPLIFICA de mi propuesta:** ya no hace falta inventar un visor
+con rejilla para «todas las fotos del material» como primera pantalla. Primero
+es *«no hay fotos»* o *«hay N»*, y el visor es lo que se abre al pulsar. Menos
+pantalla, menos decisiones.
+
+**Estado: decidido. v16.8, junto con MU-11.**
