@@ -647,12 +647,20 @@ const leerCaja = () => ({
     dura: typeof PRO_TOAST_MS !== 'undefined' ? PRO_TOAST_MS : null,
     trasHover: typeof PRO_TOAST_IRSE !== 'undefined' ? PRO_TOAST_IRSE : null
   }));
-  check('dura 7 segundos, no 9 ni 14', reloj.dura, 7000);
-  check('y al quitarle el ratón de encima le quedan 2,5', reloj.trasHover, 2500);
+  /* 2.000 y 1.500 desde la v16.9, y son de Jose, 2/12: *"debe ir arriba… y
+     durar 2 segundos; actualmente creo que dura 4 segundos"* y *"al quitar el
+     hover deben desaparecer en 1.5 segundos"*. Eran 7.000 y 2.500. El número
+     se sigue vigilando aquí — que no se vaya solo a la deriva es justo para lo
+     que está esta comprobación. */
+  check('dura 2 segundos, no 4 ni 7', reloj.dura, 2000);
+  check('y al quitarle el ratón de encima le queda 1,5', reloj.trasHover, 1500);
 
   const oyentes = await p.evaluate(async () => {
     _proToastIrse();
-    const cont = document.getElementById('toastContainer');
+    /* `proToastContainer` desde la v16.9: los avisos de Pro tienen su propia
+       caja, arriba. Jose, 2/12: *"todos los toasts de PRO en el básico deben
+       verse arriba y no esconderse abajo"*. */
+    const cont = document.getElementById('proToastContainer');
     _proToast('fotos'); _proToast('etiquetas'); _proToast('escanear');
     const el = cont.querySelector('.toast');
     /* El ratón encima y fuera UNA vez. Con los oyentes acumulados había tres

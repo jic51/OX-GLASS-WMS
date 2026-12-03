@@ -695,10 +695,15 @@ console.log('\n═══ 11. LA OFERTA DICE QUE ES DE PRO, Y DEJA LLEGAR ══�
    * contrario días antes —que durara más— y al verlo decidió al revés. Lo que
    * no cambia es el motivo de que no sea un parpadeo: en un teléfono no hay
    * hover, y ahí está la mitad de la gente que llega desde un vídeo. */
-  check('...y dura siete segundos sin ratón: ni un parpadeo ni una eternidad',
-    /PRO_TOAST_MS\s*=\s*7000/.test(htmlCodigo));
-  check('...con 2,5 más al quitarle el ratón de encima',
-    /PRO_TOAST_IRSE\s*=\s*2500/.test(htmlCodigo));
+  /* 2.000 y 1.500 desde la v16.9, y son de Jose, 2/12: *"debe ir arriba… y
+     durar 2 segundos; actualmente creo que dura 4 segundos"* y *"al quitar el
+     hover deben desaparecer en 1.5 segundos"*. Eran 7.000 y 2.500. El número
+     se sigue vigilando aquí — que no se vaya solo a la deriva es justo para lo
+     que está esta comprobación. */
+  check('...y dura dos segundos sin ratón: ni un parpadeo ni una eternidad',
+    /PRO_TOAST_MS\s*=\s*2000/.test(htmlCodigo));
+  check('...con 1,5 más al quitarle el ratón de encima',
+    /PRO_TOAST_IRSE\s*=\s*1500/.test(htmlCodigo));
   /* UN SOLO RELOJ, FUERA DE LA LLAMADA. Es lo que impide que vuelvan a
    * acumularse: si el `setTimeout` viviera dentro de `_proToast`, cada reuso
    * crearía otro. */

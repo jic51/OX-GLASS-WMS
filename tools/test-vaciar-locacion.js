@@ -220,7 +220,13 @@ Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return 
  if(k==='withFailureHandler'){t._no=arguments[0];return window.google.script.run;}
  if(k==='processMovement'){ window.__enviado={accion:arguments[0],carga:arguments[1]};
    var ok=t._ok; setTimeout(function(){ok&&ok({status:'success',moved:2});},5); return; }
- var ok=t._ok; setTimeout(function(){ok&&ok({});},5);};}})}});
+ /* Las demás contestan con una carga MÍNIMA PERO VÁLIDA, no con un objeto
+ vacío: con {} el _applyData de la carga inicial dejaba config sin definir y
+ refreshDropdowns reventaba en la consola — ruido del andamiaje que tapaba los
+ errores de verdad. Y no contestar nada tampoco vale: la app se queda en la
+ pantalla de arranque y no hay nada que pulsar. */
+ var ok=t._ok; setTimeout(function(){ok&&ok({config:{projects:[],categories:[],
+   suppliers:[],locations:[],trucks:[],minStock:{}}});},5);};}})}});
 <\/script>`;
 
   const file = path.join(os.tmpdir(), 'acopio-vaciar.html');
@@ -236,7 +242,16 @@ Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return 
 
   const sembrar = () => p.evaluate(() => {
     userRole = 'ADMIN';
-    _settingsData = { locations: ['A1A','A1B','B1A','C3B','P1C'], locationTypes: {} };
+    /* `config.locations` y NO `_settingsData`: es la lista contra la que el
+       servidor valida, llega con la carga normal y no hace falta abrir
+       Ajustes. Se deja `_settingsData` VACÍO a propósito — así, si alguien
+       vuelve a meter el respaldo que ofrecía estantes sacados de los
+       movimientos, esta prueba se queda sin destinos y falla. */
+    config = { locations: [{name:'A1A',type:'RACK'},{name:'A1B',type:'RACK'},
+                           {name:'B1A',type:'RACK'},{name:'C3B',type:'RACK'},
+                           {name:'P1C',type:'RACK'},{name:'VIEJO',type:'ARCHIVED'}],
+               projects: [] };
+    _settingsData = {};
     stockData = {
       'WINDOWS|||WINDOW SCREEN': { matId:'WINDOWS|||WINDOW SCREEN', category:'WINDOWS',
         name:'WINDOW SCREEN', unit:'UNIT', warehouseQty:237, warehouseLocs:{ A1A:117, C3B:120 } },
@@ -321,7 +336,7 @@ Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return 
   check('A1A no está entre los destinos que se ofrecen',
         abierto.destinos.indexOf('A1A') === -1, abierto.destinos);
   check('sin destino elegido el botón está apagado y dice por qué',
-        abierto.apagado && /Pick where this goes/.test(abierto.aviso), abierto);
+        abierto.apagado && /Pick a new destination/.test(abierto.aviso), abierto);
 
   await p.selectOption('#vacDestAll', 'B1A');
   await p.waitForTimeout(120);
@@ -389,7 +404,60 @@ Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return 
   check('una locación vacía lo dice y deja el botón apagado',
         vacio.filas === 0 && vacio.apagado && /nothing in A1B/.test(vacio.lead), vacio);
 
-  check('la página no lanzó ningún error', errs.length === 0, errs);
+  /* ── LA LISTA DE DESTINOS SALE DE DONDE EL SERVIDOR VALIDA ────────────
+   *
+   * Jose, 2/12, en su primer intento de mover algo de verdad:
+   *
+   *     UNKNOWN_LOCATION|BLUE A FRAME|
+   *
+   * BLUE A FRAME sale en su mapa y tiene material dentro, **y no está en la
+   * lista de locaciones** — lo confirmó él mirando Ajustes. La v16.7 caía a
+   * los estantes sacados de los MOVIMIENTOS cuando Ajustes no se había
+   * abierto, así que ofrecía un camino que el servidor corta. Es la regla que
+   * este archivo ya llevaba escrita desde la v12.43: «una lista que propone lo
+   * que luego se rechaza es peor que una lista corta». */
+  console.log('\n═══ 5 · LOS DESTINOS, Y LA ARCHIVADA QUE NO SE OFRECE ═══\n');
+  /* Se vuelve a sembrar: las secciones de antes dejaron en `stockData` el
+     estante de nombre largo y A1A sin nada. Un cajón vacío no pinta el botón,
+     y la prueba se quedaría esperándolo treinta segundos. */
+  await p.evaluate(() => { closeModal('moveContentsOverlay'); closeRackDrawer(); });
+  await sembrar();
+  await abrirPorElBoton('A1A');
+  const dest = await p.evaluate(() => ({
+    ops: [...document.querySelectorAll('#vacDestAll option')].map(o => o.value).filter(Boolean),
+    etiqueta: document.querySelector('label[for="vacDestAll"]').textContent.trim().split('\n')[0],
+    hint: document.getElementById('vacHint').hidden
+  }));
+  check('los destinos salen del catálogo, no de los estantes con material',
+        dest.ops.indexOf('P1C') !== -1 && dest.ops.indexOf('A1B') !== -1, dest.ops);
+  check('...el origen no se ofrece', dest.ops.indexOf('A1A') === -1, dest.ops);
+  /* Archivar es «se queda su historia y deja de ofrecerse para movimientos
+     nuevos». Meter material en una archivada sería deshacer eso sin decirlo. */
+  check('...y una locación ARCHIVADA tampoco', dest.ops.indexOf('VIEJO') === -1, dest.ops);
+
+  /* Jose, 2/12: *"cambia SEND EVERYTHING TO por new destination, y reemplaza
+     las palabras en rojo por un icono de información"*. */
+  check('la etiqueta dice «New destination»', /New destination/i.test(dest.etiqueta), dest.etiqueta);
+  check('...y la explicación empieza escondida, detrás del icono', dest.hint, dest);
+  await p.click('#vacInfoBtn');
+  await p.waitForTimeout(100);
+  check('...el icono la enseña', await p.evaluate(() => !document.getElementById('vacHint').hidden));
+  await p.click('#vacInfoBtn');
+  await p.waitForTimeout(100);
+  check('...y la vuelve a esconder', await p.evaluate(() => document.getElementById('vacHint').hidden));
+
+  /* El aviso de pedir de más, con las palabras que pidió Jose: *"debe decir
+     trying to move 64 of QUAIL RUN RESIDENCE A, only 63 AVAILABLE"*. */
+  await p.selectOption('#vacDestAll', 'B1A');
+  await p.fill('#vacList input[data-vacqty="0"]', '999');
+  await p.waitForTimeout(120);
+  const texto = await p.textContent('#vacWarn');
+  check('el aviso de pedir de más dice «trying to move N of NOMBRE, only M available»',
+        /^Trying to move 999 of .+, only \d+ available\.$/.test((texto || '').trim()), texto);
+  check('...y ya NO repite el nombre de la locación, que está en el título',
+        !/A1A/.test(texto || ''), texto);
+
+    check('la página no lanzó ningún error', errs.length === 0, errs);
 
   await browser.close();
   m.fin();

@@ -108,6 +108,41 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v16.9 · las piezas pequenas del 2/12. El destino desbloquea la mudanza. -->
+    <div class="entry" id="v16-9">
+      <span class="ver">v16.9</span>
+      <span class="tag fix">Fix</span>
+      <h3>Moving a rack works now, and six smaller things</h3>
+      <p><b>The destination list was offering locations the server rejects.</b> Pressing Move gave
+         a red <i>UNKNOWN_LOCATION</i> and nothing happened &mdash; every time, with every
+         destination. The list was being built from the racks that hold material, and those can
+         include names that were never added to your Locations list. It now comes from the
+         Locations list itself, which is what the server checks against, and <b>archived
+         locations are no longer offered</b> &mdash; archiving means &ldquo;keeps its history,
+         stops being offered&rdquo;.</p>
+      <p><b>And when a location really is unknown, the app offers to create it</b> instead of
+         showing the raw rejection.</p>
+      <p><b>The version and build number are in Settings now</b>, at the bottom of the left-hand
+         list, so you can read them without closing and reopening anything. They update on their
+         own while Settings is open, and they are built by the same one function as the line in
+         the account menu &mdash; two copies would drift, and the stale one would be the one you
+         look at when something is wrong.</p>
+      <p><b>Acopio Pro notices appear at the top again, and last 2 seconds</b> instead of 7.
+         Hovering still holds them open; moving away gives you 1.5 seconds. Everything else about
+         them is unchanged, and ordinary notices still appear where they always did.</p>
+      <p><b>In the move window:</b> <i>Send everything to</i> is now <b>New destination</b>, with
+         the explanation behind an information icon instead of two lines of grey text under the
+         field. And the warning now reads <i>&ldquo;Trying to move 64 of QUAIL RUN RESIDENCE A,
+         only 63 available&rdquo;</i> &mdash; it used to repeat the location name that is already
+         in the title.</p>
+      <p><b>The label window no longer grows scrollbars in the preview.</b> With four labels or
+         more, two appeared: one across and one down. They came in a cascade &mdash; the
+         horizontal bar takes about 15px of height, which it steals from a strip measured to the
+         millimetre, so then it did not fit vertically either. The strip now shows the thumbnails
+         that fit and a card saying how many more there are, the window is a little wider, and it
+         measures the same with 3 labels as with 40.</p>
+      <p class="meta">Nothing was changed in how a move is recorded.</p>
+    </div>
     <!-- v16.7 no se podia abrir: un renombrado dejo el onclick huerfano. -->
     <div class="entry" id="v16-8">
       <span class="ver">v16.8</span>

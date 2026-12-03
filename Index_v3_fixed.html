@@ -2354,6 +2354,12 @@
     .settings-tab:hover:not(.active){background:rgba(0,0,0,.06)}
     .settings-sidebar .settings-tab{display:flex;align-items:center;gap:.55rem;width:100%;text-align:left;padding:.55rem .7rem;font-size:.83rem}
     .settings-sidebar .settings-tab:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+    /* `margin-top:auto` y no un hueco fijo: la barra es flex en columna, así
+       que esto lo empuja al fondo sea cual sea el número de pestañas que el
+       rol y la edición dejen ver. Con un margen fijo, una copia Básica —que
+       esconde cinco— lo dejaría flotando a media barra. */
+    .settings-ver{margin:auto 0 0;padding:.6rem .7rem 0;font-size:.68rem;
+      color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
     .cfg-list{list-style:none;margin:0;padding:0}
     .cfg-item{display:flex;align-items:center;gap:var(--sp-3);padding:.45rem var(--sp-3);border-radius:6px;font-size:.85rem;border-bottom:1px solid var(--border)}
     .cfg-item:last-child{border-bottom:none}
@@ -3688,6 +3694,15 @@
        y los viejos suban: al revés, cada aviso nuevo empuja al anterior y el
        que se está leyendo se mueve. */
     #toastContainer{position:fixed;top:auto;bottom:1rem;left:1rem;transform:none;z-index:var(--z-toast);display:flex;flex-direction:column-reverse;align-items:flex-start;gap:var(--sp-3);pointer-events:none}
+    /* La caja de los avisos de Pro: arriba y centrada. Misma pila de capas que
+       la de abajo, así que nada de la app se le pone delante durante los dos
+       segundos que dura. `pointer-events` apagado en la caja y encendido en el
+       aviso, igual que abajo: la caja ocupa ancho y no puede comerse los clics
+       de lo que tenga debajo. */
+    #proToastContainer{position:fixed;top:1rem;left:50%;transform:translateX(-50%);
+      z-index:var(--z-toast);display:flex;flex-direction:column;align-items:center;
+      gap:var(--sp-3);pointer-events:none;max-width:min(520px,calc(100vw - 2rem))}
+    #proToastContainer .toast{pointer-events:auto}
     .toast{background:var(--card);border-radius:10px;padding:var(--sp-5) var(--sp-7);font-size:.84rem;font-weight:500;display:flex;align-items:flex-start;gap:.55rem;box-shadow:var(--sh-3);border-top:4px solid #94A3B8;min-width:300px;max-width:520px;pointer-events:all;animation:toastIn .25s ease;color:var(--text)}
     .toast.ok  {border-top-color:var(--green)}
     .toast.err {border-top-color:var(--red)}
@@ -4045,6 +4060,10 @@
          una pantalla de 360 deja un margen tonto a la derecha y recorta el
          texto. `column-reverse` se hereda de la regla base. */
       #toastContainer{top:auto;transform:none;bottom:.75rem;right:.75rem;left:.75rem;align-items:stretch}
+      /* En el teléfono, de lado a lado y pegado arriba: con 390px de ancho,
+         centrar un aviso de Pro deja márgenes que no sobran. */
+      #proToastContainer{top:.75rem;left:.75rem;right:.75rem;transform:none;
+        max-width:none;align-items:stretch}
       /* Y el ancho mínimo de 300px no cabe en un teléfono de 320 con márgenes
          a los dos lados: se desbordaba aunque la posición fuera correcta. */
       .toast{max-width:100%;min-width:0}
@@ -4552,7 +4571,35 @@
        reserva un sitio que no ocupa. Cambiarlo era cambiar cinco cosas que
        nada obligaba a coincidir. Ahora es éste. */
     #labelPreview{--lbl-zoom:.32}
-    #labelPreview{display:flex;gap:var(--sp-4);overflow-x:auto;padding:var(--sp-3) 0 .2rem}
+    /* ── LA TIRA NO SE DESPLAZA NUNCA ──────────────────────────────────────
+       Jose, 2/12, con dos capturas: con 3 etiquetas cabe todo; **con 4 en
+       adelante salen DOS barras**, una a lo ancho y otra a lo alto. Y la
+       segunda era la rara: *"no pone las miniaturas hacia abajo, las pone
+       hacia el lado derecho pero sólo en 1 fila e igual aparece la barra
+       vertical"*.
+
+       Las dos venían de la misma línea, y en cascada. Esto era
+       `overflow-x:auto`: cuando las miniaturas no caben a lo ancho aparece la
+       barra horizontal; **esa barra ocupa unos 15px DE ALTO**, que se los
+       quita a una caja cuya altura estaba calculada al milímetro para una
+       miniatura — así que entonces tampoco cabe a lo alto, y el navegador
+       añade la vertical. Una barra creaba la otra.
+
+       Y `overflow-x:auto` con `overflow-y` sin tocar no deja `visible`: el
+       navegador lo sube a `auto` él solo. O sea que la segunda barra estaba
+       pedida sin querer desde el primer día.
+
+       Ahora `overflow:hidden` y la tira se corta sola: `_labelsRedraw` pinta
+       las que caben y una última que dice cuántas quedan. La ventana mide lo
+       mismo con 3 que con 40. */
+    #labelPreview{display:flex;gap:var(--sp-4);overflow:hidden;padding:var(--sp-3) 0 .2rem}
+    /* La tarjeta del «+N más»: el mismo hueco que una miniatura, para que la
+       fila no cambie de alto, y vacía por dentro — no es una etiqueta, es una
+       cuenta. */
+    #labelPreview .lbl-mas{flex:none;display:flex;align-items:center;justify-content:center;
+      width:calc(101.6mm * var(--lbl-zoom));height:calc(152.4mm * var(--lbl-zoom));
+      border:1px dashed var(--border);border-radius:6px;color:var(--muted);
+      font-size:.78rem;font-weight:600;text-align:center;padding:0 .4rem;line-height:1.35}
     #labelPreview .lbl{flex:none;transform:scale(var(--lbl-zoom));transform-origin:top left;
       width:101.6mm;height:152.4mm;border:1px solid var(--border);border-radius:3mm;
       page-break-after:auto}
@@ -4590,6 +4637,19 @@
     .rdw-mover-barra .btn{width:100%;justify-content:center}
     .vac-lead{font-size:.82rem;color:var(--muted);line-height:var(--lh-normal);margin:.1rem 0 .9rem}
     .vac-hint{font-size:.72rem;color:var(--muted);line-height:1.4;margin:.3rem 0 0}
+    .vac-hint[hidden]{display:none}
+    /* El icono de información: redondo, pequeño y del alto de la etiqueta, para
+       que no empuje nada. Es un `button` y no un `span` para que llegue con el
+       teclado — una explicación a la que sólo se llega con el ratón no existe
+       para quien no lo usa. */
+    .vac-info{display:inline-flex;align-items:center;justify-content:center;
+      width:1.05rem;height:1.05rem;margin-left:.35rem;padding:0;border-radius:50%;
+      border:1px solid var(--border);background:var(--card);color:var(--muted);
+      font-size:.68rem;font-weight:700;font-style:italic;line-height:1;cursor:pointer;
+      vertical-align:middle}
+    .vac-info:hover{border-color:var(--accent);color:var(--accent)}
+    .vac-info[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+    .vac-info:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
     .vac-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;
       margin:.9rem 0 .2rem;font-size:.75rem;color:var(--muted);font-weight:600}
     .vac-toolbar-btns{display:flex;gap:.35rem}
@@ -5060,6 +5120,17 @@
 
 <!-- ══ TOAST CONTAINER ═══════════════════════════════════════════════════════ -->
 <div id="toastContainer"></div>
+<!-- LOS AVISOS DE PRO VAN ARRIBA, Y EN SU PROPIA CAJA.
+     Jose, 2/12: *"el toast de cosas que son de Acopio Pro debe ir arriba, donde
+     estaba antes… recuerda que TODOS los toasts de PRO en el básico deben verse
+     arriba y no esconderse abajo"*.
+
+     Caja aparte y no una clase sobre la de abajo, porque la de abajo es
+     `position:fixed` con su sitio y su orden: meter uno que va arriba dentro de
+     una pila anclada abajo sería pelearse con el contenedor en cada aviso. Y
+     siendo dos cajas, un aviso de Pro no empuja ni tapa el «Saving…» de un
+     guardado que esté corriendo. -->
+<div id="proToastContainer"></div>
 <!-- La línea de progreso. aria-live="polite" para que un lector de pantalla
      diga el avance sin cortar lo que esté leyendo. -->
 <div id="progWrap" role="status" aria-live="polite" title="Click to dismiss"
@@ -5735,7 +5806,14 @@
 <div id="labelSheet"></div>
 
 <div class="cconfirm-overlay" id="labelsOverlay">
-  <div class="cconfirm-dialog" style="max-width:560px">
+  <!-- 640 y no 560 desde la v16.9: Jose, 2/12, ofreció las dos salidas
+       —*"arreglar que el scroll no aparezca… o agrandar la ventana para que
+       se ajuste"*— y hacen falta las dos. Cortar la tira quita las barras;
+       ensanchar el cuadro es lo que hace que quepan cuatro miniaturas en vez
+       de tres, o sea que el «+N más» aparezca más tarde. 640 sigue cabiendo
+       en un portátil pequeño: el `.cconfirm-dialog` ya lleva `width:100%` y el
+       overlay su margen. -->
+  <div class="cconfirm-dialog" style="max-width:640px">
     <div class="cconfirm-icon-row">🏷️</div>
     <div class="cconfirm-body">
       <h3>Print labels</h3>
@@ -5957,10 +6035,22 @@
       <p class="vac-lead" id="vacLead"></p>
 
       <div class="field">
-        <label for="vacDestAll">Send everything to</label>
+        <!-- Jose, 2/12: *"cambia SEND EVERYTHING TO por new destination, y
+             reemplaza las palabras en rojo por un icono de información junto a
+             new destination que explique lo que dicen esas palabras"*.
+
+             La explicación no se borra: se guarda detrás del icono. Una frase
+             de dos renglones debajo de cada campo es la forma de que nadie lea
+             ninguna; un icono que se pulsa la deja para quien la necesita la
+             primera vez. -->
+        <label for="vacDestAll">New destination
+          <button type="button" class="vac-info" id="vacInfoBtn"
+                  onclick="_vacInfo()" aria-expanded="false"
+                  aria-controls="vacHint" title="What does this do?">i</button>
+        </label>
         <select id="vacDestAll" onchange="_vacDestAllChanged()"></select>
-        <p class="vac-hint">Pick one here and every ticked line follows it. Change a
-          single line below if part of it goes somewhere else.</p>
+        <p class="vac-hint" id="vacHint" hidden>Pick one here and every ticked line
+          follows it. Change a single line below if part of it goes somewhere else.</p>
       </div>
 
       <div class="vac-toolbar">
@@ -6426,6 +6516,17 @@
         <div class="settings-sidebar-label">Diagnostics</div>
         <button class="settings-tab"        data-tab="errorlog"    onclick="switchSettingsTab('errorlog')">🐞 <span>Error Log</span></button>
         <button class="settings-tab"        data-tab="system"      onclick="switchSettingsTab('system')">🗄 <span>System</span></button>
+        <!-- LA VERSIÓN Y EL SELLO, AQUÍ ABAJO. Jose, 2/12: *"quedamos en poner
+             el número de versión aquí en Settings para no cerrar y volver a
+             abrir… asegúrate de que se actualice así como en el menú del
+             usuario, y también pon el número de build"*.
+
+             El texto NO se arma aquí: sale de `_lineaVersion()`, la misma
+             función que escribe la del menú de la cuenta. Dos sitios que
+             dijeran la versión por su cuenta serían dos cosas que tienen que
+             coincidir sin que nada lo obligue, y la que se quedara atrás sería
+             la que alguien mira cuando algo va mal. -->
+        <p class="settings-ver" id="settingsVer"></p>
       </nav>
       <div class="settings-content">
         <div id="settingsTabContent" style="min-height:240px"></div>
@@ -6708,7 +6809,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '16.8';
+var APP_VERSION = '16.9';
 
 /* MU-03 · Cuántos materiales se pueden mover de una locación a otra de una
  * sola vez. **Tiene que valer lo mismo que `MOVE_CONTENTS_MAX` en Code.gs**, y
@@ -6731,7 +6832,7 @@ var MOVE_CONTENTS_MAX = 60;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '7b3e6a92';
+var APP_BUILD = 'b81fb517';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -16751,6 +16852,9 @@ function openSettingsModal() {
   _clearRowModes();
   document.getElementById('settingsMsgBar').style.display = 'none';
   _filterSettingsSidebar();
+  // Al abrir, por si la ventana se abre antes de la primera carga aplicada.
+  // Después se mantiene sola desde `_setAccountIdentity`.
+  _pintarVersionAjustes();
   document.getElementById('settingsOverlay').classList.add('show');
 
   /* Jose (v11.32): "cada vez que abro 'app settings' se vuelve a cargar la
@@ -26331,14 +26435,44 @@ function openMoveContents(rack){
  * origen. Sale de `_settingsData.locations` cuando Ajustes ya se abrió alguna
  * vez, y si no, de los estantes que tienen material — porque un bodeguero que
  * nunca abrió Ajustes tiene que poder mover igual. */
+/* LAS LOCACIONES A LAS QUE SE PUEDE MANDAR ALGO, Y DE DÓNDE SALEN.
+ *
+ * `config.locations` — la MISMA lista contra la que el servidor valida, y la
+ * misma que llena los desplegables del formulario de Transfer desde la v12.43.
+ * Llega con la carga normal, así que está siempre, sin abrir Ajustes.
+ *
+ * ── LO QUE HABÍA AQUÍ, Y POR QUÉ ESTABA MAL ───────────────────────────────
+ *
+ * La v16.7 leía `_settingsData.locations` y, si estaba vacía —que es lo normal
+ * hasta que alguien abre Ajustes—, se caía a los estantes SACADOS DE LOS
+ * MOVIMIENTOS. Jose lo encontró el 2/12 en su primer intento de mover algo:
+ *
+ *     UNKNOWN_LOCATION|BLUE A FRAME|
+ *
+ * BLUE A FRAME sale en su mapa del almacén y tiene material dentro, pero **no
+ * está en la lista de locaciones** — así que el servidor la rechaza. La
+ * pantalla ofrecía un camino que el servidor corta.
+ *
+ * Y eso ya estaba resuelto en este archivo desde la v12.43, con estas palabras,
+ * en `refreshDropdowns`:
+ *
+ *     «Ofrecer A1P para meter material es ofrecer el fallo otra vez… una lista
+ *      que propone lo que luego se rechaza es peor que una lista corta.»
+ *
+ * Es la misma regla, saltada por no haber mirado dónde ya vivía.
+ *
+ * ── LAS ARCHIVADAS NO SE OFRECEN ──────────────────────────────────────────
+ *
+ * Archivar una locación es decir «se queda su historia y deja de ofrecerse
+ * para movimientos nuevos». Meter material en una archivada sería deshacer eso
+ * sin decirlo. Mismo filtro que `refreshDropdowns`.
+ */
 function _vacDestinos(){
   var origen = _normKey(_vacOrigen);
-  var lista  = (_settingsData && _settingsData.locations) || [];
-  if (!lista.length){
-    lista = Object.keys(_buildRackMap('', ''));
-    lista.sort();
-  }
-  return lista.filter(function(n){ return _normKey(n) !== origen; });
+  return ((config && config.locations) || [])
+    .filter(function(l){ return String((l && l.type) || '').toUpperCase() !== 'ARCHIVED'; })
+    .map(function(l){ return l.name; })
+    .filter(function(n){ return n && _normKey(n) !== origen; });
 }
 
 /* UN DESTINO ARRIBA QUE MANDA SOBRE LOS DE ABAJO, pero sólo cuando se toca.
@@ -26347,6 +26481,19 @@ function _vacDestinos(){
  * destino quince veces sería convertir la tarea en el castigo. Pero machacar
  * en silencio un destino que alguien ya puso a mano en una línea sería peor:
  * por eso esto corre al CAMBIAR el de arriba, y no en cada repintado. */
+/* El icono de información enseña y esconde la frase que antes estaba siempre
+ * puesta. El estado vive en `aria-expanded`, que es el mismo dato que lo pinta
+ * y el que lee un lector de pantalla: dos cosas que de otro modo habría que
+ * mantener iguales a mano. */
+function _vacInfo(){
+  var b = document.getElementById('vacInfoBtn');
+  var p = document.getElementById('vacHint');
+  if (!b || !p) return;
+  var abierto = b.getAttribute('aria-expanded') === 'true';
+  b.setAttribute('aria-expanded', abierto ? 'false' : 'true');
+  p.hidden = abierto;
+}
+
 function _vacDestAllChanged(){
   var v = document.getElementById('vacDestAll').value;
   document.querySelectorAll('#vacList select[data-vacdest]').forEach(function(s){ s.value = v; });
@@ -26417,11 +26564,17 @@ function _vacRedibujar(){
   } else if (sinCant.length) {
     aviso = '"' + sinCant[0].name + '" has no quantity. Type one, or untick it.';
   } else if (pasados.length) {
-    aviso = '"' + pasados[0].name + '": trying to move ' + pasados[0].qty +
-            ', but there are only ' + pasados[0].hay + ' in ' + _vacOrigen + '.';
+    /* Jose, 2/12: *"las palabras en rojo son redundantes y no me gustan, debe
+     * decir trying to move 64 of QUAIL RUN RESIDENCE A, only 63 AVAILABLE"*.
+     * Y tenía razón en lo de redundante: la versión vieja repetía el nombre de
+     * la locación que ya está en el título de la ventana, dos líneas más
+     * arriba, y decía «but there are only», que son cuatro palabras para
+     * decir «only». */
+    aviso = 'Trying to move ' + pasados[0].qty + ' of ' + pasados[0].name +
+            ', only ' + pasados[0].hay + ' available.';
   } else if (sinDestino.length) {
     aviso = sinDestino.length === elegidas.length
-      ? 'Pick where this goes — above for all of them, or one line at a time.'
+      ? 'Pick a new destination — above for all of them, or one line at a time.'
       : '"' + sinDestino[0].name + '" has no destination yet.';
   }
   _vacAviso(aviso);
@@ -26482,12 +26635,38 @@ function _vacSubmit(){
     },
     fail: function(e, ocupado){
       _btnDone(btn);
-      _vacAviso(ocupado
-        ? 'The system has been busy for a while. Nothing moved — try again in a few seconds.'
-        : _humanErr(e));
       // La fila gris y su aviso se van aquí: el error se cuenta DENTRO del
       // cuadro, que es donde está mirando quien lo va a corregir.
       _limpiarGuardando();
+
+      /* UN RECHAZO CON TUBERÍA NO SE ENSEÑA TAL CUAL, y ésta es la mitad que
+       * me faltó en la v16.7. Jose vio esto en rojo dentro del cuadro:
+       *
+       *     UNKNOWN_LOCATION|BLUE A FRAME|
+       *
+       * El servidor marca así los rechazos que la pantalla tiene que poder
+       * CONVERTIR EN UNA SALIDA —crear la locación, o usar la parecida— y lo
+       * dice en su propio comentario: «lo de después de la tubería no se
+       * enseña nunca tal cual». `_ubicacionDesconocida` es quien lo hace, lleva
+       * versiones hecho, y esta ventana no lo usaba.
+       *
+       * SE ENTRA POR `_errorConocido`, NO POR `_ubicacionDesconocida`.
+       * La puerta es una sola y la comparten los tres caminos de guardado —
+       * `test-ubicacion-avisa` cuenta las llamadas y falla si alguien se la
+       * salta, con el motivo escrito: *«la copia de la lista es lo que falló y
+       * no debe volver»*. Mi primer intento llamaba al manejador de la
+       * locación directamente, que es un cuarto camino con su propia idea de
+       * qué errores conoce; esto además trae gratis los otros dos —categoría
+       * desconocida y falta de existencias— que esta ventana también puede
+       * recibir.
+       *
+       * Devuelve false si el error era otra cosa, así que sirve de puerta: si
+       * lo reconoce, se encarga él; si no, seguimos. */
+      if (!ocupado && _errorConocido(e, function(){ _vacSubmit(); })) return;
+
+      _vacAviso(ocupado
+        ? 'The system has been busy for a while. Nothing moved — try again in a few seconds.'
+        : _humanErr(e));
     }
   });
 }
@@ -30783,8 +30962,18 @@ function _openLabels(rows, alCerrar){
     '</label>';
   }).join('');
 
-  _labelsRedraw();
+  /* EL REPINTADO VA DESPUÉS DE ENSEÑAR LA VENTANA, Y ES NUEVO EN LA v16.9.
+   *
+   * Desde que la tira de miniaturas se corta por lo que CABE, `_labelsRedraw`
+   * tiene que MEDIR el ancho del cuadro. Y un elemento dentro de un overlay
+   * con `display:none` mide **cero**: la cuenta daba «cabe una» y se enseñaba
+   * una miniatura con un «+N más» al lado y el resto del cuadro vacío. Lo
+   * cogió la prueba del navegador en el primer intento.
+   *
+   * Antes daba igual el orden —pintar no dependía de medir nada— y por eso
+   * estaba al revés. */
   document.getElementById('labelsOverlay').classList.add('show');
+  _labelsRedraw();
 }
 
 /** Lo marcado, con sus copias. Una sola lectura del cuadro, usada por la vista
@@ -30849,9 +31038,40 @@ function _labelsRedraw(){
     if (vistas[k]) return;
     vistas[k] = 1; unicas.push(r);
   });
-  prev.innerHTML = unicas.map(function(r){
+  /* ── CUÁNTAS MINIATURAS CABEN, Y NI UNA MÁS ──────────────────────────
+   *
+   * La tira ya no se desplaza (ver el CSS de #labelPreview), así que lo que
+   * no quepa no se vería. Se cuenta cuántas entran de verdad con el ancho que
+   * el cuadro tiene AHORA mismo —que cambia entre el ordenador y el
+   * teléfono— y la última plaza se reserva para decir cuántas quedan fuera.
+   *
+   * Y el número NO se escribe a mano en ningún sitio: sale de medir. Un «caben
+   * cuatro» escrito en una constante sería otra cosa que tendría que coincidir
+   * con el CSS sin que nada lo obligue, y dejaría de ser verdad el día que
+   * alguien toque el zoom o el hueco entre tarjetas.
+   *
+   * La vista previa contesta «¿la etiqueta sale bien?», y eso lo contesta la
+   * primera: todas tienen la misma forma. El detalle de la número treinta está
+   * en el papel. */
+  var anchoCaja = prev.clientWidth || 0;
+  var zoom = parseFloat(getComputedStyle(prev).getPropertyValue('--lbl-zoom')) || 0.32;
+  var hueco = parseFloat(getComputedStyle(prev).gap) || 10;
+  // 101.6mm en píxeles, sin escribir la conversión a mano: 1mm = 96/25.4 px.
+  var anchoUna = (101.6 * 96 / 25.4) * zoom;
+  var caben = Math.max(1, Math.floor((anchoCaja + hueco) / (anchoUna + hueco)));
+
+  var muestra = unicas, sobran = 0;
+  if (unicas.length > caben) {
+    // Una plaza se va en el cartel, así que se enseña una menos.
+    muestra = unicas.slice(0, Math.max(1, caben - 1));
+    sobran  = unicas.length - muestra.length;
+  }
+
+  prev.innerHTML = muestra.map(function(r){
     return '<div class="lbl-wrap">' + _labelHtml(r) + '</div>';
-  }).join('');
+  }).join('') + (sobran
+    ? '<div class="lbl-mas">+' + sobran + ' more<br>label' + (sobran === 1 ? '' : 's') + '</div>'
+    : '');
   if (btn){
     btn.textContent = elegidas.length
       ? '🖨 Print ' + elegidas.length + (elegidas.length === 1 ? ' label' : ' labels')
@@ -34571,8 +34791,14 @@ var _proToastReloj = null;
  * Ahora el reloj y los oyentes viven FUERA de la llamada, con el elemento: uno
  * solo, pase lo que pase. Es la misma corrección que la del aviso apilado, una
  * capa más adentro. */
-var PRO_TOAST_MS   = 7000;   // lo que dura si nadie lo toca
-var PRO_TOAST_IRSE = 2500;   // lo que queda tras quitarle el ratón de encima
+/* Jose, 2/12: *"debe ir arriba, donde estaba antes, y durar 2 segundos"*, y
+ * *"recuerda que los toast no desaparecían si se hacía hover en él, pero al
+ * quitar el hover deben desaparecer en 1.5 segundos"*.
+ *
+ * Lo de parar con el ratón encima ya estaba y no se toca: es lo que hace que
+ * un aviso de dos segundos se pueda leer entero cuando hace falta. */
+var PRO_TOAST_MS   = 2000;   // lo que dura si nadie lo toca
+var PRO_TOAST_IRSE = 1500;   // lo que queda tras quitarle el ratón de encima
 
 function _proToastIrse(){
   clearTimeout(_proToastReloj);
@@ -34589,7 +34815,12 @@ function _proToastContar(ms){
 function _proToast(clave){
   var f = BASIC_PRO[clave];
   if (!f) return;
-  var cont = document.getElementById('toastContainer');
+  /* ARRIBA, NO ABAJO. Jose, 2/12: *"todos los toasts de PRO en el básico deben
+   * verse arriba y no esconderse abajo"*. Es su propia caja — ver
+   * #proToastContainer— y no la pila de avisos normales, que vive anclada
+   * abajo a la izquierda. */
+  var cont = document.getElementById('proToastContainer') ||
+             document.getElementById('toastContainer');
   if (!cont) return;
 
   /* ¿Sigue puesto el de antes? No basta con que la variable no sea nula: el
@@ -35363,6 +35594,19 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '16.9',
+    titulo: 'Moving a rack works now, and six smaller things',
+    puntos: [
+      '<b>The destination list was offering locations the server rejects.</b> Pressing Move gave a red <i>UNKNOWN_LOCATION</i> and nothing happened \u2014 every time, with every destination. The list was built from the racks that hold material, and those can include names that were never added to your Locations list. It now comes from the Locations list itself, which is what the server checks against, and <b>archived locations are no longer offered</b>.',
+      '<b>And when a location really is unknown, the app offers to create it</b> instead of showing the raw rejection.',
+      '<b>The version and build number are in Settings now</b>, at the bottom of the left-hand list, so you can read them without closing and reopening anything. They update on their own while Settings is open, and the same one function builds them and the line in the account menu \u2014 two copies would drift, and the stale one would be the one you look at when something is wrong.',
+      '<b>Acopio Pro notices appear at the top again, and last 2 seconds</b> instead of 7. Hovering still holds them open; moving away gives you 1.5 seconds. Ordinary notices still appear where they always did.',
+      '<b>In the move window:</b> <i>Send everything to</i> is now <b>New destination</b>, with the explanation behind an information icon. And the warning reads <i>\u201cTrying to move 64 of QUAIL RUN RESIDENCE A, only 63 available\u201d</i> \u2014 it used to repeat the location name already in the title.',
+      '<b>The label window no longer grows scrollbars in the preview.</b> With four labels or more, two appeared, and they came in a cascade: the horizontal bar takes about 15px of height, which it steals from a strip measured to the millimetre. The strip now shows the thumbnails that fit and a card saying how many more there are, and it measures the same with 3 labels as with 40.'
+    ],
+    antes:  'UNKNOWN_LOCATION in red, every time',
+    ahora:  'It moves \u2014 and the window stops growing bars' },
+
   { ver: '16.8',
     titulo: 'Fixes v16.7, which could not be opened at all',
     puntos: [
@@ -35397,18 +35641,6 @@ var NOVEDADES = [
     ],
     antes:  'TTPART1OF220 UNIT, and no Print button in sight',
     ahora:  'Two lines, and the button always on the screen' },
-
-  { ver: '16.5',
-    titulo: 'Settings catches up on its own, without closing and reopening it',
-    puntos: [
-      '<b>Change something on one Settings tab, move to another, and the second one still showed what it showed before.</b> Closing the window and opening it again was the only thing that fixed it. The clearest case: rename or merge a material, go to Locations, and the units per shelf, the reservation marks and the reason a shelf cannot be deleted were all still the old ones.',
-      '<b>There were two causes, not one.</b> Settings and the warehouse come from two separate requests, and the Settings one was only made <i>when the window opened</i> — so every panel after that was reading a snapshot. And separately, the repaint that runs whenever data changes only knew about the five main sections; Settings is a window on top of them, so none of its thirteen panels was ever in that round.',
-      '<b>Both halves now follow the same order:</b> the panel in front of you is repainted first, from what is already in memory; the rest is fetched straight after, quietly, so the panels you have not opened yet are current by the time you click them.',
-      '<b>A refresh waits for you.</b> One that lands while you are typing waits for the box you are in, and one that lands while you are halfway down a long list keeps your place instead of sending you back to the top.',
-      'Nothing else changed. The Materials list has its own separate request and is now refreshed the same way.'
-    ],
-    antes:  'Close Settings and open it again to see the change',
-    ahora:  'The panel in front of you first, the rest right after' },
 
 ];
 
@@ -35776,9 +36008,34 @@ function _setAccountIdentity(name, email, role, stale){
    * No se puede quitar —el interruptor es lo que hace que haya una sola base de
    * código— pero sí se puede hacer VISIBLE, que es la diferencia entre un
    * despiste de dos segundos y uno de media hora. */
-  if (foot) foot.textContent = (_companyName ? _companyName + ' · ' : '') + PRODUCT +
-                               (APP_BASIC ? ' Basic' : '') + ' v' + APP_VERSION +
-                               (APP_BUILD ? ' · build ' + APP_BUILD : '');
+  if (foot) foot.textContent = _lineaVersion(true);
+  // Y la misma línea en Ajustes, abajo de la barra lateral. Va DESDE AQUÍ, no
+  // desde donde se abre la ventana, porque es aquí donde se sabe que los datos
+  // cambiaron — así la de Ajustes se pone al día sola, con la ventana abierta,
+  // igual que todo lo demás desde la v16.5.
+  _pintarVersionAjustes();
+}
+
+/* LA LÍNEA DE LA VERSIÓN, EN UN SOLO SITIO.
+ *
+ * La escriben dos sitios —el pie del menú de la cuenta y la barra de Ajustes—
+ * y Jose pidió el segundo expresamente *"para no cerrar y volver a abrir"*.
+ * Armarla dos veces habría sido dos cosas que tienen que coincidir sin que
+ * nada lo obligue, y la que se quedara atrás sería justo la que alguien mira
+ * cuando algo va mal.
+ *
+ * `conEmpresa` es la única diferencia: en el menú de la cuenta el nombre de la
+ * empresa da contexto; en Ajustes ya está en pantalla y repetirlo sería ruido
+ * en una barra estrecha. */
+function _lineaVersion(conEmpresa){
+  return (conEmpresa && _companyName ? _companyName + ' · ' : '') + PRODUCT +
+         (APP_BASIC ? ' Basic' : '') + ' v' + APP_VERSION +
+         (APP_BUILD ? ' · build ' + APP_BUILD : '');
+}
+
+function _pintarVersionAjustes(){
+  var el = document.getElementById('settingsVer');
+  if (el) el.textContent = _lineaVersion(false);
 }
 
 function renderActiveUsers(users){

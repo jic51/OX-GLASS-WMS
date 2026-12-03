@@ -72,6 +72,20 @@ Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return 
 /* Nombre largo que TERMINA EN NÚMERO y cantidad que empieza por número: el de
  * su captura, letra por letra. Es el caso que hace daño; uno con el nombre
  * acabado en letra se leería bien hasta pegado. */
+/* Etiquetas DISTINTAS entre sí: la vista previa deduplica por
+ * nombre|estante|cantidad|pieza, así que veinte filas iguales se pintan como
+ * una y no desbordan nada. Para medir el desbordamiento hacen falta veinte de
+ * verdad. */
+const FILAS_DISTINTAS = (n) => {
+  const out = [];
+  for (let i = 0; i < n; i++) out.push({
+    name: 'VINEYARD13C.P1-TTPART1OF' + i, qty: 20 + i, unit: 'UNIT',
+    loc: 'A3C', po: '09-5644', supplier: 'AMSCO',
+    category: 'SCREEN', date: '2026-12-03', marcada: true, copies: 1
+  });
+  return out;
+};
+
 const FILAS = (n) => {
   const out = [];
   for (let i = 0; i < n; i++) out.push({
@@ -130,6 +144,70 @@ const FILAS = (n) => {
     check('...y el botón de imprimir se ve entero',
           m.bTop >= 0 && m.bBottom <= m.vh && m.bAlto > 20, m);
     await p.close();
+  }
+
+  /* ── 1 bis · LA TIRA DE MINIATURAS NO SE DESPLAZA NUNCA ────────────
+   *
+   * Jose, 2/12, con dos capturas: con 3 etiquetas cabe todo; **con 4 en
+   * adelante salen DOS barras** en las miniaturas, una a lo ancho y otra a lo
+   * alto. Y la segunda delata la causa: *"no pone las miniaturas hacia abajo,
+   * las pone hacia el lado derecho pero sólo en 1 fila e igual aparece la
+   * barra vertical"*.
+   *
+   * Venían en cascada de `overflow-x:auto`: la barra horizontal ocupa ~15px DE
+   * ALTO, se los quita a una caja medida al milímetro, y entonces tampoco cabe
+   * a lo alto. Una barra creaba la otra.
+   *
+   * Se mide con etiquetas DISTINTAS: con veinte iguales la deduplicación deja
+   * una y no se desborda nada — que es justo cómo esta prueba no habría visto
+   * el fallo. */
+  console.log('\n═══ 1 bis · LAS MINIATURAS NO DESBORDAN, NI A LO ANCHO NI A LO ALTO ═══\n');
+  for (const s of [{ w: 1400, h: 963, que: 'el portátil de Jose' },
+                   { w: 390,  h: 844, que: 'un teléfono' }]) {
+    const pg = await browser.newPage({ viewport: { width: s.w, height: s.h } });
+    pg.on('pageerror', e => errs.push('tira/' + s.que + ': ' + e.message));
+    await pg.goto('file://' + file, { waitUntil: 'domcontentloaded' });
+    await pg.waitForTimeout(500);
+
+    const medir = async (n) => {
+      await pg.evaluate((filas) => { _labelsClose(); _openLabels(filas, null); }, FILAS_DISTINTAS(n));
+      await pg.waitForTimeout(250);
+      return pg.evaluate(() => {
+        const pv = document.getElementById('labelPreview');
+        const d  = document.querySelector('#labelsOverlay .cconfirm-dialog').getBoundingClientRect();
+        return { ancho: pv.scrollWidth > pv.clientWidth + 1,
+                 alto:  pv.scrollHeight > pv.clientHeight + 1,
+                 minis: pv.querySelectorAll('.lbl-wrap').length,
+                 mas:   !!pv.querySelector('.lbl-mas'),
+                 altoTira: Math.round(pv.getBoundingClientRect().height),
+                 altoCuadro: Math.round(d.height) };
+      });
+    };
+
+    const tres   = await medir(3);
+    const veinte = await medir(20);
+
+    check('en ' + s.que + ': con 3 no hay barra a lo ancho', !tres.ancho, tres);
+    check('...ni a lo alto', !tres.alto, tres);
+    check('...y con VEINTE tampoco a lo ancho ← lo que Jose vio', !veinte.ancho, veinte);
+    check('...ni a lo alto ← la barra que creaba la otra', !veinte.alto, veinte);
+    check('...con veinte se dice cuántas quedan fuera, en vez de cortar callando',
+          veinte.mas, veinte);
+    /* CUÁNTAS SE ENSEÑAN DEPENDE DEL ANCHO, y eso está bien: en un teléfono
+       de 390px cabe una y ya contesta «¿sale bien la etiqueta?». Lo que no
+       puede pasar es que en un portátil de 1400px también se enseñe una — eso
+       fue el fallo de medir con la ventana todavía escondida, donde el ancho
+       da cero y la cuenta dice «cabe una» en cualquier pantalla. */
+    check('...y en una pantalla ancha se enseña más de una: medir con la ventana ' +
+          'escondida daba cero de ancho y «cabe una»',
+          s.w < 700 ? veinte.minis >= 1 : veinte.minis >= 2, veinte);
+    /* LA TIRA mide lo mismo con 3 que con 20 — el cuadro entero no, y es
+       correcto: la LISTA de arriba crece hasta su tope. Lo que tenía que
+       dejar de crecer sin fin es la tira, que es lo que Jose fotografió. */
+    check('...y la tira de miniaturas mide LO MISMO con 3 que con 20',
+          Math.abs(tres.altoTira - veinte.altoTira) <= 2,
+          { tres: tres.altoTira, veinte: veinte.altoTira });
+    await pg.close();
   }
 
   /* ── 2 · EL NOMBRE Y LA DESCRIPCIÓN, EN RENGLONES DISTINTOS ───────────── */

@@ -109,16 +109,22 @@ window.__DATA=${JSON.stringify(DATA)};
 
   console.log('\n═══ 1. El aviso de Pro, pulsado cuatro veces ═══\n');
 
-  const cuenta = () => document.querySelectorAll('#toastContainer .toast').length;
+  /* `#proToastContainer` desde la v16.9: los avisos de Pro tienen su propia
+     caja, arriba, y no la pila de abajo. Jose, 2/12: *"todos los toasts de
+     PRO en el básico deben verse arriba y no esconderse abajo"*. Lo que esta
+     prueba mide —que insistir no apile avisos— no cambia; cambia dónde mirar.
+     Y cuenta SOLO en esa caja a propósito: si un aviso de Pro volviera a la
+     pila de abajo, aquí saldría cero y esta prueba lo diría. */
+  const cuenta = () => document.querySelectorAll('#proToastContainer .toast').length;
 
-  const unaVez = await p.evaluate(() => { _proToast('fotos'); return { n: document.querySelectorAll('#toastContainer .toast').length }; });
+  const unaVez = await p.evaluate(() => { _proToast('fotos'); return { n: document.querySelectorAll('#proToastContainer .toast').length }; });
   check('una pulsación, un aviso', unaVez.n, 1);
 
   const cuatro = await p.evaluate(() => {
     _proToast('fotos'); _proToast('fotos'); _proToast('fotos');
     return {
-      n: document.querySelectorAll('#toastContainer .toast').length,
-      texto: (document.querySelector('#toastContainer .toast-msg') || {}).textContent || ''
+      n: document.querySelectorAll('#proToastContainer .toast').length,
+      texto: (document.querySelector('#proToastContainer .toast-msg') || {}).textContent || ''
     };
   });
   check('CUATRO pulsaciones del mismo candado siguen siendo UN aviso — es el ' +
@@ -131,8 +137,8 @@ window.__DATA=${JSON.stringify(DATA)};
   const otro = await p.evaluate(() => {
     _proToast('etiquetas');
     return {
-      n: document.querySelectorAll('#toastContainer .toast').length,
-      texto: (document.querySelector('#toastContainer .toast-msg') || {}).textContent || ''
+      n: document.querySelectorAll('#proToastContainer .toast').length,
+      texto: (document.querySelector('#proToastContainer .toast-msg') || {}).textContent || ''
     };
   });
   check('pulsar OTRO candado tampoco apila: sigue habiendo uno', otro.n, 1);
@@ -144,27 +150,27 @@ window.__DATA=${JSON.stringify(DATA)};
    * Se comprueba que la clase esté puesta; que la animación se vea es cosa del
    * navegador, no nuestra. */
   const golpe = await p.evaluate(() =>
-    document.querySelector('#toastContainer .toast').classList.contains('pro-reavisa'));
+    document.querySelector('#proToastContainer .toast').classList.contains('pro-reavisa'));
   check('al reusarlo lleva la marca del golpecito, para que se vea que contestó',
     golpe, true);
 
   /* Y que el enlace a Pro siga ahí: el aviso existe para eso. */
   const enlace = await p.evaluate(() => {
-    const a = document.querySelector('#toastContainer .toast-pro');
+    const a = document.querySelector('#proToastContainer .toast-pro');
     return a ? a.getAttribute('href') : null;
   });
   check('el enlace a Acopio Pro sobrevive al reuso — es para lo que existe el aviso',
     /acopio\.net/.test(enlace || ''), true);
 
   const cerrado = await p.evaluate(() => {
-    document.querySelector('#toastContainer .toast-close').click();
-    return document.querySelectorAll('#toastContainer .toast').length;
+    document.querySelector('#proToastContainer .toast-close').click();
+    return document.querySelectorAll('#proToastContainer .toast').length;
   });
   check('la ✕ lo quita', cerrado, 0);
 
   const otraVez = await p.evaluate(() => {
     _proToast('fotos');
-    return document.querySelectorAll('#toastContainer .toast').length;
+    return document.querySelectorAll('#proToastContainer .toast').length;
   });
   check('y tras cerrarlo vuelve a salir uno — no se quedó pensando que seguía ' +
         'puesto', otraVez, 1);

@@ -110,6 +110,43 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v16.9 · las piezas pequenas del 2/12. El destino desbloquea la mudanza. -->
+    <div class="entry" id="v16-9">
+      <span class="ver">v16.9</span>
+      <span class="tag fix">Arreglo</span>
+      <h3>Mover un estante ya funciona, y seis cosas m&aacute;s peque&ntilde;as</h3>
+      <p><b>La lista de destinos ofrec&iacute;a locaciones que el servidor rechaza.</b> Al pulsar
+         Move sal&iacute;a un <i>UNKNOWN_LOCATION</i> en rojo y no pasaba nada &mdash; siempre, con
+         cualquier destino. La lista se armaba con los estantes que tienen material, y &eacute;sos
+         pueden incluir nombres que nunca se a&ntilde;adieron a tu lista de Locations. Ahora sale
+         de esa misma lista, que es contra la que el servidor comprueba, y <b>las locaciones
+         archivadas ya no se ofrecen</b> &mdash; archivar significa &laquo;se queda su historia y
+         deja de ofrecerse&raquo;.</p>
+      <p><b>Y cuando una locaci&oacute;n de verdad no existe, la app ofrece crearla</b> en vez de
+         ense&ntilde;ar el rechazo en crudo.</p>
+      <p><b>El n&uacute;mero de versi&oacute;n y el de compilaci&oacute;n est&aacute;n ya en
+         Ajustes</b>, al final de la lista de la izquierda, para leerlos sin cerrar y volver a
+         abrir nada. Se ponen al d&iacute;a solos con la ventana abierta, y los arma la misma
+         &uacute;nica funci&oacute;n que la l&iacute;nea del men&uacute; de la cuenta &mdash; dos
+         copias se separar&iacute;an, y la que se quedara atr&aacute;s ser&iacute;a justo la que
+         miras cuando algo va mal.</p>
+      <p><b>Los avisos de Acopio Pro vuelven a salir arriba, y duran 2 segundos</b> en vez de 7.
+         Con el rat&oacute;n encima siguen sin irse; al quitarlo, 1,5 segundos. Lo dem&aacute;s de
+         ellos no cambia, y los avisos normales siguen donde siempre.</p>
+      <p><b>En la ventana de mover:</b> <i>Send everything to</i> pasa a ser <b>New
+         destination</b>, con la explicaci&oacute;n detr&aacute;s de un icono de
+         informaci&oacute;n en vez de dos renglones grises bajo el campo. Y el aviso dice ahora
+         <i>&laquo;Trying to move 64 of QUAIL RUN RESIDENCE A, only 63 available&raquo;</i>
+         &mdash; antes repet&iacute;a el nombre de la locaci&oacute;n que ya est&aacute; en el
+         t&iacute;tulo.</p>
+      <p><b>La ventana de etiquetas ya no saca barras en la vista previa.</b> Con cuatro
+         etiquetas o m&aacute;s sal&iacute;an dos, una a lo ancho y otra a lo alto. Ven&iacute;an
+         en cascada: la barra horizontal ocupa unos 15px de alto, que le quita a una tira medida
+         al mil&iacute;metro, as&iacute; que entonces tampoco cab&iacute;a a lo alto. Ahora la
+         tira ense&ntilde;a las miniaturas que caben y una tarjeta que dice cu&aacute;ntas quedan,
+         la ventana es un poco m&aacute;s ancha, y mide lo mismo con 3 etiquetas que con 40.</p>
+      <p class="meta">No cambi&oacute; nada de c&oacute;mo se registra un movimiento.</p>
+    </div>
     <!-- v16.7 no se podia abrir: un renombrado dejo el onclick huerfano. -->
     <div class="entry" id="v16-8">
       <span class="ver">v16.8</span>

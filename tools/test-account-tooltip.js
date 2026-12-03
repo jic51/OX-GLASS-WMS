@@ -63,7 +63,16 @@ const sandbox = {
   _ROLE_TAG_STYLE: { ADMIN: '', WAREHOUSE: '', VIEWER: '' }
 };
 vm.createContext(sandbox);
-vm.runInContext(extractFn('_he') + '\n' + extractFn('_displayRole') + '\n' + extractFn('_setAccountIdentity'), sandbox);
+/* `_lineaVersion` y `_pintarVersionAjustes` son de la v16.9: el pie ya no
+ * arma la línea de la versión —la pide— y de paso repinta la de Ajustes,
+ * que Jose pidió *"para no cerrar y volver a abrir"*. Se levantan de verdad y
+ * no se fingen: lo que esta prueba mide es el TEXTO que sale, así que fingir
+ * quien lo arma sería fingir la respuesta. `_pintarVersionAjustes` no encuentra
+ * su elemento en el documento de mentira y se va por su primera línea, que es
+ * exactamente lo que hace en la app cuando Ajustes no está abierto. */
+vm.runInContext([extractFn('_he'), extractFn('_displayRole'),
+                 extractFn('_lineaVersion'), extractFn('_pintarVersionAjustes'),
+                 extractFn('_setAccountIdentity')].join('\n'), sandbox);
 
 console.log('\nScenario: ADMIN — name over role, not "Your account"');
 sandbox.warehouseRoleLabel = 'Warehouse';
