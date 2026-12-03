@@ -1,6 +1,15 @@
 # tools/
 
-Checks that run before anything is sent to Jose. All four, every time.
+Checks that run before anything is sent to Jose. All of them, every time.
+
+**Córrelas con `node tools/run-suite.js`**, que lee este mismo bloque y ejecuta
+cada línea, sea `node` o `python3`. No las copies a mano: así es como la v16.7
+llegó rota — el filtro que se usaba empezaba en la primera línea `node tools/`,
+y `check-refs.py` es la primera del bloque y es `python3`, así que llevaba una
+sesión entera sin ejecutarse. Cogía el fallo y lo nombraba.
+
+`check-suite.js` comprueba que esta lista esté **completa**; `run-suite.js`
+comprueba que se haya **ejecutado entera**. Hacen falta las dos.
 
 ```
 python3 tools/check-refs.py Index_v3_fixed.html Code_v3_fixed.gs
