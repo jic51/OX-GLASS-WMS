@@ -4636,6 +4636,23 @@
     .rdw-mover-barra{padding:.45rem .5rem .1rem}
     .rdw-mover-barra .btn{width:100%;justify-content:center}
     .vac-lead{font-size:.82rem;color:var(--muted);line-height:var(--lh-normal);margin:.1rem 0 .9rem}
+    /* ── EL AVISO DE LAS LOCACIONES SIN CATALOGAR ─────────────────────────
+       Amarillo y no rojo: no hay nada roto ni perdido — el material está
+       contado y se puede sacar. Es una pendiente, y el rojo de esta app está
+       reservado para lo que impide trabajar. */
+    .loc-huerf{border:1px solid var(--yellow);border-radius:8px;padding:.7rem .8rem;
+      background:color-mix(in srgb, var(--yellow) 8%, transparent)}
+    .loc-huerf label{color:var(--text)}
+    .loc-huerf-txt{font-size:.75rem;color:var(--muted);line-height:1.45;margin:.35rem 0 .6rem}
+    .loc-huerf-chips{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+    .loc-huerf-chip{font-size:.76rem;font-weight:600;padding:var(--sp-1) .55rem;
+      border:1px solid var(--border);border-radius:var(--r-pildora);background:var(--card);
+      color:var(--text);cursor:pointer;overflow-wrap:anywhere;text-align:left}
+    .loc-huerf-chip:hover{border-color:var(--accent);color:var(--accent)}
+    /* La marca en el mapa: el mismo amarillo, para que las dos pantallas
+       hablen del mismo problema sin que haya que leerlas las dos. */
+    .rack-sincat{display:inline-block;margin-left:.3rem;font-size:.7rem;
+      color:var(--yellow);font-weight:700;cursor:pointer}
     .vac-hint{font-size:.72rem;color:var(--muted);line-height:1.4;margin:.3rem 0 0}
     .vac-hint[hidden]{display:none}
     /* El icono de información: redondo, pequeño y del alto de la etiqueta, para
@@ -6809,7 +6826,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '16.9';
+var APP_VERSION = '17.0';
 
 /* MU-03 · Cuántos materiales se pueden mover de una locación a otra de una
  * sola vez. **Tiene que valer lo mismo que `MOVE_CONTENTS_MAX` en Code.gs**, y
@@ -6832,7 +6849,7 @@ var MOVE_CONTENTS_MAX = 60;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'b81fb517';
+var APP_BUILD = '8d098854';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -20546,6 +20563,7 @@ function _renderLocationsTab(){
           '</div>' +
         '</div>' +
       '</div>' +
+      _locBloqueHuerfanas() +
       '<div id="locNewRow" class="cfg-add-row" style="display:none">' +
         '<input type="text" id="locNewVal" placeholder="Name…" onkeydown="if(event.key===\'Enter\')_locCreate()">' +
         '<button class="btn btn-primary btn-sm" onclick="_locCreate()">Create</button>' +
@@ -20572,6 +20590,54 @@ function _renderLocationsTab(){
 // This is only what the screen OFFERS. saveLocationLayout checks the same three
 // things on the server before it writes, because this screen sends the whole
 // list and leaving a name out of it has always been enough to delete one.
+/* ═══ LAS LOCACIONES QUE TIENEN MATERIAL Y NO ESTÁN EN LA LISTA ════════════
+ *
+ * Jose, 3/12, después de que la v16.9 le dejara de ofrecer BLUE A FRAME como
+ * destino: *"esas locaciones están en mi edición MY WAREHOUSE, que la hice con
+ * todos los datos que había en ese tiempo… esos datos ya estaban ahí cuando
+ * empecé esa versión de la app"*.
+ *
+ * O sea: hay material en sitios que el catálogo no conoce. Se puede SACAR de
+ * ellos —el origen sale de dónde está el material— y no se puede METER, porque
+ * el servidor sólo acepta destinos del catálogo. Hasta la v16.9 la pantalla lo
+ * ofrecía igual y el guardado moría; desde la v16.9 ya no engaña, pero el
+ * material sigue ahí y nada lo decía.
+ *
+ * ── UNA SOLA FUNCIÓN, DOS PUERTAS ────────────────────────────────────────
+ *
+ * Él propuso sugerirlas en Ajustes → Locations **y** poder añadirlas desde el
+ * mapa. Las dos puertas son buenas y están en los dos sitios donde se ve el
+ * problema. Lo que no puede haber es dos sitios que AÑADAN: serían dos reglas
+ * sobre lo mismo —qué nombre vale, qué pasa con un duplicado, cuándo se
+ * guarda— y se separarían. Así que:
+ *
+ *   · esta función es la única que decide cuáles son;
+ *   · Ajustes → Locations las sugiere y las añade, por el camino de siempre
+ *     (`_locCreate`, con su «Press Save layout»);
+ *   · y el mapa las MARCA y lleva ahí. Una puerta, no un segundo cerrojo.
+ */
+function _locacionesHuerfanas(){
+  var enCatalogo = {};
+  ((config && config.locations) || []).forEach(function(l){
+    if (l && l.name) enCatalogo[_normKey(l.name)] = 1;
+  });
+  var fuera = {};
+  Object.keys(stockData || {}).forEach(function(k){
+    var locs = (stockData[k] || {}).warehouseLocs || {};
+    Object.keys(locs).forEach(function(r){
+      if (!(locs[r] > 0)) return;
+      var n = String(r).trim();
+      // «UNASSIGNED» no es un sitio: es la palabra de la app para «llegó sin
+      // estante». Ofrecer crearlo como locación sería convertir un hueco en un
+      // lugar, y después habría que explicar qué hay dentro.
+      if (!n || _normKey(n) === 'UNASSIGNED') return;
+      if (enCatalogo[_normKey(n)]) return;
+      fuera[_normKey(n)] = n;
+    });
+  });
+  return Object.keys(fuera).map(function(k){ return fuera[k]; }).sort();
+}
+
 function _locUsage(){
   var use = {};
   function slot(r){
@@ -20712,6 +20778,83 @@ function _locShowNew(kind){
     : 'One name, or several separated by commas: A1A, A1B, A1C';
   inp.value = '';
   inp.focus();
+}
+
+/* EL AVISO DE LAS HUÉRFANAS, EN AJUSTES → LOCATIONS.
+ *
+ * Donde Jose pidió que se sugirieran. Sale sólo cuando hay alguna, y mientras
+ * no las haya esta pantalla se ve exactamente igual que antes: un recuadro
+ * vacío permanente enseña a no mirar ahí.
+ *
+ * Dice lo que pasa y lo que no pasa, porque las dos mitades importan: **se
+ * puede sacar material de ellas, no se puede meter**. Sin esa segunda frase el
+ * aviso parecería un adorno. */
+function _locBloqueHuerfanas(){
+  /* LAS QUE YA ESTÁN ESPERANDO EL «SAVE LAYOUT» NO SE VUELVEN A SUGERIR.
+   *
+   * `_locacionesHuerfanas` compara contra el catálogo DEL SERVIDOR, que es la
+   * verdad y lo que el mapa tiene que mirar. Pero en esta pantalla una
+   * locación recién añadida vive en `_locLayout` hasta que se guarda, y
+   * seguir ofreciéndola sería decirle a alguien que su clic no hizo nada. */
+  var pendientes = {};
+  (_locLayout || []).forEach(function(l){ if (l && l.name) pendientes[_normKey(l.name)] = 1; });
+  var fuera = _locacionesHuerfanas().filter(function(n){ return !pendientes[_normKey(n)]; });
+  /* La caja existe siempre, vacía o no, para poder repintar SÓLO esto al
+     adoptar una. Repintar la pestaña entera no vale: `_renderLocationsTab`
+     reconstruye `_locLayout` desde el catálogo del servidor y se llevaría por
+     delante lo que todavía está esperando el «Save layout». Lo encontró la
+     prueba del navegador: adoptabas, y la lista volvía a quedarse vacía. */
+  if (!fuera.length) return '<div id="locHuerfWrap"></div>';
+  var lista = fuera.map(function(n){
+    return '<button type="button" class="loc-huerf-chip" ' +
+           'onclick="_locAdoptar(' + JSON.stringify(n).replace(/"/g, '&quot;') + ')" ' +
+           'title="Add ' + _escAttr(n) + ' to the list">+ ' + _he(n) + '</button>';
+  }).join('');
+  return '<div id="locHuerfWrap"><div class="field loc-huerf">' +
+    '<label>⚠️ ' + fuera.length +
+      (fuera.length === 1
+        ? ' location holds material and is not on this list'
+        : ' locations hold material and are not on this list') + '</label>' +
+    '<p class="loc-huerf-txt">Material can still be taken <b>out</b> of ' +
+      (fuera.length === 1 ? 'it' : 'them') + ', but nothing can be moved <b>in</b> ' +
+      'until ' + (fuera.length === 1 ? 'it is' : 'they are') + ' here. This normally ' +
+      'comes from data that was already in the sheet before the location list existed.</p>' +
+    '<div class="loc-huerf-chips">' + lista +
+      (fuera.length > 1
+        ? '<button type="button" class="btn btn-primary btn-sm" ' +
+          'onclick="_locAdoptarTodas()">+ Add all ' + fuera.length + '</button>'
+        : '') +
+    '</div>' +
+  '</div></div>';
+}
+
+/* Adoptar una, o todas. NO añaden por su cuenta: rellenan la caja de crear y
+ * llaman a `_locCreate`, que es el único sitio que añade una locación —con su
+ * comprobación de duplicados, su mayúsculas, su «Press Save layout» y su
+ * marca de pendiente. Un segundo camino que empujara a `_locLayout` sería la
+ * segunda regla que acaba discrepando de la primera. */
+function _locAdoptar(nombre){ _locAdoptarVarias([nombre]); }
+function _locAdoptarTodas(){ _locAdoptarVarias(_locacionesHuerfanas()); }
+
+function _locAdoptarVarias(nombres){
+  if (!nombres || !nombres.length) return;
+  var inp = document.getElementById('locNewVal');
+  if (!inp) return;
+  /* `_locNewKind` SE PONE AQUÍ, y esto lo encontró la prueba del navegador:
+   * `_locCreate` sirve a dos cosas —crear locaciones y crear grupos— y decide
+   * cuál por esa variable, que la deja puesta el botón que abrió la caja. Sin
+   * esta línea, adoptar una locación después de haber creado un grupo creaba
+   * OTRO GRUPO con el nombre del estante, y el aviso seguía ahí diciendo lo
+   * mismo. Verde en la pantalla, nada añadido. */
+  _locNewKind = 'location';
+  // Comas, que es el separador que `_locCreate` ya entiende y el único que no
+  // rompe un nombre con espacios dentro («BLUE A FRAME»).
+  inp.value = nombres.join(', ');
+  _locCreate();
+  // Sólo el aviso: ver la nota en `_locBloqueHuerfanas` sobre por qué no se
+  // repinta la pestaña entera.
+  var caja = document.getElementById('locHuerfWrap');
+  if (caja) caja.outerHTML = _locBloqueHuerfanas();
 }
 
 function _locCreate(){
@@ -23084,6 +23227,15 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') _perso
 (function _installEventDelegation(){
   function dispatch(el){
     var a = el.getAttribute('data-action');
+    /* La marca de «no está en la lista» va DENTRO de la tarjeta del mapa, que
+       entera abre el cajón del estante. Si no se corta aquí, pulsarla haría
+       las dos cosas: abrir el cajón y abrir Ajustes encima. Se mira primero
+       porque el `closest` de la tarjeta también la encuentra a ella. */
+    if (a === 'loc-sin-catalogo') {
+      openSettingsModal();
+      switchSettingsTab('locations');
+      return;
+    }
     if (a === 'open-rack') {
       openRackDrawer(el.getAttribute('data-rack'));
     } else if (a === 'edit-incoming') {
@@ -25763,6 +25915,13 @@ function _classifyLocation(name){
 }
 
 function renderWarehouseMap(){
+  /* Una sola vez por pintada, no una por tarjeta: con cuarenta locaciones
+     serían cuarenta recorridos del almacén para contestar lo mismo. */
+  var huerfanas = {};
+  try {
+    _locacionesHuerfanas().forEach(function(n){ huerfanas[_normKey(n)] = 1; });
+  } catch (e) { huerfanas = {}; }
+
   var q   = (document.getElementById('mapSearch').value   || '').toLowerCase().trim();
   var cf  = document.getElementById('mapCatFilter').value;
   var rackMap = _buildRackMap('', '');   // full content; filter is applied per-cell (dim)
@@ -25817,8 +25976,22 @@ function renderWarehouseMap(){
         '<div class="rack-count-row"><span class="rc-items">empty</span><span class="rc-total">0</span></div>'+
       '</div>';
     }
+    /* LA MARCA DE «ESTA LOCACIÓN NO ESTÁ EN LA LISTA», que es la segunda
+       puerta que pidió Jose: *"que también se pueda dar la opción para
+       agregarlas desde el mapa"*.
+
+       Lleva a Ajustes → Locations en vez de añadir aquí mismo. Añadir en
+       dos sitios serían dos reglas sobre lo mismo —duplicados,
+       mayúsculas, cuándo se guarda— y acabarían discrepando. Esto es una
+       puerta, no un segundo cerrojo: el aviso de allí explica qué pasa y
+       el botón de añadir es el de siempre. */
+    var sinCat = huerfanas[_normKey(name)]
+      ? '<span class="rack-sincat" data-action="loc-sin-catalogo" ' +
+        'title="This location is not on your Locations list — material cannot be moved IN. '+
+        'Click to add it.">⚠️ not listed</span>'
+      : '';
     return '<div class="rack-card'+dimCls+'" data-action="open-rack" data-rack="'+_he(name)+'" title="Click to see contents">'+
-      '<div class="rack-name">📦 '+_he(name)+'</div>'+
+      '<div class="rack-name">📦 '+_he(name)+sinCat+'</div>'+
       '<div class="rack-fill-bar"><div class="rack-fill-inner '+fillCls+'" style="width:'+pct+'%"></div></div>'+
       '<div class="rack-cats">'+dots+'</div>'+
       '<div class="rack-count-row">'+
@@ -35594,6 +35767,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.0',
+    titulo: 'Locations that hold material but are not on your list',
+    puntos: [
+      '<b>Some locations hold material and are not on your Locations list.</b> It usually comes from data that was already in the sheet before that list existed. Material can still be taken <b>out</b> of them \u2014 that is why they show on the map \u2014 but nothing can be moved <b>in</b>, because the server only accepts destinations from the list. Until now nothing said so.',
+      '<b>Settings \u2192 Locations now lists them and offers to add them</b>, one at a time or all at once, and explains what is and is not possible until you do. They go in the same way as any other new location, waiting for <i>Save layout</i>.',
+      '<b>And the warehouse map marks them</b> with a small <i>not listed</i> tag that takes you to Settings \u2192 Locations. It does not add them from there on purpose: adding in two places would be two sets of rules about duplicates and when things are saved, and they would drift apart.',
+      'UNASSIGNED is never suggested \u2014 it is not a place, it is the word for material that arrived without one.'
+    ],
+    antes:  'Material sitting somewhere the app would not accept',
+    ahora:  'It says so, in both places, and offers to fix it' },
+
   { ver: '16.9',
     titulo: 'Moving a rack works now, and six smaller things',
     puntos: [
@@ -35630,17 +35814,6 @@ var NOVEDADES = [
     ],
     antes:  'One form per material, about fifty of them',
     ahora:  'One window, one button, one write' },
-
-  { ver: '16.6',
-    titulo: 'The label window fits the screen, and the name no longer runs into the quantity',
-    puntos: [
-      '<b>With many labels the window grew past the top and the bottom of the screen at once</b>, and that is what made it serious: the dialog is centred, so what does not fit goes off <i>both</i> ends and <b>there is no way to reach the Print button</b> — you can see the whole window except the one thing you have to press.',
-      '<b>It is now capped to the screen and the middle scrolls</b>, so the button is always there. Checked on four screen sizes, phone included.',
-      '<b>And the name no longer runs into the quantity.</b> They were on the same line, so <i>VINEYARD13C.P1-TTPART1OF2</i> followed by <i>20 UNIT</i> read as <i>…TTPART1OF<b>220 UNIT</b></i>. The quantity, rack and PO now sit on their own line under the name, and a little smaller.',
-      'The preview thumbnails are smaller too, which is most of what gave the window its height. Nothing else changed.'
-    ],
-    antes:  'TTPART1OF220 UNIT, and no Print button in sight',
-    ahora:  'Two lines, and the button always on the screen' },
 
 ];
 
