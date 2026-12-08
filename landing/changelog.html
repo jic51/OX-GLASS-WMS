@@ -108,6 +108,29 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.2 · el tope medido, los lotes y la ventana que vuelve. Jose, 7/12. -->
+    <div class="entry" id="v17-2">
+      <span class="ver">v17.2</span>
+      <span class="tag new">New</span>
+      <h3>Move a whole location in one go &mdash; the app splits the work, not you</h3>
+      <p><b>The limit was 60 materials per move, and that number was reasoned, not measured.</b>
+         So it was measured. On an archive of 4,000 movements, the part that grows with the number
+         of rows costs <b>0.23&nbsp;ms at 60 rows and 0.33&nbsp;ms at 500</b> &mdash; against the
+         six minutes Apps Script allows. The limit could not be justified by the row count. It is
+         now <b>300</b>, which is not a new number either: it is the one this app already uses for
+         how much work fits in one trip.</p>
+      <p><b>And above that, the app splits the work itself.</b> You pick 400 materials and it
+         sends them as two batches of 200 &mdash; evenly, not one full batch and one short,
+         because the batch that runs right at the limit is the one most likely not to fit. The
+         window says beforehand how many batches it will take, and the notice counts as it goes.
+         Nothing is ever split mid-material.</p>
+      <p><b>If one batch fails, the window comes back with everything.</b> The ones that did move
+         are shown switched off, each saying <i>already moved to</i> where it went &mdash; which
+         matters, because a single move can fan out to several destinations. The destinations you
+         picked are still there. Press Move again and <b>only what is left is sent</b>.</p>
+      <p class="meta">All the batches of one move share an identifier, so the two halves know they
+         were one action. Nothing uses it yet; undoing a move will.</p>
+    </div>
     <!-- v17.1 · dos cuentas que no cuadraban. Jose, 7/12. -->
     <div class="entry" id="v17-1">
       <span class="ver">v17.1</span>

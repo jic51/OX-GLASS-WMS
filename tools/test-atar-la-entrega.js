@@ -60,9 +60,30 @@ m.seccion('la columna existe, tiene nombre y va al final');
      la que alguna hoja ya tiene datos: insertar una columna en medio se los
      correría a todos los clientes que hayan guardado un movimiento. Es la misma
      razón escrita arriba de UNIT_COST, de MOV_ID y de IMPORT_ID. */
+  /* ── «LA ÚLTIMA» ERA UN SUSTITUTO, Y SE VIO EN LA v17.2 ─────────────────
+   *
+   * Esto exigía que `FROM_INCOMING` fuera el índice mayor, y eso sólo fue
+   * verdad mientras no se añadió ninguna columna más. Al llegar `BATCH_ID` se
+   * puso rojo — con el producto bien: la columna nueva se añadió AL FINAL,
+   * que es exactamente lo que esta comprobación quería proteger.
+   *
+   * Lo que de verdad importa es que **esta columna no se haya movido**: su
+   * índice es una posición en la que hay datos guardados en las hojas de todos
+   * los clientes, y correrla se los descoloca a todos. Así que se clava el
+   * número, que es la forma honesta de decirlo, y se comprueba aparte que
+   * nadie se le haya puesto encima. */
+  check('...y sigue en la columna 26, donde ya hay datos guardados',
+        AC.FROM_INCOMING === 26, AC.FROM_INCOMING);
+  const encima = Object.keys(AC).filter(k => k !== 'FROM_INCOMING' &&
+                                             AC[k] === AC.FROM_INCOMING);
+  check('...y nadie más usa ese índice', encima.length === 0, encima);
+  /* Y el ancho tiene que cubrirla: una columna fuera del ancho se escribe en
+     el vacío y se lee como blanco. */
+  const ancho = (function(){ const c = {}; vm.createContext(c);
+    vm.runInContext(A.constantes(GS, ['AC_WIDTH']), c); return c.AC_WIDTH; })();
   const mayor = Math.max.apply(null, Object.keys(AC).map(k => AC[k]));
-  check('...y es la ÚLTIMA: una columna nueva se añade al final o le corre los ' +
-        'datos a todo el mundo', AC.FROM_INCOMING === mayor, { suya: AC.FROM_INCOMING, mayor });
+  check('el ancho del archivo cubre la última columna del mapa',
+        ancho === mayor + 1, { ancho, mayor });
   check('no se cuela encima de IMPORT_ID', AC.FROM_INCOMING !== AC.IMPORT_ID);
 }
 

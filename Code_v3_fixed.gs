@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.1';
+var APP_VERSION = '17.2';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.1';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '34deb18c';
+var APP_BUILD = '4161a9a3';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -546,14 +546,28 @@ var AC = {
   // VACÍA EN CASI TODAS. Sólo la llevan las entradas que salieron de una
   // entrega esperada. Para lo demás la respuesta honesta es que no vienen de
   // ninguna.
-  FROM_INCOMING:26
+  FROM_INCOMING:26,
+  /* LA TANDA A LA QUE PERTENECE ESTA FILA (v17.2).
+   *
+   * Vacía en casi todas. La llevan las filas que se escribieron JUNTAS como
+   * una sola acción de la persona — hoy, vaciar una locación en otras.
+   *
+   * No es un adorno de trazabilidad: existe porque mover 700 materiales se
+   * parte en lotes, y **las dos mitades tienen que saber que fueron una sola
+   * cosa**. Sin esto, «deshacer la tanda» sería imposible de hacer bien: el
+   * segundo lote no tendría forma de saber que es hermano del primero, y
+   * deshacer acabaría siendo «busca a ojo las filas de esa hora».
+   *
+   * Jose, 7/12, sobre deshacer: *"no es lo mismo que mover, es quitar lo que
+   * se hizo"*. Para quitar hace falta saber QUÉ se hizo, y eso es esto. */
+  BATCH_ID:27
 };
 // The archive row's true width. Every fixed-size read or write of the whole
 // row uses this constant, not a literal — four different places in this file
 // used to each spell out `20` by hand, which is exactly the kind of duplicated
 // magic number that gets fixed in three places and shipped broken in the
 // fourth. One constant, so adding a column here again means changing ONE line.
-var AC_WIDTH = 27;
+var AC_WIDTH = 28;
 
 // A deleted movement is the movement's OWN row, unchanged, with three columns
 // added on the end saying what happened to it. The row is copied verbatim so a
@@ -887,7 +901,7 @@ function ensureCoreSheets_(ss) {
         'System Date','Type','Name','GC','PO#','Qty','Unit','Date Received','Source Location',
         'Supplier','Comments','Status','Received By','Project','Mat ID','Doc Links','User Email',
         'Destination Location','MoveType','PM','Unit Cost','Total Cost','Movement ID',
-        'Left Over From','From Movement','Import ID','From Delivery'] },
+        'Left Over From','From Movement','Import ID','From Delivery','Batch'] },
     { name: SHEETS.CONFIG, header: [
         'Projects','Categories','Suppliers','Locations','Location Type','User Email','User Role',
         'Admin Email','Truck','Truck Person','Truck Status','Min Stock Material','Min Stock Qty',
@@ -4449,11 +4463,37 @@ function processMovementInner_(ss, action, data, auth) {
 // así que tiene que seguir leyéndose bien por sí solo.
 var BUSY_PREFIX = 'SYSTEM_BUSY|';
 
-/* Cuántos materiales se pueden mover de una locación a otra de una sola vez.
- * Vive aquí, suelto, porque lo tienen que leer los dos lados: el servidor para
- * negarse y la pantalla para avisar ANTES de mandar. Ver moveLocationContents.
- * El número sale de los seis minutos de Apps Script, no de la bodega. */
-var MOVE_CONTENTS_MAX = 60;
+/* Cuántos materiales van en UNA tanda. Lo leen los dos lados: la pantalla para
+ * partir el trabajo, y el servidor para negarse si alguien manda más.
+ *
+ * ── 300, Y DE DÓNDE SALE (v17.2) ──────────────────────────────────────────
+ *
+ * Era 60, y lo escribí yo RAZONANDO. Jose, 7/12: *"¿por qué no se pueden
+ * enviar todos los materiales de una locación a otra completos, y sólo me deja
+ * enviar 60?"*. Su locación tiene 90.
+ *
+ * Así que se midió — `tools/medir-tope-tanda.js`, sobre un archivo de 4.000
+ * movimientos. La parte que CRECE con el número de filas, que es el bucle de
+ * validación, cuesta esto:
+ *
+ *       60 filas: 0,23 ms        240 filas: 0,27 ms
+ *      120 filas: 0,24 ms        500 filas: 0,33 ms
+ *
+ * Milésimas de segundo, contra los SEIS MINUTOS que da Apps Script. **El tope
+ * no se podía justificar por el número de filas.** Lo caro es fijo —el
+ * candado, la lectura del archivo entero, la escritura, la relectura de
+ * verificación y el refresco de las hojas derivadas— y eso lo paga igual una
+ * tanda de 5 que una de 500. Por eso partir en dos cuesta casi el doble que no
+ * partir, y por eso el tope conviene alto.
+ *
+ * 300 y no un número redondo nuevo: **es el que esta app ya usa** para cuánto
+ * trabajo cabe en un viaje (`MAX_BORRADO_POR_TANDA`). Inventar un segundo
+ * número para la misma pregunta sería inventar la siguiente discrepancia.
+ *
+ * Y desde la v17.2 esto ya no es una NEGATIVA de cara a quien lo usa: la
+ * pantalla parte sola en lotes iguales. El tope decide cuántos lotes, no si se
+ * puede. */
+var MOVE_CONTENTS_MAX = 300;
 
 // GONE| — "no está, y devolverla a la pantalla sería mentir". La tercera marca,
 // por el mismo motivo que las otras dos y para un caso concreto.
@@ -5430,6 +5470,10 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
        * entrega que acababa de marcar. Antes se tiraba al cerrar la ventana;
        * ahora queda escrito. */
       row[AC.FROM_INCOMING] = (mt === 'ENTRY') ? String(d.fromIncoming || '').trim() : '';
+      /* La tanda, cuando la hay. Va en TODAS las filas de la misma acción,
+       * incluidas las de un segundo lote: ése es el único motivo de que exista
+       * (ver AC.BATCH_ID). Vacía en todo lo demás. */
+      row[AC.BATCH_ID] = String(d.batchId || '').trim();
 
       newRows.push(row);
       rowMeta.push({
@@ -6053,6 +6097,13 @@ function moveLocationContents(ss, archive, data, auth) {
 
   var hoy  = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
   var nota = String((data && data.comments) || '').trim();
+  /* LA TANDA VIENE DE LA PANTALLA Y NO SE INVENTA AQUÍ, y es a propósito: un
+   * movimiento de 700 materiales llega en varios lotes, cada uno por su
+   * llamada, y todos tienen que llevar el MISMO identificador. Si lo generara
+   * el servidor, cada lote tendría el suyo y las mitades dejarían de saberse
+   * hermanas — que es justo lo que hay que evitar para poder deshacerlas
+   * juntas. Ver AC.BATCH_ID. */
+  var tanda = String((data && data.batchId) || '').trim().slice(0, 40);
   var filas = [];
 
   for (var i = 0; i < lineas.length; i++) {
@@ -6088,6 +6139,7 @@ function moveLocationContents(ss, archive, data, auth) {
       sourceLoc:   src,
       destLoc:     dest,
       comments:    nota,
+      batchId:     tanda,
       responsible: String((data && data.responsible) || '').trim(),
       /* `forceSubmit` sólo en la primera, igual que el TRANSFER de varios
        * pares: el aviso que se salta es uno por tanda, no uno por fila. */

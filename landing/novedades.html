@@ -110,6 +110,32 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.2 · el tope medido, los lotes y la ventana que vuelve. Jose, 7/12. -->
+    <div class="entry" id="v17-2">
+      <span class="ver">v17.2</span>
+      <span class="tag new">Nuevo</span>
+      <h3>Mover una locaci&oacute;n entera de una vez &mdash; parte la app, no t&uacute;</h3>
+      <p><b>El l&iacute;mite era 60 materiales por movimiento, y ese n&uacute;mero estaba
+         razonado, no medido.</b> As&iacute; que se midi&oacute;. Sobre un archivo de 4.000
+         movimientos, la parte que crece con el n&uacute;mero de filas cuesta <b>0,23&nbsp;ms con
+         60 filas y 0,33&nbsp;ms con 500</b> &mdash; contra los seis minutos que da Apps Script.
+         El tope no se pod&iacute;a justificar por el n&uacute;mero de filas. Ahora es <b>300</b>,
+         que tampoco es un n&uacute;mero nuevo: es el que esta app ya usa para cu&aacute;nto
+         trabajo cabe en un viaje.</p>
+      <p><b>Y por encima de eso, parte la app.</b> Eliges 400 materiales y los manda en dos lotes
+         de 200 &mdash; iguales, no uno lleno y otro corto, porque el lote que va justo en el
+         l&iacute;mite es el que m&aacute;s probabilidades tiene de no caber. La ventana dice de
+         antemano en cu&aacute;ntos lotes va, y el aviso cuenta mientras trabaja. Nunca se parte
+         un material por la mitad.</p>
+      <p><b>Si falla un lote, la ventana vuelve con todo.</b> Los que s&iacute; se movieron salen
+         apagados, cada uno diciendo <i>already moved to</i> d&oacute;nde fue &mdash; que importa,
+         porque un movimiento puede repartirse entre varios destinos. Los destinos que
+         eleg&iacute;ste siguen puestos. Pulsas Move otra vez y <b>s&oacute;lo se manda lo que
+         falta</b>.</p>
+      <p class="meta">Todos los lotes de un movimiento comparten un identificador, para que las
+         dos mitades sepan que fueron una sola acci&oacute;n. A&uacute;n no lo usa nada; deshacer
+         un movimiento lo usar&aacute;.</p>
+    </div>
     <!-- v17.1 · dos cuentas que no cuadraban. Jose, 7/12. -->
     <div class="entry" id="v17-1">
       <span class="ver">v17.1</span>

@@ -174,12 +174,28 @@ check('sin cantidad se rechaza', !!falla([L({ qty: 0 })]));
 check('una cantidad negativa se rechaza', !!falla([L({ qty: -5 })]));
 
 {
+  /* El servidor SIGUE negándose por encima del tope, y eso no cambia: es la
+     frontera de verdad y la pantalla puede equivocarse. Lo que cambió en la
+     v17.2 es que la pantalla ya no manda de más — parte en lotes — así que
+     esto es la red, no el camino. */
   const muchas = [];
-  for (let i = 0; i < 61; i++) muchas.push(L({ name: 'MAT ' + i }));
+  for (let i = 0; i < 301; i++) muchas.push(L({ name: 'MAT ' + i }));
   const e = falla(muchas);
   check('más del tope se rechaza antes de llamar al motor', !!e, e);
   check('...y el mensaje dice cuántas son y cuál es el tope',
-        /61/.test(e || '') && /60/.test(e || ''), e);
+        /301/.test(e || '') && /300/.test(e || ''), e);
+}
+
+{
+  /* LA TANDA VIAJA EN TODAS LAS FILAS, incluidas las de un segundo lote. Es lo
+     único que hará posible deshacerlas juntas, y por eso el servidor NO la
+     inventa: si la generara él, cada lote tendría la suya. */
+  const { w } = mover([L(), L({ name: 'OTRO' })], { batchId: 'B123' });
+  check('cada fila lleva el identificador de la tanda',
+        w.escritas.every(f => f.batchId === 'B123'), w.escritas.map(f => f.batchId));
+  const { w: w2 } = mover([L()]);
+  check('...y sin tanda va en blanco, no inventada', w2.escritas[0].batchId === '',
+        w2.escritas[0].batchId);
 }
 
 {
@@ -189,6 +205,55 @@ check('una cantidad negativa se rechaza', !!falla([L({ qty: -5 })]));
         JSON.stringify(w.auditadas[0]).indexOf('A1A') !== -1 &&
         JSON.stringify(w.auditadas[0]).indexOf('1 line') !== -1,
         w.auditadas[0]);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+m.seccion('2 bis · el reparto en lotes');
+
+/* Jose, 7/12: *"eso debe hacerlo la app, no el usuario: el usuario elige 100
+ * materiales y la app los parte en 2 tandas"*. Y preguntó por el caso raro:
+ * *"si el número es 99, ¿cuántos hace el primero y cuántos el segundo? No debe
+ * intentar 49,5 ¿verdad?"*.
+ *
+ * No, y no por el redondeo: se parten LÍNEAS DE MATERIAL, no unidades. Una
+ * línea es indivisible — partir «30 ventanas» en 15 y 15 serían dos
+ * movimientos del mismo material en el mismo instante, que en el historial se
+ * lee como un error.
+ *
+ * La fórmula es suya más una división mía: `lotes = ceil(total ÷ tope)` y
+ * luego `tamaño = ceil(total ÷ lotes)`, para repartir IGUAL en vez de llenar
+ * hasta el tope. El lote que va justo en el máximo es el que más
+ * probabilidades tiene de no caber. */
+{
+  const lotes = A.levantar(HTML, ['_vacLotes']);
+  const ctx2 = {};
+  require('vm').createContext(ctx2);
+  require('vm').runInContext(lotes, ctx2);
+  const L2 = ctx2._vacLotes;
+
+  check('99 con tope 60 → 50 y 49, nunca 49,5',
+        JSON.stringify(L2(99, 60)) === JSON.stringify([50, 49]), L2(99, 60));
+  check('100 → 50 y 50, no 60 y 40: repartir igual, no llenar hasta el tope',
+        JSON.stringify(L2(100, 60)) === JSON.stringify([50, 50]), L2(100, 60));
+  check('61 → 31 y 30', JSON.stringify(L2(61, 60)) === JSON.stringify([31, 30]), L2(61, 60));
+  check('60 → un solo lote', JSON.stringify(L2(60, 60)) === JSON.stringify([60]), L2(60, 60));
+  check('121 → 41, 41 y 39', JSON.stringify(L2(121, 60)) === JSON.stringify([41, 41, 39]), L2(121, 60));
+
+  /* LAS DOS COSAS QUE SIEMPRE TIENEN QUE CUMPLIRSE, que es donde esta clase de
+     fórmula se rompe. Se comprueban sobre MUCHOS casos y no sobre los cinco de
+     arriba: cinco ejemplos elegidos a mano demuestran los cinco. */
+  let sumaMal = null, pasaMal = null, enteroMal = null;
+  for (let tope = 1; tope <= 40 && !sumaMal; tope++) {
+    for (let n = 1; n <= 400; n++) {
+      const r = L2(n, tope);
+      if (r.reduce((a, b) => a + b, 0) !== n) { sumaMal = { n, tope, r }; break; }
+      if (r.some(x => x > tope))              { pasaMal = { n, tope, r }; break; }
+      if (r.some(x => !Number.isInteger(x) || x <= 0)) { enteroMal = { n, tope, r }; break; }
+    }
+  }
+  check('la suma de los lotes es SIEMPRE el total (16.000 casos)', !sumaMal, sumaMal);
+  check('...y ningún lote pasa del tope', !pasaMal, pasaMal);
+  check('...y todos son enteros positivos: nunca medio material', !enteroMal, enteroMal);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -218,8 +283,20 @@ window.__enviado=null;
 Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return function(){
  if(k==='withSuccessHandler'){t._ok=arguments[0];return window.google.script.run;}
  if(k==='withFailureHandler'){t._no=arguments[0];return window.google.script.run;}
+ if(k==='processMovement'&&arguments[0]==='moveLocationContents'){
+   var carga=arguments[1];
+   window.__enviado={accion:arguments[0],carga:carga};
+   window.__llamadas=window.__llamadas||[]; window.__llamadas.push(carga);
+   /* Para poder hacer fallar UN lote concreto y mirar qué queda: es el caso
+      peligroso de toda esta pantalla y no se puede probar si el doble siempre
+      dice que sí. */
+   var n=window.__llamadas.length, ok=t._ok, no=t._no;
+   setTimeout(function(){
+     if(n===window.__fallarEn){ no&&no({message:'Boom'}); }
+     else { ok&&ok({status:'success',moved:carga.lines.length}); } },5);
+   return; }
  if(k==='processMovement'){ window.__enviado={accion:arguments[0],carga:arguments[1]};
-   var ok=t._ok; setTimeout(function(){ok&&ok({status:'success',moved:2});},5); return; }
+   var ok2=t._ok; setTimeout(function(){ok2&&ok2({status:'success',moved:2});},5); return; }
  /* Las demás contestan con una carga MÍNIMA PERO VÁLIDA, no con un objeto
  vacío: con {} el _applyData de la carga inicial dejaba config sin definir y
  refreshDropdowns reventaba en la consola — ruido del andamiaje que tapaba los
@@ -457,7 +534,83 @@ Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return 
   check('...y ya NO repite el nombre de la locación, que está en el título',
         !/A1A/.test(texto || ''), texto);
 
-    check('la página no lanzó ningún error', errs.length === 0, errs);
+    /* ── 6 · EL FALLO PARCIAL, QUE ES EL CASO PELIGROSO ──────────────────
+   *
+   * Jose, 7/12: *"si algo sale mal se abre la ventana con el material que no
+   * se pudo mover… los que sí se movieron están desactivados y tienen un texto
+   * que dice «already moved to X», y al reintentar la app sólo mueve los que
+   * faltan"*.
+   *
+   * LO QUE SE PERSIGUE AQUÍ es el error caro: que un reintento vuelva a mover
+   * lo que ya se movió. Por eso la prueba **fuerza TODAS las casillas a
+   * marcadas** antes de reintentar. Si lo que decidiera qué se manda fuera la
+   * casilla y no la marca de ya-movido, aquí se mandarían las siete. */
+  console.log('\n═══ 6 · UN LOTE ENTRA, EL SIGUIENTE FALLA ═══\n');
+  await p.evaluate(() => {
+    closeModal('moveContentsOverlay'); closeRackDrawer();
+    stockData = {};
+    for (let i = 0; i < 7; i++) stockData['W|||M' + i] = { matId:'W|||M' + i,
+      category:'WINDOWS', name:'M' + i, unit:'UNIT', warehouseQty:10,
+      warehouseLocs:{ A1A:10 } };
+    materialLocks = []; _vacMovidas = {}; _vacElegido = {};
+    window.__llamadas = []; window.__fallarEn = -1;
+    MOVE_CONTENTS_MAX = 3;   // tope pequeño para forzar tres lotes con siete líneas
+    openMoveContents('A1A');
+  });
+  await p.waitForTimeout(200);
+  await p.selectOption('#vacDestAll', 'B1A');
+  await p.waitForTimeout(150);
+  check('con 7 y tope 3, la ventana avisa de que se parte',
+        /3 batches/.test(await p.textContent('#vacCount')),
+        await p.textContent('#vacCount'));
+
+  await p.evaluate(() => { window.__fallarEn = 2; });
+  await p.click('#vacGo');
+  await p.waitForTimeout(700);
+
+  const roto = await p.evaluate(() => ({
+    llamadas: window.__llamadas.map(c => c.lines.length),
+    tandas:   [...new Set(window.__llamadas.map(c => c.batchId))].length,
+    abierta:  document.getElementById('moveContentsOverlay').classList.contains('show'),
+    hechas:   document.querySelectorAll('.vac-row.vac-hecha').length,
+    aviso:    document.getElementById('vacWarn').textContent,
+    yaTexto:  (document.querySelector('.vac-hecha .vac-sub') || {}).textContent,
+    destino:  (document.querySelector('#vacList select[data-vacdest]') || {}).value
+  }));
+  check('se mandaron dos lotes antes de romperse', roto.llamadas.length === 2, roto);
+  check('...y los dos llevan LA MISMA tanda — es lo que las hará deshacerse juntas',
+        roto.tandas === 1, roto);
+  check('la ventana vuelve', roto.abierta, roto);
+  check('...con las ya movidas apagadas', roto.hechas === 3, roto);
+  check('...diciendo A DÓNDE fueron, que en un reparto no es obvio',
+        /Already moved to B1A/.test(roto.yaTexto || ''), roto.yaTexto);
+  check('...y el aviso cuenta cuántas sí y qué pasó con el resto',
+        /3 of 7 moved/.test(roto.aviso) && /Boom/.test(roto.aviso), roto.aviso);
+  /* «Con todos los datos otra vez» incluye el destino: sin esto, después de
+     mover 50 de 100 había que volver a elegirlo para las otras 50. */
+  check('...y el destino que se había elegido sigue puesto',
+        roto.destino === 'B1A', roto.destino);
+
+  const reintento = await p.evaluate(async () => {
+    window.__fallarEn = -1; window.__llamadas = [];
+    // A PROPÓSITO: se fuerzan TODAS las casillas. La marca tiene que ganar.
+    document.querySelectorAll('#vacList input[data-vac]').forEach(c => { c.checked = true; });
+    _vacSubmit();
+    await new Promise(r => setTimeout(r, 600));
+    return { nombres: window.__llamadas.reduce((a, c) =>
+               a.concat(c.lines.map(l => l.name)), []).sort(),
+             cerrada: !document.getElementById('moveContentsOverlay').classList.contains('show') };
+  });
+  check('al reintentar se mandan SÓLO las cuatro que faltaban',
+        JSON.stringify(reintento.nombres) === JSON.stringify(['M3','M4','M5','M6']),
+        reintento.nombres);
+  check('...aunque se hayan forzado todas las casillas ← el error caro',
+        reintento.nombres.indexOf('M0') === -1, reintento.nombres);
+  check('...y al acabar la ventana se cierra', reintento.cerrada, reintento);
+
+  await p.evaluate(() => { MOVE_CONTENTS_MAX = 300; });
+
+  check('la página no lanzó ningún error', errs.length === 0, errs);
 
   await browser.close();
   m.fin();
