@@ -6826,7 +6826,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.0';
+var APP_VERSION = '17.1';
 
 /* MU-03 · Cuántos materiales se pueden mover de una locación a otra de una
  * sola vez. **Tiene que valer lo mismo que `MOVE_CONTENTS_MAX` en Code.gs**, y
@@ -6849,7 +6849,7 @@ var MOVE_CONTENTS_MAX = 60;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '8d098854';
+var APP_BUILD = '34deb18c';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -21237,6 +21237,25 @@ function _locMarkDirty(){
         _locLayout.forEach(function(l){ _settingsData.locationTypes[l.name] = l.type; });
         config.locations = _locLayout.map(function(l){ return { name: l.name, type: l.type }; });
         refreshDropdowns();
+        /* Y SE AVISA DE QUE LOS DATOS CAMBIARON, en vez de ir despertando a
+         * mano a los sitios que alguien recordó.
+         *
+         * Jose, 7/12, con dos capturas: creó las locaciones que faltaban desde
+         * el mapa, las guardó, volvió al mapa y **seguían diciendo «not
+         * listed»**. No era que el dato estuviera viejo —las dos líneas de
+         * arriba ya lo habían puesto al día— era que nadie repintó el mapa:
+         * `showTab` sólo repinta una pestaña marcada como sucia, y nadie la
+         * marcó.
+         *
+         * Es la otra mitad de MU-02. Allí se arregló que **Ajustes se entere
+         * cuando cambian los datos**; esto es que **las pestañas se enteren
+         * cuando Ajustes cambia los datos**. La misma pareja, el otro lado.
+         *
+         * Y va por `renderAll` —la puerta de «los datos cambiaron, repinta»— y
+         * no marcando banderas aquí: este guardado avisaba a `refreshDropdowns`
+         * y a nadie más, así que la pantalla número tres que lea locaciones
+         * volvería a quedarse fuera sin que nada lo dijera. */
+        renderAll();
       })
       .withFailureHandler(function(e){
         _btnLabel(btn, 'Save layout');
@@ -31202,15 +31221,30 @@ function _labelsRedraw(){
   var elegidas = _labelsChosen();
   // Sólo las distintas en la vista previa: cuatro copias de la misma etiqueta
   // se ven cuatro veces iguales y no dicen nada nuevo. El botón lleva el total.
-  var vistas = {}, unicas = [];
+  var vistas = {}, unicas = [], cuantas = {};
   elegidas.forEach(function(r){
     // La pieza entra en la clave: "1 of 5" y "2 of 5" NO son la misma etiqueta,
     // y esconder las cuatro últimas dejaría la vista previa mintiendo sobre lo
     // que va a salir de la impresora.
     var k = r.name + '|' + r.loc + '|' + r.qty + '|' + (r.pieza || '');
-    if (vistas[k]) return;
-    vistas[k] = 1; unicas.push(r);
+    /* CUÁNTAS ETIQUETAS HAY DETRÁS DE CADA DIBUJO, que es lo que faltaba.
+     *
+     * Jose, 7/12, con dos capturas y la cuenta hecha: *"arriba dice 75
+     * seleccionados y abajo sólo me dan 67"*, y al desmarcar una el «+64» no
+     * se movía. No había materiales repetidos: la vista previa junta las que
+     * saldrían IDÉNTICAS, así que 75 etiquetas son 67 dibujos. Desmarcar una
+     * que tenía gemela no cambia ningún dibujo.
+     *
+     * El fallo no era juntarlas —ver ocho papeles iguales no dice nada— era
+     * que el cartel decía «+64 more LABELS» contando dibujos, a dos
+     * centímetros de un botón que decía «Print 75 labels». Dos números sobre
+     * lo mismo que no cuadraban. */
+    if (vistas[k]) { cuantas[k]++; return; }
+    vistas[k] = 1; cuantas[k] = 1; unicas.push(r);
   });
+  var claveDe = function(r){
+    return r.name + '|' + r.loc + '|' + r.qty + '|' + (r.pieza || '');
+  };
   /* ── CUÁNTAS MINIATURAS CABEN, Y NI UNA MÁS ──────────────────────────
    *
    * La tira ya no se desplaza (ver el CSS de #labelPreview), así que lo que
@@ -31237,7 +31271,14 @@ function _labelsRedraw(){
   if (unicas.length > caben) {
     // Una plaza se va en el cartel, así que se enseña una menos.
     muestra = unicas.slice(0, Math.max(1, caben - 1));
-    sobran  = unicas.length - muestra.length;
+    /* EL CARTEL CUENTA ETIQUETAS, NO DIBUJOS. Cada miniatura que se enseña
+     * puede valer por varias etiquetas iguales, así que lo que queda fuera es
+     * el total menos las que esas miniaturas ya representan — y entonces
+     * «las que se ven + las que faltan» da exactamente lo que dice el botón.
+     * Contando dibujos no daba, y ésa era la queja. */
+    var cubiertas = 0;
+    muestra.forEach(function(r){ cubiertas += (cuantas[claveDe(r)] || 1); });
+    sobran = Math.max(0, elegidas.length - cubiertas);
   }
 
   prev.innerHTML = muestra.map(function(r){
@@ -35767,6 +35808,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.1',
+    titulo: 'The map notices when you add locations, and the label count adds up',
+    puntos: [
+      '<b>Adding the missing locations from the map did not clear the <i>not listed</i> tags.</b> The data was right \u2014 saving already updated it \u2014 but nothing repainted the map, so it kept the picture it already had.',
+      'It is the other half of the Settings fix from v16.5: that one made Settings notice when the data changes; this one makes the tabs notice when <b>Settings</b> changes the data. It now goes through the single \u201cdata changed, repaint\u201d door, so the next screen that reads locations is covered without anyone remembering to wake it.',
+      '<b>And the label preview was counting designs, not labels.</b> It said <i>+64 more labels</i> two centimetres from a button that said <i>Print 75 labels</i>, and unticking a row did not change it. Nothing was repeated: the preview groups labels that would come out identical, so 75 labels are 67 designs, and unticking one that has a twin leaves every design in place.',
+      'Grouping them is right \u2014 eight copies of the same sheet say nothing new \u2014 the wording was not. <b>The card now counts labels</b>, so what you see plus what it says equals what the button prints.'
+    ],
+    antes:  'Print 75 labels, and +64 more right beside it',
+    ahora:  'Both numbers are about the same thing' },
+
   { ver: '17.0',
     titulo: 'Locations that hold material but are not on your list',
     puntos: [
@@ -35790,30 +35842,6 @@ var NOVEDADES = [
     ],
     antes:  'UNKNOWN_LOCATION in red, every time',
     ahora:  'It moves \u2014 and the window stops growing bars' },
-
-  { ver: '16.8',
-    titulo: 'Fixes v16.7, which could not be opened at all',
-    puntos: [
-      '<b>The new \u201cMove everything out\u201d button threw an error the moment you pressed it</b>, and the app went red. A rename left the button calling a name that no longer existed. One line.',
-      '<b>The check that catches exactly this already existed and was not run.</b> It reports calls to functions that are defined nowhere, and it names this one. It was skipped by the way the full set of checks was being run \u2014 fixed in the procedure. And the test now <b>opens the rack drawer and presses the real button</b> instead of calling the function directly, which is why it passed over a version that could not be opened.',
-      '<b>And the drawer header no longer pushes its close button off the edge.</b> A long location name used to shove the \u00d7 out of the box, and the \u00d7 is the only way to close the drawer. The name is cut with an ellipsis now and shown in full on hover.',
-      'The move button no longer repeats the location name either \u2014 the header two centimetres above already says it, and that is what was overflowing.',
-      'Nothing else changed. The v16.7 feature is unchanged; it just works now.'
-    ],
-    antes:  'A red screen the moment you pressed it',
-    ahora:  'It opens, and the test presses the real button' },
-
-  { ver: '16.7',
-    titulo: 'Move everything out of a rack in one go \u2014 to one place or to several',
-    puntos: [
-      '<b>Emptying a rack meant one form per material.</b> In a warehouse this size that is around fifty forms, and during a warehouse move it is far more, because most pallets get handled twice. There is now a <b>Move everything out of\u2026</b> button at the top of the rack drawer.',
-      '<b>It lists what is actually in that rack</b>, with every line ticked and its full quantity already filled in. Untick what stays, change the number on anything that only moves in part, and pick where it goes \u2014 <b>once at the top for all of them</b>, which is the normal case, <b>or line by line</b> when one rack fans out into several.',
-      '<b>It is one write: either every line is recorded or none is.</b> Half a warehouse move on the record is worse than none at all.',
-      '<b>The rack it came from is never offered as a destination</b> \u2014 moving A1A to A1A is not a move, and in a warehouse move that is the mistake that slips in most easily, because half the list really does stay put. And asking for more than is there is said <b>while you type it</b>, not after you press.',
-      'These are transfers, not reassignments: the material stays with the same job, it just sits somewhere else. Up to 60 materials in one move.'
-    ],
-    antes:  'One form per material, about fifty of them',
-    ahora:  'One window, one button, one write' },
 
 ];
 

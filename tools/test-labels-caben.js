@@ -210,6 +210,71 @@ const FILAS = (n) => {
     await pg.close();
   }
 
+  /* ── 1 ter · EL CARTEL CUENTA ETIQUETAS, NO DIBUJOS ───────────────────
+   *
+   * Jose, 7/12, con dos capturas y la cuenta hecha: *"arriba dice 75
+   * seleccionados y abajo sólo me dan 67"*, y al desmarcar una el «+64» no se
+   * movía. No había materiales repetidos: la vista previa junta las que
+   * saldrían IDÉNTICAS, así que 75 etiquetas eran 67 dibujos, y desmarcar una
+   * que tenía gemela no cambiaba ningún dibujo.
+   *
+   * Juntarlas está bien —ver ocho papeles iguales no dice nada—. Lo que
+   * estaba mal era el cartel: decía «+64 more LABELS» contando dibujos, a dos
+   * centímetros de un botón que decía «Print 75 labels».
+   *
+   * SE MIDE CON GEMELAS A PROPÓSITO. Con etiquetas todas distintas las dos
+   * cuentas coinciden y esta prueba pasaría con el fallo puesto. */
+  console.log('\n═══ 1 ter · LO QUE SE VE MÁS LO QUE FALTA ES LO QUE SE IMPRIME ═══\n');
+  {
+    const pg = await browser.newPage({ viewport: { width: 1345, height: 965 } });
+    pg.on('pageerror', e => errs.push('cartel: ' + e.message));
+    await pg.goto('file://' + file, { waitUntil: 'domcontentloaded' });
+    await pg.waitForTimeout(500);
+
+    /* 59 distintas + 8 pares idénticos = 75 etiquetas y 67 dibujos. Los
+       mismos números de su captura. */
+    await pg.evaluate(() => {
+      const filas = [];
+      for (let i = 0; i < 59; i++) filas.push({ name:'MAT ' + i, qty:10 + i, unit:'UNIT',
+        loc:'A3C', po:'P1', supplier:'S', category:'SCREEN', date:'2026-12-07',
+        marcada:true, copies:1 });
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++)
+        filas.push({ name:'GEMELA ' + i, qty:5, unit:'UNIT', loc:'B1A', po:'P1',
+          supplier:'S', category:'SCREEN', date:'2026-12-07', marcada:true, copies:1 });
+      _openLabels(filas, null);
+    });
+    await pg.waitForTimeout(300);
+
+    const cuadra = () => pg.evaluate(() => {
+      const pv  = document.getElementById('labelPreview');
+      const mas = pv.querySelector('.lbl-mas');
+      return { vistas: pv.querySelectorAll('.lbl-wrap').length,
+               cartel: mas ? parseInt(mas.textContent.replace(/[^0-9]/g, ''), 10) : 0,
+               boton:  parseInt(document.getElementById('labelsPrintBtn')
+                         .textContent.replace(/[^0-9]/g, ''), 10) };
+    });
+
+    const todas = await cuadra();
+    check('con 75 etiquetas y 67 dibujos, el botón dice 75', todas.boton === 75, todas);
+    check('...y lo que se ve más lo que falta da 75, no 67 ← la queja de Jose',
+          todas.vistas + todas.cartel === todas.boton, todas);
+
+    /* Y QUE SE MUEVA AL DESMARCAR, que es lo que él vio quedarse quieto.
+       Se desmarca una GEMELA: con el fallo puesto, el dibujo seguía ahí y el
+       número no cambiaba. */
+    await pg.evaluate(() => {
+      document.querySelectorAll('#labelsList input[data-lbl]')[60].checked = false;
+      _labelsRedraw();
+    });
+    await pg.waitForTimeout(200);
+    const menos = await cuadra();
+    check('al desmarcar UNA GEMELA el botón baja a 74', menos.boton === 74, menos);
+    check('...y el cartel baja con él ← se quedaba quieto', menos.cartel === todas.cartel - 1,
+          { antes: todas.cartel, ahora: menos.cartel });
+    check('...y la suma sigue cuadrando', menos.vistas + menos.cartel === menos.boton, menos);
+    await pg.close();
+  }
+
   /* ── 2 · EL NOMBRE Y LA DESCRIPCIÓN, EN RENGLONES DISTINTOS ───────────── */
   console.log('\n═══ 2 · «1OF2» Y «20 UNIT» NO PUEDEN LEERSE COMO «1OF220» ═══\n');
 

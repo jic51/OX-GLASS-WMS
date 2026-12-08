@@ -184,6 +184,55 @@ Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return 
      el reparto se abriría también el cajón del estante, encima. */
   check('...y NO abre además el cajón del estante', !clic.cajon, clic);
 
+  /* ── Y EL MAPA SE ENTERA, SIN SALIR Y VOLVER A ENTRAR ─────────────────
+   *
+   * Jose, 7/12, con dos capturas: creó las locaciones que faltaban desde el
+   * mapa, las guardó, volvió al mapa y **seguían diciendo «not listed»**. No
+   * era que el dato estuviera viejo —el guardado ya actualizaba
+   * `config.locations`— era que nadie repintó el mapa: `showTab` sólo repinta
+   * una pestaña marcada como sucia, y nadie la marcaba.
+   *
+   * Es la otra mitad de MU-02: allí se arregló que Ajustes se entere cuando
+   * cambian los datos; esto es que las pestañas se enteren cuando AJUSTES
+   * cambia los datos.
+   *
+   * Se prueba por el camino de la persona: guardar de verdad y volver al mapa
+   * con `showTab`, que es lo que hace pulsar la pestaña. Llamar a
+   * `renderWarehouseMap()` a mano saltaría justo la pieza que fallaba. */
+  console.log('\n═══ 3 · AL GUARDAR, EL MAPA SE ENTERA ═══\n');
+  const antesDeGuardar = await p.evaluate(() => {
+    showTab('warehouse', 'btn-warehouse');
+    return document.querySelectorAll('.rack-sincat').length;
+  });
+  check('antes de guardar, el mapa las marca', antesDeGuardar === 2, antesDeGuardar);
+
+  /* La lista se pone a mano y NO se vuelve a pasar por el aviso: adoptar ya
+     está probado arriba, y reabrir Ajustes aquí haría que el doble de
+     `getSettings` —que contesta sin lista de locaciones— vaciara `_locLayout`
+     justo antes de guardar. Lo que se mide en esta sección es otra cosa: si
+     GUARDAR repinta el mapa. */
+  const trasGuardar = await p.evaluate(async () => {
+    openSettingsModal();
+    switchSettingsTab('locations');
+    _locLayout = [{name:'A1A',type:'RACK'}, {name:'B1A',type:'RACK'},
+                  {name:'BLUE A FRAME',type:'RACK'}, {name:'JOE L. BAY',type:'RACK'}];
+    // La barra de guardar sólo existe cuando hay cambios pendientes.
+    _locMarkDirty();
+    document.querySelector('#locSaveBar button').click();
+    await new Promise(r => setTimeout(r, 150));
+    closeModal('settingsOverlay');
+    /* Por el camino de la persona: `showTab`, que es lo que hace pulsar la
+       pestaña. Llamar a `renderWarehouseMap()` a mano saltaría justo la pieza
+       que fallaba — que nadie marcaba la pestaña como sucia. */
+    showTab('warehouse', 'btn-warehouse');
+    return { marcas: document.querySelectorAll('.rack-sincat').length,
+             enConfig: (config.locations || []).map(function(l){ return l.name; }) };
+  });
+  check('el catálogo quedó con las nuevas',
+        trasGuardar.enConfig.indexOf('BLUE A FRAME') !== -1, trasGuardar.enConfig);
+  check('...y el mapa YA NO dice «not listed» ← lo que Jose vio seguir ahí',
+        trasGuardar.marcas === 0, trasGuardar);
+
   check('la página no lanzó ningún error', errs.length === 0, errs);
 
   await browser.close();

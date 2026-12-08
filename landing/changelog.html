@@ -108,6 +108,27 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.1 · dos cuentas que no cuadraban. Jose, 7/12. -->
+    <div class="entry" id="v17-1">
+      <span class="ver">v17.1</span>
+      <span class="tag fix">Fix</span>
+      <h3>The map notices when you add locations, and the label count adds up</h3>
+      <p><b>Adding the missing locations from the map did not clear the <i>not listed</i>
+         tags.</b> The data was right &mdash; saving already updated it &mdash; but nothing
+         repainted the map, so it kept the picture it already had. It is the other half of the
+         Settings fix from v16.5: that one made Settings notice when the data changes; this one
+         makes the tabs notice when <b>Settings</b> changes the data. And it now goes through the
+         single &ldquo;data changed, repaint&rdquo; door, so the next screen that reads locations
+         is covered without anyone remembering to wake it.</p>
+      <p><b>And the label preview was counting designs, not labels.</b> It said <i>+64 more
+         labels</i> two centimetres from a button that said <i>Print 75 labels</i>, and unticking
+         a row did not change it. Nothing was repeated: the preview groups labels that would come
+         out identical, so 75 labels are 67 designs, and unticking one that has a twin leaves
+         every design in place. Grouping them is right &mdash; eight copies of the same sheet say
+         nothing new &mdash; the wording was not. <b>The card now counts labels</b>, so what you
+         see plus what it says equals what the button prints.</p>
+      <p class="meta">Nothing else changed.</p>
+    </div>
     <!-- v17.0 · las locaciones con material que no estan en la lista. Jose, 3/12. -->
     <div class="entry" id="v17-0">
       <span class="ver">v17.0</span>
