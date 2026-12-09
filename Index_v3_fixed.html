@@ -6834,7 +6834,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.2';
+var APP_VERSION = '17.3';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6859,7 +6859,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '4161a9a3';
+var APP_BUILD = 'fae4b123';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -13967,6 +13967,23 @@ function _shortStockFix(err){
       stockData[key].warehouseLocs[rack] = info.there;
     }
     if (typeof info.total === 'number') stockData[key].availableQty = info.total;
+    /* Y LOS OTROS DOS NÚMEROS DE LA FILA, QUE ANTES SE QUEDABAN VIEJOS.
+     *
+     * El 8/12 Jose vio en su tablero «0 of 0 · Reserved» en un material con 43
+     * unidades dentro. No era el servidor: era ESTA función, que bajaba
+     * `availableQty` a cero y dejaba `warehouseQty` y `reservedQty` como
+     * estaban. La barra reparte available + reserved + obra + tirado, así que
+     * con el disponible a cero y lo apartado a cero el total salía cero, y la
+     * insignia —que es «hay material pero nada disponible»— se leía como
+     * «reservado». Tres números que tienen que cuadrar entre sí y sólo se
+     * corregía uno.
+     *
+     * Ahora llegan los dos del servidor (v17.3) y se ponen juntos o no se pone
+     * ninguno: media corrección es lo que fabricó la mentira. */
+    if (typeof info.wh === 'number' && typeof info.resv === 'number') {
+      stockData[key].warehouseQty = info.wh;
+      stockData[key].reservedQty  = info.resv;
+    }
   }
 
   // 2. Bajar la cantidad pedida a lo que de verdad hay, en la fila que falló.
@@ -13996,7 +14013,27 @@ function _shortStockFix(err){
 
   // 4. Y decirlo con palabras, que es lo que faltaba del todo.
   var donde = rack ? (' at ' + rack) : '';
-  if (info.there <= 0) {
+
+  /* ── «NO QUEDA» Y «ESTÁ APARTADO» NO SON LA MISMA FRASE ──────────────────
+   *
+   * Jose, 8/12, leyendo esta misma función: *«Someone else took the last of
+   * GOLDEN ACRE APARTMENTS H»* — de un material con sus 43 unidades en el
+   * estante, delante de él. Cero disponible tiene DOS causas y esto sólo sabía
+   * contar una.
+   *
+   * El servidor siempre supo cuál era: su frase dice "(Warehouse: 43,
+   * Reserved: 43)". Lo que faltaba era que viajara, y ahora viaja (v17.3). Sin
+   * esos dos números —un Code viejo— se dice lo de siempre, que es lo correcto
+   * cuando no se sabe. */
+  var apartado = (typeof info.resv === 'number' && info.resv > 0 &&
+                  typeof info.wh === 'number' && info.wh > 0);
+  if (apartado) {
+    showToast(info.name + ' is reserved: ' + info.wh + ' in the warehouse and ' +
+      info.resv + ' of them held' +
+      (info.wh > info.resv ? ', so only ' + (info.wh - info.resv) + ' can move' : ', so none can move') +
+      '. Nothing was saved. Release the reservation first, or leave this one out.',
+      'warn', 10000);
+  } else if (info.there <= 0) {
     showToast('Nothing left' + donde + '. Someone else took the last of ' +
       info.name + ' while this window was open — nothing was saved. The ' +
       'numbers on screen are updated.', 'warn', 10000);
@@ -35969,6 +36006,18 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.3',
+    titulo: 'Stock is counted from every movement again, not just the recent ones',
+    puntos: [
+      '<b>Moving material was refused with <i>Available: 0</i> while the screen showed the material right there.</b> Not a rounding error and not your data: two parts of the app were reading two different sheets.',
+      'Movements older than the cutoff are moved out of the recent list into an older-movements sheet every night. That is meant to keep the app fast, and the <b>totals you see</b> always counted both sheets. The <b>check that approves a save</b> counted only the recent one — so any material whose arrival had already crossed the cutoff looked, to that check, like material that was never received.',
+      '<b>A move is all-or-nothing, so one such material stopped the whole thing.</b> Ninety-three materials selected, nothing moved. The same was true of any exit, transfer or write-off of older stock.',
+      '<b>There is now one answer to “which movements are there”</b>, and every part of the app asks it — the save check, the return form, and the stock rebuild. The next thing that needs it cannot be written blind, because there is no second list to forget. Older movements are also counted <b>in date order</b> now, which they were not.',
+      '<b>And the message told the wrong story.</b> <i>Someone else took the last of it</i> was printed for material that was simply reserved. Reserved and gone are different things; the app now says which one, with the numbers.'
+    ],
+    antes:  'Available: 0 for material you were looking at',
+    ahora:  'Every movement counts, wherever it is stored' },
+
   { ver: '17.2',
     titulo: 'Move a whole location in one go \u2014 the app splits the work, not you',
     puntos: [

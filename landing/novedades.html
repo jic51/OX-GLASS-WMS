@@ -110,6 +110,33 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.3 · el historial son dos hojas y quien decide leia una. Jose, 8/12. -->
+    <div class="entry" id="v17-3">
+      <span class="ver">v17.3</span>
+      <span class="tag fix">Arreglo</span>
+      <h3>El stock vuelve a contarse con todos los movimientos, no s&oacute;lo los recientes</h3>
+      <p><b>Mover material se rechazaba con <i>Available: 0</i> mientras la pantalla
+         ense&ntilde;aba el material ah&iacute; mismo.</b> Dos partes de la app estaban leyendo
+         dos hojas distintas.</p>
+      <p>Los movimientos m&aacute;s viejos que el corte se sacan cada noche de la lista reciente
+         a una hoja de movimientos antiguos, para que la app siga siendo r&aacute;pida.
+         <b>Los totales que se ven</b> contaban siempre las dos hojas. <b>La comprobaci&oacute;n
+         que aprueba un guardado</b> contaba s&oacute;lo la reciente &mdash; as&iacute; que todo
+         material cuya entrada ya hab&iacute;a cruzado el corte le parec&iacute;a material que
+         nunca se recibi&oacute;. Un movimiento es todo o nada, de modo que un solo material
+         as&iacute; paraba la operaci&oacute;n entera: noventa y tres materiales elegidos, nada
+         movido. Lo mismo val&iacute;a para cualquier salida, traslado o merma de material
+         viejo.</p>
+      <p><b>Ahora hay una sola respuesta a &laquo;qu&eacute; movimientos hay&raquo;</b>, y todas
+         las partes de la app la piden &mdash; la comprobaci&oacute;n al guardar, el formulario
+         de devoluci&oacute;n y la reconstrucci&oacute;n del stock. Lo siguiente que la necesite
+         no puede nacer ciego, porque no hay una segunda lista que olvidar. Los movimientos
+         antiguos se cuentan adem&aacute;s <b>en orden de fecha</b>, que no era el caso.</p>
+      <p class="meta">Y el mensaje contaba una historia falsa: <i>someone else took the last of
+         it</i> se imprim&iacute;a para material que simplemente estaba reservado. Reservado y
+         agotado no son lo mismo, y ahora la app dice cu&aacute;l de los dos, con los
+         n&uacute;meros.</p>
+    </div>
     <!-- v17.2 · el tope medido, los lotes y la ventana que vuelve. Jose, 7/12. -->
     <div class="entry" id="v17-2">
       <span class="ver">v17.2</span>

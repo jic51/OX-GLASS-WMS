@@ -17,8 +17,12 @@
 // leyendo el código: ¿se puede aplazar sin que alguien saque material que ya no
 // está? Sí — porque las hojas derivadas son para MOSTRAR. Validar un movimiento
 // (¿queda?, ¿alcanza en ese estante?) se hace con buildStockSnapshot_, que lee
-// EL ARCHIVO. Aplazar puede hacer que los números se vean con retraso; no puede
-// dejar pasar una salida imposible.
+// LOS MOVIMIENTOS. Aplazar puede hacer que los números se vean con retraso; no
+// puede dejar pasar una salida imposible.
+//
+// (Aquí decía "que lee EL ARCHIVO", copiando el comentario del producto. Era el
+// fallo del 8/12/2026 escrito también en una prueba: leía el archivo reciente y
+// no el histórico, y Jose no pudo mover nada. Ver test-stock-mira-las-dos-hojas.)
 //
 // LO QUE ESTE ARCHIVO PROTEGE, y las dos mitades importan igual:
 //   1. Que diez operaciones seguidas cuesten DOS reconstrucciones, no diez.

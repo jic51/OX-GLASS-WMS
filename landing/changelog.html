@@ -108,6 +108,30 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.3 · el historial son dos hojas y quien decide leia una. Jose, 8/12. -->
+    <div class="entry" id="v17-3">
+      <span class="ver">v17.3</span>
+      <span class="tag fix">Fix</span>
+      <h3>Stock is counted from every movement again, not just the recent ones</h3>
+      <p><b>Moving material was refused with <i>Available: 0</i> while the screen showed the
+         material sitting right there.</b> Two parts of the app were reading two different
+         sheets.</p>
+      <p>Movements older than the cutoff are moved out of the recent list into an
+         older-movements sheet every night, to keep the app fast. <b>The totals you see</b>
+         always counted both sheets. <b>The check that approves a save</b> counted only the
+         recent one &mdash; so any material whose arrival had already crossed the cutoff looked,
+         to that check, like material that was never received. A move is all-or-nothing, so one
+         such material stopped the whole thing: ninety-three materials selected, nothing moved.
+         The same was true of any exit, transfer or write-off of older stock.</p>
+      <p><b>There is now one answer to &ldquo;which movements are there&rdquo;</b>, and every
+         part of the app asks it &mdash; the save check, the return form and the stock rebuild.
+         The next thing that needs it cannot be written blind, because there is no second list
+         to forget. Older movements are also counted <b>in date order</b> now, which they were
+         not.</p>
+      <p class="meta">And the message told the wrong story: <i>someone else took the last of
+         it</i> was printed for material that was simply reserved. Reserved and gone are
+         different things, and the app now says which one, with the numbers.</p>
+    </div>
     <!-- v17.2 · el tope medido, los lotes y la ventana que vuelve. Jose, 7/12. -->
     <div class="entry" id="v17-2">
       <span class="ver">v17.2</span>

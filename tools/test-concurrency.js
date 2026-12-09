@@ -23,7 +23,19 @@
 // Usage:  node tools/test-concurrency.js
 
 const fs = require('fs'), path = require('path');
-const GS = fs.readFileSync(path.join(__dirname, '..', 'Code_v3_fixed.gs'), 'utf8');
+const A  = require('./andamio.js');
+/* SIN COMENTARIOS Y SIN MOVER UNA LÍNEA — `FUNCS`/`LINES` de aquí abajo cuentan
+ * líneas, así que los comentarios se blanquean, no se borran.
+ *
+ * POR QUÉ, y la v17.3 lo volvió a demostrar: varias comprobaciones de este
+ * archivo buscan dos cosas a cierta distancia una de otra («...y a menos de
+ * 300 caracteres, el respaldo»). Un comentario nuevo entre las dos las separa y
+ * la prueba acusa al producto por prosa. Pasó el 8/12 con el arreglo del
+ * histórico: el código estaba bien y esto se puso rojo. Es el mismo error que
+ * este proyecto pagó tres veces en un solo día, y por eso el remedio vive en el
+ * andamio y no en cada prueba acordándose por su cuenta. */
+const GS = A.sinComentariosMismasLineas(
+  fs.readFileSync(path.join(__dirname, '..', 'Code_v3_fixed.gs'), 'utf8'));
 
 let ok = 0, fail = 0;
 function check(label, cond) {
@@ -38,11 +50,22 @@ LINES.forEach((l, i) => {
   const m = /^function ([A-Za-z0-9_]+)\s*\(/.exec(l);
   if (m) FUNCS.push({ start: i + 1, name: m[1] });
 });
+/* EL CUERPO, EN CÓDIGO Y SIN HUECOS.
+ *
+ * Varias comprobaciones de abajo exigen que dos cosas estén CERCA («y a menos
+ * de 300 caracteres, el respaldo»), que es la forma de decir «esto es una sola
+ * decisión y no dos sitios distintos». Blanquear los comentarios deja su hueco
+ * en blanco, y un hueco de seiscientos espacios separa las dos cosas igual que
+ * las separaría código ajeno: la prueba acusaría al producto por prosa. Pasó el
+ * 8/12/2026 con el arreglo del histórico.
+ *
+ * Así que lo que se mide es la distancia en CÓDIGO: los espacios en blanco
+ * seguidos se colapsan a uno. */
 function bodyOf(name) {
   const i = FUNCS.findIndex(f => f.name === name);
   if (i === -1) return null;
   const end = i + 1 < FUNCS.length ? FUNCS[i + 1].start - 1 : LINES.length;
-  return LINES.slice(FUNCS[i].start - 1, end).join('\n');
+  return LINES.slice(FUNCS[i].start - 1, end).join('\n').replace(/\s+/g, ' ');
 }
 function takesLock(name) {
   const b = bodyOf(name) || '';

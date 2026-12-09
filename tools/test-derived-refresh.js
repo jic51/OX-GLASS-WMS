@@ -316,6 +316,37 @@ console.log('\n═══ el MatID no se cree, se recalcula ═══\n');
     /rows 2/.test(m.auditoria[0].dónde), m.auditoria);
 }
 
+console.log('\n═══ y se repara en la hoja CORRECTA, con el histórico delante ═══\n');
+{
+  /* ESTAS FILAS NO SE LEEN, SE ESCRIBEN. La v17.3 puso el histórico DELANTE del
+   * archivo —orden de reloj, y el mismo orden que usa quien aprueba un
+   * guardado—, y eso cambia la resta que convierte un índice del array en un
+   * número de fila de hoja. Esa resta estaba copiada tres veces, y una de las
+   * tres ni siquiera la hacía.
+   *
+   * Si se equivoca, esto no da un número raro en una pantalla: escribe el MatID
+   * de un movimiento ENCIMA de otro. Por eso el caso tiene filas en las DOS
+   * hojas y se comprueba cuál quedó tocada y cuál intacta. */
+  const m = mundo(
+    // archivo: una sana y una con el MatID mal (la fila 3 de SU hoja)
+    [ fila({ type: 'ENTRY', name: 'W-1', dest: 'A1', qty: 10 }),
+      fila({ type: 'ENTRY', name: 'W-1', dest: 'A1', qty: 1, matId: 'MAL-ARCHIVO' }) ],
+    // histórico: una sana y una mal (la fila 3 de SU hoja)
+    [ fila({ type: 'ENTRY', name: 'W-1', dest: 'A1', qty: 7 }),
+      fila({ type: 'ENTRY', name: 'W-1', dest: 'A1', qty: 2, matId: 'MAL-HISTORICO' }) ]);
+
+  const bueno = matIdDe('WINDOW', 'W-1');
+  check('la fila mala del ARCHIVO se repara, y en su fila 3',
+    m.archive.rows[2][14] === bueno, m.archive.rows[2][14]);
+  check('la fila mala del HISTÓRICO se repara, y en su fila 3 — no en la del archivo',
+    m.history.rows[2][14] === bueno, m.history.rows[2][14]);
+  check('...y las dos filas sanas se quedan como estaban: nada escrito de más',
+    m.archive.rows[1][14] === bueno && m.history.rows[1][14] === bueno,
+    [m.archive.rows[1][14], m.history.rows[1][14]]);
+  check('y los totales salen enteros (10 + 1 + 7 + 2 = 20)',
+    m.enRack['W-1@A1'] === 20, m.enRack);
+}
+
 console.log('\n═══ un estante en cero no ocupa una fila ═══\n');
 {
   const m = mundo([

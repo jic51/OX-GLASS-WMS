@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.2';
+var APP_VERSION = '17.3';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.2';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '4161a9a3';
+var APP_BUILD = 'fae4b123';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -3440,7 +3440,17 @@ function getInitialData(sessionToken) {
     if (stock) {
       imposibles = applyReservationsAndFinalize_(stock, locksMap);
     } else {
-      stock = calculateStock(movements, locksMap);
+      /* CON EL HISTÓRICO DENTRO, y por eso no se le pasa `movements` a secas.
+       *
+       * `movements` es la lista que viaja al navegador, y ahí NO va el
+       * histórico a propósito: para eso está el botón «Load Older History», que
+       * trae 300 cada vez. Pero el STOCK no se puede calcular sobre media
+       * verdad — en la hoja de Jose eso serían 542 movimientos fuera de la
+       * cuenta, y el almacén informaría de menos material del que tiene.
+       *
+       * Las dos cosas en una línea: el payload se queda corto a propósito, el
+       * cálculo no. Ver movementValues_. */
+      stock = calculateStock(parsedHistoryMovements_(ss).concat(movements), locksMap);
       imposibles = stock.__imposibles || [];
     }
     /* C-02 · UN INVENTARIO IMPOSIBLE SE DICE DONDE ALGUIEN MIRA.
@@ -4580,11 +4590,31 @@ function withStockLock_(fn) {
  */
 var SHORT_PREFIX = 'SHORT_STOCK|';
 
-function shortStockTag_(cat, name, rack, there, total, asked) {
+/* `wh` y `resv` SE AÑADEN EN LA v17.3, y son la diferencia entre decir la
+ * verdad y decir una frase.
+ *
+ * Con sólo `there`/`total` —los dos el DISPONIBLE— el navegador no podía
+ * distinguir dos cosas que no se parecen en nada:
+ *
+ *     alguien se llevó el material   →  hay 0 porque ya no está
+ *     está apartado                  →  hay 43, y 43 están reservados
+ *
+ * Así que enseñaba siempre la primera. Jose leyó, el 8/12, «Someone else took
+ * the last of GOLDEN ACRE APARTMENTS H» de un material que tenía sus 43
+ * unidades en el estante. El dato ya existía en el servidor —la frase humana
+ * del rechazo dice literalmente "(Warehouse: 43, Reserved: 43)"— y se tiraba
+ * justo antes de mandarlo. Es el mismo fallo que trajo esta etiqueta al mundo,
+ * una capa más adentro.
+ *
+ * Son opcionales: un Index viejo contra un Code nuevo los ignora y enseña lo
+ * de siempre. */
+function shortStockTag_(cat, name, rack, there, total, asked, wh, resv) {
   try {
     return ' ' + SHORT_PREFIX + JSON.stringify({
       cat: cat, name: name, rack: rack || '',
-      there: there, total: total, asked: asked
+      there: there, total: total, asked: asked,
+      wh: (typeof wh === 'number' ? wh : null),
+      resv: (typeof resv === 'number' ? resv : null)
     });
   } catch (e) { return ''; }   // sin etiqueta, la frase humana sigue sirviendo
 }
@@ -4605,9 +4635,15 @@ var DATA_STAMP_KEY = 'WMS_DATA_STAMP';
 // POR QUÉ ESTO SE PUEDE APLAZAR SIN RIESGO, que es la pregunta que había que
 // contestar antes de escribirlo: las hojas derivadas son para MOSTRAR. Validar
 // un movimiento —¿queda material?, ¿alcanza en ese estante?— se hace contra
-// buildStockSnapshot_, que lee EL ARCHIVO, no las derivadas. Así que dejarlas
-// atrás un momento puede hacer que los números se vean con retraso; NO puede
-// dejar sacar material que ya no está.
+// buildStockSnapshot_, que lee LOS MOVIMIENTOS, no las derivadas. Así que
+// dejarlas atrás un momento puede hacer que los números se vean con retraso;
+// NO puede dejar sacar material que ya no está.
+//
+// DECÍA "QUE LEE EL ARCHIVO", Y ESO ERA EL FALLO ESCRITO EN UN COMENTARIO.
+// Leía el archivo reciente y no el histórico, así que a partir de la noche en
+// que el trabajo nocturno archivó las primeras filas rechazaba mover material
+// que estaba ahí delante. Lo encontró Jose el 8/12/2026 con un vídeo; la
+// reparación y el porqué están en movementValues_.
 //
 // Y LA RED DE SEGURIDAD ES LA PARTE QUE IMPORTA. Si el navegador se cierra a
 // mitad de la tanda, o el refresco final falla, la marca se queda puesta y el
@@ -4986,7 +5022,17 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
 
 
     // ── In-memory stock snapshot for ALL materials (mutated as we validate) ───
-    var snapshot = buildStockSnapshot_(archiveValues);
+    //
+    // LAS DOS HOJAS, NO SÓLO EL ARCHIVO. Es el fallo del 8/12: con 542 filas en
+    // ARCHIVE_HISTORY, todo material cuya entrada ya cruzó el corte le parecía
+    // a este validador material inexistente, y rechazaba la mudanza entera con
+    // "Available: 0" mientras la pantalla enseñaba 43. Ver movementValues_.
+    //
+    // `archiveValues` se le pasa para que no vuelva a leer el archivo —ya está
+    // en memoria— y NO se reemplaza: los números de fila de dedupeMovementIds_,
+    // checkDuplicateInValues_ y de la escritura de abajo son del archivo y sólo
+    // del archivo.
+    var snapshot = buildStockSnapshot_(movementValues_(ss, archiveValues));
 
     // ── ONE read of active material locks (authoritative — checked per row below) ──
     var locksMap = getActiveLocksMap_(ss);
@@ -5228,12 +5274,12 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
         if (avail < qty) {
           throw new Error('INSUFFICIENT STOCK for ' + name + '. Available: ' + avail +
             ' (Warehouse: ' + snap.wh + ', Reserved: ' + reserved + '). Cannot remove ' + qty + '.' +
-            shortStockTag_(cat, name, '', avail, avail, qty));
+            shortStockTag_(cat, name, '', avail, avail, qty, snap.wh, reserved));
         }
         if (srcKey && locAvail < qty) {
           throw new Error('INSUFFICIENT at ' + src + ' for ' + name + '. Available there: ' +
             locAvail + '. Total available: ' + avail +
-            shortStockTag_(cat, name, src, locAvail, avail, qty));
+            shortStockTag_(cat, name, src, locAvail, avail, qty, snap.wh, reserved));
         }
       }
       if (mt === 'WASTE' && !String(d.comments || '').trim()) {
@@ -5709,12 +5755,130 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
   }
 }
 
-// Build a stock snapshot for every material from raw archive values (read once).
+/* ═══ EL HISTORIAL DE MOVIMIENTOS SON DOS HOJAS, NO UNA ══════════════════════
+ *
+ * Jose, 8/12/2026, con un vídeo: *"un problema al mover materiales, si hay la
+ * locación, si hay la cantidad de material, los materiales están con el stock
+ * calculado, pero la app dice que no hay material para mover, ni siquiera
+ * mueve un material."*
+ *
+ * En su pantalla, GOLDEN ACRE APARTMENTS H: **43 unidades**. En el rechazo del
+ * servidor, el mismo material, el mismo segundo:
+ *
+ *     INSUFFICIENT STOCK for GOLDEN ACRE APARTMENTS H. Available: 0
+ *
+ * ── POR QUÉ LOS DOS NÚMEROS ERAN DISTINTOS ─────────────────────────────────
+ *
+ * Porque leían hojas distintas. El trabajo nocturno (`archiveOldMovements`)
+ * MUEVE los movimientos viejos de MASTER_ARCHIVE_V3 a ARCHIVE_HISTORY. En la
+ * hoja de Jose ya hay **542 filas** ahí — su propia pantalla lo decía en el
+ * vídeo: «All older history loaded (542)».
+ *
+ *     LIVE_STOCK, que es lo que se VE            ← archivo + histórico   ✅
+ *     buildStockSnapshot_, que es quien DECIDE   ← sólo el archivo       ❌
+ *
+ * O sea que de todo material cuya entrada ya cruzó el corte, el validador cree
+ * que no existe, y rechaza CUALQUIER salida, traslado o merma sobre él. Y como
+ * la tanda es atómica, una sola fila así tumba las noventa y tres: «ni siquiera
+ * mueve un material», literalmente.
+ *
+ * No lo trajo la v17.2: lleva ahí desde que existe el archivado, y se encendió
+ * solo la noche en que el trabajo nocturno pasó las primeras filas al
+ * histórico.
+ *
+ * Es el patrón de siempre en este archivo —dos cosas que tienen que coincidir
+ * sin que nada lo obligue—, esta vez con cuatro lectores de stock de los que el
+ * único que DECIDE era el único ciego. Y estaba PREDICHO POR ESCRITO: el
+ * comentario de `refreshOrDefer_` decía *"validar un movimiento se hace contra
+ * buildStockSnapshot_, que lee EL ARCHIVO, no las derivadas"* como si eso fuera
+ * lo correcto, y el de `refreshDerivedSheets_` daba por hecho que el histórico
+ * de Jose estaría vacío *"después de un año de uso"*. Lleva 542 filas.
+ *
+ * ── POR QUÉ UNA FUNCIÓN Y NO UN PARCHE EN EL SITIO QUE FALLÓ ───────────────
+ *
+ * Porque parchear `buildStockSnapshot_` dejaría intactos a `getOutstandingBySite`
+ * y a `getCurrentStockForItem`, que estaban igual de ciegos, y sobre todo
+ * dejaría al SIGUIENTE lector naciendo torcido. Ahora «¿cuáles son las filas de
+ * movimientos?» tiene UNA respuesta y un solo sitio donde pedirla.
+ *
+ * ── Y EN ORDEN DE RELOJ, QUE ES LO QUE NO ERA ──────────────────────────────
+ *
+ * El histórico va DELANTE. Sus filas son, por definición, las más viejas: son
+ * las que cruzaron el corte. Ponerlas detrás —que es lo que hacía
+ * `refreshDerivedSheets_`— hace que una salida se calcule antes que la entrada
+ * que la permite, y como `wh` tiene suelo en cero (`Math.max(0, …)`) el suelo
+ * se come unidades que sí existían. Casi siempre sale el mismo número por
+ * casualidad; «casi siempre» no es una cuenta de almacén.
+ *
+ * ── LO QUE CUESTA ──────────────────────────────────────────────────────────
+ *
+ * Un viaje a Sheets (~400 ms) y SÓLO cuando el histórico tiene filas:
+ * `getLastRow()` es de los viajes baratos y en una instalación nueva contesta 1
+ * y no se lee nada. El guardado ya pagaba exactamente esta lectura dentro de
+ * `refreshDerivedSheets_`.
+ */
+function historyValues_(ss) {
+  var h = ss && ss.getSheetByName(SHEETS.ARCHIVE_HISTORY);
+  /* NO se crea la hoja si no está: esto es una LECTURA, y crear una pestaña
+   * como efecto secundario de mirar es justo la sorpresa que este archivo evita
+   * en todas partes (ver `readWidth_`). Quien archiva ya la crea. */
+  return (h && h.getLastRow() > 1) ? h.getDataRange().getValues() : [[]];
+}
+
+/** TODAS las filas de movimientos con UNA cabecera delante: primero las del
+ *  histórico (las más viejas) y después las del archivo reciente.
+ *
+ *  `archiveValues` es opcional y existe para que quien ya haya leído el archivo
+ *  —`addMovementsBatch_`, dentro del candado— no lo lea dos veces.
+ *
+ *  Las dos hojas no se solapan: `archiveOldMovements` MUEVE las filas, no las
+ *  copia (y eso lo comprueba `test-archivo-nocturno`), así que concatenar no
+ *  puede contar nada dos veces. */
+function movementValues_(ss, archiveValues) {
+  var a = archiveValues;
+  if (!a) {
+    var arch = ss && ss.getSheetByName(SHEETS.ARCHIVE);
+    a = arch ? arch.getDataRange().getValues() : [[]];
+  }
+  return historyValues_(ss).concat(a.slice(1));
+}
+
+/** Los movimientos del histórico ya interpretados, para los lectores que
+ *  trabajan con objetos y no con filas crudas (`calculateStock`). Vacío en una
+ *  instalación que todavía no ha archivado nada, que es el caso normal.
+ *
+ *  EL DINERO SE BORRA AQUÍ, SIN PREGUNTAR EL ROL, y no es «por si acaso»: esto
+ *  existe para CONTAR UNIDADES, y el coste no entra en ninguna de las cuentas
+ *  de `calculateStock`. Lo exigió `test-cost-privacy` en cuanto nació esta
+ *  función —su regla es que cada lector nuevo de filas obligue a DECIDIR, no a
+ *  pasar de largo— y de las dos formas de estar a salvo se elige la fuerte:
+ *  borrarlo siempre no tiene rama que alguien pueda equivocar más adelante;
+ *  preguntar el rol sí. */
+function parsedHistoryMovements_(ss) {
+  var vals = historyValues_(ss);
+  var out  = [];
+  for (var i = 1; i < vals.length; i++) {
+    var row = vals[i];
+    if (!row || (!row[AC.CATEGORY] && !row[AC.NAME])) continue;
+    var m = parseArchiveRow(row, i + 1);
+    m.unitCost  = null;
+    m.totalCost = null;
+    out.push(m);
+  }
+  return out;
+}
+
+// Build a stock snapshot for every material from raw movement values (read once).
 // Returns { matId: { wh, site, locs } } with location keys normalized.
-function buildStockSnapshot_(archiveValues) {
+//
+// LO QUE RECIBE SON LAS FILAS DE LAS DOS HOJAS — ver movementValues_ justo
+// arriba. El parámetro se llamaba `archiveValues`, y ese nombre era la mitad
+// del fallo del 8/12: decía la verdad sobre lo que llegaba y callaba lo que
+// hacía falta.
+function buildStockSnapshot_(movementValues) {
   var snap = {};
-  for (var i = 1; i < archiveValues.length; i++) {
-    var row = archiveValues[i];
+  for (var i = 1; i < movementValues.length; i++) {
+    var row = movementValues[i];
     if (!row[AC.CATEGORY] && !row[AC.NAME]) continue;
 
     var matId  = getMaterialId(normalizeString(row[AC.CATEGORY] || ''), normalizeString(row[AC.NAME] || ''));
@@ -6519,7 +6683,11 @@ function getOutstandingBySite(sessionToken, categoria) {
   if (!archive) return [];
 
   var cat  = normalizeString(categoria || '');
-  var data = archive.getDataRange().getValues();
+  /* LAS DOS HOJAS. Una salida de hace catorce meses sigue siendo material que
+   * está fuera y que se puede devolver; leyendo sólo el archivo reciente, esta
+   * lista se callaba justo lo más viejo —que es lo que más tarda en volver—.
+   * Mismo fallo que el de buildStockSnapshot_ del 8/12, misma puerta. */
+  var data = movementValues_(ss, null);
   var fila = {};
 
   for (var i = 1; i < data.length; i++) {
@@ -6585,7 +6753,8 @@ function getCurrentStockForItem(ss, matId) {
   var archive = ss.getSheetByName(SHEETS.ARCHIVE);
   if (!archive) return { warehouseQty: 0, siteQty: 0, warehouseLocs: {}, reservedQty: 0, availableQty: 0 };
 
-  var data = archive.getDataRange().getValues();
+  // Las dos hojas, por lo mismo que buildStockSnapshot_ — ver movementValues_.
+  var data = movementValues_(ss, null);
   var locs = {}, wh = 0, site = 0;
 
   for (var i = 1; i < data.length; i++) {
@@ -8938,12 +9107,34 @@ function refreshDerivedSheets_(ss) {
    * getLastRow es un viaje también, pero de los baratos, y en una instalación
    * donde el histórico SÍ tiene filas no cambia nada: se lee igual. Lo que se
    * quita es pagar por lo que no hay — que es el caso de toda instalación
-   * nueva, y el de Jose después de un año de uso.
+   * nueva. (Decía "y el de Jose después de un año de uso". Ya no: el 8/12/2026
+   * su ARCHIVE_HISTORY tenía 542 filas. La regla sigue valiendo; el ejemplo
+   * caducó, y caducó justo cuando hizo daño en otra función — ver
+   * movementValues_.)
+   *
+   * LA LECTURA SALE DE `historyValues_`, que es la misma que usa el validador.
+   * Eran dos copias de la misma decisión en dos funciones distintas, y en la
+   * tercera copia es donde este archivo lleva perdiendo todo el año.
    */
-  var historyData = (history && history.getLastRow() > 1)
-    ? history.getDataRange().getValues()
-    : [[]];
-  var data  = archiveData.concat(historyData.slice(1));
+  var historyData = historyValues_(ss);
+  /* ── EL HISTÓRICO VA DELANTE, Y NO ES COSMÉTICO ──────────────────────────
+   *
+   * Sus filas son por definición las más viejas: son las que cruzaron el corte.
+   * Esto decía `archiveData.concat(historyData.slice(1))` — lo nuevo primero y
+   * lo viejo después—, con lo que una salida se contaba ANTES que la entrada
+   * que la permite. Como `warehouseQty` tiene suelo en cero, ese suelo se traga
+   * unidades que sí existían y el almacén informa de menos de lo que tiene.
+   *
+   * Casi siempre volvía a salir el mismo número por casualidad aritmética.
+   * «Casi siempre» no es una cuenta de almacén, y ahora además tiene que
+   * coincidir fila a fila con `movementValues_`, que es quien decide si un
+   * movimiento se permite. Dos cuentas que se contradicen es exactamente el
+   * fallo del 8/12.
+   *
+   * Los números de fila de abajo se re-basan en consecuencia: el histórico
+   * ocupa ahora el principio de `data` y el archivo el final. */
+  var data  = historyData.concat(archiveData.slice(1));
+  var histLen = historyData.length;      // dónde acaba el histórico dentro de `data`
   var stock = {};
   // Self-healing MatID: any row whose stored MatID doesn't match what it should
   // be gets corrected in the sheet as part of this same pass — so a mismatch
@@ -8977,10 +9168,25 @@ function refreshDerivedSheets_(ss) {
    */
   var costFixes = [];
 
+  /* EN QUÉ HOJA Y EN QUÉ FILA ESTÁ `data[i]`, UNA SOLA VEZ.
+   *
+   * Esto estaba escrito tres veces, con la misma resta copiada a mano en cada
+   * sitio (el MatID, el Total Cost y el `parseArchiveRow` de abajo — que ni
+   * siquiera la hacía, y por tanto le ponía a cada fila del histórico el número
+   * de fila de otra). Con el histórico delante la resta cambia, y tres copias
+   * de una resta que cambia es cómo se corrompe una hoja: estas filas no se
+   * leen, SE ESCRIBEN. */
+  function enHoja_(i) {
+    return (i < histLen)
+      ? { isHistory: true,  rowNum: i + 1 }                 // histórico: cabecera propia en la 1
+      : { isHistory: false, rowNum: i - histLen + 2 };      // archivo: +2 por su cabecera
+  }
+
   for (var i = 1; i < data.length; i++) {
     var row = data[i];
     if (!row[AC.CATEGORY]) continue;
-    var m   = parseArchiveRow(row, i + 1);
+    var donde = enHoja_(i);
+    var m   = parseArchiveRow(row, donde.rowNum);
     // ALWAYS recompute the grouping key from category+name — never trust the
     // stored MatID column. This was the actual root cause of stock "still in
     // the warehouse" after a real EXIT: two rows for the literal same material
@@ -8994,17 +9200,13 @@ function refreshDerivedSheets_(ss) {
     var key = getMaterialId(m.category, m.name);
 
     if (row[AC.MAT_ID] !== key) {
-      var isHistoryRow = i >= archiveData.length;
-      // Sheet row number (1-indexed, header = row 1): for archive rows it's just
-      // i+1; for history rows, i has to be re-based off where the history
-      // segment starts in the concatenated `data` array, then +2 to account for
-      // history's own header row (which was sliced out of `data` above).
+      // En qué hoja y en qué fila, lo contesta `enHoja_` y sólo `enHoja_`.
       // What was repaired is recorded alongside the repair. "1 row had a
       // stale MatID" tells an owner nothing they can act on or verify; the
       // material, the amount, the rack and the two IDs let them go and look.
       matIdFixes.push({
-        rowNum: isHistoryRow ? (i - archiveData.length + 2) : (i + 1),
-        isHistory: isHistoryRow,
+        rowNum: donde.rowNum,
+        isHistory: donde.isHistory,
         correctMatId: key,
         wasMatId: String(row[AC.MAT_ID] || '(blank)'),
         what:  (m.category ? m.category + ' — ' : '') + (m.name || '(no name)'),
@@ -9023,10 +9225,9 @@ function refreshDerivedSheets_(ss) {
       var debeSer = round2_(Number(uc) * m.qty);
       var ahora   = (tc === '' || tc === null || tc === undefined) ? null : Number(tc);
       if (ahora === null || !isFinite(ahora) || Math.abs(ahora - debeSer) > 0.005) {
-        var esHist = i >= archiveData.length;
         costFixes.push({
-          rowNum: esHist ? (i - archiveData.length + 2) : (i + 1),
-          isHistory: esHist,
+          rowNum: donde.rowNum,
+          isHistory: donde.isHistory,
           debeSer: debeSer,
           antes: (ahora === null ? '(blank)' : String(ahora)),
           what: (m.category ? m.category + ' — ' : '') + (m.name || '(no name)')

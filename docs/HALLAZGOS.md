@@ -4240,3 +4240,101 @@ siguiente.
 
 **Estado: la v16.8 lo arregló en la prueba y en mi procedimiento. El runner
 queda propuesto.**
+
+---
+
+## 🔴 MU-13 · El historial de movimientos son DOS hojas, y quien decide leía una
+
+**Lo encontró Jose el 8/12/2026, con un vídeo de tres minutos:**
+
+> *"un problema al mover materiales, si hay la locación, si hay la cantidad de
+> material, los materiales están con el stock calculado, pero la app dice que no
+> hay material para mover, ni siquiera mueve un material."*
+
+En su pantalla, GOLDEN ACRE APARTMENTS H: **43 unidades** en MIRRORS/SHOWERS
+WAREHOUSE. En el rechazo del servidor, el mismo material, el mismo segundo:
+
+```
+INSUFFICIENT STOCK for GOLDEN ACRE APARTMENTS H. Available: 0
+```
+
+### Los dos números eran distintos porque leían hojas distintas
+
+El trabajo nocturno (`archiveOldMovements`) **mueve** los movimientos viejos de
+`MASTER_ARCHIVE_V3` a `ARCHIVE_HISTORY`. En la hoja de Jose ya hay **542 filas**
+ahí — y lo decía su propia pantalla en el vídeo: *«All older history loaded
+(542)»*, con 1.088 en la lista reciente.
+
+| Quién | Qué leía | Qué decía |
+|---|---|---|
+| `LIVE_STOCK` (lo que se VE) | archivo **+** histórico | 43 ✅ |
+| `buildStockSnapshot_` (quien **decide**) | sólo el archivo | 0 ❌ |
+
+De todo material cuya entrada ya había cruzado el corte, el validador creía que
+no existía. Y como la tanda es **atómica**, una sola fila así tumbaba las
+noventa y tres: *«ni siquiera mueve un material»*, literalmente. Afectaba igual
+a cualquier EXIT, TRANSFER o WASTE de material viejo; la mudanza es donde se vio
+porque es lo único que toca el almacén entero de golpe.
+
+**No lo trajo ninguna versión.** Lleva ahí desde que existe el archivado y **se
+encendió solo**, la noche en que el trabajo nocturno pasó las primeras filas al
+histórico. Es la clase de avería que no se puede encontrar leyendo un diff.
+
+### Y estaba PREDICHO POR ESCRITO, dos veces
+
+El comentario de `refreshOrDefer_` decía, como si fuera lo correcto:
+
+> *"Validar un movimiento —¿queda material?, ¿alcanza en ese estante?— se hace
+> contra `buildStockSnapshot_`, que lee EL ARCHIVO, no las derivadas."*
+
+Y el de `refreshDerivedSheets_` daba por hecho que el histórico estaría vacío
+*"y el de Jose después de un año de uso"*. Llevaba 542 filas. **Las dos frases
+estaban copiadas también en `tools/test-refresco-tanda.js`**, o sea que la
+prueba repetía la premisa equivocada en vez de comprobarla.
+
+Es el quinto caso contado en este documento del mismo patrón: **dos cosas que
+tienen que coincidir sin que nada lo obligue** — aquí, cuatro lectores de stock
+de los que el único que *decide* era el único ciego.
+
+### Lo que se hizo (v17.3)
+
+Una sola función contesta *«¿cuáles son las filas de movimientos?»*
+(`movementValues_` / `historyValues_`), y **todos** los lectores pasan por ella:
+`buildStockSnapshot_`, el respaldo de `calculateStock`, `getOutstandingBySite`
+—que ofrecía devoluciones sin ver lo más viejo, que es justo lo que más tarda en
+volver— y `getCurrentStockForItem`. No hay segunda lista que olvidar, así que el
+sexto lector no puede nacer torcido.
+
+**El histórico va DELANTE.** Sus filas son por definición las más viejas.
+Contarlas después hace que una salida se calcule antes que la entrada que la
+permite, y como `warehouseQty` tiene suelo en cero, ese suelo se traga unidades
+que sí existían. `refreshDerivedSheets_` lo hacía al revés; ahora los dos
+cuentan las mismas filas **en el mismo orden**, que es la única forma de que no
+se vuelvan a contradecir. Eso obligó a re-basar los números de fila de la
+reparación de MatID — una resta que estaba copiada tres veces y que ahora vive
+en una sola función, porque esas filas **no se leen, se escriben**.
+
+**Coste:** un viaje a Sheets (~400 ms) y sólo cuando el histórico tiene filas.
+El guardado ya pagaba esa misma lectura dentro de `refreshDerivedSheets_`.
+
+### Y el mensaje mentía
+
+`shortStockTag_` mandaba el **disponible** en los dos campos, así que el
+navegador no podía distinguir *«se lo llevaron»* de *«está apartado»* — y
+enseñaba siempre lo primero. Ahora viajan también el total del almacén y lo
+reservado (campos nuevos, opcionales: un Index viejo los ignora). De paso,
+`_shortStockFix` bajaba `availableQty` a cero y dejaba `warehouseQty` y
+`reservedQty` como estaban: por eso el tablero de Jose enseñó **«0 of 0 ·
+Reserved»** en un material con 43 unidades dentro. Tres números que tienen que
+cuadrar y se corregía uno.
+
+### La prueba
+
+`tools/test-stock-mira-las-dos-hojas.js` **ejecuta, no lee**: reproduce el caso
+de Jose y exige que los tres lectores den el mismo número sobre las mismas
+filas. Su última sección sí lee el código, y es a propósito: si mañana alguien
+vuelve a escribir `buildStockSnapshot_(archiveValues)`, las secciones de arriba
+seguirían verdes —porque la caja de pruebas le da lo que ella quiere— y Jose
+volvería a no poder mover nada.
+
+**Estado: arreglado en la v17.3.**
