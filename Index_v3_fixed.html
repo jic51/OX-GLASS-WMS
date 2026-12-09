@@ -4694,6 +4694,15 @@
     .vac-dest{flex:none}
     .vac-dest select{font-size:.76rem;padding:var(--sp-1) .3rem;max-width:8.5rem;
       border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--text)}
+    /* La reserva va PEGADA AL NOMBRE y no en una columna propia: es un hecho
+       sobre ese material, no otro dato que comparar hacia abajo. Y la fila no
+       se tiñe de amarillo — en esta ventana el amarillo ya significa «esto hay
+       que corregirlo», y una reserva no hay que corregirla: se mueve igual. */
+    .vac-resv{margin-left:.3rem;font-size:.78rem;cursor:help;vertical-align:baseline}
+    .vac-soltar{margin-left:.4rem;padding:.05rem .4rem;font-size:.64rem;font-weight:700;
+      border:1px solid var(--border);border-radius:999px;background:var(--card);
+      color:var(--muted);cursor:pointer;vertical-align:baseline}
+    .vac-soltar:hover{color:var(--text);border-color:var(--muted)}
     /* El aviso NO ocupa sitio cuando no hay nada que avisar: un hueco rojo
        vacío debajo de una lista enseña a no mirar ahí. */
     .vac-warn{font-size:.76rem;color:var(--red);line-height:1.4;margin:.7rem 0 0;display:none}
@@ -6834,7 +6843,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.3';
+var APP_VERSION = '17.4';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6859,7 +6868,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'fae4b123';
+var APP_BUILD = 'e53c2a33';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -26686,10 +26695,42 @@ function openMoveContents(rack, opciones){
         '</span>' +
       '</label>';
     }
-    return '<label class="vac-row" data-row="' + i + '">' +
+    /* ── LO RESERVADO SE DICE, Y SE MUEVE IGUAL ────────────────────────────
+     *
+     * Jose, 9/12, con cinco capturas: de los 93 se movieron 91 y se quedaron
+     * los dos que estaban reservados, sin que la ventana hubiera avisado de
+     * nada antes de pulsar. Desde la v17.4 un traslado SÍ mueve material
+     * reservado —y la reserva viaja con él—, así que esto no es un bloqueo:
+     * es decir de antemano qué va a pasar, que es lo que faltaba.
+     *
+     * La frase lo dice entero, porque «🔒 reservado» a secas en una ventana de
+     * mudanza se lee como «esto no se va a mover» — justo lo contrario de lo
+     * que ocurre. */
+    var cand = null;
+    try { cand = _findLock(l.matId, _vacOrigen); } catch (e) { cand = null; }
+    var marca = cand
+      ? '<span class="vac-resv tip" tabindex="0" data-tip="' +
+          _escAttr('Reserved: ' + (cand.reason || 'no reason given') +
+                   (cand.lockedBy ? '\nBy ' + cand.lockedBy : '') +
+                   '\n\nIt still moves, and the reservation goes with it.') +
+          '">🔒</span>'
+      : '';
+    /* Soltarla desde AQUÍ, idea de Jose: *"para que el usuario no vaya a otro
+     * lugar y luego regrese a hacer lo que necesitaba"*. Va por la misma puerta
+     * que el cajón del estante y la tira de reservas —`unlock-material`—, con
+     * su ventana de confirmación, su motivo y su nombre. No hay un segundo
+     * camino que suelte reservas con otras reglas. */
+    var soltar = (cand && userRole === 'ADMIN')
+      ? '<button type="button" class="vac-soltar" data-action="unlock-material" ' +
+          'data-lock-id="' + _escAttr(cand.id) + '" ' +
+          'data-lock-name="' + _escAttr(l.name) + '" ' +
+          'onclick="event.preventDefault()" title="Release this reservation">Release</button>'
+      : '';
+
+    return '<label class="vac-row' + (cand ? ' vac-conresv' : '') + '" data-row="' + i + '">' +
       '<input type="checkbox" checked data-vac="' + i + '" onchange="_vacRedibujar()">' +
       '<span class="vac-body">' +
-        '<span class="vac-name">' + _he(l.name) + '</span>' +
+        '<span class="vac-name">' + _he(l.name) + marca + soltar + '</span>' +
         '<span class="vac-sub">' + _he(l.category) + ' · ' + _he(l.qty) + ' ' +
           _he(l.unit) + ' here</span>' +
       '</span>' +
@@ -27975,6 +28016,17 @@ function _doUnlockMaterial(lockId){
           '.', 'ok');
       }
       if (_openRackName) openRackDrawer(_openRackName);
+      /* Y LA VENTANA DE MUDANZA, SI ESTÁ ABIERTA. Desde la v17.4 se puede
+       * soltar una reserva desde dentro de ella, y una ventana que sigue
+       * enseñando el candado que acabas de quitar invita a pulsarlo otra vez.
+       * `conservar` mantiene lo ya elegido —cantidades y destinos—, que es lo
+       * mismo que hace la reapertura tras un lote fallido. */
+      try {
+        var ovMud = document.getElementById('moveContentsOverlay');
+        if (ovMud && ovMud.classList.contains('show') && _vacOrigen) {
+          openMoveContents(_vacOrigen, { conservar: true });
+        }
+      } catch (e) { console.error('repintar la ventana de mudanza', e); }
       renderStock();
       renderWarehouseMap();
     })
@@ -36006,6 +36058,19 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.4',
+    titulo: 'Reserved material moves too, and the reservation goes with it',
+    puntos: [
+      '<b>A warehouse move left behind anything that was reserved.</b> Ninety-three materials, ninety-one moved, and the two reserved ones stayed — with nothing having warned you before you pressed Move.',
+      'The app had two rules about this and they did not agree. A reservation means <i>do not let this leave</i>, so moving it between racks was always allowed — <b>but the stock check was subtracting what was reserved and then asking the move whether it had enough left to take out.</b> A move takes nothing out. With the whole rack reserved that came to zero and the move was refused.',
+      '<b>Now a move is checked on the only thing a move needs: is there enough on the rack it is leaving.</b> An exit, a write-off or a count correction still cannot touch reserved material — that is what reserving is for.',
+      '<b>And the reservation travels with the material.</b> If a rack empties, the reservation moves to the new rack keeping its reason, who made it and when. If only part moves, both places are reserved, so the number of units being held never drops on its own.',
+      '<b>This also closed a hole nobody had noticed.</b> Because moves were already allowed, reserved material could be moved to another rack, leaving the reservation pinned to the old empty one — and the held units quietly became available again. They no longer do.',
+      '<b>The move window now shows which materials are reserved before you press anything</b>, says that they will move anyway, and lets an admin release a reservation right there instead of going elsewhere and coming back.'
+    ],
+    antes:  'Release every reservation, then move',
+    ahora:  'Move it; the reservation comes along' },
+
   { ver: '17.3',
     titulo: 'Stock is counted from every movement again, not just the recent ones',
     puntos: [
@@ -36040,17 +36105,6 @@ var NOVEDADES = [
     ],
     antes:  'Print 75 labels, and +64 more right beside it',
     ahora:  'Both numbers are about the same thing' },
-
-  { ver: '17.0',
-    titulo: 'Locations that hold material but are not on your list',
-    puntos: [
-      '<b>Some locations hold material and are not on your Locations list.</b> It usually comes from data that was already in the sheet before that list existed. Material can still be taken <b>out</b> of them \u2014 that is why they show on the map \u2014 but nothing can be moved <b>in</b>, because the server only accepts destinations from the list. Until now nothing said so.',
-      '<b>Settings \u2192 Locations now lists them and offers to add them</b>, one at a time or all at once, and explains what is and is not possible until you do. They go in the same way as any other new location, waiting for <i>Save layout</i>.',
-      '<b>And the warehouse map marks them</b> with a small <i>not listed</i> tag that takes you to Settings \u2192 Locations. It does not add them from there on purpose: adding in two places would be two sets of rules about duplicates and when things are saved, and they would drift apart.',
-      'UNASSIGNED is never suggested \u2014 it is not a place, it is the word for material that arrived without one.'
-    ],
-    antes:  'Material sitting somewhere the app would not accept',
-    ahora:  'It says so, in both places, and offers to fix it' },
 
 ];
 

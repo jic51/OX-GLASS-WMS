@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.3';
+var APP_VERSION = '17.4';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.3';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'fae4b123';
+var APP_BUILD = 'e53c2a33';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -5268,18 +5268,56 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
 
       // Stock validation for outgoing moves against the LIVE (mutated) snapshot,
       // so two EXITs from the same rack in one batch are checked cumulatively.
+      //
+      /* ── UN TRASLADO NO RESTA LO RESERVADO, Y ANTES SÍ ────────────────────
+       *
+       * Jose, 9/12, después de la v17.3, con cinco capturas: la mudanza de las
+       * 93 funcionaba salvo dos materiales, y los dos estaban reservados. Tuvo
+       * que soltar las reservas para poder mover, y lo dijo así: *"funciona
+       * pero hay que quitar las reservas para moverlo, no creo que sea un
+       * error pero no es conveniente"*.
+       *
+       * SÍ ERA UN ERROR, y de los que este archivo lleva un año contando: dos
+       * reglas sobre lo mismo que no estaban de acuerdo.
+       *
+       *   `enforceMaterialLock_` DEJA pasar un TRANSFER a propósito —bloquea
+       *   EXIT, WASTE, ADJUST y REASSIGN—, porque una reserva dice «que no se
+       *   lo lleven» y un traslado no se lleva nada.
+       *
+       *   Esta línea, en cambio, le restaba lo reservado al almacén y le
+       *   preguntaba al traslado si le quedaba disponible PARA SACAR. Con todo
+       *   el material de un rack reservado, `avail` daba 0 y la mudanza se
+       *   caía — contestando a una pregunta que no era la suya.
+       *
+       * `applyMovementToSnapshot_` no toca `wh` en un TRANSFER, que es la otra
+       * mitad del argumento: las unidades siguen en la bodega después del
+       * traslado, así que lo reservado sigue reservado. Lo único que un
+       * traslado necesita saber es si hay tanto EN EL ESTANTE DE ORIGEN, y eso
+       * lo comprueba la segunda línea, que no cambia.
+       *
+       * Lo apartado no se queda desprotegido: la reserva VIAJA con el material
+       * al estante nuevo — ver `moverReservasDeTraslados_`. Sin esa mitad,
+       * esto abriría un agujero en vez de cerrar uno. */
       if (mt === 'EXIT' || mt === 'TRANSFER' || mt === 'WASTE') {
-        var avail    = Math.max(0, snap.wh - reserved);
+        var restaReserva = (mt !== 'TRANSFER');
+        var avail    = restaReserva ? Math.max(0, snap.wh - reserved) : snap.wh;
         var locAvail = srcKey ? (snap.locs[srcKey] || 0) : avail;
         if (avail < qty) {
+          /* El paréntesis sólo se escribe cuando lo reservado DE VERDAD entra
+           * en la cuenta. Decir "Reserved: 43" en el rechazo de un traslado
+           * —donde no se resta— es señalar a un culpable que no lo es, y eso ya
+           * le pasó a Jose una vez con esta misma frase. */
           throw new Error('INSUFFICIENT STOCK for ' + name + '. Available: ' + avail +
-            ' (Warehouse: ' + snap.wh + ', Reserved: ' + reserved + '). Cannot remove ' + qty + '.' +
-            shortStockTag_(cat, name, '', avail, avail, qty, snap.wh, reserved));
+            (restaReserva ? ' (Warehouse: ' + snap.wh + ', Reserved: ' + reserved + ')' : '') +
+            '. Cannot ' + (mt === 'TRANSFER' ? 'move ' : 'remove ') + qty + '.' +
+            shortStockTag_(cat, name, '', avail, avail, qty, snap.wh,
+                           restaReserva ? reserved : 0));
         }
         if (srcKey && locAvail < qty) {
           throw new Error('INSUFFICIENT at ' + src + ' for ' + name + '. Available there: ' +
             locAvail + '. Total available: ' + avail +
-            shortStockTag_(cat, name, src, locAvail, avail, qty, snap.wh, reserved));
+            shortStockTag_(cat, name, src, locAvail, avail, qty, snap.wh,
+                           restaReserva ? reserved : 0));
         }
       }
       if (mt === 'WASTE' && !String(d.comments || '').trim()) {
@@ -5606,6 +5644,19 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
         if (!fileError) fileError = fe.message;
         Logger.log('File upload error: ' + fe.message);
       }
+    }
+
+    /* ── LAS RESERVAS SIGUEN AL MATERIAL ─────────────────────────────────────
+     *
+     * Va AQUÍ, con la escritura ya verificada, y en su propio try: una reserva
+     * que no consigue mudarse no puede tumbar un traslado que ya está guardado.
+     * Lo que sí hace es quedar dicho, que es la otra mitad. */
+    var lockError = null;
+    try { moverReservasDeTraslados_(ss, rowMeta, locksMap, snapshot, auth); }
+    catch (le) {
+      lockError = le.message;
+      logError_(ss, 'ERROR', 'backend', 'addMovementsBatch_/moverReservasDeTraslados_',
+                auth.email, le.message, { rowCount: newRows.length }, newRequestId_());
     }
 
     // ── ONE derived-sheet refresh for the whole batch ────────────────────────
@@ -9685,6 +9736,182 @@ function getActiveLocksMap_(ss) {
 
 // Throws if this movement is blocked by an active material lock.
 // srcKey/destKey must already be normalizeString()-form rack keys.
+/* ═══ LA RESERVA SIGUE AL MATERIAL ═══════════════════════════════════════════
+ *
+ * Jose, 9/12: *"funciona pero hay que quitar las reservas para moverlo, no creo
+ * que sea un error pero no es conveniente"*. Su idea fue un botón que quitara
+ * todas las reservas de golpe, por ser una mudanza. No se hizo, y por dos
+ * razones que él mismo señaló al corregirme:
+ *
+ *   · Una reserva lleva MOTIVO Y NOMBRE. Alguien retuvo 33 unidades por algo.
+ *     Apagarlas todas pierde el porqué, no avisa a quien las puso, y obliga a
+ *     volver a crearlas a mano en los estantes nuevos. Resuelve un minuto y
+ *     cobra una semana.
+ *   · **La reserva es del MATERIAL en ese sitio, no del sitio.** (Palabras de
+ *     Jose, corrigiéndome: *"no podemos reservar locaciones, nunca"*.) Y si es
+ *     del material, cuando el material se muda la reserva se muda con él. No
+ *     hay nada que decidir: es lo que la reserva ya significaba.
+ *
+ * ── Y ESTO TAPA UN AGUJERO QUE YA ESTABA ABIERTO ──────────────────────────
+ *
+ * `enforceMaterialLock_` deja pasar los TRANSFER a propósito. O sea que hoy se
+ * podía lavar una reserva sin tocarla:
+ *
+ *     100 unidades, 40 reservadas en A1A. Trasladas esas 40 a C3. El candado
+ *     sigue pegado a A1A, A1A se queda vacío, y `reservedQtyFromRacks_` suma lo
+ *     que hay en los estantes reservados: CERO. Las 40 acaban de volverse
+ *     disponibles y nadie lo dijo.
+ *
+ * Era alcanzable con la app de antes de hoy. Apareció buscando lo de Jose.
+ *
+ * ── LAS DOS FORMAS DE MUDARSE, Y POR QUÉ SON DOS ──────────────────────────
+ *
+ *   · Si el estante de origen queda VACÍO, la reserva se MUEVE: la misma fila
+ *     cambia de estante y conserva su id, su motivo, quién la puso y cuándo.
+ *     Una reserva que sobrevive a una mudanza no es una reserva nueva.
+ *   · Si queda material, se AÑADE una en el destino y la de origen se queda.
+ *     Las dos mitades siguen retenidas, que es lo que Jose pidió: *"la reserva
+ *     se parte según los estantes a los que va"*. El número de unidades
+ *     retenidas no cambia solo.
+ *
+ * ── LO QUE SE ROZA, DICHO EN VOZ ALTA ─────────────────────────────────────
+ *
+ * El candado no lleva cantidad: aparta lo que haya de ESE material en ESE
+ * estante. Así que si el destino ya tenía unidades del mismo material sin
+ * reservar, pasan a estar reservadas. Es estrecho —mismo material, mismo
+ * estante— y es la consecuencia de que la reserva sea del estante y no de una
+ * cifra. Cambiar eso es cambiar qué es una reserva, y eso no toca hoy.
+ *
+ * ── NO PIDE SER ADMIN, Y ES A PROPÓSITO ───────────────────────────────────
+ *
+ * Reservar es de admin. Esto no reserva nada: lleva una reserva que ya existe
+ * al sitio donde su material acaba de ir. Exigir admin aquí significaría que
+ * un bodeguero no puede mover material reservado —que es justo lo que se está
+ * arreglando— o, peor, que lo mueve y la reserva se queda atrás.
+ *
+ * En la edición básica no hay nada que mover: `getActiveLocksMap_` devuelve el
+ * mapa vacío y este bucle no entra nunca.
+ */
+function moverReservasDeTraslados_(ss, rowMeta, locksMap, snapshot, auth) {
+  if (!locksMap) return;
+
+  /* QUÉ CANDADOS HAY QUE MUDAR, decidido ANTES de tocar la hoja. Un traslado
+   * puede repartir el mismo material a varios destinos —es el caso normal de
+   * una mudanza—, así que se junta por candado y se guardan TODOS sus destinos.
+   * Agrupar antes es también lo que mantiene la escritura en una sola pasada. */
+  var mudanzas = {};                     // claveCandado -> { lock, destinos: {} }
+  for (var i = 0; i < rowMeta.length; i++) {
+    var m = rowMeta[i];
+    if (m.mt !== 'TRANSFER') continue;
+    var srcKey  = normalizeString(m.src  || '');
+    var destKey = normalizeString(m.dest || '');
+    if (!srcKey || !destKey || srcKey === destKey) continue;
+    var clave = m.matId + '|||' + srcKey;
+    var lock  = locksMap[clave];
+    if (!lock) continue;
+    if (!mudanzas[clave]) {
+      mudanzas[clave] = { lock: lock, matId: m.matId, srcKey: srcKey,
+                          name: m.name, destinos: {} };
+    }
+    mudanzas[clave].destinos[destKey] = m.dest;   // el nombre tal cual se guarda
+  }
+  var claves = Object.keys(mudanzas);
+  if (!claves.length) return;
+
+  var sheet = ensureMaterialLocksSheet_(ss);
+  var rows  = sheet.getDataRange().getValues();
+
+  /* Lo que ya hay en la hoja, para no crear una reserva repetida sobre un
+   * (material, estante) que ya la tiene. La clave es la misma de
+   * getActiveLocksMap_, porque si fueran dos formas de nombrar lo mismo
+   * acabarían discrepando — que es la avería de siempre en este archivo.
+   *
+   * Se guarda la FILA ENTERA y no sólo su número: la categoría, el nombre con
+   * sus mayúsculas de verdad y los destinos permitidos tal cual están escritos
+   * sólo existen aquí. `getActiveLocksMap_` no los lleva —no los necesitaba
+   * para negar— y reconstruirlos desde su forma normalizada sería inventarse
+   * cómo se escribían. Una reserva que se muda tiene que llegar al sitio nuevo
+   * diciendo exactamente lo que decía. */
+  var filaDe = {}, datosDe = {};
+  for (var r = 1; r < rows.length; r++) {
+    if (String(rows[r][9] || '').toUpperCase() !== 'ACTIVE') continue;
+    var k = String(rows[r][1] || '').trim() + '|||' + normalizeString(rows[r][4] || '');
+    if (filaDe[k]) continue;
+    filaDe[k]  = r + 1;                             // número de fila de hoja
+    datosDe[k] = { cat:  String(rows[r][2] || ''),
+                   name: String(rows[r][3] || ''),
+                   dest: String(rows[r][5] || '') };
+  }
+
+  var nuevas = [], movidas = [], contadas = [];
+
+  claves.forEach(function(clave){
+    var mu    = mudanzas[clave];
+    var snap  = snapshot[mu.matId] || { locs: {} };
+    var queda = Number((snap.locs || {})[mu.srcKey] || 0);
+    var dests = Object.keys(mu.destinos);
+
+    /* VACÍO Y UN SOLO DESTINO: la fila se MUDA. Conserva id, motivo, autor y
+     * fecha — es la misma reserva en otro sitio, no una reserva nueva. Con
+     * varios destinos no se puede mudar una fila a dos sitios, así que ése cae
+     * en el camino de abajo y la de origen se deja morir vacía (no se borra:
+     * borrarla sin que nadie lo pida sería apagar una reserva en silencio, y
+     * para eso está la escoba de «release the empty ones»). */
+    var orig  = datosDe[clave] || { cat: '', name: mu.name, dest: '' };
+    var rotulo = orig.name || mu.name;
+
+    /* Y SÓLO SI EL DESTINO NO TIENE YA LA SUYA — lo cazó la prueba: con una
+     * reserva en A1A y otra ya puesta en M, renombrar la de A1A a M dejaba DOS
+     * filas activas sobre el mismo (material, estante). Un duplicado ahí no se
+     * ve en pantalla —el mapa de candados se queda con la primera— y sobrevive
+     * a soltarla: sueltas una, la otra sigue apartando el material, y nadie
+     * sabe de dónde salió. Cuando ya hay reserva en el destino no hace falta
+     * mudar nada: lo apartado ya está apartado donde llegó. */
+    if (queda <= 0 && dests.length === 1 && filaDe[clave] &&
+        !filaDe[mu.matId + '|||' + dests[0]]) {
+      var destino = mu.destinos[dests[0]];
+      sheet.getRange(filaDe[clave], 5).setValue(textCell_(destino));
+      movidas.push(rotulo + ': ' + mu.srcKey + ' → ' + destino);
+      filaDe[mu.matId + '|||' + dests[0]]  = filaDe[clave];
+      datosDe[mu.matId + '|||' + dests[0]] = orig;
+      delete filaDe[clave];
+      return;
+    }
+
+    dests.forEach(function(destKey){
+      var claveDest = mu.matId + '|||' + destKey;
+      if (filaDe[claveDest]) { contadas.push(rotulo + ' @ ' + mu.destinos[destKey]); return; }
+      var id = 'LOCK-' + new Date().getTime() + '-' + nuevas.length;
+      nuevas.push([id, textCell_(mu.matId), textCell_(orig.cat),
+                   textCell_(rotulo), textCell_(mu.destinos[destKey]),
+                   textCell_(orig.dest),
+                   textCell_(mu.lock.reason || ''), mu.lock.lockedBy || auth.email,
+                   new Date(), 'Active', '', '']);
+      filaDe[claveDest] = -1;                      // ya reclamado por esta tanda
+      movidas.push(rotulo + ': ' + mu.srcKey + ' → ' + mu.destinos[destKey] +
+                   (queda > 0 ? ' (' + queda + ' still reserved at the source)' : ''));
+    });
+  });
+
+  // UNA escritura para todas las nuevas, no una por fila. Misma disciplina que
+  // el resto de esta función grande: lo caro es el viaje, no los datos.
+  if (nuevas.length) {
+    sheet.getRange(sheet.getLastRow() + 1, 1, nuevas.length, 12).setValues(nuevas);
+  }
+  if (nuevas.length || movidas.length) {
+    CacheService.getScriptCache().remove('materialLocksV1');
+  }
+  if (movidas.length) {
+    /* QUEDA DICHO. Una reserva que cambia de sitio es un hecho del que alguien
+     * depende, y este archivo ya tiene contado cinco veces lo que pasa cuando
+     * algo se arregla solo y no se dice. */
+    auditLog_(ss, 'LOCK_FOLLOWED_MOVE', auth.email,
+      movidas.length + ' reservation(s) followed the material',
+      movidas.slice(0, 6).join(' · '),
+      contadas.length ? contadas.length + ' already reserved at the destination' : '');
+  }
+}
+
 function enforceMaterialLock_(locksMap, mt, matId, srcKey, destKey) {
   if (!srcKey) return;
   var lock = locksMap[matId + '|||' + srcKey];

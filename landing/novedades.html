@@ -110,6 +110,36 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.4 . la reserva viaja con el material. Jose, 9/12. -->
+    <div class="entry" id="v17-4">
+      <span class="ver">v17.4</span>
+      <span class="tag fix">Arreglo</span>
+      <h3>El material reservado tambi&eacute;n se mueve, y la reserva se va con &eacute;l</h3>
+      <p><b>Una mudanza dejaba atr&aacute;s todo lo que estuviera reservado.</b> Noventa y tres
+         materiales elegidos, noventa y uno movidos, y los dos reservados se quedaron &mdash;
+         sin que nada lo hubiera advertido antes de pulsar Move.</p>
+      <p>La app ten&iacute;a dos reglas sobre esto y no estaban de acuerdo. Una reserva
+         significa <i>que no se lo lleven</i>, as&iacute; que moverlo de un estante a otro
+         siempre estuvo permitido &mdash; <b>pero la comprobaci&oacute;n de existencias
+         restaba lo reservado y luego le preguntaba al traslado si le quedaba disponible para
+         sacar.</b> Un traslado no saca nada. Con el estante entero reservado eso daba cero y
+         el movimiento se rechazaba. Ahora un traslado se comprueba por lo &uacute;nico que un
+         traslado necesita: si hay bastante en el estante del que sale. Una salida, una merma o
+         una correcci&oacute;n de conteo siguen sin poder tocar material reservado &mdash; para
+         eso existe reservar.</p>
+      <p><b>Y la reserva viaja con el material.</b> Si el estante queda vac&iacute;o, la reserva
+         pasa al estante nuevo conservando su motivo, qui&eacute;n la puso y cu&aacute;ndo. Si
+         s&oacute;lo se mueve una parte, quedan reservados los dos sitios, de modo que el
+         n&uacute;mero de unidades retenidas nunca baja solo. Esto cerr&oacute; adem&aacute;s un
+         agujero que nadie hab&iacute;a visto: como los traslados ya estaban permitidos, se
+         pod&iacute;a mover material reservado a otro estante dejando la reserva pegada al
+         viejo, ya vac&iacute;o &mdash; y las unidades retenidas volv&iacute;an a estar
+         disponibles sin que nadie lo dijera.</p>
+      <p class="meta">La ventana de mudanza ense&ntilde;a ahora qu&eacute; materiales
+         est&aacute;n reservados antes de pulsar nada, dice que se van a mover igual, y permite
+         a un administrador soltar una reserva ah&iacute; mismo en vez de irse a otro sitio y
+         volver.</p>
+    </div>
     <!-- v17.3 · el historial son dos hojas y quien decide leia una. Jose, 8/12. -->
     <div class="entry" id="v17-3">
       <span class="ver">v17.3</span>

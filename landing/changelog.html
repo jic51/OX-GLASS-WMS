@@ -108,6 +108,33 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.4 . la reserva viaja con el material. Jose, 9/12. -->
+    <div class="entry" id="v17-4">
+      <span class="ver">v17.4</span>
+      <span class="tag fix">Fix</span>
+      <h3>Reserved material moves too, and the reservation goes with it</h3>
+      <p><b>A warehouse move left behind anything that was reserved.</b> Ninety-three
+         materials selected, ninety-one moved, and the two reserved ones stayed &mdash; with
+         nothing having warned you before you pressed Move.</p>
+      <p>The app had two rules about this and they did not agree. A reservation means <i>do not
+         let this leave</i>, so moving it from one rack to another was always allowed &mdash;
+         <b>but the stock check was subtracting what was reserved and then asking the move
+         whether it had enough left to take out.</b> A move takes nothing out. With the whole
+         rack reserved that came to zero, and the move was refused. A move is now checked on
+         the only thing a move needs: whether there is enough on the rack it is leaving. An
+         exit, a write-off or a count correction still cannot touch reserved material &mdash;
+         that is what reserving is for.</p>
+      <p><b>And the reservation travels with the material.</b> If a rack empties, the
+         reservation moves to the new rack keeping its reason, who made it and when. If only
+         part of it moves, both places are reserved, so the number of units being held never
+         drops on its own. This also closed a hole nobody had noticed: because moves were
+         already allowed, reserved material could be moved to another rack, leaving the
+         reservation pinned to the old empty one &mdash; and the held units quietly became
+         available again.</p>
+      <p class="meta">The move window now shows which materials are reserved before you press
+         anything, says that they will move anyway, and lets an admin release a reservation
+         right there instead of going elsewhere and coming back.</p>
+    </div>
     <!-- v17.3 · el historial son dos hojas y quien decide leia una. Jose, 8/12. -->
     <div class="entry" id="v17-3">
       <span class="ver">v17.3</span>
