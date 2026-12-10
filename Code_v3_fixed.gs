@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.5';
+var APP_VERSION = '17.6';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.5';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '9217a4e9';
+var APP_BUILD = '5a64c9a1';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -5150,6 +5150,14 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
       var dest    = String(d.destLoc   || '').toUpperCase().trim();
       var srcKey  = normalizeString(src);
       var destKey = normalizeString(dest);
+      /* Y CÓMO SE ESCRIBEN, para la foto que vuelve al navegador. Un estante al
+       * que este lote acaba de mandar material puede no existir todavía en la
+       * foto —nadie había guardado nada ahí— así que su rótulo no está entre
+       * los que salieron del archivo y hay que anotarlo aquí. Sin esto, mover
+       * algo a un estante nuevo lo enseñaría con su clave normalizada: el
+       * fantasma del 10/12 otra vez, sólo que para el destino. */
+      anotarRotulo_(snapshot.__rotulos, src);
+      anotarRotulo_(snapshot.__rotulos, dest);
 
       /* ── LA CATEGORÍA, Y SÓLO AL ENTRAR ───────────────────────────────────
        *
@@ -5736,7 +5744,13 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
         reservedQty:   reservado,
         availableQty:  disp,
         totalQty:      snapshot[m2].wh + snapshot[m2].site,
-        warehouseLocs: snapshot[m2].locs
+        /* CON EL NOMBRE CON EL QUE SE ESCRIBE, no con la clave con la que se
+         * compara. Esto mandaba `snapshot[m2].locs` tal cual, y sus claves van
+         * normalizadas —`MIRRORS/SHOWERS WAREHOUSE` sale de ahí como
+         * `MIRRORS_SHOWERS WAREHOUSE`—, así que el navegador pintaba una
+         * locación que nadie creó nunca, con parte del material dentro, hasta
+         * que la recarga la borraba sola. Ver `locsParaPantalla_`. */
+        warehouseLocs: locsParaPantalla_(snapshot[m2].locs, snapshot.__rotulos)
       };
     }
 
@@ -5928,6 +5942,9 @@ function parsedHistoryMovements_(ss) {
 // hacía falta.
 function buildStockSnapshot_(movementValues) {
   var snap = {};
+  /* Cómo se escribe cada estante, al lado de cómo se compara. Ver
+   * `anotarRotulo_` justo debajo de esta función para el porqué. */
+  var rotulos = {};
   for (var i = 1; i < movementValues.length; i++) {
     var row = movementValues[i];
     if (!row[AC.CATEGORY] && !row[AC.NAME]) continue;
@@ -5951,14 +5968,81 @@ function buildStockSnapshot_(movementValues) {
     // the fix, and it would have looked like it worked.
     var rowProj = normalizeString(row[AC.PROJECT] || '');
     if (rowProj && rowProj !== 'GENERIC') s.project = rowProj;
-    applyMovementToSnapshot_(s, mt, qty, normalizeString(row[AC.SRC_LOC] || ''), normalizeString(row[AC.DEST_LOC] || ''));
+    var srcCrudo = String(row[AC.SRC_LOC]  || '').toUpperCase().trim();
+    var dstCrudo = String(row[AC.DEST_LOC] || '').toUpperCase().trim();
+    anotarRotulo_(rotulos, srcCrudo);
+    anotarRotulo_(rotulos, dstCrudo);
+    applyMovementToSnapshot_(s, mt, qty, normalizeString(srcCrudo), normalizeString(dstCrudo));
   }
   for (var k in snap) {
     if (!snap.hasOwnProperty(k)) continue;
     var locs = snap[k].locs;
     for (var l in locs) { if (locs.hasOwnProperty(l) && locs[l] < 0) locs[l] = 0; }
   }
+  /* CÓMO SE ESCRIBE CADA ESTANTE, colgado de la foto y sin aparecer al
+   * recorrerla — la misma forma que `calculateStock` usa para `__imposibles`,
+   * por la misma razón: cambiarle la FORMA a lo que devuelve obligaría a tocar
+   * a todos sus llamantes por un dato que casi ninguno necesita. */
+  Object.defineProperty(snap, '__rotulos', { value: rotulos, enumerable: false });
   return snap;
+}
+
+/* ═══ LAS CLAVES DE LA FOTO NO SON NOMBRES PARA ENSEÑAR ═════════════════════
+ *
+ * Jose, 10/12, con un vídeo de dos movimientos de ida y vuelta: *"se crean
+ * nuevas locaciones por un momento, por ejemplo se creó una locación 'joe l
+ * bay' que ya existía, o por un momento hay 2 locaciones con el mismo nombre
+ * pero el material dentro se dividió entre ellas… luego al regresar los
+ * materiales a M, se crea una nueva locación llamada MIRRORS_SHOWERS… Y LUEGO
+ * DESAPARECE"*.
+ *
+ * El guion bajo lo delata, y la cuenta sale exacta:
+ *
+ *     normalizeString('MIRRORS/SHOWERS WAREHOUSE') → 'MIRRORS_SHOWERS WAREHOUSE'
+ *     normalizeString('JOE L. BAY')                → 'JOE L BAY'
+ *
+ * `buildStockSnapshot_` usa claves normalizadas A PROPÓSITO: es lo que hace que
+ * «B1A», « b1a » y «B1A » sean el mismo estante al validar — el fallo CRITICAL
+ * que este archivo ya tiene contado. Pero esas claves son para COMPARAR, no
+ * para leer. Y `stockAfter` las mandaba tal cual al navegador, que las pinta:
+ * aparecía una tarjeta de almacén con un nombre que nadie escribió nunca, con
+ * la mitad del material dentro, hasta que la recarga silenciosa traía los
+ * nombres de verdad y el fantasma se iba solo.
+ *
+ * Llevaba ahí desde la v12.24 en los caminos de entrada, salida y traslado. La
+ * v17.5 lo hizo visible al conectar la mudanza a la misma tubería: noventa y
+ * tres materiales cambiando de estante a la vez es donde un fantasma se nota.
+ *
+ * Es el patrón de siempre con otra cara: **dos formas de escribir el mismo
+ * sitio**, una para comparar y otra para leer, y un camino que confundía cuál
+ * tocaba. Así que la foto se lleva, aparte, cómo se escribe cada estante, y lo
+ * que sale hacia la pantalla se traduce antes de salir.
+ *
+ * ── POR QUÉ SE GUARDA EL PRIMERO QUE SE VE Y NO EL ÚLTIMO ─────────────────
+ *
+ * Porque las filas se recorren de la más vieja a la más nueva, y el último
+ * ganaría cualquier errata reciente. Da igual cuál se elija mientras sea uno
+ * solo —todos normalizan igual, por definición—, y «el primero» es el que no
+ * cambia de respuesta según cuándo se mire. */
+function anotarRotulo_(rotulos, crudo) {
+  if (!crudo) return;
+  var k = normalizeString(crudo);
+  if (!k || rotulos[k]) return;
+  rotulos[k] = crudo;
+}
+
+/** Los estantes de la foto, con el nombre con el que se escriben, y sin los
+ *  que quedaron a cero: un estante vacío no es un sitio donde hay algo, y la
+ *  pantalla ya los limpia en `applyReservationsAndFinalize_`. */
+function locsParaPantalla_(locs, rotulos) {
+  var out = {};
+  for (var k in locs) {
+    if (!locs.hasOwnProperty(k)) continue;
+    var q = Number(locs[k]) || 0;
+    if (q <= 0) continue;
+    out[(rotulos && rotulos[k]) || k] = q;
+  }
+  return out;
 }
 
 // Apply one movement's effect to a single material's snapshot entry in place.

@@ -727,6 +727,39 @@ Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return 
   check('con unas sí y otras no, la casilla va a medias', casilla.medias, casilla);
   check('...y no marcada', !casilla.marcada, casilla);
 
+  /* SÓLO LA CASILLA MARCA. Jose, 10/12: *"al tocar cualquier lugar de cada
+     casilla se activa/desactiva… haz que sólo se activen si se toca el
+     checkbox, sólo ahí"*. Era un `<label>`, así que pinchar en el NOMBRE —que
+     es donde uno pincha para leerlo o copiarlo— marcaba y desmarcaba la fila.
+     Se pulsa de verdad, no se simula: lo que fallaba era el comportamiento por
+     defecto del navegador, y eso no se ve llamando a una función. */
+  const soloCasilla = await p.evaluate(async () => {
+    _vacAll(true);
+    const fila  = document.querySelector('#vacList .vac-row');
+    const antes = fila.querySelector('input[data-vac]').checked;
+    fila.querySelector('.vac-name').click();
+    await new Promise(r => setTimeout(r, 60));
+    const trasNombre = fila.querySelector('input[data-vac]').checked;
+    fila.querySelector('.vac-sub').click();
+    await new Promise(r => setTimeout(r, 60));
+    const trasSub = fila.querySelector('input[data-vac]').checked;
+    fila.querySelector('input[data-vac]').click();
+    await new Promise(r => setTimeout(r, 60));
+    return { antes, trasNombre, trasSub,
+             trasCasilla: fila.querySelector('input[data-vac]').checked,
+             etiqueta: fila.tagName };
+  });
+  check('la fila ya no es una etiqueta, así que el nombre no marca nada',
+    soloCasilla.etiqueta === 'DIV', soloCasilla);
+  check('...pulsar el nombre no cambia la casilla',
+    soloCasilla.trasNombre === soloCasilla.antes, soloCasilla);
+  check('...ni pulsar la categoría y la cantidad de debajo',
+    soloCasilla.trasSub === soloCasilla.antes, soloCasilla);
+  check('...y la casilla sí la cambia, que es lo único que debía hacerlo',
+    soloCasilla.trasCasilla !== soloCasilla.antes, soloCasilla);
+  await p.evaluate(() => { _vacAll(false); });
+  await p.waitForTimeout(80);
+
   await p.evaluate(() => { document.getElementById('vacTodos').checked = true; _vacAll(true); });
   await p.waitForTimeout(120);
   check('marcarla marca todas',

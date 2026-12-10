@@ -6864,7 +6864,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.5';
+var APP_VERSION = '17.6';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6889,7 +6889,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '9217a4e9';
+var APP_BUILD = '5a64c9a1';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -26924,13 +26924,13 @@ function openMoveContents(rack, opciones){
      * la ventana volver. */
     var yaVa = _vacMovidas[_vacClave(l)];
     if (yaVa){
-      return '<label class="vac-row vac-hecha" data-row="' + i + '">' +
+      return '<div class="vac-row vac-hecha" data-row="' + i + '">' +
         '<span class="vac-tick" aria-hidden="true">✓</span>' +
         '<span class="vac-body">' +
           '<span class="vac-name">' + _he(l.name) + '</span>' +
           '<span class="vac-sub">Already moved to ' + _he(yaVa) + '</span>' +
         '</span>' +
-      '</label>';
+      '</div>';
     }
     /* ── LO RESERVADO SE DICE, Y SE MUEVE IGUAL ────────────────────────────
      *
@@ -26961,7 +26961,7 @@ function openMoveContents(rack, opciones){
       ? '<button type="button" class="vac-soltar" data-action="unlock-material" ' +
           'data-lock-id="' + _escAttr(cand.id) + '" ' +
           'data-lock-name="' + _escAttr(l.name) + '" ' +
-          'onclick="event.preventDefault()" title="Release this reservation">Release</button>'
+          'title="Release this reservation">Release</button>'
       : '';
 
     /* NACE MARCADA, SALVO QUE LA PERSONA LA HUBIERA DESTILDADO. Lo de la
@@ -26969,7 +26969,21 @@ function openMoveContents(rack, opciones){
      * todo. Ver `_vacDestildado`. */
     var tildada = !_vacDestildado[_vacClave(l)];
 
-    return '<label class="vac-row' + (cand ? ' vac-conresv' : '') + '" data-row="' + i + '">' +
+    /* ── UNA FILA NO ES UNA ETIQUETA ───────────────────────────────────────
+     *
+     * Jose, 10/12: *"al tocar cualquier lugar de cada casilla se activa/
+     * desactiva… haz que solo se activen si se toca el checkbox, solo ahí"*.
+     *
+     * Era un `<label>`, así que el navegador marcaba y desmarcaba al pulsar en
+     * cualquier parte —incluido el nombre, que es justo donde uno pincha para
+     * LEERLO o para copiarlo—. Ahora es un `<div>` y la casilla es la casilla.
+     *
+     * Y con eso se van los tres `onclick="event.preventDefault()"` que tenían
+     * la cantidad, el destino y el botón de soltar: existían sólo para que
+     * tocarlos no marcara la fila. Sin etiqueta no hay nada que impedir, y un
+     * `preventDefault` sin motivo es la clase de línea que alguien hereda sin
+     * saber qué protege. */
+    return '<div class="vac-row' + (cand ? ' vac-conresv' : '') + '" data-row="' + i + '">' +
       '<input type="checkbox"' + (tildada ? ' checked' : '') +
         ' data-vac="' + i + '" onchange="_vacRedibujar()">' +
       '<span class="vac-body">' +
@@ -26985,14 +26999,12 @@ function openMoveContents(rack, opciones){
        * vuelve a comprobar antes de mandar, que es el cinturón.) */
       '<span class="vac-qty">' +
         '<input type="number" min="0" step="any" value="' + _he(l.qty) + '" ' +
-          'data-vacqty="' + i + '" oninput="_vacRedibujar()" ' +
-          'onclick="event.preventDefault()"> of ' + _he(l.qty) +
+          'data-vacqty="' + i + '" oninput="_vacRedibujar()"> of ' + _he(l.qty) +
       '</span>' +
       '<span class="vac-dest">' +
-        '<select data-vacdest="' + i + '" onchange="_vacRedibujar()" ' +
-          'onclick="event.preventDefault()">' + opciones + '</select>' +
+        '<select data-vacdest="' + i + '" onchange="_vacRedibujar()">' + opciones + '</select>' +
       '</span>' +
-    '</label>';
+    '</div>';
   }).join('');
 
   /* Y SE DEVUELVE LO QUE LA PERSONA YA HABÍA ELEGIDO. Va aquí, después de
@@ -36455,6 +36467,18 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.6',
+    titulo: 'Locations that appeared for a moment and were never there',
+    puntos: [
+      '<b>Moving material made a location appear that nobody had created</b> \u2014 a second <i>JOE L BAY</i> next to your <i>JOE L. BAY</i>, with the stock split between the two, or a <i>MIRRORS_SHOWERS WAREHOUSE</i> with an underscore. It went away on its own a few seconds later, which is why it was easy to doubt your own eyes.',
+      '<b>Nothing was ever wrong in your data.</b> To work out whether a move is allowed, the app has to treat <i>B1A</i>, <i>b1a</i> and <i>B1A&nbsp;</i> as one shelf, so it compares a tidied-up version of every location name. Those tidied names are for comparing, not for reading \u2014 and the figures sent straight back after a save were carrying them. The screen printed what it was given.',
+      '<b>Now what comes back is spelled the way you spell it</b>, and the tidied version stays where it belongs: inside the check that decides whether material can move.',
+      'It was not new, and it was not only the move window \u2014 entries, exits and single transfers could do it too, for any location with a dot or a slash in its name. Moving ninety-three materials at once is simply where it became impossible to miss.',
+      '<b>And in the move window, only the tick box ticks.</b> Clicking the material\u2019s name used to tick and untick the line, which is exactly where you click to read it.'
+    ],
+    antes:  'A location you never made, holding half your stock',
+    ahora:  'The names on screen are the names you typed' },
+
   { ver: '17.5',
     titulo: 'The move window stops saying things that are not true',
     puntos: [
@@ -36492,18 +36516,6 @@ var NOVEDADES = [
     ],
     antes:  'Available: 0 for material you were looking at',
     ahora:  'Every movement counts, wherever it is stored' },
-
-  { ver: '17.2',
-    titulo: 'Move a whole location in one go \u2014 the app splits the work, not you',
-    puntos: [
-      '<b>The limit was 60 materials per move, and that number was reasoned, not measured.</b> So it was measured: on an archive of 4,000 movements, the part that grows with the number of rows costs <b>0.23 ms at 60 rows and 0.33 ms at 500</b>, against the six minutes Apps Script allows. The limit could not be justified by the row count. It is now <b>300</b> \u2014 not a new number either: the one this app already uses for how much work fits in one trip.',
-      '<b>And above that, the app splits the work itself.</b> Pick 400 materials and it sends two batches of 200 \u2014 evenly, not one full and one short, because the batch running right at the limit is the one most likely not to fit. The window says beforehand how many batches it will take, and the notice counts as it goes. Nothing is ever split mid-material.',
-      '<b>If one batch fails, the window comes back with everything.</b> The ones that did move are switched off, each saying <i>already moved to</i> where it went \u2014 which matters, because one move can fan out to several destinations. The destinations you picked are still there.',
-      '<b>Press Move again and only what is left is sent.</b> What decides that is the moved mark, never the tick box \u2014 so nothing can be moved twice.',
-      'All the batches of one move share an identifier, so the two halves know they were one action. Nothing uses it yet; undoing a move will.'
-    ],
-    antes:  '60 materials, and the rest was your problem',
-    ahora:  'As many as there are, in batches, and it tells you' },
 
 ];
 

@@ -4338,3 +4338,39 @@ seguirían verdes —porque la caja de pruebas le da lo que ella quiere— y Jos
 volvería a no poder mover nada.
 
 **Estado: arreglado en la v17.3.**
+
+---
+
+## 🟠 MU-14 · La fila de material de la ventana de mudanza, estandarizada
+
+**Jose, 10/12:**
+
+> *"quiero estandarizar la fila de los materiales en la ventana, ya que si el
+> nombre es muy largo, el candado y release bajan; entonces quiero solo dejar el
+> candado y que al hacer clic aparezca el toast/popup con la información y un
+> botón que diga release, así como hicimos con el nombre de los usuarios que
+> mueven materiales."*
+
+**Qué pasa hoy.** El 🔒 y el botón *Release* van pegados al nombre, dentro de
+`.vac-name`, que envuelve. Con un nombre largo —y los suyos lo son: *GOLDEN ACRE
+APARTMENTS H*— el botón se cae al renglón de abajo y la fila deja de medir lo
+mismo que las demás. Una lista de noventa y tres filas donde unas miden un
+renglón y otras dos no se lee de un vistazo.
+
+**Lo que pide, y es la forma correcta:** en la fila sólo el candado, y la
+información —motivo, quién la puso, cuándo— con su botón de soltar en un popup
+al pulsarlo. **Ya existe esa pieza en la app**: es lo que se hizo con el nombre
+de quien mueve un material. Reusarla es además lo que impide que haya dos
+maneras distintas de enseñar lo mismo.
+
+**Lo que hay que mirar al hacerlo:**
+
+· El 🔒 pasa a ser un botón de verdad, no un `<span>` con `title` — un `title`
+  no se puede abrir con el dedo, y la mitad de esta app se usa en el teléfono.
+· El *Release* vive entonces en UN sitio y no en dos. Hoy está también en el
+  cajón del estante y en la tira de reservas; los tres tienen que seguir
+  pasando por `unlock-material`, que es la puerta común.
+· Y la fila gana una medida fija, que es lo que Jose pide de fondo: que las
+  noventa y tres midan igual.
+
+**Estado: anotado el 10/12. Jose: *"no es de vida o muerte"*.**
