@@ -4374,3 +4374,116 @@ maneras distintas de enseñar lo mismo.
   noventa y tres midan igual.
 
 **Estado: anotado el 10/12. Jose: *"no es de vida o muerte"*.**
+
+---
+
+## 🟠 MU-15 · Las casillas de los movimientos siguen desapareciendo
+
+**Jose, 10/12, vídeo 1:** *"los checkboxes de los movimientos siguen
+desapareciendo luego de hacer algún movimiento o después de que la app ha hecho
+un movimiento, al parecer no se arregló totalmente cuando lo trabajamos la vez
+pasada."*
+
+**Lo que ya se arregló, el 16/09.** `_TAB_RENDERS.movements` ponía `_movPage = 1`
+antes de pintar, y a ese mapa lo llama `renderAll` — o sea, cada recarga
+silenciosa. La tabla se plegaba a la primera página y las filas marcadas de la
+página 2 en adelante dejaban de verse. **Y la mitad peligrosa:** la selección NO
+se perdía, así que *Delete* seguía armado sobre filas que ya no estaban en
+pantalla. Las dos tienen prueba (`test-seleccion-viva.js`).
+
+**Así que queda otra causa distinta**, y esta nota existe para no volver a
+mirar donde ya se miró. Hipótesis a comprobar, por orden:
+
+1. Que el repintado venga de otro sitio que sí reconstruye la tabla —no de
+   `renderAll`— y que ahí las casillas nazcan sin su estado.
+2. Que `_movSelection` se esté vaciando en el camino de guardado (una
+   recarga que reemplaza la lista de movimientos por objetos nuevos deja las
+   claves viejas sin fila).
+3. Que sea el mismo síntoma con los **ids nuevos**: una fila recién escrita
+   llega con otro `movId` y la casilla marcada apunta al de antes.
+
+**Lo que NO hay que hacer:** dar por bueno que es lo de septiembre. La prueba de
+entonces sigue verde, así que lo que Jose ve ahora es otra cosa.
+
+**Estado: anotado el 10/12.**
+
+---
+
+## 🔴 MU-16 · Ajustes → Sistema no para de recalcular, y por eso no se vacía la papelera
+
+**Jose, 10/12, vídeo 3:** *"acabo de eliminar todos los transfers que se hicieron
+al hacer los bulk transfer, todos, y al parecer algo está haciendo la app aún
+que no ha dejado de recalcular o repintar la fila de los movimientos borrados y
+tampoco me permite borrar toda la papelera."*
+
+Ya lo había dicho el 8/12 —*"en settings-system la app actualiza varias veces las
+listas de los movements id's y de los deleted movements"*— y se quedó en la
+lista. Con noventa y tres borrados seguidos deja de ser una molestia.
+
+### La causa, confirmada leyendo
+
+Tres cosas encajan y las tres son ciertas por separado:
+
+1. **La v16.5 hace que Ajustes se repinte solo.** `_refrescarAjustesAbiertos()`
+   corre al final de cada `renderAll()`. Era lo que Jose pidió: que Ajustes se
+   ponga al día sin cerrarlo y abrirlo.
+2. **Repintar la pestaña Sistema dispara TRES llamadas al servidor**:
+   `_loadSpaceUsage`, `_loadMovIdStatus` y `_loadTrash`.
+3. **La caché de esas tres cuelga de `_dataStamp`**, y el sello cambia con
+   **cada movimiento**. Así que la caché nunca acierta mientras se trabaja.
+
+Borrar noventa y tres movimientos, con la pestaña abierta, son **noventa y tres
+repintados y unas doscientas ochenta ejecuciones de servidor** encoladas detrás
+de los borrados. De ahí las dos mitades de lo que vio: la fila que no para de
+repintarse, y *Empty the trash* que no consigue pasar porque va la última de una
+cola que no se vacía.
+
+**No es peligroso —no corrompe nada— pero no es cosmético:** cada ejecución la
+paga la cuenta del administrador y la comparte el almacén entero (H-18).
+
+### La forma del arreglo, no el parche
+
+La app ya tiene resuelto esto **dos veces**, y esta pestaña no se enteró:
+
+· `refreshOrDefer_` en el servidor — *"¿viene más trabajo detrás? entonces no
+  refresques todavía"*.
+· `_reloadWhenIdle` en el navegador, escrito justo cuando Jose aplicó veinte
+  arreglos seguidos de «Check my data».
+
+Lo que falta es que estas tres secciones entren por esa misma puerta: **mientras
+la cola de escrituras o la de borrados tenga algo, no se pregunta nada; se
+refresca una vez cuando se vacía.** Un parche que suba el tiempo de la caché
+dejaría números viejos al lado de un botón, que es lo que este archivo evita en
+todas partes.
+
+**Estado: anotado el 10/12. La causa es de la v16.5 y es mía.**
+
+---
+
+## 🟠 MU-17 · Las reservas salen en 0 un instante después de una mudanza
+
+**Jose, 10/12, vídeo 2:** *"la ventana de las reservas no cambia enseguida, por
+un momento dice que en la locación ya no hay materiales con reserva y salen en
+0, y luego cambian y se ven normal. El cambio debería ser inmediato."*
+
+**La causa, leída:** en `addMovementsBatch_`, `moverReservasDeTraslados_` muda las
+reservas al estante nuevo —escribe en `MATERIAL_LOCKS`— pero **no actualiza
+`locksMap`**, que es la copia en memoria leída al principio de la tanda. Unas
+líneas más abajo, `stockAfter` calcula lo reservado con esa copia vieja:
+
+    reservedQtyFromRacks_(locksMap, matId, snapshot[matId].locs)
+
+El candado sigue apuntando al estante de ORIGEN, que acaba de quedarse en cero,
+y el de DESTINO no está en el mapa. Suma **cero**. Eso es lo que viaja al
+navegador y lo que la pantalla pinta durante el segundo que tarda la recarga.
+
+O sea: los números de después se calculan con la foto nueva de los estantes y la
+foto vieja de las reservas. **Dos mitades del mismo instante que no son del
+mismo instante.**
+
+**El arreglo es pequeño y no cuesta un viaje:** que `moverReservasDeTraslados_`
+devuelva lo que mudó y se aplique sobre `locksMap` en memoria antes de calcular
+`stockAfter`. Volver a leer la hoja sería pagar ~400 ms por un dato que la propia
+función acaba de escribir.
+
+**Estado: anotado el 10/12. Es de la v17.4/v17.5 y es mío.**
