@@ -130,6 +130,23 @@ var _TAB_RENDERS = {};   /* vacío: aquí no se mide el repintado de las seccion
 var _settingsRedrawPending = false;
 var _firmaAjustes = '';
 
+/* Y LAS DOS COLAS, por lo mismo y por la misma puerta. La v17.7 hace que
+ * \`_refrescarAjustesAbiertos\` se vaya si queda trabajo detrás —es MU-16: con la
+ * pestaña Sistema abierta, borrar noventa y tres movimientos encolaba unas
+ * doscientas ochenta llamadas DELANTE de lo que la persona quería hacer—. Esa
+ * guarda llama a \`_hayMasEscrituras\`, que lee estas dos.
+ *
+ * Sin estas líneas la función lanzaba un ReferenceError que el \`try\` de
+ * \`renderAll\` se tragaba, y la prueba acusaba al producto de no poner Ajustes
+ * al día cuando lo que pasaba es que no corría NADA. Palabra por palabra lo que
+ * el párrafo de arriba cuenta de \`_settingsRedrawPending\`, otra vez, y la
+ * tercera mordida del mismo perro en este archivo.
+ *
+ * VACÍAS, que es lo que esta prueba mide: aquí no hay nada guardándose, así que
+ * Ajustes tiene que ponerse al día como desde la v16.5. */
+var _wq = [];
+var _delQueue = [];
+
 var _settingsData = {
   locations:     ['A1A', 'A1B', 'B1A'],
   locationTypes: { A1A: 'RACK', A1B: 'RACK', B1A: 'RACK' },

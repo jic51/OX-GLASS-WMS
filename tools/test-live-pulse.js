@@ -151,7 +151,25 @@ console.log('\n═══ qué mueve el sello, y sobre todo qué no ═══\n')
    * gemelo de algo que ya está dentro no gasta techo. Va como una PAREJA
    * ESCRITA y no como una regla de nombres, para que meter la siguiente siga
    * costando una decisión en vez de encajar en un patrón. */
-  const REVERSO_DE = { undoImport: 'commitImport' };
+  /* Y EL REVERSO DE LA MUDANZA. 2026-12-10.
+   *
+   * `undoMoveBatch` saca las filas que escribió una mudanza. La conversación
+   * que el techo existe para forzar, tenida:
+   *
+   *   · ¿Es un aviso NUEVO? No. Es «una mudanza cambió el almacén» en la otra
+   *     dirección, y quien tenga otra pestaña abierta lo necesita exactamente
+   *     igual: está mirando noventa y tres materiales en un estante del que
+   *     acaban de salir. Mismo caso que `undoImport`, por otra puerta.
+   *   · ¿Sube el tráfico? No. Deshacer es menos frecuente que mover y **no
+   *     puede ocurrir sin que antes haya ocurrido la mudanza**. El techo
+   *     protege de lo que se repite; esto es lo contrario de repetirse. Y baja
+   *     por donde bajó `moveLocationContents`: son dos sellos para noventa y
+   *     tres filas, no noventa y tres.
+   *
+   * Como las otras: pareja ESCRITA y no regla de nombres, para que la
+   * siguiente siga costando una decisión en vez de encajar en un patrón. */
+  const REVERSO_DE = { undoImport: 'commitImport',
+                       undoMoveBatch: 'moveLocationContents' };
   const esReverso = a => !!REVERSO_DE[a] && dentro.indexOf(REVERSO_DE[a]) !== -1;
 
   /* Y UNA PUERTA NUEVA A UN AVISO QUE YA EXISTE. 2026-10-23.

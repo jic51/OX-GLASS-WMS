@@ -6864,7 +6864,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.6';
+var APP_VERSION = '17.7';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6889,7 +6889,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '5a64c9a1';
+var APP_BUILD = 'f60d3a5c';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -17207,6 +17207,44 @@ function _repintarAjustesSinSaltar(){
 function _refrescarAjustesAbiertos(){
   if (!_ajustesAbiertos()) return;
 
+  /* ── MIENTRAS QUEDE TRABAJO DETRÁS, AQUÍ NO SE PREGUNTA NADA ─────────────
+   *
+   * Jose, 10/12, con un vídeo: *"acabo de eliminar todos los transfers… y al
+   * parecer algo está haciendo la app aún, que no ha dejado de recalcular o
+   * repintar la fila de los movimientos borrados, y tampoco me permite borrar
+   * toda la papelera"*.
+   *
+   * Tres cosas ciertas por separado se juntaban:
+   *
+   *   1. esta función corre al final de CADA `renderAll()` — es la v16.5, lo
+   *      que hace que Ajustes se ponga al día sin cerrarlo y abrirlo;
+   *   2. repintar la pestaña Sistema dispara TRES llamadas al servidor
+   *      (`_loadSpaceUsage`, `_loadMovIdStatus`, `_loadTrash`);
+   *   3. y la caché de las tres cuelga de `_dataStamp`, que cambia con **cada
+   *      movimiento**, así que nunca acierta mientras se trabaja.
+   *
+   * Noventa y tres borrados seguidos con esa pestaña abierta son noventa y tres
+   * repintados y unas doscientas ochenta ejecuciones de servidor **encoladas
+   * delante de lo que la persona quería hacer**. De ahí las dos mitades: la
+   * fila que no para, y «Empty the trash» que no llega a ejecutarse porque va
+   * la última de una cola que no se vacía. Cada una de esas ejecuciones la paga
+   * la cuenta del administrador y la comparte el almacén entero (H-18).
+   *
+   * LA APP YA TENÍA ESTO RESUELTO DOS VECES, y esta pestaña no se enteró:
+   * `refreshOrDefer_` en el servidor —*"¿viene más trabajo detrás? entonces no
+   * refresques todavía"*— y `_reloadWhenIdle` en el navegador, escrito justo
+   * cuando Jose aplicó veinte arreglos seguidos de «Check my data».
+   *
+   * Así que se usa la misma puerta. Y no hace falta inventar «y refresca
+   * cuando acabe»: cuando la cola se vacía, `_cierreDeTanda` pide la recarga,
+   * la recarga llama a `renderAll`, y `renderAll` vuelve aquí — una vez, con
+   * todo hecho. El refresco no se pierde; se junta.
+   *
+   * No se toca el caso normal: guardar UNA cosa deja la cola vacía en cuanto
+   * contesta el servidor, así que Ajustes sigue poniéndose al día como desde
+   * la v16.5. */
+  if (_hayMasEscrituras()) return;
+
   /* PRIMERO LO QUE EL USUARIO ESTÁ VIENDO —la mitad de la regla de Jose que ya
      se puede contestar aquí mismo, porque lo del almacén ya está en memoria. */
   var f = _firmaDeAjustes();
@@ -27200,6 +27238,65 @@ function _vacElegidas(){
   return out;
 }
 
+/* ═══ DESHACER UNA MUDANZA ══════════════════════════════════════════════════
+ *
+ * Quita las filas que escribió esa tanda. No escribe traslados al revés: un
+ * traslado inverso diría que el material viajó dos veces y no viajó ninguna, y
+ * el historial tiene que leerse como lo que pasó de verdad en la bodega. Es lo
+ * que Jose decidió el 7/12 — *"deshacer es quitar lo que se hizo y no debe
+ * quedar un registro, es borrar"*.
+ *
+ * SE PREGUNTA ANTES. Es lo más definitivo que hace esta ventana y llega desde
+ * un botón pequeño de un aviso que se va solo; un dedo torcido no puede
+ * llevarse noventa y tres movimientos sin que nadie pregunte.
+ *
+ * Y SE REPITE MIENTRAS QUEDE. Una mudanza de setecientos vino en varios lotes y
+ * sale en varios: el servidor contesta `more` y esto vuelve a pedir, igual que
+ * el borrado en tanda. */
+function _vacDeshacer(tanda, cuantas){
+  if (!tanda) return;
+  _showConfirm({
+    icon: '↩️',
+    title: 'Undo this move?',
+    message: 'The ' + cuantas + ' movement' + (cuantas === 1 ? '' : 's') +
+             ' this move wrote will be deleted, and the material goes back to ' +
+             'where it was.\n\nNothing is invented in the history: the rows are ' +
+             'removed, not reversed. They land in the trash, so they can still ' +
+             'be put back one by one.',
+    confirmText: 'Undo the move',
+    danger: true,
+    onConfirm: function(){ _vacDeshacerAhora(tanda, 0); }
+  });
+}
+
+function _vacDeshacerAhora(tanda, yaQuitadas){
+  _marcarGuardando('Undoing the move…', 'UNDOING…');
+  _acWrite({
+    args: ['undoMoveBatch', _h({ batchId: tanda })],
+    ok: function(res){
+      var n = yaQuitadas + ((res && res.removed) || 0);
+      if (res && res.more) { _vacDeshacerAhora(tanda, n); return; }   // quedaba más
+      _limpiarGuardando();
+      /* CERO NO ES «HECHO». O ya se deshizo, o alguien se adelantó; decir
+       * «deshecho» sobre cero movimientos dejaría a quien pulsó creyendo que
+       * algo cambió. */
+      if (!n) {
+        showToast('Nothing to undo — this move was already undone.', 'info', 5000);
+      } else {
+        showToast('↩️ Undone — ' + n + ' movement' + (n === 1 ? '' : 's') +
+                  ' removed. They are in the trash if you need them back.', 'ok', 6000);
+      }
+      loadDataFromGoogle(true, true);
+    },
+    fail: function(e, ocupado){
+      _limpiarGuardando();
+      showToast(ocupado
+        ? 'The system has been busy for a while — the move was NOT undone. Try again.'
+        : 'Could not undo the move: ' + _humanErr(e), ocupado ? 'warn' : 'err', 7000);
+    }
+  });
+}
+
 function _vacRedibujar(){
   var marcadas = 0, conCasilla = 0;
   document.querySelectorAll('#vacList .vac-row').forEach(function(row){
@@ -27436,7 +27533,27 @@ function _vacSubmit(){
        * recarga completa viene detrás y en silencio. */
       _vacRecienVaciado = _vacOrigen;
       try { renderAll(); } catch (e) { console.error('repintar tras la mudanza', e); }
-      showToast('Moved ' + resumen(hechas), 'ok', 5000);
+      /* ── Y SE PUEDE DESHACER, DURANTE UN RATO ───────────────────────────
+       *
+       * Jose, 7/12: *"no hay forma de deshacer lo que se mueva, ¿cómo podemos
+       * hacerlo?"*, y el mismo día la forma: *"deshacer no es lo mismo que
+       * mover, es quitar lo que se hizo y no debe quedar un registro, es
+       * borrar"*. Eso es `undoMoveBatch`, que lee la tanda que estas filas ya
+       * llevan escrita desde la v17.2 y las saca.
+       *
+       * VA EN EL AVISO Y NO EN UNA PANTALLA, porque el momento de deshacer una
+       * mudanza es el segundo en que la ves mal: miras el mapa, el destino no
+       * era ése, y el botón está ahí. Una lista de tandas en Ajustes sería el
+       * sitio donde buscarlo mañana, y mañana ya hay que mirar qué se movió.
+       *
+       * VEINTE SEGUNDOS, no cinco: cinco es lo que dura un «hecho», y esto hay
+       * que leerlo, mirar el mapa y decidir. Lo que no se hace es dejarlo para
+       * siempre — un «deshacer» que sigue ahí media hora después borra noventa
+       * y tres movimientos de alguien que ya no recuerda cuáles eran. */
+      showToast('Moved ' + resumen(hechas), 'ok', 20000, {
+        texto: 'Undo',
+        hacer: function(){ _vacDeshacer(tanda, hechas); }
+      });
       loadDataFromGoogle(true, true);
       return;
     }
@@ -36467,6 +36584,18 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.7',
+    titulo: 'Undo a move, and Settings stops queueing up behind your work',
+    puntos: [
+      '<b>A move can be undone.</b> The notice that says it moved now carries an <i>Undo</i> button for twenty seconds \u2014 long enough to look at the map and decide, short enough that it is not still there half an hour later.',
+      '<b>Undoing removes what the move wrote; it does not write it backwards.</b> A reverse transfer would say the material travelled twice when it never travelled at all, and the history has to read like what really happened on the floor. The rows go to the trash, so they can still be put back one by one.',
+      'A move of seven hundred materials arrived in several batches and is undone the same way \u2014 every row it wrote carries the same identifier, which is exactly what that column was added for.',
+      '<b>And Settings no longer asks the server anything while there is work queued.</b> Deleting ninety-three movements with the System tab open meant ninety-three repaints and around two hundred and eighty server calls \u2014 queued <b>in front of</b> what you were trying to do, which is why <i>Empty the trash</i> would not go through.',
+      'It now waits, the same way the rest of the app already does, and refreshes once when the queue drains. Saving one thing is unchanged: Settings still keeps itself up to date without closing it.'
+    ],
+    antes:  'Ninety-three movements and no way back',
+    ahora:  'Undo, and the trash empties when you ask it to' },
+
   { ver: '17.6',
     titulo: 'Locations that appeared for a moment and were never there',
     puntos: [
@@ -36504,18 +36633,6 @@ var NOVEDADES = [
     ],
     antes:  'Release every reservation, then move',
     ahora:  'Move it; the reservation comes along' },
-
-  { ver: '17.3',
-    titulo: 'Stock is counted from every movement again, not just the recent ones',
-    puntos: [
-      '<b>Moving material was refused with <i>Available: 0</i> while the screen showed the material right there.</b> Not a rounding error and not your data: two parts of the app were reading two different sheets.',
-      'Movements older than the cutoff are moved out of the recent list into an older-movements sheet every night. That is meant to keep the app fast, and the <b>totals you see</b> always counted both sheets. The <b>check that approves a save</b> counted only the recent one — so any material whose arrival had already crossed the cutoff looked, to that check, like material that was never received.',
-      '<b>A move is all-or-nothing, so one such material stopped the whole thing.</b> Ninety-three materials selected, nothing moved. The same was true of any exit, transfer or write-off of older stock.',
-      '<b>There is now one answer to “which movements are there”</b>, and every part of the app asks it — the save check, the return form, and the stock rebuild. The next thing that needs it cannot be written blind, because there is no second list to forget. Older movements are also counted <b>in date order</b> now, which they were not.',
-      '<b>And the message told the wrong story.</b> <i>Someone else took the last of it</i> was printed for material that was simply reserved. Reserved and gone are different things; the app now says which one, with the numbers.'
-    ],
-    antes:  'Available: 0 for material you were looking at',
-    ahora:  'Every movement counts, wherever it is stored' },
 
 ];
 

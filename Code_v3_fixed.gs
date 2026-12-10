@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.6';
+var APP_VERSION = '17.7';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.6';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '5a64c9a1';
+var APP_BUILD = 'f60d3a5c';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -4360,6 +4360,7 @@ function processMovementInner_(ss, action, data, auth) {
   if (action === 'listImports')           return listImports(auth);
   if (action === 'undoImport')            return undoImport(data, auth);
   if (action === 'deleteMovements')       return deleteMovements(data, auth);
+  if (action === 'undoMoveBatch')         return undoMoveBatch(data, auth);
   // ── User management (ADMIN only) ─────────────────────────────────────────
   if (action === 'getUsers')       return getUsers(auth);
   if (action === 'addUser')        return addUser(data, auth);
@@ -4840,6 +4841,9 @@ var DATA_STAMP_ACTIONS = {
   // Y borrar en tanda, por el mismo motivo que su hermano de arriba: saca
   // cientos de filas del almacen de golpe.
   deleteMovements:     true,
+  // Deshacer una mudanza saca de golpe lo que una mudanza metio: la misma
+  // razon, el mismo numero de filas, y por eso el mismo sello.
+  undoMoveBatch:       true,
   // Las tres de las entregas esperadas. updateIncoming es la que Jose vio
   // fallar —es la que marca una entrega como llegada— pero las tres cambian lo
   // mismo: lo que otra persona tiene delante en la pestaña de Incoming y en la
@@ -12615,6 +12619,70 @@ function deleteMovements(data, auth) {
 
     return { status: 'success', removed: res.movidas, removedIds: res.ids,
              asked: ids.length, more: res.quedanPor > 0 };
+  });
+}
+
+/* ═══ DESHACER UNA MUDANZA ══════════════════════════════════════════════════
+ *
+ * Jose, 7/12, decidiendo la forma antes de que existiera: *"deshacer no es lo
+ * mismo que mover, es quitar lo que se hizo y no debe quedar un registro, es
+ * borrar"*.
+ *
+ * Por eso esto NO escribe traslados al revés. Un traslado inverso diría que el
+ * material viajó dos veces, y no viajó ninguna: se escribió mal. El historial
+ * tiene que poder leerse como lo que de verdad pasó en la bodega.
+ *
+ * ── LAS FILAS VAN A LA PAPELERA, NO AL VACÍO ──────────────────────────────
+ *
+ * `borrarFilasEnTanda_` es el mismo motor del borrado normal, y mueve las filas
+ * a la papelera en vez de destruirlas. No contradice a Jose: lo que pidió es que
+ * no quede **un movimiento inventado en el historial**, y no queda. Que se
+ * puedan devolver si alguien se arrepiente del arrepentimiento es lo que la app
+ * hace con todo lo demás, y una regla distinta sólo para esto sería otra cosa
+ * que recordar.
+ *
+ * ── POR QUÉ POR TANDA Y NO POR LISTA DE IDS ───────────────────────────────
+ *
+ * Porque una mudanza de setecientos materiales llegó en varios lotes, cada uno
+ * por su llamada, y todos llevan el MISMO `AC.BATCH_ID` — es justo para esto
+ * para lo que se escribió esa columna en la v17.2, y hasta hoy no la leía nadie.
+ * Deshacer por lista de ids obligaría al navegador a acordarse de setecientos
+ * identificadores y a mandarlos de vuelta; la tanda es un dato que ya está en la
+ * hoja y que nadie puede editar.
+ *
+ * Y ES EL MISMO TOPE: si una mudanza no cupo en un viaje, deshacerla tampoco.
+ * `more` dice que queda, y quien llama vuelve a pedir — igual que el borrado
+ * normal.
+ */
+function undoMoveBatch(data, auth) {
+  auth = requireAuth_('WRITE');
+  requirePerm_(auth, 'canEditMovements');
+
+  var tanda = String((data && data.batchId) || '').trim();
+  if (!tanda) throw new Error('No move to undo.');
+
+  return withStockLock_(function () {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    var res = borrarFilasEnTanda_(ss, auth, function (f) {
+      return String(f[AC.BATCH_ID] || '').trim() === tanda;
+    }, MAX_BORRADO_POR_TANDA);
+
+    /* CERO SÍ ES ALGO QUE DECIR AQUÍ, al revés que en `deleteMovements`.
+     *
+     * Allí, que el último trozo de una tanda de 490 encuentre cero es lo normal.
+     * Aquí el navegador pide deshacer UNA mudanza concreta que acaba de hacer:
+     * si no queda ni una fila, o ya se deshizo o alguien se adelantó, y
+     * contestar «hecho» dejaría a la persona creyendo que deshizo algo. Se
+     * devuelve `removed: 0` y quien llama lo dice con sus palabras. */
+    if (res.movidas) {
+      refreshDerivedSheets_(ss);
+      auditLog_(ss, 'UNDO_MOVE_BATCH', auth.email,
+        res.movidas + ' movement(s) from one move undone', 'batch ' + tanda, '');
+    }
+
+    return { status: 'success', removed: res.movidas, removedIds: res.ids,
+             batchId: tanda, more: res.quedanPor > 0 };
   });
 }
 

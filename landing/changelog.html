@@ -108,6 +108,30 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.7 . deshacer la mudanza + Ajustes deja de encolarse. Jose, 10/12. -->
+    <div class="entry" id="v17-7">
+      <span class="ver">v17.7</span>
+      <span class="tag new">New</span>
+      <h3>Undo a move, and Settings stops queueing up behind your work</h3>
+      <p><b>A move can be undone.</b> The notice that says it moved now carries an <i>Undo</i>
+         button for twenty seconds &mdash; long enough to look at the map and decide, short
+         enough that it is not still sitting there half an hour later, ready to remove
+         ninety-three movements for someone who no longer remembers which ones they were.</p>
+      <p><b>Undoing removes what the move wrote; it does not write it backwards.</b> A reverse
+         transfer would say the material travelled twice when it never travelled at all, and the
+         history has to read like what really happened on the floor. The rows go to the trash,
+         so they can still be put back one by one. A move of seven hundred materials arrived in
+         several batches and is undone the same way: every row it wrote carries the same
+         identifier, which is exactly what that column was added for.</p>
+      <p><b>And Settings no longer asks the server anything while there is work queued.</b>
+         Deleting ninety-three movements with the System tab open meant ninety-three repaints
+         and around two hundred and eighty server calls &mdash; queued <b>in front of</b> what
+         you were trying to do, which is why <i>Empty the trash</i> would not go through. It now
+         waits, the same way the rest of the app already does, and refreshes once when the queue
+         drains.</p>
+      <p class="meta">Saving one thing is unchanged: Settings still keeps itself up to date
+         without closing and reopening it.</p>
+    </div>
     <!-- v17.6 . locaciones fantasma: la clave normalizada se colaba a la pantalla. Jose, 10/12. -->
     <div class="entry" id="v17-6">
       <span class="ver">v17.6</span>
