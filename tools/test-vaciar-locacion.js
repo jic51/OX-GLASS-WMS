@@ -311,6 +311,21 @@ Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return 
 
   const browser = await chromium.launch({ executablePath: CHROME });
   const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  /* LA LIBRERÍA DE GRÁFICAS NO SE BAJA DE INTERNET EN UNA PRUEBA.
+   *
+   * Desde la v17.5 el final de una mudanza llama a `renderAll()` —para que el
+   * material se vea movido en el mismo instante en que el aviso lo dice— y eso
+   * puede tocar el panel, que pide las gráficas a gstatic. En esta caja no hay
+   * salida a internet, así que llegaba un ERR_TUNNEL_CONNECTION_FAILED a la
+   * consola y la prueba acusaba al producto por no tener red.
+   *
+   * Se contesta con un guion VACÍO en vez de cortar la petición: `google.charts`
+   * ya está fingido arriba, así que no hace falta nada dentro, y un `abort`
+   * dejaría su propio error en la consola. Lo que esta prueba mide es la
+   * ventana de mudanza; la falta de red no es un hallazgo. */
+  await p.route('**www.gstatic.com**', r => r.fulfill({
+    status: 200, contentType: 'application/javascript', body: ''
+  }));
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', c => { if (c.type() === 'error') errs.push('console: ' + c.text()); });
@@ -412,8 +427,11 @@ Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return 
      y ofrecerlo sería ofrecer el error que más fácil se cuela. */
   check('A1A no está entre los destinos que se ofrecen',
         abierto.destinos.indexOf('A1A') === -1, abierto.destinos);
+  /* Jose, 9/12: *"el texto rojo debe decir Destination is needed"*. Decía
+     «Pick a new destination — above for all of them, or one line at a time»,
+     que es una instrucción de uso en el sitio donde van los errores. */
   check('sin destino elegido el botón está apagado y dice por qué',
-        abierto.apagado && /Pick a new destination/.test(abierto.aviso), abierto);
+        abierto.apagado && /Destination is needed/.test(abierto.aviso), abierto);
 
   await p.selectOption('#vacDestAll', 'B1A');
   await p.waitForTimeout(120);
@@ -426,8 +444,16 @@ Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return 
   await p.selectOption('#vacList select[data-vacdest="1"]', 'C3B');
   await p.fill('#vacList input[data-vacqty="0"]', '50');
   await p.waitForTimeout(120);
-  check('el botón cuenta lo que se va a mover',
-        /Move 2 materials/.test(await p.textContent('#vacGo')));
+  /* EL BOTÓN DICE «MOVE» Y YA. Jose, 9/12: *"quiero que sólo diga MOVE"*.
+     Decía «Move 2 materials», con la cifra repetida del contador de arriba y
+     cambiando de ancho con cada casilla que se tocaba. Cuántos se mueven lo
+     dice la lista; el botón dice qué pasa al pulsarlo. */
+  check('el botón dice «Move», sin repetir la cuenta que ya está arriba',
+        (await p.textContent('#vacGo')).trim() === 'Move',
+        await p.textContent('#vacGo'));
+  check('...y el contador es quien lleva la cuenta',
+        /2 of 2 selected/.test(await p.textContent('#vacCount')),
+        await p.textContent('#vacCount'));
 
   /* PEDIR MÁS DE LO QUE HAY: el aviso tiene que saltar MIENTRAS se teclea. Con
      `onchange` no saltaba hasta soltar la casilla, así que se podía pulsar
@@ -609,6 +635,202 @@ Object.assign(window.google,{script:{run:new Proxy({},{get:function(t,k){return 
   check('...y al acabar la ventana se cierra', reintento.cerrada, reintento);
 
   await p.evaluate(() => { MOVE_CONTENTS_MAX = 300; });
+
+  /* ═══ 7 · EL DESTINO DE ARRIBA NO PUEDE MENTIR (v17.5) ══════════════════
+   *
+   * Jose, 9/12, con la imagen 3 delante: *"está seleccionada la locación para
+   * todos, pero no todos están seleccionados, y los que están seleccionados
+   * tienen diferentes locaciones; eso no tiene sentido"*.
+   *
+   * La causa no era de pintado: el de arriba estaba DIBUJADO como un campo y
+   * por dentro era una ACCIÓN («pon esto en todas»). En cuanto destildabas una
+   * fila o cambiabas un destino a mano, seguía enseñando A1A, que ya no era
+   * verdad de nadie.
+   *
+   * Jose propuso apagarlo cuando no estuvieran todas tildadas. Se hizo lo otro
+   * —que DIGA LA VERDAD— porque apagarlo cobra un precio que le tocaba a él:
+   * dejar un material fuera de una mudanza de 93 obligaría a poner los otros
+   * 92 destinos a mano. Esta sección vigila las dos mitades. */
+  console.log('\n═══ 7 · EL DESTINO DE ARRIBA NO MIENTE ═══\n');
+  await p.evaluate(() => { closeModal('moveContentsOverlay'); closeRackDrawer(); });
+  await sembrar();
+  await abrirPorElBoton('A1A');
+
+  await p.selectOption('#vacDestAll', 'B1A');
+  await p.waitForTimeout(120);
+  check('con todas tildadas y el mismo destino, arriba se lee ese destino',
+        await p.evaluate(() => document.getElementById('vacDestAll').value) === 'B1A');
+
+  await p.selectOption('#vacList select[data-vacdest="1"]', 'C3B');
+  await p.waitForTimeout(120);
+  const mezcla = await p.evaluate(() => ({
+    arriba: document.getElementById('vacDestAll').value,
+    rotulo: (document.getElementById('vacDestAll').selectedOptions[0] || {}).textContent || '',
+    esMixto: _vacEstaMixto()
+  }));
+  check('cambiando una línea a otro sitio, arriba deja de decir B1A',
+        mezcla.arriba !== 'B1A', mezcla);
+  check('...y dice «mixed», que es una respuesta y no un hueco',
+        mezcla.esMixto && /mixed/i.test(mezcla.rotulo), mezcla);
+  /* «mixed» SE LEE Y NO SE ORDENA. No lleva `disabled` —el navegador no deja
+     seleccionada una opción deshabilitada ni poniéndole el valor a mano, así
+     que nunca se habría podido enseñar—; lo que la hace inofensiva es que
+     elegirla no haga nada: «que vayan a sitios distintos» no es una orden. */
+  const mixNoOrdena = await p.evaluate(() => {
+    const antes = [...document.querySelectorAll('#vacList select[data-vacdest]')].map(s => s.value);
+    _vacOpcionMixta().selected = true;
+    _vacDestAllChanged();
+    const dsp = [...document.querySelectorAll('#vacList select[data-vacdest]')].map(s => s.value);
+    return { antes: antes.join(','), dsp: dsp.join(',') };
+  });
+  check('...y elegir «mixed» no cambia ningún destino: se lee, no se ordena',
+        mixNoOrdena.antes === mixNoOrdena.dsp, mixNoOrdena);
+
+  /* Y VUELVE SOLO. Si las dos vuelven a coincidir, arriba vuelve a decirlo:
+     un campo que se queda en «mixed» para siempre sería otra forma de mentir. */
+  await p.selectOption('#vacList select[data-vacdest="1"]', 'B1A');
+  await p.waitForTimeout(120);
+  check('si vuelven a coincidir, arriba vuelve a decir el destino',
+        await p.evaluate(() => document.getElementById('vacDestAll').value) === 'B1A');
+  check('...y «mixed» se esconde cuando no hay mezcla',
+        await p.evaluate(() => _vacOpcionMixta().hidden));
+
+  /* APLICA A LO TILDADO, NO A TODO. Ésta es la mitad que un «apágalo» habría
+     perdido: con una fila fuera, el de arriba sigue sirviendo para las demás. */
+  await p.evaluate(() => {
+    document.querySelector('#vacList input[data-vac="1"]').checked = false;
+    _vacRedibujar();
+  });
+  await p.selectOption('#vacDestAll', 'P1C');
+  await p.waitForTimeout(120);
+  const soloTildadas = await p.evaluate(() => ({
+    uno: document.querySelector('#vacList select[data-vacdest="0"]').value,
+    dos: document.querySelector('#vacList select[data-vacdest="1"]').value,
+    dosApagado: document.querySelector('#vacList select[data-vacdest="1"]').disabled
+  }));
+  check('elegir arriba con una fila destildada sólo toca la tildada',
+        soloTildadas.uno === 'P1C' && soloTildadas.dos !== 'P1C', soloTildadas);
+  check('...y el destino de la que no se mueve va apagado — elegir a dónde va ' +
+        'algo que se queda es contestar una pregunta que nadie hizo',
+        soloTildadas.dosApagado, soloTildadas);
+
+  /* LA CASILLA DE ARRIBA, QUE SUSTITUYE A LOS DOS BOTONES. Jose: *"quiero que
+     haya un checkbox para seleccionar todos y para deseleccionarlos y quita los
+     botones Select all y Select none"*. Y el estado intermedio, que es lo que
+     de verdad pasa y lo que dos botones nunca pudieron enseñar. */
+  const casilla = await p.evaluate(() => ({
+    hayBotones: !!document.querySelector('.vac-toolbar-btns'),
+    medias: document.getElementById('vacTodos').indeterminate,
+    marcada: document.getElementById('vacTodos').checked
+  }));
+  check('ya no hay botones «Select all» / «Select none»', !casilla.hayBotones, casilla);
+  check('con unas sí y otras no, la casilla va a medias', casilla.medias, casilla);
+  check('...y no marcada', !casilla.marcada, casilla);
+
+  await p.evaluate(() => { document.getElementById('vacTodos').checked = true; _vacAll(true); });
+  await p.waitForTimeout(120);
+  check('marcarla marca todas',
+        await p.evaluate(() => [...document.querySelectorAll('#vacList input[data-vac]')]
+          .every(c => c.checked)));
+  await p.evaluate(() => { document.getElementById('vacTodos').checked = false; _vacAll(false); });
+  await p.waitForTimeout(120);
+  const ninguna = await p.evaluate(() => ({
+    ninguna: [...document.querySelectorAll('#vacList input[data-vac]')].every(c => !c.checked),
+    cuenta: document.getElementById('vacCount').textContent,
+    apagado: document.getElementById('vacGo').disabled
+  }));
+  check('desmarcarla desmarca todas', ninguna.ninguna, ninguna);
+  check('...el contador lo dice', /Nothing selected/.test(ninguna.cuenta), ninguna);
+  check('...y el botón se apaga', ninguna.apagado, ninguna);
+
+  /* ═══ 8 · AL GUARDAR: SE CIERRA, CUENTA, Y SE VE MOVIDO ═════════════════ */
+  console.log('\n═══ 8 · AL GUARDAR SE CIERRA Y SE VE ═══\n');
+  /* Cajón de avisos vacío antes de empezar: aquí se mide CUÁL es el aviso, y
+     los de las secciones de arriba siguen apilados. */
+  await p.evaluate(() => { document.getElementById('toastContainer').innerHTML = ''; });
+  await p.evaluate(() => { closeModal('moveContentsOverlay'); closeRackDrawer(); });
+  await sembrar();
+  await abrirPorElBoton('A1A');
+  await p.selectOption('#vacDestAll', 'B1A');
+  await p.waitForTimeout(120);
+
+  const alMandar = await p.evaluate(async () => {
+    window.__fallarEn = -1; window.__llamadas = [];
+    _vacSubmit();
+    /* SIN ESPERAR. El doble contesta en 5 ms, así que cualquier pausa aquí
+       mediría el aviso FINAL y no el de «estoy trabajando» — que es justo el
+       que Jose pidió. Y se mira el ÚLTIMO del cajón, no el primero: los avisos
+       se apilan y los de las secciones de arriba siguen ahí. */
+    var ts = document.querySelectorAll('#toastContainer .toast');
+    var t  = ts[ts.length - 1];
+    return { cerradaYa: !document.getElementById('moveContentsOverlay').classList.contains('show'),
+             aviso: t ? t.getAttribute('data-msg') : '' };
+  });
+  check('la ventana se cierra AL MANDAR, no al terminar — como las demás',
+        alMandar.cerradaYa, alMandar);
+  /* Jose: *"el toast debe ser MOVING… / 93 materials from WINDOW W… to
+     MIRRORS/S…"*. Dos renglones, y los nombres recortados si no caben. */
+  check('el aviso va en dos renglones, con MOVING… arriba',
+        /^MOVING…\n/.test(alMandar.aviso), alMandar.aviso);
+  check('...y el de abajo dice cuántos, de dónde y a dónde',
+        /2 materials from A1A to B1A/.test(alMandar.aviso), alMandar.aviso);
+
+  await p.waitForTimeout(400);
+  const alTerminar = await p.evaluate(() => ({
+    avisos: [...document.querySelectorAll('#toastContainer .toast')]
+              .map(t => t.getAttribute('data-msg')),
+    enA1A: Object.keys(stockData).filter(k =>
+             (stockData[k].warehouseLocs || {})['A1A'] > 0)
+  }));
+  check('al terminar queda el aviso verde de hecho',
+        alTerminar.avisos.some(t => /^Moved 2 materials from A1A to B1A/.test(t)),
+        alTerminar.avisos);
+  check('...y no se queda el de MOVING… encima',
+        !alTerminar.avisos.some(t => /^MOVING…/.test(t)), alTerminar.avisos);
+
+  /* LO QUE JOSE GRABÓ: *"aparece el toast verde de done, pero los materiales
+     aún no se mueven de su locación original"*. El servidor manda `stockAfter`
+     con las cifras de después y la pantalla las pone ANTES de decir «hecho».
+     El doble de arriba contesta sin `stockAfter`, así que lo que se comprueba
+     aquí es que la pantalla lo PIDA — que es lo que faltaba. */
+  const pidioStock = await p.evaluate(() => {
+    var f = String(window._vacSubmit || '');
+    return /_aplicarStockDelServidor/.test(f);
+  });
+  check('el guardado aplica las cifras que el servidor ya mandó, antes del verde',
+        pidioStock);
+
+  /* Y QUE NO SALGA EL SEGUNDO AVISO. Jose: *"cuando ya se mueven de verdad los
+     materiales, aparece otro toast de confirmación azul, como que el verde no
+     fue suficiente"*. Era «A1A is now empty.», de `_refreshOpenRackDrawer`. */
+  /* La recarga de después del movimiento deja `stockData` como lo manda el
+     doble —vacío—, así que se vuelve a sembrar y se vacía A1A a mano: lo que
+     se mide aquí es el AVISO, no de dónde salen los números. */
+  await sembrar();
+  const segundo = await p.evaluate(async () => {
+    stockData['WINDOWS|||WINDOW SCREEN'].warehouseLocs = { C3B: 237 };
+    delete stockData['MIRRORS|||MIRRORS 4 CONSTRUCTIONS'].warehouseLocs['A1A'];
+    document.getElementById('toastContainer').innerHTML = '';
+    openRackDrawer('A1A');
+    _vacRecienVaciado = 'A1A';
+    _refreshOpenRackDrawer();
+    await new Promise(r => setTimeout(r, 50));
+    return [...document.querySelectorAll('#toastContainer .toast')]
+             .map(t => t.getAttribute('data-msg'));
+  });
+  check('si lo vaciaste tú, no se repite «A1A is now empty»',
+        !segundo.some(t => /is now empty/.test(t)), segundo);
+
+  const ajeno = await p.evaluate(async () => {
+    openRackDrawer('A1A');
+    _vacRecienVaciado = '';                 // lo vació otro
+    _refreshOpenRackDrawer();
+    await new Promise(r => setTimeout(r, 50));
+    return [...document.querySelectorAll('#toastContainer .toast')]
+             .map(t => t.getAttribute('data-msg'));
+  });
+  check('...pero si lo vació otro, sí se avisa — para eso se escribió',
+        ajeno.some(t => /A1A is now empty/.test(t)), ajeno);
 
   check('la página no lanzó ningún error', errs.length === 0, errs);
 

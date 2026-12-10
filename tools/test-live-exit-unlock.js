@@ -224,9 +224,24 @@ console.log('\n═══ desbloquear algo que otro ya desbloqueó no es un error
   check('...y esa función quita lo soltado y reconstruye el índice',
     /materialLocks = materialLocks\.filter/.test(aplicar) &&
     /_rebuildLocksIndex\(\)/.test(aplicar), aplicar);
+  /* Y OTRA VEZ LO MISMO, UNA VERSIÓN DESPUÉS. Esto pedía `openRackDrawer`
+   * escrito aquí dentro, y la v17.5 lo movió a `_repintarCajonSiProcede` — una
+   * función con una regla nueva: repintar el cajón sí, pero **no traerlo al
+   * frente si hay una ventana delante**, porque soltar una reserva desde la
+   * ventana de mudanza abría el cajón encima de ella (Jose, 9/12). Los tres
+   * caminos que sueltan reservas la llaman, así que la regla vive en un sitio
+   * en vez de copiada tres veces.
+   *
+   * Se mide el EFECTO y en dos pasos, igual que arriba: que el camino de éxito
+   * pida el repintado, y que el repintado repinte de verdad. */
   check('...y repinta el estante abierto y el mapa — esto es lo que faltaba, y ' +
         'no había que escribirlo: ya existía en el camino equivocado',
-    /openRackDrawer/.test(exito) && /renderWarehouseMap\(\)/.test(exito));
+    /_repintarCajonSiProcede\(\)/.test(exito) && /renderWarehouseMap\(\)/.test(exito), exito);
+  const repintar = fnSrc(SRC, '_repintarCajonSiProcede');
+  check('...y ese repintado abre el cajón de verdad', /openRackDrawer\(/.test(repintar), repintar);
+  check('...pero NO lo trae al frente si hay una ventana delante — es lo que ' +
+        'abría el cajón encima de la ventana de mudanza al soltar una reserva',
+    /moveContentsOverlay/.test(repintar) && /return;/.test(repintar), repintar);
   check('y el error de verdad, si lo hubiera, se enseña sin etiquetas internas',
     /_stripTags\(err\)/.test(cli));
 }

@@ -305,8 +305,18 @@ console.log('\n═══ the screen ═══\n');
 {
   check('there is a sixth tab, and it is reachable',
     /data-type="ADJUST"[^>]*onclick="_moveTypeBarClick\('ADJUST'\)"/.test(HTML));
+  /* EL EFECTO, NO LA LETRA. Esto buscaba la pareja `data-action="rdw-move"
+   * data-type="ADJUST"` escrita seguida en el archivo, y la v17.5 la pasó a
+   * `_rdwBoton`, que arma los cinco botones del cajón — porque ahora pueden
+   * nacer apagados cuando el material está reservado, y cinco copias de esa
+   * decisión eran cinco sitios donde olvidarla. El botón sigue estando; lo que
+   * cambió es dónde se escribe. Se comprueba en dos pasos: que el cajón pida un
+   * botón de ADJUST, y que la función que los arma emita esa acción. */
   check('and a button on the rack drawer, where a count actually happens',
-    /data-action="rdw-move" data-type="ADJUST"/.test(HTML));
+    /_rdwBoton\('ADJUST'/.test(HTML));
+  const armaBoton = (/function _rdwBoton\([\s\S]*?\n\}/.exec(HTML) || [''])[0];
+  check('...and that builder really emits the rack-drawer move action',
+    /data-action="rdw-move" data-type="/.test(armaBoton), armaBoton.slice(0, 200));
   check('the drawer keeps Adjust visible when a material is picked from a rack',
     /t === 'ENTRY' \|\| t === 'RETURN'/.test(HTML));
 

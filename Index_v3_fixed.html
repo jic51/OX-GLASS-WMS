@@ -3713,7 +3713,14 @@
     .toast.cargando{border-top-color:var(--accent)}
     .toast.cargando .toast-icon{display:inline-flex;align-items:center;color:var(--accent)}
     .toast-icon{font-size:1rem;flex-shrink:0;margin-top:.05rem}
-    .toast-msg{flex:1;line-height:1.4}
+    /* `pre-line` para que un salto de línea del mensaje SE VEA, y sólo eso: los
+       espacios y la sangría se siguen colapsando, así que ningún aviso de los
+       que ya existen cambia de forma. Lo pidió Jose el 9/12 para el aviso de la
+       mudanza: *"MOVING… / 93 materials from WINDOW W… to MIRRORS/S…, así no
+       importa si los nombres son largos"*. El salto va en el texto, que es lo
+       que `showToast` escapa; meter un <br> obligaría a dejar pasar HTML en los
+       avisos, y eso es una puerta que no se abre para maquetar. */
+    .toast-msg{flex:1;line-height:1.4;white-space:pre-line}
     /* «× 4» cuando el mismo aviso vuelve a pasar. Discreto a propósito: lo que
        importa es el mensaje; el número sólo dice que no es el eco de antes. */
     .toast-veces{flex-shrink:0;align-self:center;font-size:.72rem;font-weight:700;
@@ -4669,7 +4676,12 @@
     .vac-info:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
     .vac-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;
       margin:.9rem 0 .2rem;font-size:.75rem;color:var(--muted);font-weight:600}
-    .vac-toolbar-btns{display:flex;gap:.35rem}
+    /* La casilla y el contador son UNA etiqueta: pulsar el número marca y
+       desmarca, que es lo que uno intenta hacer sin pensarlo. Se alinea con la
+       casilla de cada fila de abajo, para que la columna se lea como columna. */
+    .vac-todos{display:flex;align-items:center;gap:.55rem;cursor:pointer;
+      padding-left:.55rem;user-select:none}
+    .vac-todos input[type=checkbox]{width:16px;height:16px;cursor:pointer;flex:none}
     .vac-list{max-height:min(34vh,290px);overflow:auto;text-align:left;
       border:1px solid var(--border);border-radius:8px}
     .vac-row{display:flex;align-items:center;gap:.55rem;padding:var(--sp-3) .55rem;
@@ -6083,16 +6095,25 @@
                   aria-controls="vacHint" title="What does this do?">i</button>
         </label>
         <select id="vacDestAll" onchange="_vacDestAllChanged()"></select>
-        <p class="vac-hint" id="vacHint" hidden>Pick one here and every ticked line
-          follows it. Change a single line below if part of it goes somewhere else.</p>
+        <p class="vac-hint" id="vacHint" hidden>This sets the destination of every
+          ticked line. It shows theirs back: one place when they agree, or
+          &ldquo;mixed&rdquo; when some of them go somewhere else.</p>
       </div>
 
+      <!-- UNA CASILLA, NO DOS BOTONES. Jose, 9/12: *"quiero que haya un checkbox
+           para seleccionar todos y para deseleccionarlos y quita los botones
+           Select all y Select none"*.
+
+           Y el contador es su etiqueta, no un texto suelto al lado: la casilla
+           dice «todas» y el número dice cuántas son, así que son la misma frase.
+           Cuando hay unas sí y otras no, la casilla se pone en el estado
+           intermedio — que es lo que de verdad pasa, y es lo que un par de
+           botones nunca pudo enseñar. -->
       <div class="vac-toolbar">
-        <span id="vacCount"></span>
-        <span class="vac-toolbar-btns">
-          <button type="button" class="btn btn-ghost btn-sm" onclick="_vacAll(true)">Select all</button>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="_vacAll(false)">Select none</button>
-        </span>
+        <label class="vac-todos">
+          <input type="checkbox" id="vacTodos" onchange="_vacAll(this.checked)">
+          <span id="vacCount"></span>
+        </label>
       </div>
 
       <div id="vacList" class="vac-list"></div>
@@ -6843,7 +6864,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.4';
+var APP_VERSION = '17.5';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6868,7 +6889,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'e53c2a33';
+var APP_BUILD = '9217a4e9';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -13958,8 +13979,52 @@ function _ponerUbicacion(valor, tecleada){
 function _errorConocido(err, reintentar){
   if (_categoriaDesconocida(err)) return true;
   if (_ubicacionDesconocida(err, reintentar)) return true;
+  if (_reservaImpide(err)) return true;
   if (_shortStockFix(err)) return true;
   return false;
+}
+
+/* ── «RESERVED: …» DEJA DE SER UN ERROR ROJO ───────────────────────────────
+ *
+ * Jose, 9/12, intentando una salida de material reservado: *"aparece el anillo
+ * de carga y luego un mensaje que dice error…"*. El servidor contestaba bien
+ * —«RESERVED: This material is reserved at M — held for the job (by ana@…).
+ * Cannot EXIT. Ask an admin to release it first.»— y el navegador lo pintaba
+ * como un fallo de la app, en rojo, seis segundos, sin ofrecer nada.
+ *
+ * No es un fallo: es una respuesta, y tiene salida. Así que entra por la MISMA
+ * puerta que las otras tres —la categoría que no existe, la ubicación que no
+ * existe, el stock corto— y sale como una ventana con el motivo, quién la puso
+ * y el botón de soltarla si quien mira puede.
+ *
+ * Va ANTES de `_shortStockFix` a propósito: el servidor comprueba el candado
+ * antes que las existencias, así que un material reservado Y escaso lanza el
+ * de la reserva, y éste es el que hay que saber leer primero.
+ *
+ * Esto cubre todos los formularios de golpe, incluidos los que no tienen aviso
+ * propio todavía. Los botones del cajón ya no dejan llegar aquí; lo que queda
+ * cubierto es cualquier otro camino, de hoy y de mañana. */
+function _reservaImpide(err){
+  var msg = (err && err.message) ? err.message : String(err || '');
+  if (msg.indexOf('RESERVED:') === -1) return false;
+  /* El candado se busca por texto en lo que YA tiene el navegador, y si no se
+   * encuentra se enseña igual la frase del servidor: media ventana con el
+   * nombre bien y el motivo inventado sería peor que la frase entera. */
+  var lock = null;
+  var m = /reserved at ([^—]+)—/i.exec(msg);
+  var rack = m ? m[1].trim() : '';
+  if (rack){
+    (materialLocks || []).forEach(function(l){
+      if (!lock && _normKey(l.rack) === _normKey(rack)) lock = l;
+    });
+  }
+  if (!lock){
+    showToast(_stripTags(err).replace(/^RESERVED:\s*/i, '🔒 '), 'warn', 9000);
+    return true;
+  }
+  var tipo = (/Cannot ([A-Z]+)/.exec(msg) || [])[1] || 'EXIT';
+  _resvImpideDialogo(lock, tipo, lock.name || 'this material');
+  return true;
 }
 
 function _shortStockFix(err){
@@ -23760,12 +23825,22 @@ function _filaFantasma(texto){
   return tr;
 }
 
-function _marcarGuardando(resumen){
+/* `titulo` es opcional y cambia la primera línea. Lo pidió Jose el 9/12 para la
+ * mudanza —*"MOVING… / 93 materials from… to…"*— y se hizo así, con un segundo
+ * renglón, en vez de alargar el de siempre: «Saving — 93 materials from
+ * MIRRORS/SHOWERS WAREHOUSE to WINDOW WAREHOUSE» es una línea que no cabe en un
+ * aviso y que se lee peor cuanto más dice. Sin `titulo` no cambia nada: los
+ * demás guardados siguen diciendo «Saving — …» en un renglón.
+ *
+ * La fila fantasma del historial se queda en UNA línea a propósito: ahí vive
+ * dentro de una celda de tabla, y un salto le rompería la altura de la fila. */
+function _marcarGuardando(resumen, titulo){
   _limpiarGuardando();
   _guardando = {
     // `cargando`, no `info`: el anillo que gira es lo que dice que está
     // trabajando. Ver el mapa de iconos en showToast.
-    aviso: showToast('Saving — ' + resumen, 'cargando', 120000),
+    aviso: showToast(titulo ? titulo + '\n' + resumen : 'Saving — ' + resumen,
+                     'cargando', 120000),
     fila:  _filaFantasma(resumen)
   };
 }
@@ -26411,7 +26486,7 @@ function _doUnlockMany(ids){
         frase = '🔓 Released ' + n + ' reservation' + (n === 1 ? '' : 's') + (cola || '.');
       }
       showToast(frase, 'ok', 5000);
-      if (_openRackName) openRackDrawer(_openRackName);
+      _repintarCajonSiProcede();
       renderStock();
       renderWarehouseMap();
     })
@@ -26421,6 +26496,83 @@ function _doUnlockMany(ids){
 
 // ── Rack Detail Drawer ────────────────────────────────────────────────────────
 var _openRackName = '';
+
+/* ═══ QUÉ IMPIDE UNA RESERVA, EN UNA SOLA LISTA ════════════════════════════
+ *
+ * La misma que `enforceMaterialLock_` en Code.gs: EXIT, WASTE, ADJUST y
+ * REASSIGN se bloquean; **TRANSFER no**, porque una reserva dice «que no se lo
+ * lleven» y un traslado no se lleva nada — se mueve de estante y la reserva va
+ * con él (v17.4).
+ *
+ * Son dos listas en dos archivos que tienen que decir lo mismo, que es la
+ * avería que este proyecto repite. No se puede compartir el código —uno corre
+ * en Apps Script y el otro en el navegador— así que lo que hay es una prueba
+ * que lee las dos y exige que coincidan. Si alguien añade un quinto tipo al
+ * servidor y no aquí, la pantalla ofrecería un camino que el servidor corta; si
+ * lo añade aquí y no allí, apagaría un botón que funcionaba. */
+var RESV_BLOQUEA = { EXIT: 1, WASTE: 1, ADJUST: 1, REASSIGN: 1 };
+
+/** Un botón del cajón, apagado si la reserva impide ese movimiento. */
+function _rdwBoton(tipo, rotulo, clase, idx, lock){
+  var corta = !!(lock && RESV_BLOQUEA[tipo]);
+  var accion = (tipo === 'REASSIGN')
+    ? 'data-action="rdw-reassign"'
+    : 'data-action="rdw-move" data-type="' + tipo + '"';
+  return '<button type="button" class="btn ' + clase + ' btn-sm"' +
+    (corta ? ' disabled' : '') + ' ' + accion + ' data-idx="' + idx + '"' +
+    (corta ? ' title="' + _escAttr('Reserved: ' + (lock.reason || 'no reason given') +
+                                   (lock.lockedBy ? ' (by ' + lock.lockedBy + ')' : '') +
+                                   '. Release it first.') + '"' : '') +
+    '>' + rotulo + '</button>';
+}
+
+/* LA VENTANA QUE LO EXPLICA, para quien llegue por otro camino. Jose: *"si se
+ * intenta hacer el exit por el lado obvio debería abrir una ventana que diga
+ * este material está reservado, libéralo para poder hacer exit"*. Dice quién la
+ * puso y por qué —es lo que una persona escribió— y ofrece soltarla si quien
+ * mira es admin, para no mandarle a otra pantalla a buscar el mismo botón. */
+function _resvImpideDialogo(lock, tipo, nombre){
+  var lineas = [];
+  lineas.push('This material is reserved at ' + (lock.rack || 'this rack') + '.');
+  if (lock.lockedBy) lineas.push('Reserved by ' + lock.lockedBy + '.');
+  lineas.push(String(lock.reason || '').trim()
+    ? 'Their reason: "' + lock.reason + '"'
+    : 'They did not give a reason.');
+  lineas.push('');
+  lineas.push('Release the reservation first, or move it to another rack — ' +
+              'a move is allowed and the reservation goes with it.');
+  var esAdmin = (userRole === 'ADMIN');
+  _showConfirm({
+    icon: '🔒',
+    title: (tipo === 'EXIT' ? 'Cannot exit ' : 'Cannot ' + tipo.toLowerCase() + ' ') + nombre,
+    message: lineas.join('\n'),
+    /* Sin «Cancel» para quien no puede soltarla: cancelar QUÉ, si no se le ha
+     * propuesto nada. Es la regla que ya lleva `soloAviso` en `_showConfirm`. */
+    soloAviso: !esAdmin,
+    confirmText: esAdmin ? 'Release it' : 'OK',
+    danger: false,
+    onConfirm: esAdmin ? function(){ unlockMaterialConfirm(lock.id, nombre); } : null
+  });
+}
+
+/* EL CAJÓN NO SE ABRE ENCIMA DE UNA VENTANA.
+ *
+ * Jose, 9/12: *"hice el release de ese material y resulta que, al salir el
+ * toast, se abre el panel de los materiales de esa locación"*. Lo metí yo en la
+ * v17.4 al dejar soltar reservas desde la ventana de mudanza: los tres caminos
+ * que sueltan una reserva terminan con `if (_openRackName) openRackDrawer(...)`
+ * —repintar el cajón para que el candado desaparezca— y eso estaba bien cuando
+ * el cajón era lo único que podía estar delante.
+ *
+ * Ahora puede no serlo. Repintar un cajón que está DETRÁS de una ventana es
+ * correcto; traerlo al frente, no. Esta función es el único sitio por el que
+ * pasan los tres, así que la regla vive aquí una vez y no copiada tres. */
+function _repintarCajonSiProcede(){
+  if (!_openRackName) return;
+  var ov = document.getElementById('moveContentsOverlay');
+  if (ov && ov.classList.contains('show')) return;   // hay una ventana delante
+  openRackDrawer(_openRackName);
+}
 
 function openRackDrawer(rackName) {
   _openRackName = rackName;
@@ -26461,7 +26613,12 @@ function openRackDrawer(rackName) {
     // Indexed here rather than re-read from the DOM when a Exit/Transfer/Waste
     // button is clicked — a material name can contain quotes (36" GLASS,
     // O'BRIEN), so it travels through a JS array instead of an HTML attribute.
-    _rdwItems = items.map(function(item){ return { category: item.category, name: item.name, rack: rackName }; });
+    // `matId` viaja también desde la v17.5: es lo que deja preguntar por la
+    // reserva sin volver a componerlo —y componerlo aquí y allí sería tener la
+    // identidad de un material escrita en dos sitios.
+    _rdwItems = items.map(function(item){
+      return { category: item.category, name: item.name, rack: rackName, matId: item.matId };
+    });
     document.getElementById('rackDrawerBody').innerHTML =
       barraMover +
       '<div style="padding:.35rem .5rem .15rem;display:flex;justify-content:space-between;font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">'+
@@ -26485,14 +26642,28 @@ function openRackDrawer(rackName) {
             '<span class="rdw-total-qty" title="Total in warehouse">('+item.warehouseTotal+' total)</span>'+
             lockBtn +
           '</div>'+
+          /* ── LO QUE UNA RESERVA IMPIDE, APAGADO ANTES DE PULSARLO ─────────
+           *
+           * Jose, 9/12: *"al intentar hacer exit de un material reservado me
+           * deja ingresar los datos en el exit… y al dar clic en save to system
+           * aparece el anillo de carga y luego un mensaje que dice error… la
+           * app no debería siquiera dejar que el botón de exit esté activo"*.
+           *
+           * Es la regla de MU-11, que ya está escrita en este archivo para la
+           * edición básica: **no dejes hacer todo el trabajo para decir que no
+           * al final**. El servidor rechaza igual —es quien manda— pero la
+           * pantalla deja de ofrecer un camino que sabe cortado.
+           *
+           * El motivo va en el `title`, no en un icono a secas: «apagado» sin
+           * porqué es un callejón, y el porqué lo escribió una persona. */
           '<div class="rdw-actions" id="rdw-actions-'+idx+'">'+
-            '<button type="button" class="btn btn-danger btn-sm" data-action="rdw-move" data-type="EXIT" data-idx="'+idx+'">↑ Exit</button>'+
-            '<button type="button" class="btn btn-ghost btn-sm" data-action="rdw-move" data-type="TRANSFER" data-idx="'+idx+'">⇄ Transfer</button>'+
-            '<button type="button" class="btn btn-ghost btn-sm" data-action="rdw-move" data-type="WASTE" data-idx="'+idx+'">✕ Waste</button>'+
-            '<button type="button" class="btn btn-ghost btn-sm" data-action="rdw-move" data-type="ADJUST" data-idx="'+idx+'">⚖ Adjust</button>'+
+            _rdwBoton('EXIT',     '↑ Exit',     'btn-danger', idx, lock) +
+            _rdwBoton('TRANSFER', '⇄ Transfer', 'btn-ghost',  idx, lock) +
+            _rdwBoton('WASTE',    '✕ Waste',    'btn-ghost',  idx, lock) +
+            _rdwBoton('ADJUST',   '⚖ Adjust',   'btn-ghost',  idx, lock) +
             /* M-05. Va AQUÍ y no en la barra de arriba porque es donde estaba
                Jose cuando le pasó: mirando el material en su estante. */
-            '<button type="button" class="btn btn-ghost btn-sm" data-action="rdw-reassign" data-idx="'+idx+'">⇅ Reassign</button>'+
+            _rdwBoton('REASSIGN', '⇅ Reassign', 'btn-ghost',  idx, lock) +
           '</div>'+
         '</div>';
       }).join('');
@@ -26576,6 +26747,13 @@ var _rdwPrefillActive = null;
 function _rdwReassignFromDrawer(idx){
   var item = _rdwItems[idx];
   if (!item) return;
+  /* Mismo cinturón que `_rdwMoveFromDrawer`. REASSIGN está en la lista porque
+   * el servidor lo bloquea: suelta la reserva antes de escribir, con nombre y
+   * motivo, y sólo si quien lo pide es admin — así que colarse por aquí sería
+   * apagar una reserva sin que quedara dicho quién la apagó. */
+  var cand = null;
+  try { cand = _findLock(item.matId, item.rack); } catch (e) { cand = null; }
+  if (cand) { _resvImpideDialogo(cand, 'REASSIGN', item.name); return; }
   closeRackDrawer();
   openReassignModal(item.category, item.name, item.rack);
 }
@@ -26622,6 +26800,42 @@ var _vacMovidas = {};
  * encontró la prueba del navegador al reintentar. */
 var _vacElegido = {};
 
+/* LO QUE LA PERSONA DESTILDÓ: `clave → 1`.
+ *
+ * Jose, 9/12, tras soltar una reserva desde esta misma ventana: *"se abre el
+ * panel de los materiales de esa locación y se seleccionan todos los materiales
+ * otra vez"*. Lo metí yo en la v17.4: la ventana se repinta para quitar el
+ * candado recién soltado, y al repintar cada fila nace marcada. Si acababas de
+ * dejar fuera doce líneas, las doce volvían.
+ *
+ * Marcado y ya-movido son cosas distintas y por eso son dos mapas: `_vacMovidas`
+ * es un HECHO —esto ya se fue— y esto es una INTENCIÓN —esto lo dejo fuera—.
+ * Juntarlos haría que repintar perdiera una de las dos. */
+var _vacDestildado = {};
+
+/* LA LOCACIÓN QUE ACABO DE VACIAR YO.
+ *
+ * Jose, 9/12: *"lo raro es que cuando ya se mueven de verdad los materiales,
+ * aparece otro toast de confirmación azul, como que el verde no fue
+ * suficiente"*. Ese azul dice «M is now empty.» y lo pone
+ * `_refreshOpenRackDrawer` cuando una recarga deja sin nada un cajón abierto.
+ *
+ * El aviso está bien y se queda: si un compañero vacía el estante que tú estás
+ * mirando, hay que decírtelo. Lo que no tiene sentido es decírselo a quien
+ * acaba de vaciarlo él mismo y ya leyó «Moved 93 materials from M to …». Esto
+ * es lo que distingue los dos casos, y se gasta al usarse. */
+var _vacRecienVaciado = '';
+
+/* Un nombre de locación recortado para que quepa en un aviso. Jose: *"se
+ * muestra sólo una parte del primer nombre y una parte del otro"*. El corte es
+ * generoso —la mayoría de los nombres caben enteros— y sólo entra cuando de
+ * verdad no cabría. */
+function _vacCorto(txt, tope){
+  var s = String(txt || '').trim();
+  tope = tope || 18;
+  return s.length > tope ? s.slice(0, tope - 1).trim() + '…' : s;
+}
+
 /* La clave de una línea: categoría + nombre. No lleva el destino a propósito —
  * una línea es un material de esta locación, y lo que cambia al reintentar es
  * a dónde va, no qué es. */
@@ -26641,7 +26855,9 @@ function openMoveContents(rack, opciones){
    * ventana a mano SIEMPRE empieza limpia: una marca de «ya movido» que
    * sobreviviera a cerrar y volver a abrir apagaría líneas sin que nada
    * explicara por qué. */
-  if (!(opciones && opciones.conservar)) { _vacMovidas = {}; _vacElegido = {}; }
+  if (!(opciones && opciones.conservar)) {
+    _vacMovidas = {}; _vacElegido = {}; _vacDestildado = {};
+  }
 
   var mapa = _buildRackMap('', '');
   _vacLineas = (mapa[_vacOrigen] || []).slice().sort(function(a, b){ return b.qty - a.qty; });
@@ -26677,8 +26893,29 @@ function openMoveContents(rack, opciones){
       return '<option value="' + _he(n) + '">' + _he(n) + '</option>';
     }).join('');
 
+  /* EL DE ARRIBA LLEVA ADEMÁS «— mixed —», QUE SE LEE Y NO SE ORDENA.
+   *
+   * Es la única forma de que el campo diga la verdad cuando las líneas tildadas
+   * van a sitios distintos. Ver `_vacSincroDestino`.
+   *
+   * NO lleva `disabled`, y eso lo encontró la prueba del navegador: a una
+   * opción deshabilitada el navegador no la deja seleccionada ni poniéndole el
+   * valor a mano —`selectedIndex` se queda en −1 y el desplegable sale en
+   * blanco—, así que «mixed» no se habría podido enseñar nunca. Lo que la hace
+   * inofensiva es `_vacDestAllChanged`, que se va sin hacer nada si la eligen:
+   * «que vayan a sitios distintos» no es una instrucción que se pueda obedecer.
+   * Y va `hidden` mientras no hay mezcla, así que en el caso normal ni sale.
+   *
+   * SE DISTINGUE POR `data-mixto` Y NO POR SU VALOR, y eso también lo encontró
+   * la prueba: el primer intento le puso un valor centinela con un carácter que
+   * no pudiera chocar con el nombre de una locación, y **el analizador de HTML
+   * lo sustituye** al construir la etiqueta, así que el valor que se buscaba
+   * luego ya no existía. Marcar la OPCIÓN en vez de inventar un valor quita el
+   * problema entero: no hay cadena mágica que pueda chocar con nada ni que un
+   * navegador pueda cambiar por el camino. */
   var sel = document.getElementById('vacDestAll');
-  if (sel) sel.innerHTML = opciones;
+  if (sel) sel.innerHTML = opciones +
+    '<option value="" data-mixto="1" hidden>— mixed —</option>';
 
   document.getElementById('vacList').innerHTML = _vacLineas.map(function(l, i){
     /* YA MOVIDA: apagada, y diciendo A DÓNDE fue. Lo de «a dónde» no es
@@ -26727,8 +26964,14 @@ function openMoveContents(rack, opciones){
           'onclick="event.preventDefault()" title="Release this reservation">Release</button>'
       : '';
 
+    /* NACE MARCADA, SALVO QUE LA PERSONA LA HUBIERA DESTILDADO. Lo de la
+     * v17.4: repintar para quitar un candado recién soltado volvía a marcarlo
+     * todo. Ver `_vacDestildado`. */
+    var tildada = !_vacDestildado[_vacClave(l)];
+
     return '<label class="vac-row' + (cand ? ' vac-conresv' : '') + '" data-row="' + i + '">' +
-      '<input type="checkbox" checked data-vac="' + i + '" onchange="_vacRedibujar()">' +
+      '<input type="checkbox"' + (tildada ? ' checked' : '') +
+        ' data-vac="' + i + '" onchange="_vacRedibujar()">' +
       '<span class="vac-body">' +
         '<span class="vac-name">' + _he(l.name) + marca + soltar + '</span>' +
         '<span class="vac-sub">' + _he(l.category) + ' · ' + _he(l.qty) + ' ' +
@@ -26831,12 +27074,82 @@ function _vacInfo(){
   p.hidden = abierto;
 }
 
+/* ═══ EL DESTINO DE ARRIBA NO PUEDE MENTIR ══════════════════════════════════
+ *
+ * Jose, 9/12, con la imagen 3 delante: *"está seleccionada la locación para
+ * todos, pero no todos están seleccionados, y los que están seleccionados
+ * tienen diferentes locaciones; eso no tiene sentido"*. Tenía razón, y la causa
+ * no era un fallo de pintado:
+ *
+ * **Estaba dibujado como un campo y por dentro era una acción.** «Pon A1A en
+ * todas» es algo que PASA una vez; un `<select>` es algo que VALE siempre. En
+ * cuanto destildabas una fila o cambiabas un destino a mano, el de arriba
+ * seguía enseñando A1A, que ya no era verdad de nadie. Dos cosas que tienen que
+ * coincidir sin que nada lo obligue — la avería de siempre, esta vez en un
+ * desplegable.
+ *
+ * ── LAS DOS SALIDAS, Y POR QUÉ ÉSTA ──────────────────────────────────────
+ *
+ * Jose propuso apagarlo: activo sólo si están TODAS tildadas. Resuelve la
+ * mentira y cobra un precio que le tocaba justo a él — dejar un material fuera
+ * de una mudanza de 93 obligaría a poner los otros 92 destinos a mano.
+ *
+ * Lo que se hizo es que **diga la verdad** en vez de apagarse:
+ *
+ *   · aplica A LO TILDADO, sea 93, 40 o 3;
+ *   · enseña su destino cuando coinciden;
+ *   · enseña «— mixed —» cuando no, que es una respuesta y no un hueco;
+ *   · y las filas sin tildar llevan su desplegable apagado — esa mitad de la
+ *     idea de Jose se queda, porque elegir destino para algo que no se va a
+ *     mover sí es un sinsentido.
+ *
+ * `— mixed —` es `disabled`: se LEE, no se elige. Elegirlo no querría decir
+ * nada —«que vayan a sitios distintos» no es una instrucción— y un valor que no
+ * se puede obedecer no debe poder pulsarse. */
+/** La opción «— mixed —» del desplegable de arriba. Se reconoce por su marca,
+ *  no por su valor — ver la nota donde se dibuja. */
+function _vacOpcionMixta(){
+  var sel = document.getElementById('vacDestAll');
+  return sel ? sel.querySelector('option[data-mixto]') : null;
+}
+function _vacEstaMixto(){
+  var sel = document.getElementById('vacDestAll');
+  var op  = sel && sel.selectedOptions && sel.selectedOptions[0];
+  return !!(op && op.hasAttribute('data-mixto'));
+}
+
 function _vacDestAllChanged(){
+  if (_vacEstaMixto()) return;          // no es una orden, es un diagnóstico
   var v = document.getElementById('vacDestAll').value;
-  document.querySelectorAll('#vacList select[data-vacdest]').forEach(function(s){ s.value = v; });
+  /* SÓLO LAS TILDADAS. Antes las pisaba todas, incluidas las que alguien había
+   * dejado fuera a propósito: al volver a tildarlas aparecían con un destino
+   * que nadie les puso. */
+  document.querySelectorAll('#vacList input[data-vac]').forEach(function(cb){
+    if (!cb.checked) return;
+    var s = document.querySelector('#vacList select[data-vacdest="' +
+              cb.getAttribute('data-vac') + '"]');
+    if (s) s.value = v;
+  });
   _vacRedibujar();
 }
 
+/** Lo que el de arriba debe estar enseñando AHORA, mirando lo tildado. */
+function _vacSincroDestino(elegidas){
+  var sel = document.getElementById('vacDestAll');
+  if (!sel) return;
+  var vistos = {};
+  elegidas.forEach(function(l){ vistos[l.destLoc || ''] = 1; });
+  var claves = Object.keys(vistos);
+  var mix = _vacOpcionMixta();
+  var hayMezcla = claves.length > 1;
+  if (mix) mix.hidden = !hayMezcla;     // no se enseña cuando no hay mezcla
+  if (hayMezcla && mix) mix.selected = true;    // por la opción, no por el valor
+  else sel.value = (claves.length === 1 ? claves[0] : '');
+}
+
+/* La casilla de la barra: marca y desmarca TODO. Y su estado intermedio cuando
+ * hay de las dos — que es lo que de verdad pasa y lo que dos botones no podían
+ * enseñar. Las ya movidas no cuentan: no tienen casilla que marcar. */
 function _vacAll(si){
   document.querySelectorAll('#vacList input[data-vac]').forEach(function(cb){ cb.checked = !!si; });
   _vacRedibujar();
@@ -26876,12 +27189,42 @@ function _vacElegidas(){
 }
 
 function _vacRedibujar(){
+  var marcadas = 0, conCasilla = 0;
   document.querySelectorAll('#vacList .vac-row').forEach(function(row){
     var cb = row.querySelector('input[data-vac]');
-    row.classList.toggle('vac-off', !(cb && cb.checked));
+    if (!cb) return;                                  // una ya movida: no cuenta
+    conCasilla++;
+    if (cb.checked) marcadas++;
+    row.classList.toggle('vac-off', !cb.checked);
+    /* EL DESTINO DE UNA FILA QUE NO SE MUEVE SE APAGA. Mitad de la idea de
+     * Jose, y la que es claramente cierta: elegir a dónde va algo que se queda
+     * es ofrecer una respuesta a una pregunta que nadie hizo. */
+    var s = row.querySelector('select[data-vacdest]');
+    if (s) s.disabled = !cb.checked;
+    var q = row.querySelector('input[data-vacqty]');
+    if (q) q.disabled = !cb.checked;
+    /* Y SE APUNTA LA INTENCIÓN, para que un repintado no la pierda. */
+    var i = parseInt(cb.getAttribute('data-vac'), 10);
+    var l = _vacLineas[i];
+    if (l){
+      if (cb.checked) delete _vacDestildado[_vacClave(l)];
+      else            _vacDestildado[_vacClave(l)] = 1;
+    }
   });
 
   var elegidas = _vacElegidas();
+  _vacSincroDestino(elegidas);
+
+  /* LA CASILLA DE ARRIBA ENSEÑA LO QUE HAY, INCLUIDO «a medias». Se pone
+   * después de contar, nunca antes: si se pusiera a mano al pulsarla, la
+   * casilla y la lista serían dos sitios donde vive el mismo dato. */
+  var todos = document.getElementById('vacTodos');
+  if (todos){
+    todos.checked       = conCasilla > 0 && marcadas === conCasilla;
+    todos.indeterminate = marcadas > 0 && marcadas < conCasilla;
+    todos.disabled      = conCasilla === 0;
+  }
+
   var cnt = document.getElementById('vacCount');
   if (cnt){
     /* Y SI VA A PARTIRSE, SE DICE ANTES. No es un aviso —no hay nada que
@@ -26922,18 +27265,26 @@ function _vacRedibujar(){
     aviso = 'Trying to move ' + pasados[0].qty + ' of ' + pasados[0].name +
             ', only ' + pasados[0].hay + ' available.';
   } else if (sinDestino.length) {
+    /* Jose, 9/12: *"el texto rojo debe decir Destination is needed"*. Decía
+     * «Pick a new destination — above for all of them, or one line at a time»,
+     * que es una instrucción de uso puesta donde van los errores. Lo que falta
+     * se dice en tres palabras; cómo se arregla ya lo cuenta el icono de
+     * información que está dos centímetros más arriba. */
     aviso = sinDestino.length === elegidas.length
-      ? 'Pick a new destination — above for all of them, or one line at a time.'
+      ? 'Destination is needed.'
       : '"' + sinDestino[0].name + '" has no destination yet.';
   }
   _vacAviso(aviso);
 
   var btn = document.getElementById('vacGo');
   if (btn){
+    /* EL BOTÓN DICE «MOVE» Y YA. Jose, 9/12: *"quiero que sólo diga MOVE y el
+     * dar clic en el botón cambie al anillo"*. Decía «Move 93 materials», y el
+     * número estaba ya dos líneas más arriba, en el contador — dos sitios para
+     * la misma cifra, que además bailaba de ancho con cada casilla que tocabas.
+     * Cuántos se mueven lo dice la lista; el botón dice qué pasa al pulsarlo. */
     btn.disabled = !elegidas.length || !!aviso;
-    btn.textContent = elegidas.length
-      ? 'Move ' + elegidas.length + (elegidas.length === 1 ? ' material' : ' materials')
-      : 'Move';
+    btn.textContent = 'Move';
   }
 }
 
@@ -27028,28 +27379,51 @@ function _vacSubmit(){
   var destinos = {};
   elegidas.forEach(function(l){ destinos[l.destLoc] = 1; });
   var aDonde = Object.keys(destinos);
-  var aDondeTxt = (aDonde.length === 1 ? aDonde[0] : aDonde.length + ' locations');
+  var aDondeTxt = (aDonde.length === 1 ? _vacCorto(aDonde[0]) : aDonde.length + ' locations');
 
   function resumen(n){
     return n + (n === 1 ? ' material' : ' materials') +
-           ' from ' + _vacOrigen + ' to ' + aDondeTxt;
+           ' from ' + _vacCorto(_vacOrigen) + ' to ' + aDondeTxt;
   }
+  /* ── EL AVISO, EN DOS RENGLONES ──────────────────────────────────────────
+   *
+   * Jose, 9/12: *"el toast debe ser MOVING… / 93 materials from WINDOW W… to
+   * MIRRORS/S…, así no importa si los nombres son largos, se muestra sólo una
+   * parte del primero y una parte del otro, y la cantidad también aparece"*.
+   *
+   * El salto va en el TEXTO, no en etiquetas: `showToast` escapa el mensaje a
+   * propósito, y dejar pasar HTML en los avisos para maquetar dos renglones
+   * sería abrir una puerta grande por una razón pequeña. `.toast-msg` lleva
+   * `white-space: pre-line`, así que un `\n` se ve y nada más cambia. */
   function avisoProgreso(){
     /* El aviso CUENTA mientras trabaja. Un botón callado durante un minuto se
      * lee como colgado, y con varios lotes el minuto llega. */
     _limpiarGuardando();
     _marcarGuardando(reparto.length > 1
-      ? 'Moving — ' + hechas + ' of ' + total + ' moved…'
-      : resumen(total));
+      ? hechas + ' of ' + total + ' moved…'
+      : resumen(total), 'MOVING…');
   }
 
+  /* SE CIERRA AL MANDAR, COMO LAS DEMÁS. Jose, 9/12: *"la ventana no se cierra;
+   * eso debería cerrarse así como lo estamos haciendo con las otras ventanas"*.
+   * Y se puede desde la v17.2 sin perder nada: si un lote falla, la ventana
+   * vuelve entera con `openMoveContents(..., { conservar: true })`, que la
+   * reconstruye desde el estado en vez de depender de que siguiera abierta. */
+  closeModal('moveContentsOverlay');
   avisoProgreso();
 
   function siguiente(){
     if (!reparto.length){
       _btnDone(btn);
-      closeModal('moveContentsOverlay');
       _limpiarGuardando();
+      /* EL VERDE DESPUÉS DE QUE LA PANTALLA ESTÉ AL DÍA, no antes. Jose,
+       * 9/12: *"aparece el toast verde de done, pero los materiales aún no se
+       * mueven de su locación original"*. `_aplicarStockDelServidor` pone las
+       * cifras que el servidor YA calculó —ver el bloque de `stockAfter`—, así
+       * que para cuando se lee el aviso el material ya está donde dice. La
+       * recarga completa viene detrás y en silencio. */
+      _vacRecienVaciado = _vacOrigen;
+      try { renderAll(); } catch (e) { console.error('repintar tras la mudanza', e); }
       showToast('Moved ' + resumen(hechas), 'ok', 5000);
       loadDataFromGoogle(true, true);
       return;
@@ -27063,11 +27437,18 @@ function _vacSubmit(){
       args: ['moveLocationContents', _h({
         lines: trozo, sourceLabel: _vacOrigen, comments: nota, batchId: tanda
       })],
-      ok: function(){
+      ok: function(res){
         /* SE MARCAN COMO MOVIDAS EN CUANTO EL SERVIDOR LO CONFIRMA, no al
          * final: si el siguiente lote falla, esta marca es lo único que impide
          * que se vuelvan a mandar. */
         suyas.forEach(function(l){ _vacMovidas[_vacClave(l)] = l.destLoc; });
+        /* Y LAS CIFRAS DE DESPUÉS, QUE EL SERVIDOR YA MANDÓ. La foto completa
+         * viene detrás en silencio con la recarga; esto es para que la pantalla
+         * no se quede un segundo enseñando el material donde ya no está — que
+         * es lo que Jose grabó el 9/12. Mismo trato que los otros tres caminos
+         * de guardado. Lote a lote: con 700 materiales la primera mitad se ve
+         * moverse mientras la segunda todavía viaja. */
+        try { _aplicarStockDelServidor(res); } catch (e) { console.error('stockAfter', e); }
         hechas += cuantas;
         if (reparto.length) avisoProgreso();
         siguiente();
@@ -27293,6 +27674,13 @@ function submitReassign(){
 function _rdwMoveFromDrawer(type, idx){
   var item = _rdwItems[idx];
   if (!item) return;
+  /* EL CINTURÓN. El botón ya va apagado, pero un botón apagado es una pantalla,
+   * no una regla: basta un clic que llegue justo cuando la lista se repinta con
+   * datos nuevos. Aquí se vuelve a preguntar, y la ventana explica en vez de
+   * dejar a la persona delante de un formulario que va a ser rechazado. */
+  var cand = null;
+  try { cand = RESV_BLOQUEA[type] ? _findLock(item.matId, item.rack) : null; } catch (e) { cand = null; }
+  if (cand) { _resvImpideDialogo(cand, type, item.name); return; }
   closeRackDrawer();
   openMoveModal(type);
   // Same synchronous tick, not a setTimeout — openMoveModal's own
@@ -27918,7 +28306,7 @@ function submitLockMaterial(){
         _rebuildLocksIndex();
       }
       showToast('🔒 ' + payload.name + ' reserved at ' + payload.rack, 'ok');
-      if (_openRackName) openRackDrawer(_openRackName);
+      _repintarCajonSiProcede();
       renderStock();
       renderWarehouseMap();
     })
@@ -28015,7 +28403,7 @@ function _doUnlockMaterial(lockId){
           (lock && lock.name ? ' — ' + lock.name + (lock.rack ? ' at ' + lock.rack : '') : '') +
           '.', 'ok');
       }
-      if (_openRackName) openRackDrawer(_openRackName);
+      _repintarCajonSiProcede();
       /* Y LA VENTANA DE MUDANZA, SI ESTÁ ABIERTA. Desde la v17.4 se puede
        * soltar una reserva desde dentro de ella, y una ventana que sigue
        * enseñando el candado que acabas de quitar invita a pulsarlo otra vez.
@@ -33234,8 +33622,17 @@ function _refreshOpenRackDrawer(){
     // The map itself refuses to open a drawer for an empty location fresh —
     // an already-open one should not keep showing one either once the data
     // catches up.
+    /* PERO NO SE DICE DOS VECES. Si lo vaciaste TÚ, con la ventana de mudanza,
+     * ya leíste «Moved 93 materials from M to …» hace un segundo; «M is now
+     * empty» detrás es la app contándote lo que acabas de hacer, y Jose lo leyó
+     * como que el primer aviso no había bastado. Cuando lo vacía otro —que es
+     * para lo que se escribió— sigue saliendo. La marca se gasta al usarse:
+     * vale para ESTA recarga y no para la siguiente. */
+    var mio = _vacRecienVaciado &&
+              _normKey(_vacRecienVaciado) === _normKey(_openRackName);
+    _vacRecienVaciado = '';
     closeRackDrawer();
-    showToast(_openRackName + ' is now empty.', 'info', 3000);
+    if (!mio) showToast(_openRackName + ' is now empty.', 'info', 3000);
   } else {
     openRackDrawer(_openRackName);   // re-render in place with fresh contents
   }
@@ -36058,6 +36455,19 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.5',
+    titulo: 'The move window stops saying things that are not true',
+    puntos: [
+      '<b>The destination at the top kept showing a place that was no longer anyone\u2019s.</b> It looked like a field holding a value and it was really an action \u2014 \u201cput this on all of them\u201d \u2014 so untick a line or change one by hand and it carried on claiming A1A. <b>It now applies to whatever is ticked and reports back what they say:</b> one place when they agree, <i>mixed</i> when they do not. The lines that are not moving have their destination switched off, because choosing where something goes when it is staying is answering a question nobody asked.',
+      '<b>One tick box instead of <i>Select all</i> and <i>Select none</i></b>, and it shows the half-way state when some are ticked and some are not \u2014 which is what is actually happening, and what two buttons could never show.',
+      '<b>The window closes when you press Move, like every other window.</b> The notice then counts in two lines: <i>MOVING\u2026</i> and what is moving, where from and where to, with long names trimmed so it always fits. If a batch fails, the window comes back with everything, exactly as before.',
+      '<b>And the material is already where it says when the green notice appears.</b> The server works the new figures out as it saves and was not passing them back on this one path, so the screen stayed a second behind its own confirmation \u2014 and then said <i>it is now empty</i> a second time, about something you had just been told.',
+      '<b>The button says Move.</b> The count is two centimetres above it; it does not need saying twice.',
+      '<b>Reserved material cannot be sent out by accident any more.</b> Exit, Waste, Adjust and Reassign are switched off on a reserved line and say why, with the words of whoever reserved it. Reaching it another way opens a window that explains it and offers to release it, instead of letting you fill in the whole form and then answering <i>error</i>. Moving it between racks is still allowed \u2014 that is what v17.4 was for.'
+    ],
+    antes:  'A destination box that said A1A when nothing went to A1A',
+    ahora:  'It says what is true, or it says mixed' },
+
   { ver: '17.4',
     titulo: 'Reserved material moves too, and the reservation goes with it',
     puntos: [
@@ -36094,17 +36504,6 @@ var NOVEDADES = [
     ],
     antes:  '60 materials, and the rest was your problem',
     ahora:  'As many as there are, in batches, and it tells you' },
-
-  { ver: '17.1',
-    titulo: 'The map notices when you add locations, and the label count adds up',
-    puntos: [
-      '<b>Adding the missing locations from the map did not clear the <i>not listed</i> tags.</b> The data was right \u2014 saving already updated it \u2014 but nothing repainted the map, so it kept the picture it already had.',
-      'It is the other half of the Settings fix from v16.5: that one made Settings notice when the data changes; this one makes the tabs notice when <b>Settings</b> changes the data. It now goes through the single \u201cdata changed, repaint\u201d door, so the next screen that reads locations is covered without anyone remembering to wake it.',
-      '<b>And the label preview was counting designs, not labels.</b> It said <i>+64 more labels</i> two centimetres from a button that said <i>Print 75 labels</i>, and unticking a row did not change it. Nothing was repeated: the preview groups labels that would come out identical, so 75 labels are 67 designs, and unticking one that has a twin leaves every design in place.',
-      'Grouping them is right \u2014 eight copies of the same sheet say nothing new \u2014 the wording was not. <b>The card now counts labels</b>, so what you see plus what it says equals what the button prints.'
-    ],
-    antes:  'Print 75 labels, and +64 more right beside it',
-    ahora:  'Both numbers are about the same thing' },
 
 ];
 

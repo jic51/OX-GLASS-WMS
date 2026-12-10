@@ -35,6 +35,7 @@
 // Uso:  node tools/test-entry-todo-corre.js
 
 const fs = require('fs'), path = require('path'), vm = require('vm');
+const A = require('./andamio.js');
 const RAIZ = path.join(__dirname, '..');
 const HTML = fs.readFileSync(path.join(RAIZ, 'Index_v3_fixed.html'), 'utf8');
 
@@ -242,12 +243,21 @@ function mundo(opciones){
    * prueba mide es que un error CUALQUIERA llegue hasta el mensaje genérico y
    * que la tarjeta no se salde. Si fueran los de verdad, abrirían ventanas de
    * confirmación que aquí no hay quien cierre. Pero la cadena es la real, así
-   * que si alguien la vacía, esta prueba lo nota. */
-  vm.runInContext(
-    'function _categoriaDesconocida(){ return false; }\n' +
-    'function _ubicacionDesconocida(){ return false; }\n' +
-    'function _shortStockFix(){ return false; }\n' +
-    fnSrc('_errorConocido'), ctx);
+   * que si alguien la vacía, esta prueba lo nota.
+   *
+   * Y POR ESO LA CADENA SE LEVANTA CON EL ANDAMIO Y LOS DOBLES SALEN DE ELLA.
+   * La v17.5 añadió `_reservaImpide` a la cadena —un `RESERVED:` del servidor
+   * dejó de ser un «error…» rojo— y esta prueba amaneció roja con
+   * «_reservaImpide is not defined»: midiendo el andamio y no el producto. Es
+   * la undécima mordida del mismo perro, y la razón por la que existe
+   * `tools/andamio.js`. El primer arreglo escribía los dobles a mano otra vez,
+   * sólo que con los nombres sacados del texto; `test-andamio` lo cazó, y tenía
+   * razón: lo que se mete en la caja es código que se EJECUTA, y lo que se
+   * ejecuta tiene dependencias que nadie debería ir anotando. */
+  const enLaCadena = (A.fnSrc(HTML, '_errorConocido').match(/if \(_[A-Za-z0-9_]+\(/g) || [])
+    .map(s => s.slice(4, -1));
+  enLaCadena.forEach(n => { ctx[n] = () => false; });
+  vm.runInContext(A.levantar(HTML, ['_errorConocido'], { dobles: enLaCadena }), ctx);
 
   // LA FUNCIÓN DE VERDAD, sacada del archivo.
   vm.runInContext(fnSrc('submitMultiEntry'), ctx);

@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.4';
+var APP_VERSION = '17.5';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.4';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'e53c2a33';
+var APP_BUILD = '9217a4e9';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -6373,7 +6373,30 @@ function moveLocationContents(ss, archive, data, auth) {
     rowCount:   res.rowCount,
     moved:      filas.length,
     fileError:  res.fileError,
-    emailError: res.emailError
+    emailError: res.emailError,
+    /* ── LAS CIFRAS DE DESPUÉS, REENVIADAS. Y ÉSTE ES EL CUARTO ─────────────
+     *
+     * `addMovementsBatch_` calcula `stockAfter` desde la v12.24 para que la
+     * pantalla no tenga que preguntarlas. En la v12.49 se descubrió que las
+     * TRES envolturas de entrada/salida/traslado no las pasaban: el navegador
+     * llamaba a `_aplicarStockDelServidor(res)`, recibía `undefined` y se
+     * salía por la primera línea. Un arreglo escrito, probado y muerto en el
+     * camino de vuelta.
+     *
+     * Esta función nació DESPUÉS de aquel arreglo y nació sin ellas. Jose,
+     * 9/12: *"aparece el toast verde de done, pero los materiales aún no se
+     * mueven de su locación original"*. Exactamente el mismo síntoma, la misma
+     * causa, una envoltura más joven.
+     *
+     * Por eso el comentario de la v12.49 decía que el patrón es «dos cosas que
+     * tienen que coincidir sin que nada lo obligue». Sigue sin haber nada que
+     * lo obligue; lo que hay ahora es una prueba que recorre TODAS las
+     * envolturas de `addMovementsBatch_` y exige que las reenvíen — ver
+     * test-mudanza-se-ve.js. */
+    refreshError:   res.refreshError   || null,
+    stockAfter:     res.stockAfter     || null,
+    availableByMat: res.availableByMat || null,
+    movimientos:    res.movimientos    || []
   };
 }
 

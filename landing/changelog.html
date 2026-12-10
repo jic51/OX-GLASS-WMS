@@ -108,6 +108,35 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.5 . la ventana de mudanza deja de decir cosas que no son. Jose, 9/12. -->
+    <div class="entry" id="v17-5">
+      <span class="ver">v17.5</span>
+      <span class="tag fix">Fix</span>
+      <h3>The move window stops saying things that are not true</h3>
+      <p><b>The destination at the top kept showing a place that was no longer anyone&rsquo;s.</b>
+         It looked like a field holding a value and was really an action &mdash; &ldquo;put this
+         on all of them&rdquo; &mdash; so unticking a line or changing one by hand left it
+         claiming A1A. It now applies to <b>whatever is ticked</b> and reports back what they
+         say: one place when they agree, <i>mixed</i> when they do not. Lines that are not
+         moving have their destination switched off, because choosing where something goes when
+         it is staying is answering a question nobody asked.</p>
+      <p><b>One tick box replaces <i>Select all</i> and <i>Select none</i></b>, and it shows the
+         half-way state when some are ticked and some are not. <b>The window closes when you
+         press Move</b>, like every other window, and the notice counts in two lines &mdash;
+         <i>MOVING&hellip;</i> and what is moving, from where, to where &mdash; with long names
+         trimmed so it always fits. If a batch fails, the window comes back with everything,
+         exactly as before. The button itself just says <b>Move</b>: the count is two
+         centimetres above it.</p>
+      <p><b>And the material is already where it says when the green notice appears.</b> The
+         server works the new figures out as it saves and was not passing them back on this one
+         path, so the screen stayed a second behind its own confirmation &mdash; and then said
+         <i>it is now empty</i> a second time about something you had just been told.</p>
+      <p class="meta">Reserved material can no longer be sent out by accident: Exit, Waste,
+         Adjust and Reassign are switched off on a reserved line and say why, with the words of
+         whoever reserved it. Reaching it another way opens a window that explains it and
+         offers to release it, instead of letting you fill in the whole form and then answering
+         <i>error</i>. Moving it between racks is still allowed.</p>
+    </div>
     <!-- v17.4 . la reserva viaja con el material. Jose, 9/12. -->
     <div class="entry" id="v17-4">
       <span class="ver">v17.4</span>
