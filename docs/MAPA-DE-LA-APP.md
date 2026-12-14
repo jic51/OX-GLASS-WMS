@@ -46,7 +46,9 @@ distintas: **dos cosas que tienen que coincidir sin que nada lo obligue.** Cada
 vez que dos trozos de código suman los mismos movimientos por separado, hay una
 pareja nueva que puede separarse. Y se separa.
 
-Hoy hay **cuatro** trozos de código que suman los mismos movimientos.
+Hasta la v17.9 había **cuatro** trozos de código que sumaban los mismos
+movimientos, cada uno con su propia aritmética. Hoy hay cuatro **lectores** y
+**una sola** aritmética: `aplicarAEstantes_`.
 
 ---
 
@@ -66,18 +68,30 @@ Así que **lo que ves en pantalla (B) y lo que decide si puedes guardar (D) son
 dos cuentas distintas sobre los mismos datos.** Tienen que dar lo mismo. Nada lo
 obliga.
 
-### 2.1 · En qué no están de acuerdo (medido, v17.8)
+### 2.1 · En qué no estaban de acuerdo (medido en la v17.8, cerrado en la v17.9)
 
 | | A — LIVE_STOCK (la pantalla) | D — el validador |
 |---|---|---|
-| **salida sin estante de origen** | la resta del cajón `UNASSIGNED` | la resta del **primer estante que tenga material** (`findFirstWarehouseLoc`) |
-| **total de la bodega** | **la suma de los estantes positivos** | un contador propio `wh`, con suelo en cero **en cada fila** |
-| **cómo se escribe el estante** | `toUpperCase().trim()` — conserva puntos y barras | `normalizeString` — `JOE L. BAY` → `JOE L BAY`, `MIRRORS/SHOWERS` → `MIRRORS_SHOWERS` |
-| **estantes en negativo** | se tiran al escribir la hoja | se arrastran y se limpian al final |
-| **devuelve `site` por obra** | sí (`siteProjs`) | no, un solo total |
+| **salida sin estante de origen** | la restaba del cajón `UNASSIGNED` | la restaba del **primer estante con material** |
+| **total de la bodega** | la suma de los estantes positivos | un contador propio `wh`, con suelo en cero **en cada fila** |
+| **cómo se escribe el estante** | `toUpperCase().trim()` — conservaba puntos y barras | `normalizeString` — `JOE L. BAY` → `JOE L BAY` |
+| **estantes en negativo** | se tiraban al escribir la hoja | se arrastraban y se limpiaban al final |
 
-Y **C** (el respaldo) es una quinta variante: tapa el negativo **en cada fila** y
-apunta `NEG@…`, cosa que ni A ni D hacen.
+Y había una cuarta variante más, `getCurrentStockForItem`, que **se me pasó al
+unificar las otras tres** y la encontró `test-adjust`: esa prueba lleva desde la
+v16.1 exigiendo que los cuatro lectores pregunten al mismo predicado, y se puso
+roja señalando justo a la que faltaba.
+
+**Desde la v17.9**: los cuatro llaman a `aplicarAEstantes_` y ninguno reparte por
+su cuenta; el total **se deriva** de los estantes (`totalEnEstantes_`) en vez de
+llevarse aparte; el negativo se tapa en **un** sitio (`saldarEstantes_`) y se
+apunta con el nombre del estante antes de taparlo; y la clave del estante es
+`normalizeString` en todos, con `LIVE_STOCK` guardando el **rótulo** —lo que se
+lee— en vez de la clave.
+
+Lo que sigue siendo distinto, y está bien que lo sea: sólo **A** reparte lo que
+está en obra por proyecto (`siteProjs`), porque es el único que escribe
+`SITE_STOCK`.
 
 ### 2.2 · El error de los dos vídeos del 11/12, explicado
 
@@ -91,12 +105,15 @@ Los dos vídeos enseñan la misma frase:
 navegador traduciendo un rechazo del servidor que dice `Available: 0`.
 
 Reproducido con el código de la v17.8, con **dos filas**: una entrada de 72 a
-B2B y una salida de 12 **sin estante de origen**:
+B2B y una salida de 12 **sin estante de origen**
+(`node tools/mide-divergencia-stock.js`):
 
 ```
-LIVE_STOCK escrito:    ["SCREEN","2PER SAGE@COMPASS","","B2B",72,"UNIT"]
-PANTALLA  (B):  warehouseQty = 72   locs = {"B2B":72}
-VALIDADOR (D):  wh           = 60   locs = {"B2B":60}
+v17.8                                      v17.9
+LIVE_STOCK:  [… "B2B", 72 …]               LIVE_STOCK:  [… "B2B", 60 …]
+PANTALLA  (B):  warehouseQty = 72          PANTALLA  (B):  warehouseQty = 60
+VALIDADOR (D):  wh           = 60          VALIDADOR (D):  wh           = 60
+                        NO CUADRAN                                 CUADRAN
 ```
 
 Las 12 unidades que salieron **se restaron de dos sitios distintos**: en la
@@ -117,9 +134,13 @@ la reconstrucción (`runReconciliation_` → `refreshDerivedSheets_`) usa el lec
 
 **Dónde se ve y dónde no:**
 
-- Bloquea el guardado entero. En el vídeo 2, **un** material malo de 34 tumbó la
-  mudanza completa — `addMovementsBatch_` valida todas las filas antes de
-  escribir ninguna, y la primera que falla lanza.
+- Bloqueaba el guardado entero. En el vídeo 2, **un** material malo de 34 tumbó
+  la mudanza completa. Validar todas las filas antes de escribir ninguna se
+  queda —una entrada con su coste no se puede escribir a medias—, pero desde la
+  v17.9 **la mudanza puede pedir que las malas se aparten**
+  (`saltarFilasMalas`), y vuelven con su motivo para que la ventana lo diga por
+  fila. Sólo para traslados: apartar una fila obliga a dejar el mundo como
+  estaba, y un traslado es el único tipo que no toca nada fuera de la foto.
 - El texto del aviso **miente dos veces**: nadie se llevó nada, y el nombre que
   enseña es el **normalizado** (`name = normalizeString(d.name)` en
   `Code:5094`), así que buscarlo en Movimientos o en Stock no encuentra nada.
@@ -205,10 +226,10 @@ vigila con `test-stock-mira-las-dos-hojas.js`.
 
 | # | invariante | estado |
 |---|---|---|
-| I-1 | el total de bodega = la suma de sus estantes | ❌ **roto** — ver 2.2 |
-| I-2 | lo que enseña la pantalla (B) = lo que valida el guardado (D) | ❌ **roto** — ver 2.2 |
-| I-3 | los cuatro lectores reparten una salida sin estante al mismo cajón | ❌ **roto** — `UNASSIGNED` vs. `findFirstWarehouseLoc` |
-| I-4 | los cuatro lectores escriben la clave del estante igual | ❌ **roto** — `toUpperCase().trim()` vs. `normalizeString` |
+| I-1 | el total de bodega = la suma de sus estantes | ✅ desde la v17.9 — **se deriva**, no se lleva aparte |
+| I-2 | lo que enseña la pantalla (B) = lo que valida el guardado (D) | ✅ desde la v17.9 (`aplicarAEstantes_`) |
+| I-3 | los cuatro lectores reparten una salida sin estante al mismo cajón | ✅ desde la v17.9 |
+| I-4 | los cuatro lectores escriben la clave del estante igual | ✅ desde la v17.9 (`normalizeString` en los cuatro) |
 | I-5 | el nombre de un error es el nombre que la persona puede buscar | ❌ **roto** — el rechazo enseña el nombre normalizado |
 | I-6 | todo lector de movimientos lee las **dos** hojas | ✅ desde la v17.3 |
 | I-7 | lo apartado viaja con el material al trasladarlo | ✅ desde la v17.4 (`moverReservasDeTraslados_`) |
@@ -224,7 +245,8 @@ vigila con `test-stock-mira-las-dos-hojas.js`.
 
 | si cambias… | tienes que mirar | porque |
 |---|---|---|
-| `applyMovementToSnapshot_` | `calculateStock`, `refreshDerivedSheets_`, `getCurrentStockForItem` | son cuatro copias de la misma cuenta |
+| **`aplicarAEstantes_`** | los cuatro lectores a la vez | es la única copia de la cuenta: un cambio aquí los mueve a todos, que es justamente el punto |
+| `totalEnEstantes_` / `saldarEstantes_` | el coste medio y el disponible | el total de bodega sale de aquí y alimenta el dinero |
 | `refreshDerivedSheets_` | `buildStockFromDerivedSheets_` | es el único que lee lo que ésta escribe |
 | `normalizeString` | **todo**: MatID, claves de estante, candados, duplicados | cambia la identidad de los materiales |
 | `getMaterialId` | el archivo entero: la columna `Mat ID` se auto-repara contra ella | partiría unas existencias en dos |

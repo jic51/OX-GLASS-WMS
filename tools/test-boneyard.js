@@ -59,21 +59,18 @@ function check(label, cond, extra) {
  * `calculateStock` y lo que necesita. Nada de reimplementar la lógica aquí:
  * una copia de la lógica en la prueba sólo demuestra que la copia coincide
  * consigo misma. */
-function fn(nombre) {
-  const re = new RegExp('^function ' + nombre + '\\s*\\([\\s\\S]*?\\n\\}', 'm');
-  const m = src.match(re);
-  if (!m) throw new Error('no se encontró ' + nombre + ' en ' + path.basename(GS));
-  return m[0];
-}
-
+/* ── Y LA LISTA DE AYUDANTES NO SE ESCRIBE A MANO ──────────────────────────
+ *
+ * Aquí había seis `fn('…')` encadenados. La v17.9 le añadió a `calculateStock`
+ * una llamada más —`aplicarAEstantes_`, el reparto compartido— y esta prueba
+ * reventó con "no está definida", midiendo el andamio en vez del producto.
+ *
+ * Es el fallo que `tools/andamio.js` existe para no repetir, con las seis
+ * mañanas en rojo contadas en su cabecera. `A.levantar` sigue las llamadas
+ * sola: cuando mañana alguien le añada otra, esta prueba ya la tendrá. */
+const A = require('./andamio.js');
 const ctx = vm.createContext({ Logger: { log(){} }, console });
-vm.runInContext(
-  fn('getMaterialId') + '\n' +
-  fn('normalizeString') + '\n' +
-  fn('findFirstWarehouseLoc') + '\n' +
-  fn('reservedQtyFromRacks_') + '\n' +
-  fn('applyReservationsAndFinalize_') + '\n' +
-  fn('calculateStock'), ctx);
+vm.runInContext(A.levantar(src, ['calculateStock']), ctx);
 
 /* Un movimiento con lo mínimo. `parseArchiveRow` entrega objetos con todos los
  * campos, así que aquí se rellenan los que el motor lee. */

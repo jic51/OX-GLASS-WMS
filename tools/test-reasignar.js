@@ -90,17 +90,27 @@ function motor() {
     getMaterialId: (c, n) => String(c).trim().toUpperCase() + '|||' + String(n).trim().toUpperCase(),
     cleanDisplay_: v => String(v || '').trim(),
     basicApagado_: () => false,
-    /* Las reservas no son lo que mide esta prueba: lo que `calculateStock`
-       devuelve pasa por aquí al final y se le deja pasar tal cual. Lo que sí
-       mide la prueba son las cifras de antes de ese paso. */
-    applyReservationsAndFinalize_: (stock) => stock
+    Logger: { log(){} }
   };
   vm.createContext(ctx);
+  /* ── POR QUÉ YA NO SE FINGE EL CIERRE ───────────────────────────────────
+   *
+   * Hasta la v17.9 aquí había un doble: `applyReservationsAndFinalize_` se
+   * sustituía por la identidad, porque las reservas no son lo que mide esta
+   * prueba, y se medían «las cifras de antes de ese paso».
+   *
+   * Dejó de valer, y la razón es justo lo que se arregló: `warehouseQty` ya no
+   * se lleva fila a fila — SE DERIVA de los estantes en el cierre. Con el
+   * doble puesto, el cierre no ocurría y el total se quedaba en cero, así que
+   * esta prueba medía una cifra que el producto ya no calcula ahí.
+   *
+   * Se levanta entero. No cuesta nada —es puro, sólo necesita
+   * `reservedQtyFromRacks_`— y sin candados hace exactamente lo que hacía el
+   * doble, más lo que ahora hace falta. */
   vm.runInContext([
     A.constantes(GS, ['AC']),
     A.levantar(GS, ['calculateStock'], {
-      dobles: ['normalizeString', 'getMaterialId', 'cleanDisplay_', 'basicApagado_',
-               'applyReservationsAndFinalize_']
+      dobles: ['normalizeString', 'getMaterialId', 'cleanDisplay_', 'basicApagado_']
     })
   ].join('\n'), ctx);
   return ctx;

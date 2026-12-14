@@ -4606,8 +4606,34 @@ cuadra.
 Todo el análisis, con los cuatro lectores comparados, en
 [`MAPA-DE-LA-APP.md`](MAPA-DE-LA-APP.md) §2.
 
-**Estado: diagnosticado y reproducido el 13/12. Sin arreglar — esperando
-decisión.**
+**ARREGLADO EN LA v17.9**, y en dos mitades, que es lo que Jose eligió al
+leer esto (*«la raíz primero»*):
+
+1. **Una sola aritmética.** `aplicarAEstantes_` es ahora la única copia de
+   «cómo reparte un movimiento entre los estantes». Había **cuatro**. Y el
+   total de bodega dejó de llevarse aparte: **se deriva** de los estantes
+   (`totalEnEstantes_`), así que no puede discrepar de ellos. El negativo se
+   tapa en un solo sitio (`saldarEstantes_`) y se apunta **con el nombre del
+   estante** antes de taparlo — `NEG_TOTAL_WAREHOUSE` decía que algo no
+   cuadraba y nunca dónde. Mismo caso, medido antes y después:
+   **72/60 → 60/60**.
+
+2. **Una fila mala ya no tumba las otras 33.** La mudanza pide
+   `saltarFilasMalas`: lo que no puede moverse se aparta **con su motivo**, lo
+   demás se mueve, la ventana vuelve con lo apartado y el aviso dice
+   *«N of M moved»* en vez de cantar victoria. Sólo vale para traslados, y la
+   razón está escrita donde se decide: apartar una fila obliga a dejar el mundo
+   como estaba, y un traslado es el único tipo que no toca nada fuera de la
+   foto — con una entrada habría que deshacer también el coste medio.
+
+**Dos cosas las encontró la suite, no yo:** `test-adjust` señaló una **cuarta**
+copia de la cuenta que se me había pasado (`getCurrentStockForItem`), y
+`test-no-caduca` pilló que la prueba nueva fijaba una fecha y además ejecutaba
+código que lee el reloj.
+
+**Sigue abierto de este hallazgo:** el nombre que sale en el rechazo es el
+**normalizado**, así que buscarlo en Movimientos o en Stock no lo encuentra. Es
+la invariante I-5 del mapa y no entró en la v17.9.
 
 ---
 

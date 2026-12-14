@@ -202,29 +202,38 @@ console.log('\n═══ ALL FOUR stock readers have to agree ═══\n');
     { name: 'getCurrentStockForItem (one material)',     src: extractFn('getCurrentStockForItem') },
     { name: 'refreshDerivedSheets_ (LIVE_STOCK et al.)', src: extractFn('refreshDerivedSheets_') }
   ];
+  /* ── CÓMO SE PREGUNTA ESTO DESDE LA v17.9 ──────────────────────────────────
+   *
+   * Dos vueltas de tuerca, y la segunda la provocó esta misma prueba.
+   *
+   * v16.1: decía `/=== 'ADJUST'/` y se puso roja al llegar `REASSIGN`. Se pasó
+   * a exigir que los cuatro lectores preguntaran a `cuentaComoAjuste_` — más
+   * fuerte, porque con un solo predicado no pueden separarse.
+   *
+   * v17.9: el predicado era compartido pero el REPARTO seguía escrito cuatro
+   * veces, y las cuatro distintas. Eso es MU-21: la pantalla decía 72 y el
+   * validador 0 del mismo material. Ahora el reparto también es uno solo
+   * (`aplicarAEstantes_`) y lo que se exige aquí es lo que de verdad hace
+   * falta: que **ninguno de los cuatro reparta por su cuenta**.
+   *
+   * Y esta prueba se ganó el sitio: al unificar tres lectores se puso roja
+   * señalando al cuarto, `getCurrentStockForItem`, que se me había pasado. */
   readers.forEach(function(r){
-    /* ── CÓMO SE PREGUNTA ESTO DESDE LA v16.1 ────────────────────────────────
-     *
-     * Decía `/=== 'ADJUST'/`, y se puso rojo al llegar `REASSIGN`: los cuatro
-     * lectores ya no nombran el tipo, preguntan a `cuentaComoAjuste_`. Y eso es
-     * mejor, no peor — es justo lo que el comentario de arriba teme («si uno de
-     * ellos nunca ha oído hablar de ADJUST, sus totales se separan»). Con un
-     * solo predicado no pueden separarse: o lo usan los cuatro o el que no lo
-     * use se ve aquí.
-     *
-     * Así que lo que se exige ahora es MÁS fuerte: que pasen por el predicado.
-     * Un lector que volviera a escribir el tipo a mano —aunque acertara hoy—
-     * sería el quinto sitio que hay que acordarse de tocar mañana. */
-    check(r.name + ' pregunta al predicado, no nombra el tipo a mano',
-      /cuentaComoAjuste_\(/.test(r.src),
-      (/=== 'ADJUST'/.test(r.src) ? 'nombra ADJUST a mano' : 'no lo mira'));
+    check(r.name + ' reparte por la función compartida, no por su cuenta',
+      /aplicarAEstantes_\(/.test(r.src),
+      (/=== 'ADJUST'/.test(r.src) ? 'nombra ADJUST a mano' : 'no la llama'));
+  });
+  {
+    const nucleo = extractFn('aplicarAEstantes_');
+    check('y la compartida pregunta al predicado, no nombra el tipo a mano',
+      /cuentaComoAjuste_\(/.test(nucleo),
+      (/=== 'ADJUST'/.test(nucleo) ? 'nombra ADJUST a mano' : 'no lo mira'));
     // Both directions, or the reader is half-deaf: it would apply the shorts
     // and ignore the longs, which is worse than ignoring both because the
     // total looks plausible.
-    const bothWays = /sourceLoc && !m?\.?destLoc|src && !dst|srcKey && !destKey/.test(r.src) &&
-                     /destLoc && !m?\.?sourceLoc|dst && !src|destKey && !srcKey/.test(r.src);
-    check('...and handles BOTH directions, not just the one that removes stock', bothWays);
-  });
+    check('...y atiende las DOS direcciones, no sólo la que quita stock',
+      /srcKey && !destKey/.test(nucleo) && /destKey && !srcKey/.test(nucleo));
+  }
   // wastedQty is the figure this whole movement type exists to keep clean.
   // Bounded at both ends. The first version ran from the branch to the END of
   // calculateStock and swept up every later mention of siteQty in the function,

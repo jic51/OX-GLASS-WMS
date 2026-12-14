@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.8';
+var APP_VERSION = '17.9';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.8';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '2872d5b5';
+var APP_BUILD = 'ff669315';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -3768,6 +3768,11 @@ function parseArchiveRow(row, rowIdx) {
 //
 function calculateStock(movements, locksMap) {
   var stock = {};
+  /* Cómo se escribe cada estante, al lado de cómo se compara. Las claves de
+   * `warehouseLocs` pasaron a ser normalizadas en la v17.9 —para que este
+   * lector cuente igual que el validador— y eso las deja ilegibles para la
+   * pantalla: `MIRRORS/SHOWERS` → `MIRRORS_SHOWERS`. Ver `anotarRotulo_`. */
+  var rotulos = {};
 
   for (var i = 0; i < movements.length; i++) {
     var m   = movements[i];
@@ -3812,26 +3817,21 @@ function calculateStock(movements, locksMap) {
     if (m.project && m.project !== 'GENERIC') s.project = m.project;
     if (m.unit) s.unit = m.unit;
 
+    /* LOS ESTANTES, POR `aplicarAEstantes_` Y NADA MÁS. Lo que queda en cada
+     * rama es lo que SÓLO sabe este lector: la obra, el desperdicio y el
+     * boneyard. El total (`warehouseQty`) se deriva al final, en
+     * `applyReservationsAndFinalize_`. Ver la nota de `aplicarAEstantes_`. */
+    aplicarAEstantes_(s.warehouseLocs, mt, qty,
+                      normalizeString(m.sourceLoc || ''), normalizeString(m.destLoc || ''));
+    anotarRotulo_(rotulos, String(m.sourceLoc || '').toUpperCase().trim());
+    anotarRotulo_(rotulos, String(m.destLoc   || '').toUpperCase().trim());
+
     if (mt === 'ENTRY') {
-      // FIX #2: ENTRY rack is stored in DEST_LOC.
-      // Fall back to SRC_LOC for legacy rows saved before this fix.
-      var rack = m.destLoc || m.sourceLoc || 'UNASSIGNED';
-      s.warehouseLocs[rack] = (s.warehouseLocs[rack] || 0) + qty;
-      s.warehouseQty += qty;
+      // Nada más que hacer: el estante ya está puesto arriba.
 
     } else if (mt === 'EXIT' || mt === 'DISPATCH') {
       // FIX #4: Both EXIT and DISPATCH mean "material left the warehouse".
       // FIX #5: siteQty always increments; warehouseQty only decrements once.
-      var exSrc = m.sourceLoc || findFirstWarehouseLoc(s.warehouseLocs, qty);
-      if (exSrc) {
-        var before = s.warehouseLocs[exSrc] || 0;
-        s.warehouseLocs[exSrc] = before - qty;
-        if (s.warehouseLocs[exSrc] < 0) {
-          s._errors.push('NEG@' + exSrc + ' had=' + before + ' tried=' + qty);
-          s.warehouseLocs[exSrc] = 0;
-        }
-      }
-      s.warehouseQty = Math.max(0, s.warehouseQty - qty);
       s.siteQty     += qty;   // FIX #3: goes to siteQty, not a separate withInstallerQty
       /* Y SI SALIÓ DEL BONEYARD, se descuenta de la obra de la que había
        * sobrado. Ésta es la otra mitad de la pregunta de Jose: la fila dice a
@@ -3850,23 +3850,11 @@ function calculateStock(movements, locksMap) {
       }
 
     } else if (mt === 'TRANSFER') {
-      if (m.sourceLoc) {
-        s.warehouseLocs[m.sourceLoc] = (s.warehouseLocs[m.sourceLoc] || 0) - qty;
-        if (s.warehouseLocs[m.sourceLoc] < 0) {
-          s._errors.push('TRANSFER NEG@' + m.sourceLoc);
-          s.warehouseLocs[m.sourceLoc] = 0;
-        }
-      }
-      if (m.destLoc) {
-        s.warehouseLocs[m.destLoc] = (s.warehouseLocs[m.destLoc] || 0) + qty;
-      }
+      // Nada: un traslado sólo mueve estantes, y eso ya está hecho arriba.
 
     } else if (mt === 'RETURN') {
       // FIX #7: subtract from siteQty, add back to warehouse at destLoc
       s.siteQty = Math.max(0, s.siteQty - qty);
-      var retRack = m.destLoc || 'UNASSIGNED';
-      s.warehouseLocs[retRack] = (s.warehouseLocs[retRack] || 0) + qty;
-      s.warehouseQty += qty;
       /* Y ENTRA AL BONEYARD, con el nombre de la obra de la que sobró. Sin
        * origen no entra: una devolución de antes de la v12.72 —o una que
        * alguien guarde sin elegir proyecto— es material que vuelve, y eso ya
@@ -3877,39 +3865,23 @@ function calculateStock(movements, locksMap) {
       }
 
     } else if (mt === 'WASTE') {
-      var wSrc = m.sourceLoc || findFirstWarehouseLoc(s.warehouseLocs, qty);
-      if (wSrc) {
-        s.warehouseLocs[wSrc] = (s.warehouseLocs[wSrc] || 0) - qty;
-        if (s.warehouseLocs[wSrc] < 0) {
-          s._errors.push('WASTE NEG@' + wSrc);
-          s.warehouseLocs[wSrc] = 0;
-        }
-      }
-      s.warehouseQty = Math.max(0, s.warehouseQty - qty);
-      s.wastedQty   += qty;
+      s.wastedQty += qty;
 
     } else if (cuentaComoAjuste_(mt)) {
       // A correction to the count at ONE rack, or a REASSIGN moving units from
       // one material to another — see cuentaComoAjuste_.
-      // A correction to the count at ONE rack. Direction is which column the
-      // rack sits in — see adjustDirection_. Nothing moves to a site and
-      // nothing is wasted, so siteQty and wastedQty are untouched on purpose:
-      // an adjust that fed either of them would put "we counted wrong" into
-      // the waste figure, which is the exact confusion this type exists to
-      // prevent.
-      if (m.sourceLoc && !m.destLoc) {
-        s.warehouseLocs[m.sourceLoc] = (s.warehouseLocs[m.sourceLoc] || 0) - qty;
-        if (s.warehouseLocs[m.sourceLoc] < 0) {
-          s._errors.push('ADJUST NEG@' + m.sourceLoc);
-          s.warehouseLocs[m.sourceLoc] = 0;
-        }
-        s.warehouseQty = Math.max(0, s.warehouseQty - qty);
-      } else if (m.destLoc && !m.sourceLoc) {
-        s.warehouseLocs[m.destLoc] = (s.warehouseLocs[m.destLoc] || 0) + qty;
-        s.warehouseQty += qty;
-      }
+      // Nothing moves to a site and nothing is wasted, so siteQty and wastedQty
+      // are untouched on purpose: an adjust that fed either of them would put
+      // "we counted wrong" into the waste figure, which is the exact confusion
+      // this type exists to prevent. El estante ya está puesto arriba.
     }
   }
+
+  /* CÓMO SE ESCRIBE CADA ESTANTE, colgado del stock y sin aparecer al
+   * recorrerlo — igual que `__imposibles` aquí y que `__rotulos` en
+   * `buildStockSnapshot_`, por la misma razón: las claves son para COMPARAR y
+   * los rótulos para LEER, y este mapa es el único que sabe traducir. */
+  Object.defineProperty(stock, '__rotulos', { value: rotulos, enumerable: false });
 
   /* La lista va colgada del propio stock, con un nombre que no puede chocar
    * con un material: `calculateStock` devuelve un mapa de materiales y
@@ -3989,6 +3961,28 @@ function applyReservationsAndFinalize_(stock, locksMap) {
     if (!stock.hasOwnProperty(k)) continue;
     var item = stock[k];
 
+    /* EL TOTAL SE DERIVA DE LOS ESTANTES (v17.9) — pero PRIMERO se mira el que
+     * venía, y sólo después se pisa.
+     *
+     * Parece un paso de más y no lo es: `applyReservationsAndFinalize_` la
+     * llaman dos caminos, y el que viene de las hojas derivadas trae su propio
+     * total. Derivar sin mirar tiraría un número imposible a la basura sin que
+     * nadie se enterara — que es, palabra por palabra, el fallo C-02 que las
+     * tres líneas de abajo existen para no repetir. */
+    if (item.warehouseQty < 0) {
+      item._errors = (item._errors || []).concat(['NEG_TOTAL_WAREHOUSE=' + item.warehouseQty]);
+    }
+    /* Y las deudas por estante se apuntan antes de taparlas, en el único sitio
+     * donde se tapan. Dicen además CUÁL estante, que es lo que
+     * `NEG_TOTAL_WAREHOUSE` nunca supo decir.
+     *
+     * Y EL ORDEN IMPORTA: primero se suma, DESPUÉS se saldan las deudas. Al
+     * revés, un estante en rojo se pondría a cero antes de contarlo y la salida
+     * de más desaparecería de la cuenta — el total leería ALTO, que es
+     * exactamente la dirección del error que la v17.9 vino a cerrar. */
+    item.warehouseQty = totalEnEstantes_(item.warehouseLocs);
+    item._errors = (item._errors || []).concat(saldarEstantes_(item.warehouseLocs));
+
     // Remove zero / negative rack entries
     for (var loc in item.warehouseLocs) {
       if (item.warehouseLocs.hasOwnProperty(loc) && item.warehouseLocs[loc] <= 0) {
@@ -4047,6 +4041,108 @@ function findFirstWarehouseLoc(locs, needed) {
     if (locs.hasOwnProperty(loc2) && locs[loc2] > 0) return loc2;
   }
   return null;
+}
+
+/* ═══ UNA SOLA FORMA DE REPARTIR UN MOVIMIENTO ENTRE LOS ESTANTES ═══════════
+ *
+ * Jose, 13/12, con dos vídeos del 11/12 grabados en la app de OX. Los dos
+ * acaban igual: *"Nothing left. Someone else took the last of 2PER
+ * SAGE@COMPASS while this window was open — nothing was saved"*, encima de una
+ * pantalla que acababa de decir `✓ Available: 72 units | B2B (72)`.
+ *
+ * NADIE SE LLEVÓ NADA. Lo que pasaba es el fallo de siempre con otra cara: **la
+ * pantalla y el validador sumaban los mismos movimientos de formas distintas**.
+ * Medido con el código de la v17.8 y DOS FILAS —una entrada de 72 a B2B y una
+ * salida de 12 sin estante de origen—:
+ *
+ *     PANTALLA  (refreshDerivedSheets_ → LIVE_STOCK):  72   {"B2B":72}
+ *     VALIDADOR (applyMovementToSnapshot_):            60   {"B2B":60}
+ *
+ * Las doce unidades se restaban DE DOS SITIOS DISTINTOS: la pantalla las quitaba
+ * de un cajón `UNASSIGNED` que no existe —y la fila negativa se tira al escribir
+ * la hoja, así que se perdían— y el validador las quitaba del primer estante con
+ * material. Con todas las salidas de un material así, la pantalla se queda con
+ * todo lo que entró alguna vez y el validador baja a cero.
+ *
+ * Había TRES copias de esta cuenta, y las tres distintas:
+ *
+ *                      clave del estante      salida sin origen
+ *   calculateStock     el texto tal cual      findFirstWarehouseLoc
+ *   refreshDerived…    mayúsculas+recorte     UNASSIGNED
+ *   applyMovement…     normalizeString        findFirstWarehouseLoc
+ *
+ * Ahora hay una. Las tres la llaman, así que una salida cae en el mismo estante
+ * en los tres sitios, por definición y no por acuerdo.
+ *
+ * ── Y EL TOTAL DE BODEGA DEJA DE SER UN CONTADOR APARTE ────────────────────
+ *
+ * Era la otra mitad. `wh` se llevaba sumando y restando POR SU CUENTA, con
+ * `Math.max(0, wh - qty)` en cada fila, mientras los estantes se llevaban por
+ * otro lado. Dos números que tienen que coincidir sin que nada lo obligue — y
+ * no coincidían. Desde ahora el total **se deriva**: ver `totalEnEstantes_`.
+ * Un traslado no lo mueve (sale de un estante y entra en otro), una entrada lo
+ * sube y una salida lo baja, sin que nadie lo escriba.
+ *
+ * ── POR QUÉ UNA SALIDA SIEMPRE RESTA DE ALGÚN SITIO ────────────────────────
+ *
+ * `srcKey` → el estante que dice la fila. Sin él, el primero que tenga
+ * material. Y si NO HAY NINGUNO con material, `UNASSIGNED`, en negativo. Esa
+ * última rama parece fea y es justo la que hay que tener: una salida que no
+ * resta de ninguna parte es una salida que DESAPARECE de la cuenta, y entonces
+ * el total miente por lo alto. Mejor que quede anotada como deuda, donde
+ * `saldarEstantes_` la encuentra y la cuenta.
+ */
+function aplicarAEstantes_(locs, mt, qty, srcKey, destKey) {
+  if (mt === 'ENTRY') {
+    var llega = destKey || srcKey || 'UNASSIGNED';
+    locs[llega] = (locs[llega] || 0) + qty;
+
+  } else if (mt === 'EXIT' || mt === 'DISPATCH' || mt === 'WASTE') {
+    var sale = srcKey || findFirstWarehouseLoc(locs, qty) || 'UNASSIGNED';
+    locs[sale] = (locs[sale] || 0) - qty;
+
+  } else if (mt === 'TRANSFER') {
+    /* Se resta del origen AUNQUE la foto no supiera que ese estante tenía algo.
+     * Antes se saltaba la resta en ese caso y el destino sumaba igual: un
+     * traslado creaba unidades de la nada. */
+    if (srcKey)  locs[srcKey]  = (locs[srcKey]  || 0) - qty;
+    if (destKey) locs[destKey] = (locs[destKey] || 0) + qty;
+
+  } else if (mt === 'RETURN') {
+    var vuelve = destKey || 'UNASSIGNED';
+    locs[vuelve] = (locs[vuelve] || 0) + qty;
+
+  } else if (cuentaComoAjuste_(mt)) {
+    // La dirección vive en qué columna de estante está llena — ver adjustDirection_.
+    if (srcKey && !destKey)      locs[srcKey]  = (locs[srcKey]  || 0) - qty;
+    else if (destKey && !srcKey) locs[destKey] = (locs[destKey] || 0) + qty;
+  }
+}
+
+/** Cuánto hay en bodega de un material: la suma de sus estantes, con suelo en
+ *  cero. Las deudas (estantes en negativo) SÍ entran en la suma — son unidades
+ *  que salieron y hay que restarlas en algún sitio—, y el suelo evita enseñar
+ *  un total negativo, que no significa nada en un almacén. */
+function totalEnEstantes_(locs) {
+  var t = 0;
+  for (var k in locs) { if (locs.hasOwnProperty(k)) t += Number(locs[k]) || 0; }
+  return Math.max(0, t);
+}
+
+/** Pone a cero los estantes en negativo y devuelve la lista de lo que había,
+ *  para que quien llame pueda decirlo donde alguien lo mire.
+ *
+ *  UN SOLO SITIO DONDE SE TAPA EL NEGATIVO. Antes se tapaba en tres, en
+ *  momentos distintos —uno por fila, otro al final, otro nunca— y por eso los
+ *  tres lectores acababan con mapas de estantes distintos del mismo historial. */
+function saldarEstantes_(locs) {
+  var deudas = [];
+  for (var k in locs) {
+    if (!locs.hasOwnProperty(k)) continue;
+    var q = Number(locs[k]) || 0;
+    if (q < 0) { deudas.push('NEG@' + k + '=' + q); locs[k] = 0; }
+  }
+  return deudas;
 }
 
 // Fast path for getInitialData(): builds the same stock shape as calculateStock()
@@ -5078,8 +5174,34 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
     });
     var catNuevas   = [];
 
+    /* ── UNA FILA MALA NO TUMBA LAS OTRAS TREINTA Y TRES ───────────────────
+     *
+     * Jose, 11/12, vídeo 2: una mudanza de 34 materiales de C3B a A5C se cayó
+     * entera porque UNO de los 34 no pasó la comprobación de existencias. Los
+     * 33 buenos no se movieron. En una mudanza de verdad eso es el día perdido.
+     *
+     * Validar las filas antes de escribir ninguna es deliberado y se queda:
+     * una entrada y su coste, o un ajuste, no se pueden escribir a medias. Lo
+     * que cambia es que **la mudanza puede pedir que las malas se aparten** en
+     * vez de que tiren de las demás.
+     *
+     * SÓLO PARA TRASLADOS, y no por pereza. Una fila que se salta tiene que
+     * dejar el mundo como estaba, y un traslado es el único tipo que no toca
+     * nada fuera de la foto: no mueve el coste medio, no crea categorías, no
+     * estrena ubicación de llegada. Con una entrada habría que deshacer además
+     * el promedio del material, y un «deshacer» a medias es peor que un
+     * rechazo limpio. Si alguna vez hace falta para otro tipo, esto es lo que
+     * hay que resolver primero.
+     *
+     * Lo apartado SE DEVUELVE, con su motivo: `rechazadas`. Una mudanza que
+     * mueve 33 y se calla la que falta es la misma mentira de otra forma. */
+    var saltarMalas = !!(opciones && opciones.saltarFilasMalas);
+    var rechazadas  = [];
+    var unDeshacer  = null;
+
     // ── Validate every movement against the live snapshot, build its row ─────
     for (var i = 0; i < movements.length; i++) {
+     try {
       var d  = movements[i];
       var mt = String(d.moveType || '').toUpperCase().trim();
       if (mt === 'DISPATCH') mt = 'EXIT';
@@ -5238,6 +5360,13 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
       }
 
       var snap     = snapshot[matId] || (snapshot[matId] = { wh: 0, site: 0, locs: {} });
+      /* CÓMO ESTABA ESTE MATERIAL ANTES DE TOCARLO, por si hay que devolverlo.
+       * Ver `saltarMalas` arriba: una fila que se salta no puede dejar la foto
+       * a medio mover, porque las filas siguientes se validan contra ella. */
+      if (saltarMalas) {
+        unDeshacer = { id: matId, copia: { wh: snap.wh, site: snap.site, locs: {} } };
+        for (var rk in snap.locs) { if (snap.locs.hasOwnProperty(rk)) unDeshacer.copia.locs[rk] = snap.locs[rk]; }
+      }
       // Lo apartado se calcula sobre snap.locs, que es la foto VIVA que este
       // lote va mutando fila a fila. Una cifra leída antes del bucle se
       // quedaría vieja en cuanto la primera salida del lote vaciara un estante
@@ -5580,9 +5709,33 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
         docGroups: d.docGroups || [], files: d.files || [],
         notify: d.notifyRecipients || null
       });
+     } catch (eFila) {
+      /* Sin permiso para apartar, o un tipo que no es un traslado: el rechazo
+       * sale entero, como siempre. `mt` puede no estar puesto todavía si la
+       * fila reventó en la primera línea, y entonces tampoco es un traslado. */
+      if (!saltarMalas || mt !== 'TRANSFER') throw eFila;
+      if (unDeshacer) snapshot[unDeshacer.id] = unDeshacer.copia;
+      rechazadas.push({
+        category: String((movements[i] || {}).category || ''),
+        name:     String((movements[i] || {}).name     || ''),
+        src:      String((movements[i] || {}).sourceLoc || ''),
+        dest:     String((movements[i] || {}).destLoc   || ''),
+        motivo:   String((eFila && eFila.message) || eFila || 'Could not be moved.')
+      });
+     } finally { unDeshacer = null; }
     }
 
-    if (!newRows.length) return EMPTY;
+    /* NI UNA SOLA BUENA. Se devuelve el vacío de siempre, pero con la lista de
+     * lo apartado dentro: sin ella la pantalla diría «no hay nada que mover»
+     * de una mudanza que sí tenía material y ninguna razón de por qué no. */
+    if (!newRows.length) {
+      if (rechazadas.length) {
+        var vacio = {}; for (var vk in EMPTY) { if (EMPTY.hasOwnProperty(vk)) vacio[vk] = EMPTY[vk]; }
+        vacio.rechazadas = rechazadas;
+        return vacio;
+      }
+      return EMPTY;
+    }
 
     // ── ONE write of all rows ────────────────────────────────────────────────
     var startRow = archive.getLastRow() + 1;
@@ -5816,7 +5969,11 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
       // Sólo tiene algo cuando quien llamó pidió `crearUbicaciones` — es decir,
       // la importación. Vacío en cualquier otro caso, por construcción.
       ubicacionesCreadas: ubicNuevas,
-      categoriasCreadas:  catNuevas
+      categoriasCreadas:  catNuevas,
+      /* Lo que se apartó, con su motivo. Sólo puede tener algo cuando quien
+       * llamó pidió `saltarFilasMalas` — la mudanza. Vacío en todo lo demás,
+       * por construcción, porque sin ese permiso una fila mala lanza. */
+      rechazadas:         rechazadas
     };
 
   } finally {
@@ -5978,10 +6135,14 @@ function buildStockSnapshot_(movementValues) {
     anotarRotulo_(rotulos, dstCrudo);
     applyMovementToSnapshot_(s, mt, qty, normalizeString(srcCrudo), normalizeString(dstCrudo));
   }
+  /* Las deudas se saldan AL FINAL y en un solo sitio (`saldarEstantes_`), no
+   * fila a fila: un estante que se queda corto a mitad de la historia y se
+   * repone después no es una avería, y taparlo en cuanto pasa perdería la
+   * reposición. Lo que quede en rojo cuando ya no hay más filas sí lo es. */
   for (var k in snap) {
     if (!snap.hasOwnProperty(k)) continue;
-    var locs = snap[k].locs;
-    for (var l in locs) { if (locs.hasOwnProperty(l) && locs[l] < 0) locs[l] = 0; }
+    snap[k].wh = totalEnEstantes_(snap[k].locs);   // primero sumar: la deuda cuenta
+    saldarEstantes_(snap[k].locs);                 // y después taparla
   }
   /* CÓMO SE ESCRIBE CADA ESTANTE, colgado de la foto y sin aparecer al
    * recorrerla — la misma forma que `calculateStock` usa para `__imposibles`,
@@ -6050,41 +6211,20 @@ function locsParaPantalla_(locs, rotulos) {
 }
 
 // Apply one movement's effect to a single material's snapshot entry in place.
-// Mirrors the math in calculateStock / getCurrentStockForItem.
+//
+/* LOS ESTANTES LOS REPARTE `aplicarAEstantes_`, que es la ÚNICA copia de esa
+ * cuenta en todo el archivo — ver su nota. Aquí sólo queda lo que es de esta
+ * foto y de ninguna otra: lo que está en obra, y el total.
+ *
+ * Y EL TOTAL SE DERIVA EN CADA FILA, no se lleva aparte. `addMovementsBatch_`
+ * lee `snap.wh` después de cada movimiento —para validar el siguiente y para
+ * el coste medio—, así que tiene que estar al día fila a fila. Son cuatro o
+ * cinco estantes por material: sumarlos cuesta menos que el error que evita. */
 function applyMovementToSnapshot_(s, mt, qty, srcKey, destKey) {
-  if (mt === 'ENTRY') {
-    var rack = destKey || srcKey || 'UNASSIGNED';
-    s.locs[rack] = (s.locs[rack] || 0) + qty;
-    s.wh += qty;
-  } else if (mt === 'EXIT' || mt === 'DISPATCH') {
-    var exSrc = srcKey || findFirstWarehouseLoc(s.locs, qty);
-    if (exSrc && s.locs[exSrc]) s.locs[exSrc] -= qty;
-    s.wh = Math.max(0, s.wh - qty);
-    s.site += qty;
-  } else if (mt === 'TRANSFER') {
-    if (srcKey && s.locs[srcKey] != null) s.locs[srcKey] -= qty;
-    if (destKey) s.locs[destKey] = (s.locs[destKey] || 0) + qty;
-  } else if (mt === 'RETURN') {
-    s.site = Math.max(0, s.site - qty);
-    var retRack = destKey || 'UNASSIGNED';
-    s.locs[retRack] = (s.locs[retRack] || 0) + qty;
-    s.wh += qty;
-  } else if (mt === 'WASTE') {
-    var wSrc = srcKey || findFirstWarehouseLoc(s.locs, qty);
-    if (wSrc && s.locs[wSrc]) s.locs[wSrc] -= qty;
-    s.wh = Math.max(0, s.wh - qty);
-  } else if (cuentaComoAjuste_(mt)) {
-    // Direction lives in which rack column is filled — see adjustDirection_.
-    // REASSIGN shares this branch on purpose — see cuentaComoAjuste_.
-    // Never touches site stock or wasted: nothing physically went anywhere.
-    if (srcKey && !destKey) {
-      if (s.locs[srcKey]) s.locs[srcKey] -= qty;
-      s.wh = Math.max(0, s.wh - qty);
-    } else if (destKey && !srcKey) {
-      s.locs[destKey] = (s.locs[destKey] || 0) + qty;
-      s.wh += qty;
-    }
-  }
+  aplicarAEstantes_(s.locs, mt, qty, srcKey, destKey);
+  if (mt === 'EXIT' || mt === 'DISPATCH') s.site += qty;
+  else if (mt === 'RETURN')               s.site = Math.max(0, s.site - qty);
+  s.wh = totalEnEstantes_(s.locs);
 }
 
 // In-memory duplicate check over the last rows of already-read archive values.
@@ -6450,16 +6590,25 @@ function moveLocationContents(ss, archive, data, auth) {
     });
   }
 
-  var res = addMovementsBatch_(ss, archive, filas, auth);
+  /* APARTA LAS QUE NO PUEDAN, NO TUMBES LAS DEMÁS. Es el único sitio que pide
+   * esto, y sólo manda traslados — las dos condiciones que `saltarFilasMalas`
+   * exige. Ver su nota en `addMovementsBatch_`. */
+  var res = addMovementsBatch_(ss, archive, filas, auth, { saltarFilasMalas: true });
+  var apartadas = res.rechazadas || [];
 
   auditLog_(ss, 'MOVE_LOCATION_CONTENTS', auth.email,
-            String((data && data.sourceLabel) || ''), String(filas.length) + ' line(s)', '');
+            String((data && data.sourceLabel) || ''),
+            String(filas.length - apartadas.length) + ' line(s)' +
+            (apartadas.length ? ' · ' + apartadas.length + ' skipped' : ''), '');
 
   return {
     status:     'success',
     rowIdx:     res.firstRowIdx,
     rowCount:   res.rowCount,
-    moved:      filas.length,
+    // Lo que de verdad se movió, no lo que se pidió: la pantalla cuenta con esto.
+    moved:      filas.length - apartadas.length,
+    // Y lo que no, con su motivo, para que la ventana pueda decirlo por fila.
+    rechazadas: apartadas,
     fileError:  res.fileError,
     emailError: res.emailError,
     /* ── LAS CIFRAS DE DESPUÉS, REENVIADAS. Y ÉSTE ES EL CUARTO ─────────────
@@ -6935,46 +7084,19 @@ function getCurrentStockForItem(ss, matId) {
     var src = normalizeString(row[AC.SRC_LOC]  || '');
     var dst = normalizeString(row[AC.DEST_LOC] || '');
 
-    if (mt === 'ENTRY') {
-      var rack = dst || src || 'UNASSIGNED';
-      locs[rack] = (locs[rack] || 0) + qty;
-      wh += qty;
-
-    } else if (mt === 'EXIT' || mt === 'DISPATCH') {
-      var exSrc = src || findFirstWarehouseLoc(locs, qty);
-      if (exSrc && locs[exSrc]) locs[exSrc] -= qty;
-      wh   = Math.max(0, wh - qty);
-      site += qty;
-
-    } else if (mt === 'TRANSFER') {
-      if (src && locs[src]) locs[src] -= qty;
-      if (dst) locs[dst] = (locs[dst] || 0) + qty;
-
-    } else if (mt === 'RETURN') {
-      site = Math.max(0, site - qty);
-      var retRack = dst || 'UNASSIGNED';
-      locs[retRack] = (locs[retRack] || 0) + qty;
-      wh += qty;
-
-    } else if (mt === 'WASTE') {
-      var wSrc = src || findFirstWarehouseLoc(locs, qty);
-      if (wSrc && locs[wSrc]) locs[wSrc] -= qty;
-      wh = Math.max(0, wh - qty);
-
-    } else if (cuentaComoAjuste_(mt)) {
-      // Same rule as the other three stock readers — see adjustDirection_,
-      // and REASSIGN rides with it — see cuentaComoAjuste_.
-      if (src && !dst) {
-        if (locs[src]) locs[src] -= qty;
-        wh = Math.max(0, wh - qty);
-      } else if (dst && !src) {
-        locs[dst] = (locs[dst] || 0) + qty;
-        wh += qty;
-      }
-    }
+    /* LOS ESTANTES, POR `aplicarAEstantes_` — la cuarta copia de esta cuenta, y
+     * la encontró la suite: `test-adjust` lleva desde la v16.1 exigiendo que
+     * los cuatro lectores pregunten al MISMO predicado, y al unificar los otros
+     * tres se puso rojo señalando a éste. Ver la nota de `aplicarAEstantes_`. */
+    aplicarAEstantes_(locs, mt, qty, src, dst);
+    if (mt === 'EXIT' || mt === 'DISPATCH') site += qty;
+    else if (mt === 'RETURN')               site = Math.max(0, site - qty);
   }
 
-  for (var k in locs) { if (locs.hasOwnProperty(k) && locs[k] < 0) locs[k] = 0; }
+  // El total sale de los estantes, y las deudas se saldan en el único sitio
+  // donde se saldan — igual que en los otros tres lectores (v17.9).
+  wh = totalEnEstantes_(locs);
+  saldarEstantes_(locs);
 
   // Lo apartado: la suma de los estantes de este material que están reservados.
   // Sale de MATERIAL_LOCKS como en todos los demás sitios — tres lectores
@@ -9298,6 +9420,11 @@ function refreshDerivedSheets_(ss) {
   var data  = historyData.concat(archiveData.slice(1));
   var histLen = historyData.length;      // dónde acaba el histórico dentro de `data`
   var stock = {};
+  /* Cómo se escribe cada estante, al lado de cómo se compara. Las claves de
+   * `s.locs` son normalizadas desde la v17.9 —para contar igual que el
+   * validador— y en esta hoja se escribe el ROTULO, porque la columna
+   * `Location` de LIVE_STOCK es lo que acaba en la pantalla. Ver `anotarRotulo_`. */
+  var rotulos = {};
   // Self-healing MatID: any row whose stored MatID doesn't match what it should
   // be gets corrected in the sheet as part of this same pass — so a mismatch
   // introduced once (bad save, manual edit, old code path) doesn't keep causing
@@ -9401,55 +9528,35 @@ function refreshDerivedSheets_(ss) {
     var s   = stock[key];
     var qty = m.qty;
 
-    // CRITICAL: rack names must be compared normalized (uppercase+trim), not as
-    // whatever literal text happens to be stored. addMovementsBatch_ forces
-    // upper+trim on every new save, but modifyMovement's manual-edit path did
-    // NOT (fixed separately below) — so any row ever touched by a manual edit,
-    // or any older/legacy row, could have "B1A" vs "b1a" vs " B1A" sitting in
-    // the sheet. Those would never net against each other as the same rack —
-    // an ENTRY's +21 stays parked under one key forever while a later EXIT's
-    // -21 lands under a slightly different key, and even a full rebuild from
-    // scratch reproduces the same stale "still in stock" result, because the
-    // matching itself — not just when it runs — was the bug.
-    var rackKey = function(r){ return String(r || '').toUpperCase().trim(); };
+    /* LOS ESTANTES, POR `aplicarAEstantes_`. Era la TERCERA copia de esta
+     * cuenta y la que más se apartaba de las otras dos: una salida sin estante
+     * de origen la mandaba a un cajón `UNASSIGNED` que luego se tiraba al
+     * escribir la hoja (sólo se escriben los positivos), así que el material
+     * se quedaba en LIVE_STOCK para siempre mientras el validador ya lo había
+     * descontado. Ése es MU-21, y de aquí salía. Ver `aplicarAEstantes_`.
+     *
+     * Y LA CLAVE PASA A SER `normalizeString`, no `toUpperCase().trim()`. La
+     * razón de siempre —que «B1A», « b1a » y «B1A » sean el mismo estante—
+     * seguía siendo verdad, pero a medias: con mayúsculas y recorte, `JOE L.
+     * BAY` y `JOE L BAY` seguían siendo DOS estantes aquí y UNO en el
+     * validador, y ésa es la otra puerta al mismo error. Lo que se ESCRIBE en
+     * la hoja no cambia: se escribe el rótulo, que es lo que lee la gente. */
+    var srcKey  = normalizeString(m.sourceLoc || '');
+    var destKey = normalizeString(m.destLoc   || '');
+    anotarRotulo_(rotulos, String(m.sourceLoc || '').toUpperCase().trim());
+    anotarRotulo_(rotulos, String(m.destLoc   || '').toUpperCase().trim());
+    aplicarAEstantes_(s.locs, m.moveType, qty, srcKey, destKey);
 
-    if (m.moveType === 'ENTRY') {
-      var rack = rackKey(m.destLoc || m.sourceLoc || 'UNASSIGNED');
-      s.locs[rack] = (s.locs[rack] || 0) + qty;
-
-    } else if (m.moveType === 'EXIT' || m.moveType === 'DISPATCH') {
-      var sr = rackKey(m.sourceLoc || 'UNASSIGNED');
-      s.locs[sr] = (s.locs[sr] || 0) - qty;
+    if (m.moveType === 'EXIT' || m.moveType === 'DISPATCH') {
       var p = m.project || 'UNASSIGNED';
       s.siteProjs[p] = (s.siteProjs[p] || 0) + qty;
 
-    } else if (m.moveType === 'TRANSFER') {
-      if (m.sourceLoc) { var trSrc = rackKey(m.sourceLoc); s.locs[trSrc] = (s.locs[trSrc] || 0) - qty; }
-      if (m.destLoc)   { var trDest = rackKey(m.destLoc);  s.locs[trDest] = (s.locs[trDest] || 0) + qty; }
-
     } else if (m.moveType === 'RETURN') {
-      var retRack = rackKey(m.destLoc || 'UNASSIGNED');
-      s.locs[retRack] = (s.locs[retRack] || 0) + qty;
       var p2 = m.project || 'UNKNOWN';
       if (s.siteProjs[p2]) s.siteProjs[p2] = Math.max(0, s.siteProjs[p2] - qty);
 
     } else if (m.moveType === 'WASTE') {
-      var s2 = rackKey(m.sourceLoc || 'UNASSIGNED');
-      s.locs[s2] = (s.locs[s2] || 0) - qty;
-      s.wasted  += qty;
-
-    } else if (cuentaComoAjuste_(m.moveType)) {
-      // The fourth and last place that turns movements into stock. All four
-      // have to agree or LIVE_STOCK drifts away from what the full scan says,
-      // and the drift only shows up as a rack drawer quietly reading wrong.
-      // `wasted` is deliberately not touched — see calculateStock.
-      if (m.sourceLoc && !m.destLoc) {
-        var aSrc = rackKey(m.sourceLoc);
-        s.locs[aSrc] = (s.locs[aSrc] || 0) - qty;
-      } else if (m.destLoc && !m.sourceLoc) {
-        var aDst = rackKey(m.destLoc);
-        s.locs[aDst] = (s.locs[aDst] || 0) + qty;
-      }
+      s.wasted += qty;
     }
   }
 
@@ -9542,7 +9649,8 @@ function refreshDerivedSheets_(ss) {
     for (var loc in item.locs) {
       if (!item.locs.hasOwnProperty(loc)) continue;
       var q = item.locs[loc];
-      if (q > 0) liveRows.push([item.cat, item.name, item.project, loc, q, item.unit]);
+      // El rótulo, no la clave: esta columna se enseña. Ver `locsParaPantalla_`.
+      if (q > 0) liveRows.push([item.cat, item.name, item.project, (rotulos[loc] || loc), q, item.unit]);
     }
   }
   live.clearContents();

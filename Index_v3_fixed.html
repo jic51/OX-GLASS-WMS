@@ -6864,7 +6864,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.8';
+var APP_VERSION = '17.9';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6889,7 +6889,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '2872d5b5';
+var APP_BUILD = 'ff669315';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -27525,6 +27525,21 @@ function _vacLotes(n, tope){
   return out;
 }
 
+/* EL MOTIVO, EN CRISTIANO Y SIN LA ETIQUETA DE DENTRO.
+ *
+ * Los rechazos de existencias llevan pegada una etiqueta `SHORT_STOCK|{…}` que
+ * es un contrato entre servidor y navegador —ver `shortStockTag_`— y que no se
+ * enseña NUNCA tal cual. Lo mismo con los rechazos de tubería (`UNKNOWN_…|…`):
+ * de ésos sólo sirve lo de delante. */
+function _vacPorque(motivo){
+  var t = String(motivo || '').trim();
+  var i = t.indexOf(' SHORT_STOCK|');
+  if (i !== -1) t = t.slice(0, i);
+  var tubo = /^([A-Z_]+)\|/.exec(t);
+  if (tubo) t = tubo[1].replace(/_/g, ' ').toLowerCase();
+  return _stripTags(t) || 'Could not be moved.';
+}
+
 function _vacSubmit(){
   /* EL CINTURÓN. `_vacRedibujar` apaga el botón cuando algo no cuadra, pero un
    * botón apagado es una pantalla, no una regla: basta un clic que llegue en
@@ -27563,6 +27578,8 @@ function _vacSubmit(){
 
   var reparto = _vacLotes(lineas.length, MOVE_CONTENTS_MAX);
   var total = lineas.length, hechas = 0, desde = 0;
+  // Las que el servidor aparte, de todos los lotes, con su motivo.
+  var apartadas = [];
 
   var destinos = {};
   elegidas.forEach(function(l){ destinos[l.destLoc] = 1; });
@@ -27629,10 +27646,25 @@ function _vacSubmit(){
        * que leerlo, mirar el mapa y decidir. Lo que no se hace es dejarlo para
        * siempre — un «deshacer» que sigue ahí media hora después borra noventa
        * y tres movimientos de alguien que ya no recuerda cuáles eran. */
-      showToast('Moved ' + resumen(hechas), 'ok', 20000, {
-        texto: 'Undo',
-        hacer: function(){ _vacDeshacer(tanda, hechas); }
-      });
+      /* ── LO QUE NO SE MOVIÓ SE DICE, Y SE DICE DÓNDE SE PUEDE HACER ALGO ──
+       *
+       * Un verde a secas después de apartar cinco materiales es la misma
+       * mentira que tumbar los treinta y tres buenos, sólo que al revés. Así
+       * que la ventana VUELVE con lo apartado —lo movido queda apagado, como
+       * cuando falla un lote— y cada fila dice por qué no pudo. */
+      if (apartadas.length) {
+        openMoveContents(_vacOrigen, { conservar: true });
+        _vacAviso(hechas + ' of ' + total + ' moved. ' +
+          apartadas.length + (apartadas.length === 1 ? ' could not: ' : ' could not: ') +
+          apartadas.slice(0, 3).map(function(r){
+            return _stripTags(r.name) + ' — ' + _vacPorque(r.motivo);
+          }).join(' · ') +
+          (apartadas.length > 3 ? ' · and ' + (apartadas.length - 3) + ' more' : ''));
+      }
+      showToast((hechas ? 'Moved ' + resumen(hechas) : 'Nothing moved') +
+                (apartadas.length ? '\n' + apartadas.length + ' could not move — see the window' : ''),
+                apartadas.length ? 'warn' : 'ok', 20000,
+        hechas ? { texto: 'Undo', hacer: function(){ _vacDeshacer(tanda, hechas); } } : null);
       loadDataFromGoogle(true, true);
       return;
     }
@@ -27646,10 +27678,27 @@ function _vacSubmit(){
         lines: trozo, sourceLabel: _vacOrigen, comments: nota, batchId: tanda
       })],
       ok: function(res){
+        /* ── LAS QUE EL SERVIDOR APARTÓ ──────────────────────────────────
+         *
+         * Jose, 11/12, vídeo 2: 34 materiales de C3B a A5C, uno no pasó la
+         * comprobación y NO SE MOVIÓ NINGUNO. Desde la v17.9 el servidor
+         * aparta las que no puede y mueve las demás — y aquí hay que tratarlas
+         * como lo que son: material que sigue en su estante. Marcarlas como
+         * movidas las escondería de la ventana al reabrirla, que es justo
+         * donde hacen falta. */
+        var malas = (res && res.rechazadas) || [];
+        var apartada = {};
+        malas.forEach(function(r){
+          apartada[_normKey(r.category) + '|||' + _normKey(r.name)] = 1;
+          apartadas.push(r);
+        });
         /* SE MARCAN COMO MOVIDAS EN CUANTO EL SERVIDOR LO CONFIRMA, no al
          * final: si el siguiente lote falla, esta marca es lo único que impide
          * que se vuelvan a mandar. */
-        suyas.forEach(function(l){ _vacMovidas[_vacClave(l)] = l.destLoc; });
+        suyas.forEach(function(l){
+          if (apartada[_normKey(l.category) + '|||' + _normKey(l.name)]) return;
+          _vacMovidas[_vacClave(l)] = l.destLoc;
+        });
         /* Y LAS CIFRAS DE DESPUÉS, QUE EL SERVIDOR YA MANDÓ. La foto completa
          * viene detrás en silencio con la recarga; esto es para que la pantalla
          * no se quede un segundo enseñando el material donde ya no está — que
@@ -27657,7 +27706,8 @@ function _vacSubmit(){
          * de guardado. Lote a lote: con 700 materiales la primera mitad se ve
          * moverse mientras la segunda todavía viaja. */
         try { _aplicarStockDelServidor(res); } catch (e) { console.error('stockAfter', e); }
-        hechas += cuantas;
+        // Lo movido es lo que se mandó MENOS lo que el servidor apartó.
+        hechas += (cuantas - malas.length);
         if (reparto.length) avisoProgreso();
         siguiente();
       },
@@ -36663,6 +36713,18 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.9',
+    titulo: 'The screen and the save now count the warehouse the same way',
+    puntos: [
+      '<b>&ldquo;Someone else took the last of it&rdquo; — about material that was right there.</b> Moving material, one item or a whole shelf, could be refused with a message saying nothing was left, while the screen showed its units on the shelf just above. Nobody had taken anything.',
+      '<b>The screen and the check were adding up the same movements in different ways.</b> A dispatch recorded without a source shelf, or a shelf name written with one extra full stop, was enough to pull the two counts apart — and once apart, the material could be seen but not moved.',
+      '<b>Now there is one count.</b> Every part of the app that turns movements into stock uses it, so they cannot drift again.',
+      '<b>And the warehouse total is no longer kept on the side: it is the sum of its shelves.</b> A number that is worked out from the shelves cannot disagree with them.',
+      'When a material’s figures cannot be true, the app now names <b>which shelf</b> is wrong instead of quietly rounding it to zero. And a shelf written two ways — with a full stop or without — stops counting as two different places on the map.'
+    ],
+    antes:  'Material you can see on the shelf but cannot move',
+    ahora:  'One count, and the total is the sum of the shelves' },
+
   { ver: '17.8',
     titulo: 'Undo brings the reservations back, and the trash empties',
     puntos: [
@@ -36697,19 +36759,6 @@ var NOVEDADES = [
     ],
     antes:  'A location you never made, holding half your stock',
     ahora:  'The names on screen are the names you typed' },
-
-  { ver: '17.5',
-    titulo: 'The move window stops saying things that are not true',
-    puntos: [
-      '<b>The destination at the top kept showing a place that was no longer anyone\u2019s.</b> It looked like a field holding a value and it was really an action \u2014 \u201cput this on all of them\u201d \u2014 so untick a line or change one by hand and it carried on claiming A1A. <b>It now applies to whatever is ticked and reports back what they say:</b> one place when they agree, <i>mixed</i> when they do not. The lines that are not moving have their destination switched off, because choosing where something goes when it is staying is answering a question nobody asked.',
-      '<b>One tick box instead of <i>Select all</i> and <i>Select none</i></b>, and it shows the half-way state when some are ticked and some are not \u2014 which is what is actually happening, and what two buttons could never show.',
-      '<b>The window closes when you press Move, like every other window.</b> The notice then counts in two lines: <i>MOVING\u2026</i> and what is moving, where from and where to, with long names trimmed so it always fits. If a batch fails, the window comes back with everything, exactly as before.',
-      '<b>And the material is already where it says when the green notice appears.</b> The server works the new figures out as it saves and was not passing them back on this one path, so the screen stayed a second behind its own confirmation \u2014 and then said <i>it is now empty</i> a second time, about something you had just been told.',
-      '<b>The button says Move.</b> The count is two centimetres above it; it does not need saying twice.',
-      '<b>Reserved material cannot be sent out by accident any more.</b> Exit, Waste, Adjust and Reassign are switched off on a reserved line and say why, with the words of whoever reserved it. Reaching it another way opens a window that explains it and offers to release it, instead of letting you fill in the whole form and then answering <i>error</i>. Moving it between racks is still allowed \u2014 that is what v17.4 was for.'
-    ],
-    antes:  'A destination box that said A1A when nothing went to A1A',
-    ahora:  'It says what is true, or it says mixed' },
 
 ];
 
