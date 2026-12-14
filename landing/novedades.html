@@ -110,6 +110,29 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.8 . deshacer devuelve las reservas + la papelera se vacia. Jose, 10/12. -->
+    <div class="entry" id="v17-8">
+      <span class="ver">v17.8</span>
+      <span class="tag fix">Arreglo</span>
+      <h3>Deshacer devuelve tambi&eacute;n las reservas, y la papelera se vac&iacute;a</h3>
+      <p><b>Deshacer una mudanza dejaba atr&aacute;s las reservas.</b> El material
+         volv&iacute;a a su sitio, pero las reservas se quedaban se&ntilde;alando el lugar al
+         que se hab&iacute;a movido &mdash; un estante que ya estaba vac&iacute;o. La tira lo
+         dec&iacute;a, en naranja: <i>holds nothing</i>. Nadie las hab&iacute;a soltado; el
+         deshacer simplemente no las devolv&iacute;a. Es la otra mitad de un cambio de la
+         v17.4, donde la reserva viaja con su material: deshacer recorre ahora esa misma regla
+         <b>al rev&eacute;s</b>, as&iacute; que hay una sola respuesta a d&oacute;nde va una
+         reserva y no dos.</p>
+      <p><b>Y la papelera se vac&iacute;a.</b> Borraba todas las filas de una vez, y con miles
+         dentro eso se queda sin el tiempo que un script tiene permitido &mdash; de modo que el
+         bot&oacute;n no hac&iacute;a nada, ni siquiera fallar. Ahora va por tandas hasta que no
+         queda ninguna, igual que todo lo dem&aacute;s que borra mucho. Pulsas una vez y la app
+         termina el trabajo.</p>
+      <p class="meta">Ajustes deja adem&aacute;s de preguntarle al servidor por cajas que nadie
+         ha tocado: con la app quieta, el latido de veinte segundos hac&iacute;a que la
+         pesta&ntilde;a Sistema volviera a medir el archivo una y otra vez. Ahora pregunta
+         s&oacute;lo cuando algo del almac&eacute;n ha cambiado de verdad.</p>
+    </div>
     <!-- v17.7 . deshacer la mudanza + Ajustes deja de encolarse. Jose, 10/12. -->
     <div class="entry" id="v17-7">
       <span class="ver">v17.7</span>

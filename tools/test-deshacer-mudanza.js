@@ -44,7 +44,9 @@ m.seccion('1 · deshacer SACA filas, no escribe ninguna');
   const ctx = vm.createContext({
     String, Number, Array, Object, Date, Math, JSON, console,
     Logger: { log: () => {} },
-    SpreadsheetApp: { getActiveSpreadsheet: () => ({}) },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({
+      getSheetByName: () => ({ getDataRange: () => ({ getValues: () => ctx.__archivo }) })
+    }) },
     requireAuth_:  () => ({ email: 'jose@ox.test', role: 'ADMIN' }),
     requirePerm_:  () => {},
     withStockLock_: (fn) => fn(),
@@ -59,13 +61,28 @@ m.seccion('1 · deshacer SACA filas, no escribe ninguna');
     refreshDerivedSheets_: () => { escrituras.push({ tipo: 'refrescar' }); },
     auditLog_: (ss, t, q, qu, d) => { escrituras.push({ tipo: 'auditoria', accion: t, donde: d }); },
     addMovementsBatch_: () => { escrituras.push({ tipo: 'MOVIMIENTO ESCRITO' }); },
+    /* Lo que la v17.8 añadió: deshacer tiene que devolver también las reservas.
+     * Van dobles y se APUNTA la llamada — lo que esta prueba mide es que se
+     * pida y con qué pares, no cómo muda un candado: eso es de
+     * test-reserva-viaja. */
+    moverReservasDeTraslados_: (ss, meta) => { ctx.__reservas = meta; },
+    getActiveLocksMap_: () => ({}),
+    buildStockSnapshot_: () => ({}),
+    movementValues_: () => [[]],
+    logError_: () => {}, newRequestId_: () => 'r1',
+    getMaterialId: (c, n) => c + '|||' + n,
+    normalizeString: (v) => String(v || '').toUpperCase().trim(),
     MAX_BORRADO_POR_TANDA: 300,
     __movidas: 93, __quedan: 0
   });
-  vm.runInContext(A.constantes(GS, ['AC']), ctx);
+  vm.runInContext(A.constantes(GS, ['AC', 'SHEETS']), ctx);
+  ctx.__archivo = [new Array(28).fill('')];
   vm.runInContext(A.levantar(GS, ['undoMoveBatch'], {
     dobles: ['requireAuth_', 'requirePerm_', 'withStockLock_', 'borrarFilasEnTanda_',
-             'refreshDerivedSheets_', 'auditLog_', 'addMovementsBatch_']
+             'refreshDerivedSheets_', 'auditLog_', 'addMovementsBatch_',
+             'moverReservasDeTraslados_', 'getActiveLocksMap_', 'buildStockSnapshot_',
+             'movementValues_', 'logError_', 'newRequestId_', 'getMaterialId',
+             'normalizeString']
   }), ctx);
 
   const res = vm.runInContext('undoMoveBatch({ batchId: "BXYZ" }, null)', ctx);
@@ -97,18 +114,28 @@ m.seccion('1 · deshacer SACA filas, no escribe ninguna');
   const ctx = vm.createContext({
     String, Number, Array, Object, Date, Math, JSON, console,
     Logger: { log: () => {} },
-    SpreadsheetApp: { getActiveSpreadsheet: () => ({}) },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({
+      getSheetByName: () => ({ getDataRange: () => ({ getValues: () => [[]] }) })
+    }) },
     requireAuth_: () => ({ email: 'j@ox.test' }), requirePerm_: () => {},
     withStockLock_: (fn) => fn(),
     borrarFilasEnTanda_: () => ({ movidas: 0, ids: [], quedanPor: 0 }),
+    moverReservasDeTraslados_: () => { ctx.__reservas = true; },
+    getActiveLocksMap_: () => ({}), buildStockSnapshot_: () => ({}),
+    movementValues_: () => [[]], logError_: () => {}, newRequestId_: () => 'r',
+    getMaterialId: (c, n) => c + '|||' + n,
+    normalizeString: (v) => String(v || '').toUpperCase().trim(),
     refreshDerivedSheets_: () => { ctx.__refresco = true; },
     auditLog_: () => { ctx.__audit = true; },
     MAX_BORRADO_POR_TANDA: 300
   });
-  vm.runInContext(A.constantes(GS, ['AC']), ctx);
+  vm.runInContext(A.constantes(GS, ['AC', 'SHEETS']), ctx);
+  ctx.__archivo = [new Array(28).fill('')];
   vm.runInContext(A.levantar(GS, ['undoMoveBatch'], {
     dobles: ['requireAuth_', 'requirePerm_', 'withStockLock_', 'borrarFilasEnTanda_',
-             'refreshDerivedSheets_', 'auditLog_']
+             'refreshDerivedSheets_', 'auditLog_', 'moverReservasDeTraslados_',
+             'getActiveLocksMap_', 'buildStockSnapshot_', 'movementValues_',
+             'logError_', 'newRequestId_', 'getMaterialId', 'normalizeString']
   }), ctx);
   const res = vm.runInContext('undoMoveBatch({ batchId: "BYA" }, null)', ctx);
   m.check('si no quedaba nada, contesta cero y NO dice que hizo algo',
@@ -172,6 +199,75 @@ m.seccion('3 · Ajustes no pregunta nada mientras queda trabajo detrás');
   const render = A.fnSrc(limpio, 'renderAll') || '';
   m.check('...y pintar vuelve a pasar por aquí, así que el refresco ocurre una ' +
           'vez y con todo hecho', /_refrescarAjustesAbiertos\(\)/.test(render));
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+m.seccion('4 · deshacer devuelve TAMBIÉN las reservas (v17.8)');
+{
+  /* Jose, 10/12, imágenes 7 y 8: deshizo la mudanza, el material volvió a
+   * MIRRORS/SHOWERS —bien— pero las diez reservas se quedaron en M, señalando
+   * un estante vacío. La tira las marcó: «holds nothing». Tenía razón al
+   * decir *"yo nunca quité los reservados"*.
+   *
+   * La causa es de la v17.4: la reserva VIAJA con el material en un traslado.
+   * Deshacer quitaba las filas y dejaba los candados donde los puso la ida.
+   * Media mudanza deshecha. */
+  const limpio = A.sinComentarios(GS);
+  const cuerpo = A.fnSrc(limpio, 'undoMoveBatch');
+
+  m.check('lee las filas de la tanda ANTES de borrarlas — después ya no están',
+    cuerpo.indexOf('AC.BATCH_ID') < cuerpo.indexOf('borrarFilasEnTanda_'), 'orden');
+  m.check('y le pide a la MISMA función que las mudó a la ida que las devuelva — ' +
+          'no hay una segunda regla sobre a dónde va una reserva',
+    /moverReservasDeTraslados_\(/.test(cuerpo));
+  m.check('...con los pares al revés: lo que fue destino es ahora el origen',
+    /src:\s*d0,[\s\S]{0,80}dest:\s*s0/.test(cuerpo), cuerpo.match(/src:[^\n]*/));
+  m.check('...y la foto del almacén se construye DESPUÉS de borrar, que es ' +
+          'cuando el material ya está donde estaba',
+    cuerpo.indexOf('borrarFilasEnTanda_') < cuerpo.indexOf('buildStockSnapshot_'));
+  m.check('...en su propio try: una reserva que no consigue volver no puede ' +
+          'tumbar un deshacer que ya está hecho',
+    /try \{\s*\n?\s*moverReservasDeTraslados_/.test(cuerpo), cuerpo.slice(cuerpo.indexOf('res.movidas && deVuelta'), cuerpo.indexOf('res.movidas && deVuelta') + 220));
+}
+
+m.seccion('5 · la papelera se vacía por tandas (v17.8)');
+{
+  /* Jose, 10/12, por segunda vez: *"acabo de intentar vaciar la papelera pero
+   * aún no me deja"*. Borraba miles de filas en UNA llamada, se quedaba sin los
+   * seis minutos de Apps Script, y lo que se ve entonces no es un error: es un
+   * botón que no hace nada. */
+  const limpio = A.sinComentarios(GS);
+  const bloque = limpio.slice(limpio.indexOf("op === 'emptyTrash'"),
+                              limpio.indexOf("op === 'listTrash'"));
+  m.check('usa el mismo tope que el resto de lo que borra mucho',
+    /MAX_BORRADO_POR_TANDA/.test(bloque), bloque.slice(0, 200));
+  m.check('...y contesta si queda más', /more:/.test(bloque));
+  m.check('borra las de ABAJO: hacerlo por arriba mueve los índices de las ' +
+          'demás, y repetir tandas sobre índices que se mueven borra lo que no era',
+    /getLastRow\(\) - n \+ 1/.test(bloque), bloque.match(/deleteRows\([^)]*\)/));
+
+  const cli = A.sinComentarios(HTML);
+  const seguir = A.fnSrc(cli, '_emptyTrashSeguir') || '';
+  m.check('el navegador vuelve a pedir hasta que no queda',
+    /res\.more[\s\S]{0,60}_emptyTrashSeguir\(btn, n\)/.test(seguir), seguir);
+  m.check('...y NO vuelve a preguntar: la persona ya dijo que sí',
+    !/_showConfirm/.test(seguir));
+}
+
+m.seccion('6 · y Ajustes no pregunta en cada latido (v17.8)');
+{
+  /* Jose, 10/12, vídeo 3: *"deleted movements y stock total se sigue
+   * recalculando cada varios segundos"*. La v17.7 calló la cola; faltaba el
+   * latido de veinte segundos, que recarga, repinta Ajustes y vuelve a
+   * preguntar por cajas que nadie tocó. */
+  const cli  = A.sinComentarios(HTML);
+  const load = A.fnSrc(cli, '_sysLoad') || '';
+  const rec  = A.fnSrc(cli, '_sysRemember') || '';
+  m.check('se guarda el sello con el que se preguntó', /stamp: _dataStamp/.test(rec), rec);
+  m.check('...y con el mismo sello no se viaja',
+    /known\.stamp === _dataStamp/.test(load), load);
+  m.check('...pero sin sello todavía sí se pregunta: la primera carga no tiene ' +
+          'con qué comparar', /_dataStamp !== null/.test(load));
 }
 
 m.fin();

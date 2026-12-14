@@ -108,6 +108,28 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.8 . deshacer devuelve las reservas + la papelera se vacia. Jose, 10/12. -->
+    <div class="entry" id="v17-8">
+      <span class="ver">v17.8</span>
+      <span class="tag fix">Fix</span>
+      <h3>Undo brings the reservations back, and the trash empties</h3>
+      <p><b>Undoing a move left the reservations behind.</b> The material went back where it
+         was, but the reservations stayed pointing at the place it had been moved to &mdash; at
+         a shelf that was now empty. The strip said so, in orange: <i>holds nothing</i>. Nobody
+         had released them; the undo simply did not bring them back. It is the other half of a
+         change from v17.4, where a reservation travels with its material: undoing now walks
+         the same rule <b>backwards</b>, so there is one answer to where a reservation goes
+         rather than two.</p>
+      <p><b>And the trash empties.</b> It was deleting every row in one go, which on a trash
+         holding thousands runs out of the time a script is allowed &mdash; so the button did
+         nothing at all, not even fail. It now goes in batches until there is none left, the
+         same way everything else that deletes a lot already worked. You press once; the app
+         finishes the job.</p>
+      <p class="meta">Settings also stops asking the server about boxes nobody touched: with
+         the app sitting still, the twenty-second heartbeat was making the System tab
+         re-measure the file over and over. It now asks only when something in the warehouse
+         actually changed.</p>
+    </div>
     <!-- v17.7 . deshacer la mudanza + Ajustes deja de encolarse. Jose, 10/12. -->
     <div class="entry" id="v17-7">
       <span class="ver">v17.7</span>

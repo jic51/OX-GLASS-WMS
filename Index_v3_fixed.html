@@ -6864,7 +6864,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.7';
+var APP_VERSION = '17.8';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6889,7 +6889,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'f60d3a5c';
+var APP_BUILD = '2872d5b5';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -18313,6 +18313,34 @@ function _paintTrash(items){
   if (nueva && altura) nueva.scrollTop = altura;
 }
 
+/* La continuación de «vaciar la papelera», para cuando no cabe en un viaje.
+ * No vuelve a preguntar: la persona ya dijo que sí, y preguntarle cuatro veces
+ * por lo mismo convertiría una decisión en un interrogatorio. */
+function _emptyTrashSeguir(btn, yaQuitadas){
+  _acWrite({
+    args: ['manageMaterial', _h({ op: 'emptyTrash' })],
+    btn:  btn,
+    what: 'Could not empty the trash',
+    ok: function(res){
+      var n = yaQuitadas + ((res && res.removed) || 0);
+      if (res && res.more) { _emptyTrashSeguir(btn, n); return; }
+      _btnReset(btn);
+      _progEnd(n + ' deleted movement' + (n === 1 ? '' : 's') + ' discarded.');
+      _sysCacheDrop('trash');
+      _loadTrash();
+    },
+    fail: function(e, ocupado){
+      _btnReset(btn);
+      _progEnd('The trash was only partly emptied.', true);
+      showToast(ocupado
+        ? 'The system has been busy for a while \u2014 ' + yaQuitadas + ' were discarded. Try again.'
+        : yaQuitadas + ' discarded, then it stopped: ' + _humanErr(e), 'warn', 8000);
+      _sysCacheDrop('trash');
+      _loadTrash();
+    }
+  });
+}
+
 function _emptyTrash(){
   var btn = document.getElementById('btnEmptyTrash');
   _showConfirm({
@@ -18336,6 +18364,16 @@ function _emptyTrash(){
         btn:  btn,
         what: 'Could not empty the trash',
         ok: function(res){
+          /* ── Y SI QUEDA MÁS, SE SIGUE ─────────────────────────────────
+           *
+           * Jose, 10/12, por segunda vez: *"acabo de intentar vaciar la
+           * papelera pero aún no me deja"*. El servidor borraba las miles de
+           * filas de una vez y se quedaba sin tiempo — y lo que se ve
+           * entonces no es un error, es un botón que no hace nada. Ahora va
+           * por tandas y contesta `more`; aquí se vuelve a pedir hasta que no
+           * queda. La persona pulsa una vez y la app termina el trabajo, que
+           * es la misma regla que la mudanza en lotes. */
+          if (res && res.more) { _emptyTrashSeguir(btn, (res.removed || 0)); return; }
           _btnReset(btn);
           var n = (res && res.removed) || 0;
           _progEnd(n + ' deleted movement' + (n === 1 ? '' : 's') + ' discarded.');
@@ -19038,9 +19076,12 @@ function _aiRemoveKey(){
 // and shouting the loudest. A number on its own ("1,847,322 cells") means
 // nothing to anyone — a bar at 18% is understood without explanation.
 function _loadSpaceUsage(){
+  /* CON SELLO: lo que mide es el tamaño del fichero, y eso sólo cambia cuando
+   * cambian los movimientos — que es justo lo que `_dataStamp` cuenta. Sin
+   * esto, el latido de veinte segundos lo medía para siempre. */
   _sysLoad('space', 'spaceBox', _drawSpaceBox,
     'Could not measure the file:',
-    function(r){ r.processMovement('getSpaceUsage', _h({})); });
+    function(r){ r.processMovement('getSpaceUsage', _h({})); }, true);
 }
 
 function _fmtInt(n){ return Math.round(Number(n)||0).toLocaleString('en-US'); }
@@ -19134,24 +19175,62 @@ function _drawSpaceBox(st){
 var _sysBox = {};   // clave → { payload, json }
 
 function _sysRemember(key, payload){
-  _sysBox[key] = { payload: payload, json: JSON.stringify(payload) };
+  /* EL SELLO CON EL QUE SE PREGUNTÓ, para no volver a preguntar lo mismo.
+   * Ver la guarda de `_sysLoad`. */
+  _sysBox[key] = { payload: payload, json: JSON.stringify(payload), stamp: _dataStamp };
 }
 
 /* call(runner) fires the right server method on the chainable runner it is
    handed — the four do not share one endpoint, and pretending they did would
    mean an extra layer to translate between them. */
-function _sysLoad(key, boxId, draw, errText, call){
+function _sysLoad(key, boxId, draw, errText, call, porSello){
   var box = document.getElementById(boxId);
   if (!box) return;
   var known = _sysBox[key];
   if (known) draw(known.payload);   // instantáneo: sin ⏳, sin esperar
+  /* ── Y NO SE VUELVE A PREGUNTAR SI NADA CAMBIÓ ───────────────────────
+   *
+   * Jose, 10/12, vídeo 3: *"settings-system, deleted movements y stock total se
+   * sigue recalculando cada varios segundos"*.
+   *
+   * La v17.7 arregló la mitad ruidosa —mientras hay cola de escrituras, Ajustes
+   * no pregunta nada— pero no ésta: con la app QUIETA, el latido de veinte
+   * segundos recarga, recargar llama a `renderAll`, y `renderAll` repinta
+   * Ajustes. Las otras dos cajas de esta pestaña ya se guardaban del sello
+   * (`_sysCacheGet` lo compara con `_dataStamp`); `_sysLoad` era la única que
+   * preguntaba siempre. Una ejecución de servidor cada veinte segundos, para
+   * siempre, por una caja que nadie había tocado.
+   *
+   * `_dataStamp` se mueve cuando cambia el almacén, y estas cajas sólo dependen
+   * del almacén. Mismo sello = misma respuesta: no se viaja. Y en cuanto
+   * alguien borra, mueve o vacía algo, el sello cambia y se vuelve a preguntar
+   * — que es exactamente cuando hace falta. */
+  /* `porSello` lo pide sólo quien DEPENDE DEL ALMACÉN, y es una decisión,
+   * no un olvido: de las cuatro cajas de esta pestaña, el tamaño del fichero
+   * cambia cuando cambian los movimientos, pero el respaldo, el informe
+   * diario y el lector cambian cuando un admin toca un ajuste — a veces
+   * desde otra pestaña, y eso no mueve el sello. Callarlas con este sello
+   * las dejaría viejas sin que nada lo dijera, que es peor que un viaje. */
+  if (porSello && known && known.stamp === _dataStamp && _dataStamp !== null) return;
 
   call(google.script.run
     .withSuccessHandler(function(st){
       st = st || {};
       // Ya está en pantalla y es idéntico. No se toca el DOM: redibujar lo
       // mismo hace parpadear la caja, que es la queja original con otra ropa.
-      if (_sysBox[key] && _sysBox[key].json === JSON.stringify(st)) return;
+      if (_sysBox[key] && _sysBox[key].json === JSON.stringify(st)) {
+        /* IGUAL QUE ANTES, PERO EL SELLO SE ACTUALIZA IGUAL — y esto lo cazó
+         * la prueba. La guarda de arriba no servía de nada sin esta línea: como
+         * la respuesta de estas cajas casi nunca cambia, se salía por aquí sin
+         * apuntar con qué sello se había preguntado, y la siguiente pasada
+         * volvía a viajar. Para siempre. Que es exactamente lo que Jose veía:
+         * *"se sigue recalculando cada varios segundos"*.
+         *
+         * No se toca el DOM, que es lo que esta rama protege: redibujar lo
+         * mismo hace parpadear la caja, y ésa era la queja original. */
+        _sysBox[key].stamp = _dataStamp;
+        return;
+      }
       _sysRemember(key, st);
       draw(st);
     })
@@ -36584,6 +36663,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.8',
+    titulo: 'Undo brings the reservations back, and the trash empties',
+    puntos: [
+      '<b>Undoing a move left the reservations behind.</b> The material went back where it was, but the reservations stayed pointing at the place it had been moved to \u2014 at a shelf that was now empty. The strip said so, in orange: <i>holds nothing</i>. Nobody had released them; the undo simply did not bring them back.',
+      'It is the other half of a change from v17.4, where a reservation travels with its material. Undoing now walks the same rule <b>backwards</b> \u2014 there is one answer to where a reservation goes, not two.',
+      '<b>And the trash empties.</b> It was deleting every row in one go, which on a trash holding thousands runs out of the time the script is allowed \u2014 so the button did nothing at all, not even fail. It now goes in batches of three hundred until there is none left, the same way everything else that deletes a lot already worked. You press once; the app finishes the job.',
+      '<b>Settings stops asking the server about boxes nobody touched.</b> With the app sitting still, the twenty-second heartbeat was making the System tab re-measure the file over and over. It now asks only when something in the warehouse actually changed.'
+    ],
+    antes:  'Reservations stranded, and a trash that would not empty',
+    ahora:  'Undo puts everything back, including the reservations' },
+
   { ver: '17.7',
     titulo: 'Undo a move, and Settings stops queueing up behind your work',
     puntos: [
@@ -36620,19 +36710,6 @@ var NOVEDADES = [
     ],
     antes:  'A destination box that said A1A when nothing went to A1A',
     ahora:  'It says what is true, or it says mixed' },
-
-  { ver: '17.4',
-    titulo: 'Reserved material moves too, and the reservation goes with it',
-    puntos: [
-      '<b>A warehouse move left behind anything that was reserved.</b> Ninety-three materials, ninety-one moved, and the two reserved ones stayed — with nothing having warned you before you pressed Move.',
-      'The app had two rules about this and they did not agree. A reservation means <i>do not let this leave</i>, so moving it between racks was always allowed — <b>but the stock check was subtracting what was reserved and then asking the move whether it had enough left to take out.</b> A move takes nothing out. With the whole rack reserved that came to zero and the move was refused.',
-      '<b>Now a move is checked on the only thing a move needs: is there enough on the rack it is leaving.</b> An exit, a write-off or a count correction still cannot touch reserved material — that is what reserving is for.',
-      '<b>And the reservation travels with the material.</b> If a rack empties, the reservation moves to the new rack keeping its reason, who made it and when. If only part moves, both places are reserved, so the number of units being held never drops on its own.',
-      '<b>This also closed a hole nobody had noticed.</b> Because moves were already allowed, reserved material could be moved to another rack, leaving the reservation pinned to the old empty one — and the held units quietly became available again. They no longer do.',
-      '<b>The move window now shows which materials are reserved before you press anything</b>, says that they will move anyway, and lets an admin release a reservation right there instead of going elsewhere and coming back.'
-    ],
-    antes:  'Release every reservation, then move',
-    ahora:  'Move it; the reservation comes along' },
 
 ];
 

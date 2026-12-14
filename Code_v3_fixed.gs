@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.7';
+var APP_VERSION = '17.8';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.7';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'f60d3a5c';
+var APP_BUILD = '2872d5b5';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -12664,9 +12664,60 @@ function undoMoveBatch(data, auth) {
   return withStockLock_(function () {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
 
+    /* ── QUÉ MOVIÓ ESTA TANDA, ANTES DE QUITARLA ─────────────────────────
+     *
+     * Jose, 10/12, con las imágenes 7 y 8: deshizo la mudanza, el material
+     * volvió a MIRRORS/SHOWERS —y eso estuvo bien— pero **las diez reservas se
+     * quedaron en M**, señalando un estante donde ya no hay nada. La tira de
+     * reservas las marcó bien: *«holds nothing — the material is no longer at
+     * M»*. Tenía razón: *"yo nunca quité los reservados"*.
+     *
+     * La causa es mía y de hace dos versiones: la v17.4 hizo que **la reserva
+     * viaje con el material** en un traslado. Deshacer quitaba las filas y
+     * dejaba los candados donde los había puesto el viaje de ida. Media
+     * mudanza deshecha.
+     *
+     * Así que se leen los pares (material, de dónde, a dónde) ANTES de borrar
+     * —después ya no están— y luego se usan **al revés** con la MISMA función
+     * que los mudó a la ida. No hay una segunda regla sobre a dónde va una
+     * reserva: hay una, y se recorre en los dos sentidos. */
+    var archivoAntes = ss.getSheetByName(SHEETS.ARCHIVE);
+    var filasAntes   = archivoAntes ? archivoAntes.getDataRange().getValues() : [];
+    var deVuelta = [];
+    for (var fa = 1; fa < filasAntes.length; fa++) {
+      var f0 = filasAntes[fa];
+      if (String(f0[AC.BATCH_ID] || '').trim() !== tanda) continue;
+      var s0 = String(f0[AC.SRC_LOC]  || '').toUpperCase().trim();
+      var d0 = String(f0[AC.DEST_LOC] || '').toUpperCase().trim();
+      if (!s0 || !d0) continue;
+      deVuelta.push({
+        mt: 'TRANSFER',
+        matId: getMaterialId(normalizeString(f0[AC.CATEGORY] || ''),
+                             normalizeString(f0[AC.NAME] || '')),
+        name: normalizeString(f0[AC.NAME] || ''),
+        src:  d0,          // al revés: lo que fue destino es ahora el origen
+        dest: s0
+      });
+    }
+
     var res = borrarFilasEnTanda_(ss, auth, function (f) {
       return String(f[AC.BATCH_ID] || '').trim() === tanda;
     }, MAX_BORRADO_POR_TANDA);
+
+    /* Y LAS RESERVAS, DE VUELTA. En su propio try, como a la ida: una reserva
+     * que no consigue mudarse no puede tumbar un deshacer que ya está hecho.
+     * La foto se construye DESPUÉS de borrar, que es cuando el material ya
+     * está donde estaba — es lo que hace que el estante de M se vea vacío y la
+     * reserva se mude entera en vez de partirse. */
+    if (res.movidas && deVuelta.length) {
+      try {
+        moverReservasDeTraslados_(ss, deVuelta, getActiveLocksMap_(ss),
+                                  buildStockSnapshot_(movementValues_(ss, null)), auth);
+      } catch (le) {
+        logError_(ss, 'ERROR', 'backend', 'undoMoveBatch/moverReservasDeTraslados_',
+                  auth.email, le.message, { batchId: tanda }, newRequestId_());
+      }
+    }
 
     /* CERO SÍ ES ALGO QUE DECIR AQUÍ, al revés que en `deleteMovements`.
      *
@@ -17669,13 +17720,33 @@ function manageMaterialLocked_(data, auth) {
     // Esa es una decisión de quien responde por los datos.
     requireAuth_('ADMIN');
     var tSh = ss.getSheetByName(SHEETS.TRASH);
-    if (!tSh || tSh.getLastRow() < 2) return { status: 'success', removed: 0 };
-    var n = tSh.getLastRow() - 1;
-    // Se borran las FILAS, no su contenido: dejar filas vacías haría que la
-    // papelera pareciera llena de movimientos sin datos la próxima vez.
-    tSh.deleteRows(2, n);
+    if (!tSh || tSh.getLastRow() < 2) return { status: 'success', removed: 0, more: false };
+    var hay = tSh.getLastRow() - 1;
+    /* ── EN LOTES, COMO TODO LO DEMÁS QUE BORRA MUCHO ─────────────────────
+     *
+     * Jose, 10/12, por segunda vez: *"acabo de intentar vaciar la papelera
+     * pero aún no me deja"*. Y la papelera que tiene delante es la de una
+     * mudanza de noventa y tres repetida varias veces, más sus deshacer.
+     *
+     * `deleteRows(2, n)` con n de varios miles es UNA llamada que puede no
+     * terminar dentro de los seis minutos de Apps Script, y lo que la persona
+     * ve entonces es un botón que no hace nada — ni siquiera un error, porque
+     * la ejecución se corta sin contestar.
+     *
+     * El resto de la app ya resolvió esto: `MAX_BORRADO_POR_TANDA` existe para
+     * decidir *cuánto trabajo cabe en un viaje*, y `deleteMovements` lo usa.
+     * Vaciar la papelera era lo único que seguía intentándolo de una vez.
+     *
+     * SE BORRAN LAS DE ABAJO Y SE CONTESTA `more`: quien llama vuelve a pedir
+     * hasta que no queda. Por abajo y no por arriba porque es donde no hay que
+     * recolocar nada — borrar las primeras mueve todas las demás, y repetir
+     * tandas sobre índices que se mueven es cómo se acaba borrando lo que no
+     * era. Se borran las FILAS, no su contenido: dejar filas vacías haría que
+     * la papelera pareciera llena de movimientos sin datos la próxima vez. */
+    var n = Math.min(hay, MAX_BORRADO_POR_TANDA);
+    tSh.deleteRows(tSh.getLastRow() - n + 1, n);
     auditLog_(ss, 'TRASH_EMPTIED', auth.email, n + ' deleted movement(s) discarded for good', '', '');
-    return { status: 'success', removed: n };
+    return { status: 'success', removed: n, more: (hay - n) > 0 };
 
   } else if (op === 'listTrash') {
     // Igual que en findTrashedById_: alinear antes de leer, sin crear la hoja.

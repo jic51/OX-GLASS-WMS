@@ -4487,3 +4487,64 @@ devuelva lo que mudó y se aplique sobre `locksMap` en memoria antes de calcular
 función acaba de escribir.
 
 **Estado: anotado el 10/12. Es de la v17.4/v17.5 y es mío.**
+
+---
+
+## 🟠 MU-18 · Deshacer después de los 20 segundos, como con los imports
+
+**Jose, 10/12:** *"¿hay forma de crear alguna forma de deshacer después de los 20
+segundos, así como lo hacemos con los import?"*
+
+Sí, y el camino ya existe entero: `listImports` + `undoImport` tienen su lista
+en Ajustes. Lo mismo para mudanzas sería una lista con fecha, origen, destino,
+cuántos materiales y un botón.
+
+**El servidor ya está hecho.** `undoMoveBatch` recibe una tanda y no le importa
+de dónde venga la llamada; lo que falta es `listMoveBatches` —un barrido del
+archivo agrupando por `AC.BATCH_ID`— y la pantalla.
+
+**Lo que hay que decidir al hacerlo:** hasta cuándo se ofrece. Una mudanza de
+hace tres meses se puede deshacer técnicamente y casi nunca se debe: lo que haya
+pasado encima —salidas, ajustes— se queda sin su traslado. `undoImport` ya tiene
+esa conversación resuelta; conviene leer cómo antes de inventar otra regla.
+
+**Estado: anotado el 10/12.**
+
+---
+
+## 🟠 MU-19 · El aviso del Sheet al editar a mano
+
+**Jose, 10/12, imagen 1:** *"me gusta que hiciste que el sheet advierta de
+cambios directos, pero ¿es posible mejorar esa ventana? Ponle un símbolo de
+advertencia antes del 'heads up!' y cambia el texto a 'warning, this document
+must not be edited by hand, use the app or call support' o algo parecido."*
+
+**La mitad que NO se puede:** ese cuadro lo dibuja Google. El icono y el «Heads
+up!» son suyos y no se tocan desde Apps Script.
+
+**La mitad que sí:** la descripción del rango protegido. `protection.setDescription(...)`
+y el texto aparece en el aviso. Ahí cabe lo que Jose pide.
+
+**Por qué no entró con lo demás:** toca el instalador —donde se crean las
+protecciones— y mezclarlo con un arreglo de stock habría puesto dos cosas sin
+relación en la misma versión.
+
+**Estado: anotado el 10/12.**
+
+---
+
+## 🟠 MU-20 · La reserva que se pone, se quita y vuelve
+
+**Jose, 10/12, vídeo 2:** *"estoy reservando materiales para ver el
+comportamiento al moverlos de locación y encuentro que en algún momento la app
+lo reserva y lo quita y luego de varios segundos lo vuelve a poner."*
+
+Misma familia que MU-17: el navegador pinta con una copia de los candados que
+todavía es la vieja, y la recarga lo corrige unos segundos después. La diferencia
+es que MU-17 es al MOVER y esto es al RESERVAR.
+
+**Hipótesis a comprobar, sin tocar nada antes:** `submitLockMaterial` aplica el
+candado en memoria y repinta; si entre medias llega una recarga silenciosa con
+la lista de candados ANTERIOR, lo borra de la pantalla hasta la siguiente.
+
+**Estado: anotado el 10/12. No reproducido.**

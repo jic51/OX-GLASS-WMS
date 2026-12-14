@@ -120,6 +120,15 @@ ${A.levantar(SRC,
      v12.83. Abajo, todo lo que esta página finge. */
   { dobles: ['_he', '_h', '_infoIc', '_drawBackupBox', '_drawDailyReport',
              '_drawSpaceBox', '_drawAiBox'] })}
+  /* EL SELLO DE LOS DATOS, que el andamio no levanta porque es un var de
+     módulo y no una función. Sin él, _sysRemember lanzaba un ReferenceError al
+     guardar —la v17.8 le añadió stamp: _dataStamp— y las cajas no se llenaban
+     nunca: la prueba acusaba al producto de no pintar cuando lo que pasaba es
+     que no corría nada. Tercera vez que este repositorio paga lo mismo esta
+     semana.
+
+     Empieza en null, que es lo que vale antes de la primera carga aplicada. */
+  var _dataStamp = null;
   var _sysBox = {};
 
   // El trozo de _renderSystemTab que importa: reescribe el panel con los cuatro
@@ -174,9 +183,59 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     /space:1000/.test(texto) && /ai:false/.test(texto));
 
   await wait(600);
-  check('las cuatro consultas salen igual — esto no es un caché, es no ' +
-        'parpadear (' + (await p.evaluate(() => __calls) - antes) + ' llamadas)',
+  /* ── Y DESDE LA v17.8 SÍ ES UN CACHÉ, atado al sello de los datos ────────
+   *
+   * Esto decía *«esto no es un caché, es no parpadear»*: las cuatro consultas
+   * salían igual al volver, y lo único que se evitaba era redibujar.
+   *
+   * Jose, 10/12, vídeo 3: *"settings-system, deleted movements y stock total se
+   * sigue recalculando cada varios segundos"*. Con la app QUIETA, el latido de
+   * veinte segundos recarga, recargar repinta Ajustes, y repintar volvía a
+   * preguntar — una ejecución de servidor cada veinte segundos, para siempre,
+   * por cajas que nadie había tocado. Y cada una la paga la cuenta del
+   * administrador y la comparte el almacén entero.
+   *
+   * La decisión cambia, y queda escrita: **con el mismo sello no se viaja**.
+   * `_dataStamp` se mueve cuando cambia el almacén, que es exactamente de lo
+   * que dependen estas cajas. Aquí `_dataStamp` sigue en null —nunca se aplicó
+   * una carga— y por eso las cuatro consultas vuelven a salir: sin sello no hay
+   * con qué comparar, y preferimos preguntar de más que enseñar algo viejo.
+   * La sección de abajo mide el caso con sello. */
+  check('sin un sello todavía, las cuatro consultas salen igual: no hay con ' +
+        'qué comparar, y preguntar de más es mejor que enseñar algo viejo (' +
+        (await p.evaluate(() => __calls) - antes) + ' llamadas)',
     (await p.evaluate(() => __calls)) - antes === 4);
+
+  /* Y CON SELLO, NO SE VIAJA. Es la mitad que arregla lo de Jose. */
+  const conSello = await p.evaluate(async () => {
+    _dataStamp = 'sello-1';
+    renderSystem();                       // una para que se guarde el sello
+    await new Promise(r => setTimeout(r, 400));
+    const tras = __calls;
+    renderSystem();                       // y otra, sin que nada haya cambiado
+    await new Promise(r => setTimeout(r, 400));
+    return { tras: tras, final: __calls,
+             pinta: document.getElementById('settingsTabContent').textContent };
+  });
+  /* TRES Y NO CUATRO, y es una decisión escrita: de las cuatro cajas, sólo el
+     TAMAÑO DEL FICHERO depende del almacén. El respaldo, el informe diario y el
+     lector cambian cuando un admin toca un ajuste —a veces desde otra
+     pestaña— y eso no mueve el sello: callarlas las dejaría viejas sin que
+     nada lo dijera, que es peor que un viaje. */
+  check('con el mismo sello, la caja que depende del almacén deja de preguntar',
+    conSello.final - conSello.tras === 3, conSello);
+  check('...y las cajas siguen diciendo lo suyo: lo guardado se pinta igual',
+    /space:1000/.test(conSello.pinta), conSello.pinta.slice(0, 120));
+
+  const otroSello = await p.evaluate(async () => {
+    _dataStamp = 'sello-2';               // alguien movió algo
+    const antes2 = __calls;
+    renderSystem();
+    await new Promise(r => setTimeout(r, 400));
+    return __calls - antes2;
+  });
+  check('...pero si el almacén cambia, vuelve a preguntar — que es cuando de ' +
+        'verdad hace falta', otroSello === 4, otroSello);
 
   // ── 3. Lo que cambió, cambia ────────────────────────────────────────────
   console.log('\n═══ y lo que cambió sí se actualiza ═══\n');
