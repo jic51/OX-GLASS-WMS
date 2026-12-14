@@ -4714,7 +4714,42 @@ siempre basta en Chrome; el campo también se delata por su `name` cuando se
 parece a uno de dirección o de contacto. Hay que comprobarlo en el teléfono de
 Jose, no darlo por hecho.
 
-**Estado: anotado el 14/12. Sin tocar.**
+**ME EQUIVOQUÉ DE MECANISMO, y el vídeo del 14/12 por la noche lo demuestra:
+con la v17.10 puesta, la burbuja SIGUE AHÍ.**
+
+Lo que el fotograma enseña, ampliado: la burbuja es oscura, redondeada y lleva
+**un puntero que apunta al campo**. Y el campo lleva su **▼** a la derecha.
+
+  * **No la dibuja la app.** No hay en todo el archivo una sola regla de CSS
+    que pinte un triángulo de ésos — se buscó y no existe. `#acTip`, que es
+    nuestra burbuja oscura, no tiene puntero y sólo sale en elementos con clase
+    `.tip`; este campo no la tiene.
+  * **No era el autorrelleno**, o no sólo: está apagado en los 103 campos desde
+    la v17.10 y la burbuja no se movió.
+  * **El ▼ dice de quién es**: ese campo tiene un `<datalist>`. Y una lista de
+    un solo elemento, dibujada por el navegador, es exactamente esto — y al
+    pulsarla pone en el campo el mismo texto que ya había, que es por qué
+    *"no hace nada"*.
+
+**Entonces el arreglo del 22/10 estaba a medias y no lo vi.** `_listaNavegador`
+apaga la lista del navegador **sólo en `#mName`**. Hay **más de una docena** de
+campos con `list=` — el de entregas, el de la ventana de editar, los estantes,
+los proyectos, los proveedores — y en todos ellos la lista del navegador sigue
+saliendo, encima de la nuestra cuando la hay.
+
+**Lo que hay que decidir antes de tocar** (y por eso esto sigue abierto): en
+los campos donde la app **no** ofrece su propia caja, esa lista del navegador
+es la única ayuda que hay, y quitarla sin más sería quitar algo que sirve. O
+se extiende la regla «manda la nuestra» a los campos que tienen las dos, o se
+les da caja propia y se quita la del navegador en todos. Lo primero es media
+sesión; lo segundo es bastante más y es mejor.
+
+**Lo que sí entró en la v17.10 y se queda:** el autorrelleno apagado en los 103
+campos. No era lo que Jose veía, pero es correcto por su cuenta — ofrecía lo
+que se había tecleado antes, sin saber cuánto hay ni dónde — y tiene su puerta
+en la suite.
+
+**Estado: mal diagnosticado el 14/12, corregido el mismo día. Sin arreglar.**
 
 ---
 

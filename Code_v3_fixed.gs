@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.10';
+var APP_VERSION = '17.11';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.10';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'a60cdbee';
+var APP_BUILD = 'a4429e16';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -4601,6 +4601,21 @@ var BUSY_PREFIX = 'SYSTEM_BUSY|';
  * pantalla parte sola en lotes iguales. El tope decide cuántos lotes, no si se
  * puede. */
 var MOVE_CONTENTS_MAX = 300;
+
+/* ── CUÁNTO SE MIRA ATRÁS PARA LA LISTA DE MUDANZAS (v17.10) ────────────────
+ *
+ * `MAX_FILAS_MUDANZAS` son las filas del final del archivo que se leen, y
+ * `MAX_MUDANZAS_LISTADAS` cuántas tandas distintas se enseñan de ellas.
+ *
+ * Son dos números y no uno porque miden cosas distintas: lo primero es lo que
+ * cuesta la lectura, lo segundo lo que cabe en una pantalla sin volverse un
+ * historial. Una mudanza de las de Jose son trescientas filas, así que mil
+ * quinientas son unas cinco mudanzas grandes o muchísimos traslados sueltos —
+ * y en los dos casos cubre de sobra «lo de hoy y lo de ayer», que es lo que
+ * esta lista sirve. Ver `op === 'listMoveBatches'` para el porqué de no mirar
+ * más atrás. */
+var MAX_FILAS_MUDANZAS    = 1500;
+var MAX_MUDANZAS_LISTADAS = 25;
 
 // GONE| — "no está, y devolverla a la pantalla sería mentir". La tercera marca,
 // por el mismo motivo que las otras dos y para un caso concreto.
@@ -17880,6 +17895,85 @@ function manageMaterialLocked_(data, auth) {
     tSh.deleteRows(tSh.getLastRow() - n + 1, n);
     auditLog_(ss, 'TRASH_EMPTIED', auth.email, n + ' deleted movement(s) discarded for good', '', '');
     return { status: 'success', removed: n, more: (hay - n) > 0 };
+
+  } else if (op === 'listMoveBatches') {
+    /* ── LAS MUDANZAS QUE SE PUEDEN DESHACER ─────────────────────────────
+     *
+     * Jose, 10/12: *"¿hay forma de crear alguna forma de deshacer después de
+     * los 20 segundos? Así como lo hacemos con los import."*
+     *
+     * `undoMoveBatch` ya aceptaba CUALQUIER tanda desde la v17.7 — lo único
+     * que no había era dónde verlas. El botón vivía sólo dentro del aviso de
+     * veinte segundos, y veinte segundos es el tiempo de mirar el mapa, no el
+     * de volver del almacén y darse cuenta.
+     *
+     * ── POR QUÉ SE LEE EL ARCHIVO Y NO SE GUARDA UNA LISTA ────────────────
+     *
+     * Porque una lista guardada aparte es otra cosa que tiene que coincidir
+     * con los movimientos sin que nada lo obligue, y este archivo lleva un año
+     * contando cómo acaba eso. La tanda YA está escrita en cada fila
+     * (`AC.BATCH_ID`, que existe justo para esto): agruparlas es derivar, y lo
+     * derivado no puede desincronizarse.
+     *
+     * ── SÓLO LA COLA, Y SÓLO EL ARCHIVO RECIENTE ─────────────────────────
+     *
+     * Deshacer una mudanza de hace catorce meses no es deshacer: es reescribir
+     * la historia, y para eso están las ediciones de movimiento una a una. Lo
+     * que esta pantalla sirve es *"me equivoqué de destino"*, que se descubre
+     * el mismo día o al siguiente. Así que se mira el final del archivo y no
+     * se toca el histórico — que además es lo que hace que esto cueste una
+     * lectura y no dos. */
+    var arch = ss.getSheetByName(SHEETS.ARCHIVE);
+    if (!arch || arch.getLastRow() < 2) return { status: 'success', tandas: [] };
+    var ultima = arch.getLastRow();
+    var cuantas = Math.min(MAX_FILAS_MUDANZAS, ultima - 1);
+    var filasM = arch.getRange(ultima - cuantas + 1, 1, cuantas,
+                   Math.min(AC_WIDTH, arch.getMaxColumns())).getValues();
+
+    var porTanda = {}, orden = [];
+    for (var fm = 0; fm < filasM.length; fm++) {
+      var row = filasM[fm];
+      var tid = String(row[AC.BATCH_ID] || '').trim();
+      if (!tid) continue;
+      var t = porTanda[tid];
+      if (!t) {
+        t = porTanda[tid] = {
+          batchId: tid, lineas: 0, unidades: 0,
+          cuando: (row[AC.TIMESTAMP] instanceof Date) ? row[AC.TIMESTAMP] : null,
+          quien: String(row[AC.USER_EMAIL] || ''),
+          desde: String(row[AC.SRC_LOC] || ''),
+          /* Los destinos se cuentan, no se guarda el primero: una mudanza
+           * puede repartir un estante entre varios, y decir «a A5C» cuando
+           * fueron tres sitios es la clase de media verdad que hace que
+           * alguien deshaga lo que no era. */
+          destinos: {}
+        };
+        orden.push(tid);
+      }
+      t.lineas++;
+      t.unidades += Math.abs(Number(row[AC.QTY] || 0));
+      var dst = String(row[AC.DEST_LOC] || '').trim();
+      if (dst) t.destinos[dst] = 1;
+      if (!t.cuando && row[AC.TIMESTAMP] instanceof Date) t.cuando = row[AC.TIMESTAMP];
+    }
+
+    var tandas = [];
+    for (var o = orden.length - 1; o >= 0; o--) {        // la más nueva primero
+      var tt = porTanda[orden[o]];
+      var ds = Object.keys(tt.destinos);
+      tandas.push({
+        batchId:  tt.batchId,
+        lineas:   tt.lineas,
+        unidades: tt.unidades,
+        cuando:   tt.cuando ? Utilities.formatDate(tt.cuando, Session.getScriptTimeZone(),
+                                                   'MM/dd/yyyy HH:mm') : '',
+        quien:    tt.quien,
+        desde:    tt.desde,
+        hacia:    ds.length === 1 ? ds[0] : (ds.length + ' locations')
+      });
+      if (tandas.length >= MAX_MUDANZAS_LISTADAS) break;
+    }
+    return { status: 'success', tandas: tandas };
 
   } else if (op === 'listTrash') {
     // Igual que en findTrashedById_: alinear antes de leer, sin crear la hoja.

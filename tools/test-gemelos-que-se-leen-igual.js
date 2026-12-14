@@ -142,6 +142,24 @@ m.seccion('el aviso llega por la puerta compartida y ofrece las dos salidas');
   const dial = A.fnSrc(limpio, '_gemeloConfundible') || '';
   m.check('el aviso enseña LOS DOS nombres, que es toda la pregunta',
     /tecleado/.test(dial) && /existente/.test(dial), dial.length);
+  /* ── Y LOS NOMBRES NO VAN EN LOS BOTONES ────────────────────────────────
+   *
+   * Jose, 14/12, probando la v17.10: *"hay que mejorar esos botones de Keep y
+   * Use, porque no se ve todo el texto y si tenemos nombres más largos se
+   * pondrá peor"*. Un botón crece con lo que le metas dentro y estos nombres
+   * no tienen tope. La etiqueta es fija; los nombres se leen arriba. */
+  m.check('las etiquetas de los botones son fijas, no llevan el nombre dentro',
+    !/confirmText:[^,]*\+/.test(dial) && !/cancelText:[^,]*\+/.test(dial), dial);
+  m.check('...y son cortas, que es lo que de verdad cabe',
+    (/confirmText:\s*'([^']*)'/.exec(dial) || [,''])[1].length <= 16 &&
+    (/cancelText:\s*'([^']*)'/.exec(dial)  || [,''])[1].length <= 16,
+    [(/confirmText:\s*'([^']*)'/.exec(dial) || [,''])[1],
+     (/cancelText:\s*'([^']*)'/.exec(dial)  || [,''])[1]]);
+  /* Y el suelo, para cualquier aviso y no sólo para éste: un botón de
+   * confirmación parte la etiqueta en dos renglones antes que cortarla. */
+  m.check('ningún botón de confirmación puede cortar lo que dice',
+    /\.cconfirm-footer button\{[^}]*white-space:normal/.test(HTML),
+    (/\.cconfirm-footer button\{[^}]*\}/.exec(HTML) || [''])[0]);
   m.check('...y las dos respuestas son acciones, no un aceptar y un cerrar',
     /confirmText/.test(dial) && /cancelText/.test(dial));
   m.check('...quedarse con lo tecleado NO reintenta solo',

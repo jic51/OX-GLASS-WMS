@@ -3,7 +3,7 @@
 <head>
   <base target="_top">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <title>Acopio — Warehouse Management</title>
   <!-- Default tab icon — the Acopio mark (same one on the splash screen), a
        navy tile with the stacked-layers glyph. Web apps served through Apps
@@ -1597,7 +1597,14 @@
     .cconfirm-body h3{font-size:1.05rem;font-weight:700;margin-bottom:var(--sp-2);color:var(--text)}
     .cconfirm-body p{font-size:.88rem;color:var(--muted);line-height:1.5;white-space:pre-line}
     .cconfirm-footer{padding:.85rem var(--sp-7) var(--sp-7);display:flex;gap:var(--sp-4);justify-content:center}
-    .cconfirm-footer button{flex:1;max-width:160px;padding:.55rem var(--sp-6);border-radius:var(--r-btn);font-size:var(--fs-xl);font-weight:600;border:none;cursor:pointer;transition:.15s}
+    /* `white-space:normal` y `line-height` ajustado: una etiqueta que no cabe
+       en 160px SE PARTE EN DOS RENGLONES en vez de salirse o quedarse cortada.
+       Jose, 14/12: *"no se ve todo el texto y si tenemos nombres más largos se
+       pondrá peor"*. La otra mitad del arreglo está en quien escribe la
+       etiqueta —los nombres van en el texto del aviso, no en el botón— pero
+       esto es el suelo: ningún botón de confirmación puede volver a cortar lo
+       que dice, lo escriba quien lo escriba. */
+    .cconfirm-footer button{flex:1;max-width:160px;padding:.55rem var(--sp-6);border-radius:var(--r-btn);font-size:var(--fs-xl);font-weight:600;border:none;cursor:pointer;transition:.15s;white-space:normal;line-height:1.25;overflow-wrap:anywhere}
     .cconfirm-footer button:hover{filter:brightness(.9)}
     .cconfirm-cancel{background:var(--border);color:var(--text)}
     /* La X de salir. `position:relative` en el diálogo para que se ancle a él. */
@@ -6864,7 +6871,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.10';
+var APP_VERSION = '17.11';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6889,7 +6896,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'a60cdbee';
+var APP_BUILD = 'a4429e16';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -13886,13 +13893,25 @@ function _gemeloConfundible(err, reintentar){
   _showConfirm({
     icon: '👀',
     title: 'These two read the same',
-    message: 'You typed:   ' + tecleado + '\n' +
-             'In stock:    ' + existente + '\n\n' +
+    message: 'Already in stock:\n' + existente + '\n\n' +
+             'You typed:\n' + tecleado + '\n\n' +
              'They look alike but they are not the same material, so saving ' +
              'this creates a second one and the stock is split between them.\n\n' +
              'Which did you mean?',
-    confirmText: 'Use ' + existente,
-    cancelText:  'Keep ' + tecleado,
+    /* ── LOS NOMBRES VAN EN EL TEXTO, NO EN LOS BOTONES ───────────────────
+     *
+     * Jose, 14/12, probando esto: *"hay que mejorar esos botones de Keep y
+     * Use, porque no se ve todo el texto y si tenemos nombres más largos se
+     * pondrá peor"*. Tenía razón y el arreglo no es ensanchar el botón: un
+     * botón crece con lo que le metas dentro y los nombres de este almacén no
+     * tienen tope —`SUNRIDGE.5050.CO2` es de los cortos—.
+     *
+     * Así que la etiqueta pasa a ser FIJA y corta, y los dos nombres se leen
+     * arriba, uno debajo del otro y en su propia línea, que además es donde se
+     * comparan mejor: la diferencia es un carácter y hay que poder ponerlos a
+     * la misma altura para verla. */
+    confirmText: 'Use existing',
+    cancelText:  'Keep mine',
     onConfirm: function(){
       var inp = document.getElementById(campo);
       if (inp) {
@@ -18282,6 +18301,18 @@ function _renderSystemTab() {
         _infoIc('Deleting a movement moves it here instead of destroying it. Putting one back restores it exactly as it was, and the stock totals are recalculated straight away.') +
       '</label>' +
       '<div id="trashBox"><span style="font-size:.8rem;color:var(--muted)">Checking…</span></div>' +
+    '</div>' +
+    /* ── LAS MUDANZAS, JUNTO A LA PAPELERA Y NO EN OTRA PESTAÑA ────────────
+     *
+     * Jose, 10/12: *"¿hay forma de deshacer después de los 20 segundos?"*.
+     * Van aquí porque es el mismo gesto que ya conoce: lo de abajo es
+     * «deshacer un borrado», esto es «deshacer una mudanza», y buscarlos en
+     * dos sitios distintos sería inventarse una diferencia que no existe. */
+    '<div class="field" style="margin-top:1.25rem">' +
+      '<label style="display:flex;align-items:center;gap:.4rem">Recent moves ' +
+        _infoIc('Every move between racks can be undone from here, not just in the twenty seconds after you make it. Undoing removes the rows the move wrote and puts the material back where it was; the rows go to Deleted movements, so nothing is lost.') +
+      '</label>' +
+      '<div id="movesBox"><span style="font-size:.8rem;color:var(--muted)">Checking…</span></div>' +
     '</div>';
 
   // The list exists in the DOM as of the line above, so this is the earliest
@@ -18320,6 +18351,7 @@ function _renderSystemTab() {
   _loadSpaceUsage();
   _loadMovIdStatus();
   _loadTrash();
+  _loadMoves();
 
   // LO QUE YA SE ENCONTRÓ SIGUE AHÍ, Y HAY QUE VOLVER A PINTARLO.
   //
@@ -18358,6 +18390,54 @@ function _loadTrash(){
       if (b) b.innerHTML = '<span style="font-size:.8rem;color:var(--muted)">Not available on this version.</span>';
     })
     .processMovement('manageMaterial', _h({ op: 'listTrash' }));
+}
+
+/* ── MU-18 · LAS MUDANZAS QUE TODAVÍA SE PUEDEN DESHACER ────────────────────
+ *
+ * Jose, 10/12: *"¿hay forma de crear alguna forma de deshacer después de los 20
+ * segundos? Así como lo hacemos con los import."*
+ *
+ * El motor ya estaba: `undoMoveBatch` acepta cualquier tanda desde la v17.7.
+ * Lo que faltaba era dónde verlas. Veinte segundos es el tiempo de mirar el
+ * mapa y decidir; no es el tiempo de ir al almacén, ver que el estante no era
+ * ése, y volver.
+ *
+ * ── Y SE DESHACEN CON EL MISMO BOTÓN QUE EL AVISO ──────────────────────────
+ *
+ * `_vacDeshacer` pregunta y `_vacDeshacerAhora` lo hace, lote a lote hasta que
+ * no queda. Las dos existen desde la v17.8 y no se tocan: una segunda forma de
+ * deshacer una mudanza sería una segunda respuesta a la misma pregunta, que es
+ * el fallo que este proyecto lleva un año persiguiendo. Desde aquí se llama a
+ * lo que ya hay. */
+function _loadMoves(){
+  _sysLoad('moves', 'movesBox', _paintMoves,
+    'Not available on this version.',
+    function(run){ return run.processMovement('manageMaterial', _h({ op: 'listMoveBatches' })); },
+    true);   // depende del almacén: mismo sello, misma respuesta — ver _sysLoad
+}
+
+function _paintMoves(res){
+  var box = document.getElementById('movesBox');
+  if (!box) return;
+  var tandas = (res && res.tandas) || [];
+  if (!tandas.length){
+    box.innerHTML = '<span style="font-size:.8rem;color:var(--muted)">' +
+      'No moves between racks yet.</span>';
+    return;
+  }
+  box.innerHTML = '<ul class="sysact-list">' + tandas.map(function(t){
+    /* El QUIÉN sólo si lo hubo: una tanda vieja puede no llevarlo, y escribir
+     * "by" seguido de nada es la clase de hueco que parece una avería. */
+    var quien = t.quien ? (' · ' + _he(String(t.quien).split('@')[0])) : '';
+    return '<li>' +
+      '<span class="sysact-dot">↔</span>' +
+      '<span class="sysact-label">' + _he(t.desde || '—') + ' → ' + _he(t.hacia || '—') +
+        ' · ' + t.lineas + (t.lineas === 1 ? ' material' : ' materials') + '</span>' +
+      '<span class="sysact-when">' + _he(t.cuando || '') + quien + '</span>' +
+      '<button class="btn btn-ghost btn-sm" ' +
+        'onclick="_vacDeshacer(\'' + _he(t.batchId) + '\', ' + t.lineas + ')">Undo</button>' +
+    '</li>';
+  }).join('') + '</ul>';
 }
 
 function _paintTrash(items){
@@ -36856,6 +36936,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.11',
+    titulo: 'Undo a move whenever you need to, not just within twenty seconds',
+    puntos: [
+      '<b>Settings \u2192 System now lists your recent moves</b>, each with its own Undo button. Until now that button lived only inside the notice that appears when you move something, and only for twenty seconds \u2014 long enough to look at the map and decide, not long enough to walk out to the racks, see it was the wrong one, and come back.',
+      'Each line says where the material came from, where it went, how many materials it was and when. <b>If a move split one rack across several places, it says so</b> instead of naming just one \u2014 naming one would be the kind of half-truth that gets the wrong move undone.',
+      '<b>Undoing does exactly what it always did:</b> it removes the rows the move wrote and the material goes back where it was. Nothing is invented in the history. The rows land in the trash, so they can still be put back one by one.',
+      '<b>And on the phone, opening the keyboard now resizes the window to what is actually visible.</b> It used to keep measuring the whole screen, so the drawing and the touchable areas drifted apart and what you tapped was not what sat under your finger.'
+    ],
+    antes:  'Twenty seconds to undo, and then never again',
+    ahora:  'The move is still there to undo tomorrow' },
+
   { ver: '17.10',
     titulo: 'The name a warning shows you is the name you can search for',
     puntos: [
@@ -36889,18 +36980,6 @@ var NOVEDADES = [
     ],
     antes:  'Reservations stranded, and a trash that would not empty',
     ahora:  'Undo puts everything back, including the reservations' },
-
-  { ver: '17.7',
-    titulo: 'Undo a move, and Settings stops queueing up behind your work',
-    puntos: [
-      '<b>A move can be undone.</b> The notice that says it moved now carries an <i>Undo</i> button for twenty seconds \u2014 long enough to look at the map and decide, short enough that it is not still there half an hour later.',
-      '<b>Undoing removes what the move wrote; it does not write it backwards.</b> A reverse transfer would say the material travelled twice when it never travelled at all, and the history has to read like what really happened on the floor. The rows go to the trash, so they can still be put back one by one.',
-      'A move of seven hundred materials arrived in several batches and is undone the same way \u2014 every row it wrote carries the same identifier, which is exactly what that column was added for.',
-      '<b>And Settings no longer asks the server anything while there is work queued.</b> Deleting ninety-three movements with the System tab open meant ninety-three repaints and around two hundred and eighty server calls \u2014 queued <b>in front of</b> what you were trying to do, which is why <i>Empty the trash</i> would not go through.',
-      'It now waits, the same way the rest of the app already does, and refreshes once when the queue drains. Saving one thing is unchanged: Settings still keeps itself up to date without closing it.'
-    ],
-    antes:  'Ninety-three movements and no way back',
-    ahora:  'Undo, and the trash empties when you ask it to' },
 
 ];
 
