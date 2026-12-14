@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.9';
+var APP_VERSION = '17.10';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.9';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'ff669315';
+var APP_BUILD = 'a60cdbee';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -5218,6 +5218,31 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
 
       var matId = getMaterialId(cat, name);
 
+      /* ── EL NOMBRE QUE SE COMPARA NO ES EL NOMBRE QUE SE LEE ──────────────
+       *
+       * Jose, 13/12, vídeo 2: el rechazo decía *"Someone else took the last of
+       * LGILOT1001 2W"*, buscó ese nombre en Movimientos y en Stock, y no
+       * encontró nada. No porque el material no existiera: porque ese nombre
+       * **no existe en ninguna parte**. Es el resultado de `normalizeString`,
+       * que se come los puntos, las comas y los apóstrofos para poder comparar
+       * — `LGI.LOT1001 2W` entra y `LGILOT1001 2W` sale.
+       *
+       * O sea que la app le daba, para buscar, lo único que no se puede
+       * buscar. Un callejón sin salida escrito por nosotros.
+       *
+       * `name` se queda como está: es la mitad del nombre interno del material
+       * y de él cuelgan el `matId`, los candados y el control de duplicados.
+       * Lo que se añade es el nombre PARA LEER, y es el que viaja en los
+       * rechazos y en la etiqueta. `cleanDisplay_` sube a mayúsculas y junta
+       * espacios repetidos, y no toca la puntuación — que es justo lo que hace
+       * falta para que lo que se lee se pueda escribir en el buscador.
+       *
+       * El navegador no se entera del cambio y no tiene por qué: vuelve a
+       * normalizar lo que recibe (`_normKey`) para encontrar la fila en
+       * pantalla, así que la clave le sale igual con uno u otro. */
+      var nombreVisible = cleanDisplay_(d.name) || name;
+      var catVisible    = cleanDisplay_(d.category) || cat;
+
       // NO PROJECT MEANS NO PROJECT. It used to mean 'GENERIC'.
       //
       // GENERIC was the app's own word for "received into stock, not assigned
@@ -5400,7 +5425,7 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
         if (adjDir < 0) {
           var adjHave = snap.locs[srcKey] || 0;
           if (adjHave < qty) {
-            throw new Error('COUNT CHANGED for ' + name + ' at ' + src + '. The app now shows ' +
+            throw new Error('COUNT CHANGED for ' + nombreVisible + ' at ' + src + '. The app now shows ' +
               adjHave + ' there, so it cannot come down by ' + qty + '. Somebody moved this ' +
               'material while you were counting — open the rack and count it again.');
           }
@@ -5448,16 +5473,16 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
            * en la cuenta. Decir "Reserved: 43" en el rechazo de un traslado
            * —donde no se resta— es señalar a un culpable que no lo es, y eso ya
            * le pasó a Jose una vez con esta misma frase. */
-          throw new Error('INSUFFICIENT STOCK for ' + name + '. Available: ' + avail +
+          throw new Error('INSUFFICIENT STOCK for ' + nombreVisible + '. Available: ' + avail +
             (restaReserva ? ' (Warehouse: ' + snap.wh + ', Reserved: ' + reserved + ')' : '') +
             '. Cannot ' + (mt === 'TRANSFER' ? 'move ' : 'remove ') + qty + '.' +
-            shortStockTag_(cat, name, '', avail, avail, qty, snap.wh,
+            shortStockTag_(catVisible, nombreVisible, '', avail, avail, qty, snap.wh,
                            restaReserva ? reserved : 0));
         }
         if (srcKey && locAvail < qty) {
-          throw new Error('INSUFFICIENT at ' + src + ' for ' + name + '. Available there: ' +
+          throw new Error('INSUFFICIENT at ' + src + ' for ' + nombreVisible + '. Available there: ' +
             locAvail + '. Total available: ' + avail +
-            shortStockTag_(cat, name, src, locAvail, avail, qty, snap.wh,
+            shortStockTag_(catVisible, nombreVisible, src, locAvail, avail, qty, snap.wh,
                            restaReserva ? reserved : 0));
         }
       }

@@ -4765,7 +4765,21 @@ le ocurra:** tratar la O y el cero como el mismo carácter **al guardar**. Eso
 fundiría dos materiales que pueden ser de verdad distintos, y es irreversible.
 La equivalencia sólo puede vivir en la **búsqueda**.
 
-**Estado: confirmado el 14/12. Esperando decisión sobre cómo buscarlo.**
+**DECIDIDO el 14/12 por Jose: sólo el aviso al guardar.** *"Solo el aviso,
+deja escrito que podemos revisar lo de la búsqueda en otro momento."*
+
+Lo que entra: que el aviso de *material parecido* no se deje engañar por
+caracteres que se leen igual, para que el **gemelo no llegue a nacer**. Es la
+mitad que protege los datos.
+
+Lo que queda escrito para otro momento, con su argumento para no tener que
+reconstruirlo: **que la búsqueda tampoco los distinga**, de modo que teclear
+`C0` encuentre `CO2`. Hoy sigue sin encontrarlo, así que la molestia de Jose
+sigue ahí — lo que se evita es la avería. Su coste, cuando se retome: dos
+materiales que de verdad sólo se diferencien en eso aparecerán los dos en la
+lista y hay que elegir.
+
+**Estado: la mitad del aviso, en marcha. La búsqueda, aplazada a propósito.**
 
 ---
 

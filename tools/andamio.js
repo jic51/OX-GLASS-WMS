@@ -150,7 +150,91 @@ function levantar(src, nombres, opciones) {
       '. Si es de Apps Script o del navegador, ponla en el contexto; si la ' +
       'prueba la finge, ponla en `dobles`.');
   }
-  const codigo = orden.join('\n');
+  let codigo = orden.join('\n');
+
+  /* ── Y LAS CONSTANTES QUE ESE CÓDIGO NOMBRA, TAMBIÉN ──────────────────────
+   *
+   * `levantar` seguía las llamadas y levantaba funciones; un `var` de módulo no
+   * lo veía. Cada prueba lo tapaba con su propia línea de `constantes(...)`, o
+   * sea con una lista a mano — justo lo que esta herramienta existe para no
+   * tener. Y se notaba: **cuatro veces en una sola sesión** (13-14/12) una
+   * prueba amaneció con "X is not defined" por una constante, no por una
+   * función. `_dataStamp`, `_wq`, `_delQueue`, `CONFUNDIBLES`.
+   *
+   * ── DÓNDE SE PONE LA RAYA, que es la parte que importa ───────────────────
+   *
+   * Sólo nombres EN MAYÚSCULAS. No es estética: es la diferencia entre una
+   * constante del producto —`AC`, `SHEETS`, `MAX_BORRADO_POR_TANDA`,
+   * `CONFUNDIBLES`— y el ESTADO del módulo, que va en minúsculas
+   * (`stockData`, `materialLocks`, `_wq`). Traerse el estado sería peor que el
+   * problema: un `var stockData = {}` del archivo pisaría el que la prueba
+   * acaba de poner en su contexto, y la prueba mediría un almacén vacío sin
+   * enterarse. El estado lo pone cada prueba porque es lo que cada prueba
+   * decide; la constante es del producto y es la misma para todas.
+   *
+   * Lo que la prueba finge (`dobles`) o excluye (`saltar`) no se trae, que es
+   * la salida para el caso raro en que alguien quiera otra. */
+  const yaDeclaradas = new Set(puestas);
+  const constNecesarias = [];
+  const vistas = new Set();
+  const re = /\b([A-Z][A-Z0-9_]{1,})\b/g;
+  let mm;
+  while ((mm = re.exec(sinComentarios(codigo)))) {
+    const n = mm[1];
+    if (vistas.has(n) || yaDeclaradas.has(n) || dobles.has(n) || saltar.has(n)) continue;
+    if (n === 'ACOPIO_BASIC') continue;          // tiene su propia regla, abajo
+    vistas.add(n);
+    const decl = new RegExp('^var ' + n + '\\s*=[\\s\\S]*?;[ \\t]*(?://[^\\n]*)?$', 'm')
+                   .exec(src);
+    if (!decl) continue;
+
+    /* ── NO SE INYECTA NADA QUE NO COMPILE ───────────────────────────────
+     *
+     * El buscador corta en el primer `;` que encuentra, y hay declaraciones
+     * donde ése no es el final: un objeto con un `;` dentro de una cadena, una
+     * función asignada. La primera versión de esto las metía a medias y la
+     * prueba moría con «Unexpected end of input» — diez a la vez, señalando a
+     * cualquier sitio menos a la causa. `constantes()` ya validaba por eso.
+     *
+     * Aquí se SALTA en vez de reventar: la prueba dirá entonces «X is not
+     * defined», que apunta al nombre de verdad, y quien la escriba la pide con
+     * `constantes()` como siempre. */
+    try { new (require('vm').Script)(decl[0]); } catch (e) { continue; }
+
+    /* ── Y UN VALOR QUE SE CALCULA NO ES UNA CONSTANTE ───────────────────
+     *
+     * `var APP_FAVICON_DEFAULT = (document.getElementById('appFavicon') || {}).href || '';`
+     * compila de maravilla y al ejecutarse pide el DOM. Traerla sola metía esa
+     * línea en cajas que no tienen navegador, y la prueba moría con «document
+     * is not defined» señalando a una línea que su autor no escribió.
+     *
+     * La raya: si el valor LLAMA a algo, no se trae. Una constante es un
+     * valor —un número, un texto, un objeto escrito a mano—; lo que hay que
+     * ejecutar para saber cuánto vale depende de dónde se ejecute, y eso lo
+     * decide la prueba, no esta herramienta. Quien la quiera la pide con
+     * `constantes()`, como siempre. */
+    if (/\(/.test(decl[0].replace(/^var\s+[A-Z0-9_]+\s*=/, ''))) continue;
+
+    /* ── Y NUNCA PISA LO QUE LA PRUEBA YA PUSO ───────────────────────────
+     *
+     * Una prueba puede tener su propio valor en el contexto a propósito —un
+     * tope pequeño para ver el troceado, un interruptor al revés— y traerse el
+     * del archivo encima lo borraría sin decir nada: la prueba seguiría verde
+     * midiendo otra cosa, o roja sin motivo visible. Pasó con tres pruebas de
+     * papelera en la primera versión de esto.
+     *
+     * `var X;` sin valor no pisa lo que ya hay en el contexto, así que el
+     * `typeof` de después lee lo de la prueba cuando lo hay y sólo rellena
+     * cuando falta. */
+    /* La llave de cierre VA EN SU PROPIA LÍNEA. Pegada detrás, un `// …` al
+     * final de la declaración se la tragaba y la caja entera moría con
+     * «Unexpected end of input». Siete pruebas a la vez, señalando a
+     * cualquier sitio menos a esta línea. */
+    constNecesarias.push(
+      'var ' + n + '; if (typeof ' + n + " === 'undefined') {\n" +
+      decl[0].replace(/^var\s+/, '') + '\n}');
+  }
+  if (constNecesarias.length) codigo = constNecesarias.join('\n') + '\n' + codigo;
 
   /* LA CONSTANTE DE EDICIÓN VA SOLA, Y ÉSTA ES LA EXCEPCIÓN QUE SE ARGUMENTA.
    *

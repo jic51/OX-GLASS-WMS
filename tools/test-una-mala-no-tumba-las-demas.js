@@ -169,6 +169,48 @@ m.seccion('sin el permiso: el camino de siempre, intacto');
 }
 
 // ───────────────────────────────────────────────────────────────────────────
+m.seccion('y el rechazo dice un nombre que se puede buscar');
+{
+  /* ── POR QUÉ ESTO VIVE AQUÍ ────────────────────────────────────────────
+   *
+   * Es el mismo momento: una fila que no se puede guardar. Lo de arriba mide
+   * qué pasa con las OTRAS; esto mide qué le dice al que mira. Y corre sobre
+   * el mismo motor, así que separarlo serían sesenta líneas de andamio
+   * repetidas para medir la misma llamada.
+   *
+   * ── EL CALLEJÓN SIN SALIDA ────────────────────────────────────────────
+   *
+   * Jose, 13/12, vídeo 2: el rechazo decía "Someone else took the last of
+   * LGILOT1001 2W", lo buscó en Movimientos y en Stock, y no encontró nada.
+   * Ese nombre no existe en ninguna parte: es lo que sale de
+   * `normalizeString`, que se come los puntos para poder comparar. La app le
+   * daba, para buscar, lo único que no se puede buscar. */
+  const mot = escenario();
+  let msg = '';
+  try {
+    mot.correr([{ moveType: 'TRANSFER', category: 'SCREEN', name: 'LGI.LOT1001 2W',
+                  qty: 5, sourceLoc: 'B2B', destLoc: 'A5C', unit: 'UNIT', forceSubmit: true }],
+               {});
+  } catch (e) { msg = String(e && e.message || e); }
+
+  m.check('el rechazo llega', msg.length > 0);
+  m.check('y nombra el material CON su punto, tal como se escribe',
+    msg.indexOf('LGI.LOT1001 2W') !== -1, msg);
+  m.check('...y no la versión aplastada, que no existe en ninguna parte',
+    msg.indexOf('LGILOT1001 2W') === -1, msg);
+
+  /* La etiqueta que viaja al navegador lleva el mismo nombre: es de donde sale
+   * el texto que Jose leyó. Sin esto, el mensaje diría una cosa y el aviso de
+   * la pantalla otra. */
+  const i = msg.indexOf('SHORT_STOCK|');
+  m.check('la etiqueta para la pantalla también lo lleva', i !== -1, msg);
+  if (i !== -1) {
+    let eti = null;
+    try { eti = JSON.parse(msg.slice(i + 'SHORT_STOCK|'.length)); } catch (e) {}
+    m.check('...y es el mismo nombre, no otro', eti && eti.name === 'LGI.LOT1001 2W', eti);
+  }
+}
+
 m.seccion('el permiso sólo vale para traslados');
 {
   /* POR QUÉ ESTO IMPORTA, y no es una regla por gusto: apartar una fila exige

@@ -83,6 +83,17 @@ function mundo(opciones){
     // cuánto dura nada. El valor de verdad lo guarda test-tanda-borrado,
     // que lo lee del archivo; éste es un relleno y da igual cuál sea.
     TOAST_QUICK: 0,
+    /* El almacén, vacío y a propósito. Desde la v17.10 el guardado de una
+     * entrada mira si ya existe un material que SE LEA IGUAL que el tecleado
+     * —la O y el cero— antes de mandar nada. Esta prueba no mide eso (lo mide
+     * `test-gemelos-que-se-leen-igual`), así que lo que necesita es un almacén
+     * donde no haya con qué confundirse. Vacío es exactamente eso.
+     *
+     * Y va aquí y no en el andamio: `levantar` se trae las CONSTANTES que el
+     * código nombra, nunca el ESTADO del módulo. Traerse `var stockData = {}`
+     * del archivo pisaría el que ponga cada prueba, y la prueba mediría un
+     * almacén que no es el suyo sin enterarse. */
+    stockData: {},
     console, String, Number, Math, Array, Object, JSON, Date,
     // El temporizador se guarda en vez de dispararse solo. El bloque de
     // después de guardar —el aviso, las etiquetas, el "¿también llegó esto?"—
@@ -259,8 +270,19 @@ function mundo(opciones){
   enLaCadena.forEach(n => { ctx[n] = () => false; });
   vm.runInContext(A.levantar(HTML, ['_errorConocido'], { dobles: enLaCadena }), ctx);
 
-  // LA FUNCIÓN DE VERDAD, sacada del archivo.
-  vm.runInContext(fnSrc('submitMultiEntry'), ctx);
+  /* LA FUNCIÓN DE VERDAD, Y TAMBIÉN CON EL ANDAMIO. Duodécima mordida del
+   * mismo perro: la v17.10 le añadió a `submitMultiEntry` una llamada a
+   * `_primerGemelo` —el aviso del material que se lee igual que otro— y esta
+   * prueba amaneció con «_primerGemelo is not defined», midiendo el andamio y
+   * no el producto. El arreglo es el que esta misma prueba predica tres
+   * párrafos más arriba y seguía sin aplicarse a sí misma aquí abajo.
+   *
+   * Los dobles son **lo que la caja ya finge**, sin escribir ni un nombre:
+   * `Object.keys(ctx)` es exactamente eso. Así, lo que la prueba decide
+   * sustituir se queda sustituido y todo lo demás sale del archivo, hoy y
+   * cuando alguien añada la llamada siguiente. */
+  vm.runInContext(A.levantar(HTML, ['submitMultiEntry'],
+                             { dobles: enLaCadena.concat(Object.keys(ctx)) }), ctx);
 
   return {
     visto,

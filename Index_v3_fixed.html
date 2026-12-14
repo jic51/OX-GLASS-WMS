@@ -2239,7 +2239,7 @@
     /* ── DONDE SE PUEDE TOCAR, QUE NO ES LO MISMO QUE LO QUE SE VE ─────────
        Una etiqueta que envuelve la casilla y ocupa la celda entera: pulsar en
        cualquier punto la marca, y eso lo hace el navegador solo, porque un
-       `<label>` alrededor de un `<input>` ya significa eso. En el ordenador se
+       `<label>` alrededor de un `<input autocomplete="off">` ya significa eso. En el ordenador se
        agradece; en un teléfono y con guantes es la diferencia entre marcar y
        no marcar. */
     .sel-hit{display:flex;align-items:center;justify-content:center;
@@ -4129,7 +4129,7 @@
         min-width:0;min-height:var(--h-btn-lg);font-size:.92rem}
       /* EL BUSCADOR NO ES HIJO DIRECTO DE LA BARRA. `_ponerEquis` lo envuelve
          en un `<span class="tiene-x">` en cuanto arranca la app, para ponerle
-         la ✕ de borrar. Apuntando al `<input>` el selector no llegaba: el que
+         la ✕ de borrar. Apuntando al `<input autocomplete="off">` el selector no llegaba: el que
          se reparte en la barra es el envoltorio, y el buscador se quedaba
          arriba del todo con `order:0` mientras Entry y Exit bajaban.
          Se apunta a los dos: al envoltorio, y al input suelto por si esto se
@@ -5279,7 +5279,7 @@
         </div>
         <div class="field" style="margin:0">
           <label>Full Name</label>
-          <input type="text" id="uName" placeholder="John Doe">
+          <input autocomplete="off" type="text" id="uName" placeholder="John Doe">
         </div>
         <div class="field" style="margin:0">
           <label>Role *</label>
@@ -5343,7 +5343,7 @@
              UNA vez en lugar de repetirse en cada fila. Ver _colSuppressed. -->
         <h2>Live Inventory Stock<span id="stockCatBadge" class="cat-badge" hidden></span></h2>
         <div class="toolbar">
-          <input type="text" id="stockSearch" placeholder="Search name or comment...">
+          <input autocomplete="off" type="text" id="stockSearch" placeholder="Search name or comment...">
           <select id="stockFilter"><option value="">All Categories</option></select>
           <!-- Las opciones las pone _llenarFiltroDeEstado desde STOCK_STATES.
                Escritas a mano aquí, esta lista y la de las insignias eran dos
@@ -5390,7 +5390,7 @@
              a secas: si colgaran de la clase, cambiarían las cuatro a la vez y
              tres de ellas no se han mirado. -->
         <div class="toolbar" id="movToolbar">
-          <input type="text" id="movSearch" placeholder="Name, PO#, GC, Supplier, Project..." style="min-width:230px">
+          <input autocomplete="off" type="text" id="movSearch" placeholder="Name, PO#, GC, Supplier, Project..." style="min-width:230px">
           <!-- M-06 · LO QUE SE PLIEGA EN EL TELÉFONO.
                Los dos filtros, CSV y el historial antiguo van dentro de esta
                caja. En el ordenador la caja **no existe** para el reparto
@@ -5516,7 +5516,7 @@
       <div class="card-header">
         <h2>Warehouse Map</h2>
         <div class="toolbar">
-          <input type="text" id="mapSearch" placeholder="Search rack or material...">
+          <input autocomplete="off" type="text" id="mapSearch" placeholder="Search rack or material...">
           <select id="mapCatFilter">
             <option value="">All Categories</option>
           </select>
@@ -5553,7 +5553,7 @@
                todo lo que una persona recuerda de una entrega: cómo se llamaba,
                quién la traía, el número de orden, de quién era, y lo que se
                anotó de ella. -->
-          <input type="text" id="incSearch" placeholder="Name, PO#, supplier, PM, notes..." style="min-width:230px">
+          <input autocomplete="off" type="text" id="incSearch" placeholder="Name, PO#, supplier, PM, notes..." style="min-width:230px">
           <select id="incStatusFilter" style="border:1px solid var(--border);border-radius:6px;padding:.35rem .6rem;font-size:.8rem">
             <option value="">All Status</option>
             <option value="Pending">Pending</option>
@@ -5654,7 +5654,7 @@
       </div>
       <div class="field" id="incDateNoteField" style="display:none">
         <label id="incDateNoteLabel">What were you told?</label>
-        <input type="text" id="incDateNote" maxlength="60" placeholder="e.g. next week, in about 2 weeks, waiting on the factory">
+        <input autocomplete="off" type="text" id="incDateNote" maxlength="60" placeholder="e.g. next week, in about 2 weeks, waiting on the factory">
       </div>
       <div class="field">
         <label>Status</label>
@@ -5689,11 +5689,11 @@
       </div>
       <div class="field">
         <label>Description / Material</label>
-        <input type="text" id="incName" list="matNameList" placeholder="e.g. Yuma load 6/2, or material name">
+        <input autocomplete="off" type="text" id="incName" list="matNameList" placeholder="e.g. Yuma load 6/2, or material name">
       </div>
       <div class="field">
         <label>Quantity</label>
-        <input type="number" id="incQty" min="0" step="any" placeholder="How many">
+        <input autocomplete="off" type="number" id="incQty" min="0" step="any" placeholder="How many">
       </div>
       <div class="field">
         <label>Unit</label>
@@ -5704,15 +5704,15 @@
       </div>
       <div class="field">
         <label>Supplier</label>
-        <input type="text" id="incSupplier" list="supplierList" data-cfg-new="suppliers" placeholder="Supplier name">
+        <input autocomplete="off" type="text" id="incSupplier" list="supplierList" data-cfg-new="suppliers" placeholder="Supplier name">
       </div>
       <div class="field">
         <label>PO #</label>
-        <input type="text" id="incPO" placeholder="Purchase Order number">
+        <input autocomplete="off" type="text" id="incPO" placeholder="Purchase Order number">
       </div>
       <div class="field">
         <label>PM (Project Manager)</label>
-        <input type="text" id="incPM" placeholder="Name of project manager">
+        <input autocomplete="off" type="text" id="incPM" placeholder="Name of project manager">
       </div>
     </div>
     <div class="field" style="margin-top:.5rem">
@@ -5969,11 +5969,11 @@
       </div>
       <div class="field">
         <label>Material Name</label>
-        <input type="text" id="em_name" list="matNameList">
+        <input autocomplete="off" type="text" id="em_name" list="matNameList">
       </div>
       <div class="field">
         <label>Qty</label>
-        <input type="number" id="em_qty" min="0" step="any">
+        <input autocomplete="off" type="number" id="em_qty" min="0" step="any">
       </div>
       <div class="field">
         <label>Unit</label>
@@ -5988,35 +5988,35 @@
       </div>
       <div class="field">
         <label>Received By</label>
-        <input type="text" id="em_responsible">
+        <input autocomplete="off" type="text" id="em_responsible">
       </div>
       <div class="field">
         <label>Source / From Location</label>
-        <input type="text" id="em_sourceLoc" list="locationList">
+        <input autocomplete="off" type="text" id="em_sourceLoc" list="locationList">
       </div>
       <div class="field">
         <label>Dest / To Location</label>
-        <input type="text" id="em_destLoc" list="locationList">
+        <input autocomplete="off" type="text" id="em_destLoc" list="locationList">
       </div>
       <div class="field">
         <label>Project</label>
-        <input type="text" id="em_project" list="projList" data-cfg-new="projects">
+        <input autocomplete="off" type="text" id="em_project" list="projList" data-cfg-new="projects">
       </div>
       <div class="field">
         <label>GC (General Contractor)</label>
-        <input type="text" id="em_gc">
+        <input autocomplete="off" type="text" id="em_gc">
       </div>
       <div class="field">
         <label>Supplier</label>
-        <input type="text" id="em_supplier" list="supplierList" data-cfg-new="suppliers">
+        <input autocomplete="off" type="text" id="em_supplier" list="supplierList" data-cfg-new="suppliers">
       </div>
       <div class="field">
         <label>PO #</label>
-        <input type="text" id="em_po">
+        <input autocomplete="off" type="text" id="em_po">
       </div>
       <div class="field">
         <label>PM (Project Manager)</label>
-        <input type="text" id="em_pm">
+        <input autocomplete="off" type="text" id="em_pm">
       </div>
       <div class="field full">
         <label>Comments</label>
@@ -6120,7 +6120,7 @@
 
       <div class="field">
         <label for="vacNote">Note (optional)</label>
-        <input type="text" id="vacNote" maxlength="200" placeholder="e.g. Warehouse move — rack A rebuilt">
+        <input autocomplete="off" type="text" id="vacNote" maxlength="200" placeholder="e.g. Warehouse move — rack A rebuilt">
       </div>
 
       <p class="vac-warn" id="vacWarn"></p>
@@ -6197,7 +6197,7 @@
              sale lo que está fuera de bodega en esta categoría; a partir de la
              tercera letra se filtra. En las demás pantallas el foco no muestra
              nada: con el campo vacío la caja se esconde igual que siempre. -->
-        <input type="text" id="mName" list="matList" placeholder="Type or select..."
+        <input autocomplete="off" type="text" id="mName" list="matList" placeholder="Type or select..."
                oninput="_checkStockSuggest(this)" onfocus="_checkStockSuggest(this)">
         <datalist id="matList"></datalist>
         <datalist id="matNameList"></datalist>
@@ -6257,11 +6257,11 @@
     <div class="form-grid" id="singleLocGrid">
       <div class="field" id="mQtyField">
         <label>Quantity</label>
-        <input type="number" id="mQty" min="0" step="any" placeholder="Qty" oninput="_syncMoveMatTotal()">
+        <input autocomplete="off" type="number" id="mQty" min="0" step="any" placeholder="Qty" oninput="_syncMoveMatTotal()">
       </div>
       <div class="field" id="mSrcField" style="display:none">
         <label id="mSrcLabel">Source Rack</label>
-        <input type="text" id="mSrc" list="rackList" placeholder="e.g. A1A">
+        <input autocomplete="off" type="text" id="mSrc" list="rackList" placeholder="e.g. A1A">
         <!-- LOS SITIOS DE FUERA DE LA BODEGA. Obras y direcciones a donde ha
              salido material — nunca estanterías. `#mSrc` cambia a esta lista
              en una devolución; ver `_marcarSitioDeFuera`. -->
@@ -6276,7 +6276,7 @@
       </div>
       <div class="field" id="mDestField" style="display:none">
         <label id="mDestLabel">Destination</label>
-        <input type="text" id="mDest" list="rackListDest" placeholder="e.g. B2B">
+        <input autocomplete="off" type="text" id="mDest" list="rackListDest" placeholder="e.g. B2B">
         <datalist id="rackListDest"></datalist>
       </div>
     </div>
@@ -6292,7 +6292,7 @@
       <div class="form-grid">
         <div class="field">
           <label>Rack you counted</label>
-          <input type="text" id="adjRack" list="rackList" placeholder="e.g. A1A"
+          <input autocomplete="off" type="text" id="adjRack" list="rackList" placeholder="e.g. A1A"
                  oninput="_syncAdjustCount()">
         </div>
       </div>
@@ -6303,7 +6303,7 @@
         </div>
         <div class="field">
           <label>You counted</label>
-          <input type="number" id="adjCounted" min="0" step="any" placeholder="Actual count"
+          <input autocomplete="off" type="number" id="adjCounted" min="0" step="any" placeholder="Actual count"
                  oninput="_syncAdjustCount()">
         </div>
       </div>
@@ -6399,7 +6399,7 @@
     <div class="form-grid" style="margin-top:.75rem">
       <div class="field" id="exitDestField" style="display:none">
         <label>Destination (Project / Site / Address)</label>
-        <input type="text" id="mExitDest" list="projList" placeholder="Project name, site, address…">
+        <input autocomplete="off" type="text" id="mExitDest" list="projList" placeholder="Project name, site, address…">
       </div>
     </div>
 
@@ -6407,14 +6407,14 @@
     <div class="form-grid" style="margin-top:.75rem">
       <div class="field" id="mSupField">
         <label>Supplier</label>
-        <input type="text" id="mSup" list="supplierList" data-cfg-new="suppliers">
+        <input autocomplete="off" type="text" id="mSup" list="supplierList" data-cfg-new="suppliers">
         <datalist id="supplierList"></datalist>
       </div>
-      <div class="field" id="mGCField"><label>GC</label><input type="text" id="mGC"></div>
-      <div class="field" id="mPOField"><label>PO#</label><input type="text" id="mPO"></div>
+      <div class="field" id="mGCField"><label>GC</label><input autocomplete="off" type="text" id="mGC"></div>
+      <div class="field" id="mPOField"><label>PO#</label><input autocomplete="off" type="text" id="mPO"></div>
       <div class="field" id="mProjField">
         <label>Project / Client</label>
-        <input type="text" id="mProj" list="projList" data-cfg-new="projects">
+        <input autocomplete="off" type="text" id="mProj" list="projList" data-cfg-new="projects">
         <datalist id="projList"></datalist>
       </div>
       <!-- ── DE QUÉ OBRA VUELVE (RETURN), Y POR QUÉ ES UN CAMPO APARTE ──────
@@ -6438,7 +6438,7 @@
            dónde salió. Una fila, las dos preguntas de Jose. -->
       <div class="field" id="mOrigProjField" style="display:none">
         <label id="origProjLabel">Came back from (project)</label>
-        <input type="text" id="mOrigProj" list="projList" data-cfg-new="projects">
+        <input autocomplete="off" type="text" id="mOrigProj" list="projList" data-cfg-new="projects">
         <!-- La lista de la SALIDA es distinta de la de la devolución, y a
              propósito: al devolver, el origen puede ser cualquier obra; al
              sacar, sólo las obras de las que QUEDA algo, con cuánto queda al
@@ -6448,11 +6448,11 @@
       </div>
       <div class="field" id="mRespFieldWrap">
         <label id="respLabel">Received By</label>
-        <input type="text" id="mResp">
+        <input autocomplete="off" type="text" id="mResp">
       </div>
       <div class="field" id="mPMField" style="display:none">
         <label>PM (Project Manager)</label>
-        <input type="text" id="mPM" list="pmNameList" placeholder="Name of project manager">
+        <input autocomplete="off" type="text" id="mPM" list="pmNameList" placeholder="Name of project manager">
         <datalist id="pmNameList"></datalist>
       </div>
       <!-- LA PUERTA DE VUELTA, y está siempre. Ver `_plegarCamposSinUso`: lo
@@ -6525,11 +6525,11 @@
       <div class="notify-fields" id="notifyFields" style="display:none">
         <div class="field">
           <label>Recipients (comma-separated)</label>
-          <input type="text" id="mNotifyEmails" placeholder="john@example.com, maria@company.com">
+          <input autocomplete="off" type="text" id="mNotifyEmails" placeholder="john@example.com, maria@company.com">
         </div>
         <div class="field">
           <label>Recipient Name (auto-filled, editable)</label>
-          <input type="text" id="mNotifyName" placeholder="John Doe">
+          <input autocomplete="off" type="text" id="mNotifyName" placeholder="John Doe">
         </div>
         <div class="field">
           <label>Message Preview (editable)</label>
@@ -6653,7 +6653,7 @@
     </p>
     <div class="field">
       <label>Your name</label>
-      <input type="text" id="quienNombre" placeholder="Jose Castro" maxlength="60">
+      <input autocomplete="off" type="text" id="quienNombre" placeholder="Jose Castro" maxlength="60">
     </div>
     <div class="field">
       <label>Your email</label>
@@ -6704,7 +6704,7 @@
     </div>
     <div class="field" style="margin-top:.6rem">
       <label>Allowed transfer destinations <span style="font-weight:400;color:var(--muted)">(optional — leave blank to allow transfer anywhere)</span></label>
-      <input type="text" id="lockAllowedDest" list="rackListDest" placeholder="e.g. B2B, C1A — comma-separated">
+      <input autocomplete="off" type="text" id="lockAllowedDest" list="rackListDest" placeholder="e.g. B2B, C1A — comma-separated">
     </div>
     <div class="modal-actions" style="margin-top:1.25rem">
       <button class="btn btn-ghost btn-sm" onclick="closeModal('lockMatOverlay')">Cancel</button>
@@ -6750,13 +6750,13 @@
     <div class="form-grid">
       <div class="field">
         <label>How many <span id="raAvail" style="font-weight:400;color:var(--muted)"></span></label>
-        <input type="number" id="raQty" min="1" step="1" inputmode="numeric">
+        <input autocomplete="off" type="number" id="raQty" min="1" step="1" inputmode="numeric">
       </div>
       <div class="field">
         <label id="raRackLbl">On rack</label>
         <!-- Con la obra de origen, el estante se puede ELEGIR: es a dónde
              vuelven. Sin ella no, porque es donde ya están. -->
-        <input type="text" id="raRackShow" list="rackListDest" disabled>
+        <input autocomplete="off" type="text" id="raRackShow" list="rackListDest" disabled>
       </div>
     </div>
     <div class="form-grid" style="margin-top:.6rem">
@@ -6766,12 +6766,12 @@
       </div>
       <div class="field">
         <label>They become — material</label>
-        <input type="text" id="raToName" list="matNameList" placeholder="Type or select…">
+        <input autocomplete="off" type="text" id="raToName" list="matNameList" placeholder="Type or select…">
       </div>
     </div>
     <div class="field" style="margin-top:.6rem">
       <label>For which job</label>
-      <input type="text" id="raToProject" list="projList" data-cfg-new="projects"
+      <input autocomplete="off" type="text" id="raToProject" list="projList" data-cfg-new="projects"
              placeholder="The job they now belong to">
     </div>
     <div class="field" style="margin-top:.6rem">
@@ -6864,7 +6864,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.9';
+var APP_VERSION = '17.10';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6889,7 +6889,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'ff669315';
+var APP_BUILD = 'a60cdbee';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -8099,7 +8099,7 @@ function _colHeadRowHtml(t){
          * esconderla, no moverla. */
         (fija ? '' : '<span class="col-drag" title="Drag to move">⋮⋮</span>') +
         (isAdmin
-          ? '<input class="col-rename" data-col="' + key + '" value="' + _escAttr(_colLabel(t, key)) + '" ' +
+          ? '<input autocomplete="off" class="col-rename" data-col="' + key + '" value="' + _escAttr(_colLabel(t, key)) + '" ' +
             'title="Name shown to everyone in this company">'
           : '<span class="col-name-ro">' + _he(_colLabel(t, key)) + '</span>') +
         (fija
@@ -8615,14 +8615,14 @@ function wizRender(){
   if (step.key === 'company'){
     b.innerHTML =
       '<div class="field"><label>Company name *</label>' +
-        '<input type="text" id="wizCompany" placeholder="e.g. OX Glass Co." value="'+_escAttr(_wiz.companyName)+'"></div>' +
+        '<input autocomplete="off" type="text" id="wizCompany" placeholder="e.g. OX Glass Co." value="'+_escAttr(_wiz.companyName)+'"></div>' +
       '<div class="field"><label>Your name</label>' +
-        '<input type="text" id="wizAdminName" placeholder="e.g. Jose Castro" value="'+_escAttr(_wiz.adminName)+'"></div>' +
+        '<input autocomplete="off" type="text" id="wizAdminName" placeholder="e.g. Jose Castro" value="'+_escAttr(_wiz.adminName)+'"></div>' +
       '<div class="field"><label>Administrator email</label>' +
         '<input type="email" id="wizAdminEmail" value="'+_escAttr(_wiz.adminEmail)+'">' +
         '<div class="wiz-hint">This is you — the account that created this copy. You get full access and receive system alerts.</div></div>' +
       '<div class="field"><label>Company email domain (optional)</label>' +
-        '<input type="text" id="wizDomain" placeholder="your-company.com" value="'+_escAttr(_wiz.companyDomain)+'">' +
+        '<input autocomplete="off" type="text" id="wizDomain" placeholder="your-company.com" value="'+_escAttr(_wiz.companyDomain)+'">' +
         '<div class="wiz-hint">Used only for the wording on the sign-in screen. It does <b>not</b> grant anyone access — ' +
         'people still have to be on your user list, even with a company address.</div></div>' +
       '<div class="field"><label>Logo (optional)</label>' +
@@ -8647,9 +8647,9 @@ function wizRender(){
     b.innerHTML =
       '<div class="field"><label>Generate a rack grid</label>' +
         '<div class="wiz-gen">' +
-          '<div><input type="text" id="wizRows" placeholder="Rows: A-F" value="A-F"></div>' +
-          '<div><input type="text" id="wizLevels" placeholder="Levels: 1-6" value="1-6"></div>' +
-          '<div><input type="text" id="wizSides" placeholder="Sides: A,B,C" value="A,B,C"></div>' +
+          '<div><input autocomplete="off" type="text" id="wizRows" placeholder="Rows: A-F" value="A-F"></div>' +
+          '<div><input autocomplete="off" type="text" id="wizLevels" placeholder="Levels: 1-6" value="1-6"></div>' +
+          '<div><input autocomplete="off" type="text" id="wizSides" placeholder="Sides: A,B,C" value="A,B,C"></div>' +
         '</div>' +
         '<button class="btn btn-ghost btn-sm" style="margin-top:.6rem" onclick="_wizGenerate()">Generate</button>' +
         '<div class="wiz-hint">Produces names like A1A, A1B, A1C, A2A… Skip this and type your own below if your ' +
@@ -8888,7 +8888,7 @@ function _wizDibuja(lista){
     piezas.push(
       '<span class="chip"' + (site ? ' style="background:var(--orange-bg);color:var(--orange)"' : '') + '>' +
         (site ? '🚚 ' : '') +
-        '<input class="chip-inp" value="' + _escAttr(v) + '" placeholder="' + _escAttr(ph) + '"' +
+        '<input autocomplete="off" class="chip-inp" value="' + _escAttr(v) + '" placeholder="' + _escAttr(ph) + '"' +
           ' size="' + Math.max(2, (v || ph).length) + '"' +
           ' oninput="this.size=Math.max(2,this.value.length||2)"' +
           ' onblur="_wizCommit(\'' + lista + '\',' + i + ',this)"' +
@@ -12364,8 +12364,8 @@ function addLocRow(rack, qty){
   var rackVal = rack || '';
   var qtyVal  = (qty || qty === 0) ? qty : '';
   row.innerHTML =
-    '<input type="text" class="loc-rack" list="rackList" placeholder="Rack / Location">' +
-    '<input type="number" class="loc-qty"  min="0" step="any" value="' + qtyVal + '" placeholder="Qty">' +
+    '<input autocomplete="off" type="text" class="loc-rack" list="rackList" placeholder="Rack / Location">' +
+    '<input autocomplete="off" type="number" class="loc-qty"  min="0" step="any" value="' + qtyVal + '" placeholder="Qty">' +
     '<button type="button" class="btn-remove-loc" onclick="removeLocRow(this)" title="Remove row">×</button>';
   if (rackVal) row.querySelector('.loc-rack').value = rackVal;
   row.querySelector('.loc-qty').addEventListener('input', updateLocTotal);
@@ -12405,8 +12405,8 @@ function addExitRow(rack, qty){
   row.className = 'exit-row';
   var qtyVal = (qty || qty === 0) ? qty : '';
   row.innerHTML =
-    '<input type="text"   class="exit-rack" list="rackList" placeholder="Rack / Location">' +
-    '<input type="number" class="exit-qty"  min="0" step="any" value="' + qtyVal + '" placeholder="Qty">' +
+    '<input autocomplete="off" type="text"   class="exit-rack" list="rackList" placeholder="Rack / Location">' +
+    '<input autocomplete="off" type="number" class="exit-qty"  min="0" step="any" value="' + qtyVal + '" placeholder="Qty">' +
     '<span  class="exit-avail neutral">—</span>' +
     '<button type="button" class="btn-remove-loc" onclick="removeExitRow(this)" title="Remove">×</button>';
   if (rack) row.querySelector('.exit-rack').value = rack;
@@ -12579,10 +12579,10 @@ function addTransferRow(rack, qty, dest, silent){
     // was only ever in C3B. The suggestions are rebuilt per material in
     // renderTransferLocPicker; a datalist only suggests, so anything can still
     // be typed by hand.
-    '<input type="text"   class="tr-rack" list="transferSrcRacks" placeholder="Source rack">' +
-    '<input type="number" class="tr-qty"  min="0" step="any"   placeholder="Qty">' +
+    '<input autocomplete="off" type="text"   class="tr-rack" list="transferSrcRacks" placeholder="Source rack">' +
+    '<input autocomplete="off" type="number" class="tr-qty"  min="0" step="any"   placeholder="Qty">' +
     '<span  class="exit-avail neutral">—</span>' +
-    '<input type="text"   class="tr-dest" list="rackListDest" placeholder="Destination rack">' +
+    '<input autocomplete="off" type="text"   class="tr-dest" list="rackListDest" placeholder="Destination rack">' +
     '<button type="button" class="btn-remove-loc" onclick="removeTransferRow(this)" title="Remove">×</button>';
   if (rack) row.querySelector('.tr-rack').value = rack;
   if (qty)  row.querySelector('.tr-qty').value  = qty;
@@ -13784,6 +13784,135 @@ function _crearUbicacionYSeguir(nombre, reintentar){
   });
 }
 
+/* ═══ LA O Y EL CERO SE LEEN IGUAL, Y ASÍ NACEN LOS GEMELOS ═════════════════
+ *
+ * Jose, 14/12, con dos capturas que cierran el caso. Con el campo en
+ * `SUNRIDGE.5050.C` la app ofrece `SUNRIDGE.5050.CO2` —con **letra O**—. Teclea
+ * el carácter siguiente, un **cero**, y la oferta desaparece: `C0` no está
+ * dentro de `CO2`. En el tipo de letra de la pantalla son el mismo dibujo.
+ *
+ * Lo que molesta es no encontrar el material. Lo que HACE DAÑO es lo otro: al
+ * no encontrarlo, se guarda igual, y nace un `...C02` al lado del `...CO2` con
+ * existencias cada uno. **Nadie los suma nunca.** Es la avería, y es la que
+ * esto para.
+ *
+ * ── LO QUE SE DECIDIÓ Y LO QUE NO ───────────────────────────────────────────
+ *
+ * Jose, 14/12: *"solo el aviso, deja escrito que podemos revisar lo de la
+ * búsqueda en otro momento"*. Así que esto avisa **al guardar** y no toca la
+ * búsqueda: teclear `C0` sigue sin encontrar `CO2`, y eso sigue molestando. Lo
+ * que no puede pasar es que el gemelo llegue a existir. Queda apuntado en
+ * `docs/HALLAZGOS.md` MU-24 con su argumento.
+ *
+ * ── Y NUNCA AL GUARDAR EL NOMBRE ────────────────────────────────────────────
+ *
+ * La equivalencia vive SÓLO en esta comparación. Tratar la O y el cero como el
+ * mismo carácter en `normalizeString` fundiría dos materiales que pueden ser de
+ * verdad distintos, en el acto y sin vuelta atrás. Lo que se guarda es lo que
+ * se escribió, siempre.
+ *
+ * ── QUÉ SE CONFUNDE CON QUÉ ────────────────────────────────────────────────
+ *
+ * Sólo lo que se confunde DE VERDAD leyendo un código de material en una
+ * pantalla: cero/O, uno/I/L, cinco/S, ocho/B, dos/Z. Cada pareja de más es un
+ * aviso de más sobre materiales que no se parecen, y un aviso que salta sin
+ * motivo enseña a cerrarlos sin leer. */
+var CONFUNDIBLES = { '0':'O', '1':'I', 'L':'I', '5':'S', '8':'B', '2':'Z' };
+
+function _plegarConfundibles(s){
+  return String(s || '').toUpperCase().replace(/[01L582]/g, function(c){
+    return CONFUNDIBLES[c] || c;
+  });
+}
+
+/** El material que ya existe y que se lee igual que el tecleado, o null.
+ *  Nunca devuelve el que ES el tecleado: eso no es un gemelo, es el mismo. */
+function _buscarGemelo(cat, nombre){
+  var tec = _plegarConfundibles(_normKey(nombre));
+  if (!tec || tec.length < 3) return null;
+  var catK = _normKey(cat);
+  var hallado = null;
+  Object.keys(stockData || {}).forEach(function(k){
+    if (hallado) return;
+    var p = k.split('|||');
+    if (catK && _normKey(p[0]) !== catK) return;
+    var suyo = p[1] || '';
+    if (_normKey(nombre) === _normKey(suyo)) return;          // es el mismo, no un gemelo
+    /* Los DOS pasan por `_normKey` antes de plegar. La primera versión plegaba
+     * el nombre crudo de un lado y el normalizado del otro, así que los puntos
+     * de `SUNRIDGE.5050.CO2` estaban en una mitad y no en la otra y no casaba
+     * nunca. Lo cazó la prueba en la primera corrida. */
+    if (_plegarConfundibles(_normKey(suyo)) !== tec) return;
+    /* El nombre PARA LEER, no la clave: es lo que la persona tiene que poder
+     * reconocer y volver a escribir. Misma razón que I-5. */
+    hallado = (stockData[k] && stockData[k].name) || suyo;
+  });
+  return hallado;
+}
+
+/** La primera fila de materiales cuyo nombre tiene un gemelo ya en existencias.
+ *  Recorre las filas de ENTRY, que es donde nace un material nuevo. */
+function _primerGemelo(){
+  var fuera = null;
+  var filas = document.querySelectorAll('#multiMatContainer .mat-line');
+  for (var i = 0; i < filas.length && !fuera; i++){
+    var n   = filas[i].id.replace('mat-line-', '');
+    var inp = document.getElementById('mat-name-' + n);
+    var nom = ((inp || {}).value || '').trim();
+    var cat = ((document.getElementById('mat-cat-'  + n) || {}).value || '').trim();
+    if (!nom) continue;
+    // Una fila ya contestada no vuelve a preguntar: ver la nota del call site.
+    if (inp && inp.dataset && inp.dataset.gemeloVisto) continue;
+    var g = _buscarGemelo(cat, nom);
+    if (g) fuera = { campo: 'mat-name-' + n, tecleado: nom, existente: g };
+  }
+  return fuera;
+}
+
+function _gemeloConfundible(err, reintentar){
+  var msg = (err && err.message) || String(err || '');
+  var i = msg.indexOf('CONFUSABLE_TWIN|');
+  if (i === -1) return false;
+
+  var partes    = msg.substring(i).split('|');
+  var campo     = (partes[1] || '').trim();
+  var tecleado  = (partes[2] || '').trim();
+  var existente = (partes[3] || '').trim();
+
+  /* LAS DOS RESPUESTAS SON ACCIONES, como en el aviso del estante que no
+   * existe: que se lean igual no significa que sea un error de dedo. Puede
+   * haber de verdad un `...C02` y un `...CO2` distintos, y decidirlo es de
+   * quien está en el almacén, no nuestro. */
+  _showConfirm({
+    icon: '👀',
+    title: 'These two read the same',
+    message: 'You typed:   ' + tecleado + '\n' +
+             'In stock:    ' + existente + '\n\n' +
+             'They look alike but they are not the same material, so saving ' +
+             'this creates a second one and the stock is split between them.\n\n' +
+             'Which did you mean?',
+    confirmText: 'Use ' + existente,
+    cancelText:  'Keep ' + tecleado,
+    onConfirm: function(){
+      var inp = document.getElementById(campo);
+      if (inp) {
+        inp.value = existente;
+        try { inp.dispatchEvent(new Event('input')); } catch (e) {}
+      }
+      if (typeof reintentar === 'function') reintentar();
+    },
+    /* Quedarse con lo tecleado NO reintenta solo. Crear un material nuevo es
+     * una decisión, y la persona acaba de leer por qué: que vuelva a darle a
+     * Guardar es barato y deja el gesto donde tiene que estar. El aviso no se
+     * repite porque la fila ya quedó marcada. */
+    onCancel: function(){
+      var inp = document.getElementById(campo);
+      if (inp) inp.dataset.gemeloVisto = '1';
+    }
+  });
+  return true;
+}
+
 function _ubicacionDesconocida(err, reintentar){
   var msg = (err && err.message) || String(err || '');
   var i = msg.indexOf('UNKNOWN_LOCATION|');
@@ -13978,6 +14107,7 @@ function _ponerUbicacion(valor, tecleada){
  * solos lo pasan. */
 function _errorConocido(err, reintentar){
   if (_categoriaDesconocida(err)) return true;
+  if (_gemeloConfundible(err, reintentar)) return true;
   if (_ubicacionDesconocida(err, reintentar)) return true;
   if (_reservaImpide(err)) return true;
   if (_shortStockFix(err)) return true;
@@ -15097,7 +15227,7 @@ function _packAsk(n, current){
   host.className = 'pack-note ask';
   host.innerHTML =
     '<span>1 ' + _he(word) + ' of ' + _he(name) + ' = how many units?</span>' +
-    '<input type="number" class="pack-qty" min="0" step="any" placeholder="12"' +
+    '<input autocomplete="off" type="number" class="pack-qty" min="0" step="any" placeholder="12"' +
       (current ? ' value="' + _escAttr(String(current)) + '"' : '') + '>' +
     '<button type="button" class="pack-save">' + (current ? 'Save' : '+ Add it') + '</button>' +
     '<div class="pack-warn" style="display:none"></div>';
@@ -15310,7 +15440,7 @@ function _matLineTpl(n){
         // step when the unit is changed.
         '<label class="mat-line-lbl-sm" id="mat-cost-lbl-' + n + '">' + _costLabelFor('UNIT') +
           ' <span style="text-transform:none;opacity:.7">(optional)</span></label>' +
-        '<input type="number" id="mat-cost-' + n + '" min="0" step="0.01" placeholder="$0.00" oninput="_checkPriceChange(' + n + ');_syncPackCostMath(' + n + ');_syncCostZeroHint(' + n + ')">' +
+        '<input autocomplete="off" type="number" id="mat-cost-' + n + '" min="0" step="0.01" placeholder="$0.00" oninput="_checkPriceChange(' + n + ');_syncPackCostMath(' + n + ');_syncCostZeroHint(' + n + ')">' +
       '</div>' : '') +
     '</div>' +
     // Empty and hidden until a pack unit is picked with a material named.
@@ -15332,17 +15462,17 @@ function _matLineTpl(n){
     // when "All materials share the same..." is unchecked (toggleEntrySameInfo()).
     '<div class="mat-per-info" id="mat-perinfo-' + n + '" style="display:none;margin-top:.5rem;padding-top:.5rem;border-top:1px dashed var(--border)">' +
       '<div class="mat-line-grid">' +
-        '<div class="field"><label class="mat-line-lbl-sm">Supplier</label><input type="text" id="mat-sup-' + n + '" list="supplierList" data-cfg-new="suppliers"></div>' +
-        '<div class="field"><label class="mat-line-lbl-sm">GC</label><input type="text" id="mat-gc-' + n + '"></div>' +
-        '<div class="field"><label class="mat-line-lbl-sm">PO#</label><input type="text" id="mat-po-' + n + '"></div>' +
-        '<div class="field"><label class="mat-line-lbl-sm">Project / Client</label><input type="text" id="mat-proj-' + n + '" list="projList" data-cfg-new="projects"></div>' +
+        '<div class="field"><label class="mat-line-lbl-sm">Supplier</label><input autocomplete="off" type="text" id="mat-sup-' + n + '" list="supplierList" data-cfg-new="suppliers"></div>' +
+        '<div class="field"><label class="mat-line-lbl-sm">GC</label><input autocomplete="off" type="text" id="mat-gc-' + n + '"></div>' +
+        '<div class="field"><label class="mat-line-lbl-sm">PO#</label><input autocomplete="off" type="text" id="mat-po-' + n + '"></div>' +
+        '<div class="field"><label class="mat-line-lbl-sm">Project / Client</label><input autocomplete="off" type="text" id="mat-proj-' + n + '" list="projList" data-cfg-new="projects"></div>' +
         // Received By before PM, and the PM label spelled out in full — the
         // same order and the same words as the shared block at the bottom of
         // the form. These two blocks are the SAME six questions; a checkbox
         // that reorders and renames them makes the person re-read a form they
         // had already learned.
-        '<div class="field"><label class="mat-line-lbl-sm">Received By</label><input type="text" id="mat-resp-' + n + '"></div>' +
-        '<div class="field"><label class="mat-line-lbl-sm">PM (Project Manager)</label><input type="text" id="mat-pm-' + n + '" list="pmNameList" placeholder="Name of project manager"></div>' +
+        '<div class="field"><label class="mat-line-lbl-sm">Received By</label><input autocomplete="off" type="text" id="mat-resp-' + n + '"></div>' +
+        '<div class="field"><label class="mat-line-lbl-sm">PM (Project Manager)</label><input autocomplete="off" type="text" id="mat-pm-' + n + '" list="pmNameList" placeholder="Name of project manager"></div>' +
       '</div>' +
       '<div class="field" style="margin-top:.4rem"><label class="mat-line-lbl-sm">Comments</label><textarea id="mat-comm-' + n + '" rows="2" placeholder="Notes, dimensions, instructions..."></textarea></div>' +
     '</div>' +
@@ -15413,7 +15543,7 @@ function addLocRowMat(n, silent){
   row.className = 'loc-row';
   row.innerHTML =
     '<input type="text" class="loc-rack" list="rackList" placeholder="Rack / Location" autocomplete="off">' +
-    '<input type="number" class="loc-qty" min="0" step="any" placeholder="Qty">' +
+    '<input autocomplete="off" type="number" class="loc-qty" min="0" step="any" placeholder="Qty">' +
     '<button type="button" class="btn-remove-loc" onclick="removeLocRowMat(' + n + ', this)" title="Remove">×</button>';
   lc.appendChild(row);
   _attachMatLocQtyListener(row, n);
@@ -15765,7 +15895,7 @@ function addExitMatLine(){
           '<select id="exit-cat-'+n+'" onchange="updateExitMatNameList('+n+')">'+catOpts+'</select>'+_catHelperHtml()+
         '</div>'+
         '<div class="field" style="position:relative"><label>Name / Description</label>'+
-          '<input type="text" id="exit-name-'+n+'" list="matNameList" placeholder="Type material name…"'+
+          '<input autocomplete="off" type="text" id="exit-name-'+n+'" list="matNameList" placeholder="Type material name…"'+
           ' oninput="updateExitMatNameList('+n+');syncExitRackAvail('+n+');_checkExitMatSuggest('+n+',this)">'+
           '<div class="inc-suggest-box" id="exit-suggest-'+n+'" style="display:none"></div>'+
         '</div>'+
@@ -15797,7 +15927,7 @@ function addExitMatLine(){
       // location block down, so the same form looked like two different forms.
       '<div class="field exit-per-mat-dest" id="exit-destfield-'+n+'" style="display:none;margin-top:.5rem">'+
         '<label>Destination (Project / Site / Address)</label>'+
-        '<input type="text" id="exit-dest-'+n+'" list="projList" placeholder="Project name, site, address…">'+
+        '<input autocomplete="off" type="text" id="exit-dest-'+n+'" list="projList" placeholder="Project name, site, address…">'+
       '</div>'+
     '</div>';
   container.appendChild(wrap.firstChild);
@@ -15822,8 +15952,8 @@ function addExitLocRowMat(n, rack, qty, silent){
   var row = document.createElement('div');
   row.className = 'exit-loc-row';
   row.innerHTML =
-    '<input type="text"   class="el-rack" list="rackList" placeholder="Rack / Location" value="'+_escAttr(rack||'')+'">'+
-    '<input type="number" class="el-qty"  min="0" step="any" placeholder="Qty" value="'+(qty||'')+'">'+
+    '<input autocomplete="off" type="text"   class="el-rack" list="rackList" placeholder="Rack / Location" value="'+_escAttr(rack||'')+'">'+
+    '<input autocomplete="off" type="number" class="el-qty"  min="0" step="any" placeholder="Qty" value="'+(qty||'')+'">'+
     '<span  class="el-avail neutral">—</span>'+
     '<button type="button" class="el-rm" onclick="removeExitLocRowMat('+n+',this)" title="Remove">×</button>';
   row.querySelector('.el-rack').addEventListener('input', function(){ syncExitRackAvail(n); syncExitMatTotal(n); });
@@ -16770,6 +16900,19 @@ function submitMultiEntry(){
         { message: 'UNKNOWN_LOCATION|' + _mala.tecleada + '|' + _mala.parecida },
         function(){ submitMultiEntry(); })) return;
 
+  /* MU-24 · Y antes de crear un material, si ya hay uno que SE LEE IGUAL. Entra
+   * por la misma puerta y con la misma forma —un error marcado, fabricado aquí—
+   * por lo mismo que la ubicación: una sola manera de preguntarlo. Ver
+   * `_gemeloConfundible`.
+   *
+   * `gemeloVisto` es lo que impide el bucle: quien decide quedarse con lo suyo
+   * vuelve a dar a Guardar y esta vez pasa. Sin esa marca, el aviso saldría
+   * otra vez con la misma pregunta ya contestada. */
+  var _gem = _primerGemelo();
+  if (_gem && _errorConocido(
+        { message: 'CONFUSABLE_TWIN|' + _gem.campo + '|' + _gem.tecleado + '|' + _gem.existente },
+        function(){ submitMultiEntry(); })) return;
+
   var btn = document.getElementById('moveSubmit');
   var _busyState = { tries: 0 };
 
@@ -17459,7 +17602,7 @@ function _renderPermissionsTab(){
         'menu, the Add User form. Use whatever your team already calls this person, e.g. "Supervisor" or "Manager". ' +
         'It never changes what they can actually do.') + '</label>' +
       '<div style="display:flex;gap:.5rem;align-items:center;max-width:320px">' +
-        '<input type="text" id="warehouseRoleLabelInput" class="co-input" maxlength="30" ' +
+        '<input autocomplete="off" type="text" id="warehouseRoleLabelInput" class="co-input" maxlength="30" ' +
           'value="' + _escAttr(warehouseRoleLabel) + '" placeholder="Warehouse">' +
         '<button type="button" class="btn btn-ghost btn-sm" id="btnSaveRoleLabel" onclick="_saveWarehouseRoleLabel()">Save</button>' +
       '</div>' +
@@ -17561,13 +17704,13 @@ function _renderCompanyTab(){
       '<label class="co-label" for="coName" style="display:flex;align-items:center;gap:.4rem">Company name ' +
         _infoIc('Shown in the header, on the browser tab, on the loading screen, and as the sender name on every email this system sends.') +
       '</label>' +
-      '<input type="text" id="coName" class="co-input" maxlength="60" value="' + _escAttr(c.name || '') + '">' +
+      '<input autocomplete="off" type="text" id="coName" class="co-input" maxlength="60" value="' + _escAttr(c.name || '') + '">' +
 
       '<label class="co-label" for="coDomain" style="display:flex;align-items:center;gap:.4rem">' +
         'Email domain <span class="co-opt">(optional)</span> ' +
         _infoIc('People with an email at this domain are recognised as staff. Everyone still has to be on the user list to get in — this only saves them the extra sign-in step. Leave it blank if your team uses personal Gmail accounts.') +
       '</label>' +
-      '<input type="text" id="coDomain" class="co-input" maxlength="60" placeholder="yourcompany.com" value="' + _escAttr(c.domain || '') + '">' +
+      '<input autocomplete="off" type="text" id="coDomain" class="co-input" maxlength="60" placeholder="yourcompany.com" value="' + _escAttr(c.domain || '') + '">' +
     '</div>' +
 
     '<div class="field co-area">' +
@@ -18655,7 +18798,7 @@ function _drawDailyReport(cfg){
     '</div>' +
     '<div style="margin-top:.6rem">' +
       '<div style="margin-bottom:.25rem">Also send to <span style="color:var(--muted)">(comma separated)</span></div>' +
-      '<input type="text" id="drExtra" value="' + _he(cfg.extra || '') + '" ' +
+      '<input autocomplete="off" type="text" id="drExtra" value="' + _he(cfg.extra || '') + '" ' +
         'placeholder="warehouse@yourcompany.com, manager@yourcompany.com" ' +
         'style="width:100%;max-width:420px;padding:.4rem .55rem;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text)">' +
     '</div>' +
@@ -19867,7 +20010,7 @@ function _impPintarTabla(){
          * columnas de seiscientas filas sería meter un editor de hojas de
          * cálculo dentro de una vista previa. */
         if (!orig.valid && IMP_CORREGIBLES[c.k]){
-          return '<td class="imp-td"><input class="imp-fix" data-row="' + r.rowNum +
+          return '<td class="imp-td"><input autocomplete="off" class="imp-fix" data-row="' + r.rowNum +
                  '" data-campo="' + c.k + '" value="' +
                  _escAttr(v === null || v === undefined ? '' : String(v)) +
                  '" placeholder="' + _he(c.t) + '"></td>';
@@ -20316,7 +20459,7 @@ function _renderSettingsTab(tab) {
     '<div class="cfg-pickbar" id="cfgPickBar"></div>' +
     '<ul class="cfg-list">'+rows+'</ul>' +
     '<div class="cfg-add-row">' +
-      '<input type="text" id="cfgNewVal" placeholder="New '+label+' name…" onkeydown="if(event.key===\'Enter\')_cfgAdd(\''+tab+'\')">' +
+      '<input autocomplete="off" type="text" id="cfgNewVal" placeholder="New '+label+' name…" onkeydown="if(event.key===\'Enter\')_cfgAdd(\''+tab+'\')">' +
       '<button class="btn btn-primary btn-sm" onclick="_cfgAdd(\''+tab+'\')">+ Add</button>' +
     '</div>';
   if (mergeable) { _wireSimilarGroups(tab); }
@@ -20506,7 +20649,7 @@ function _barraMarcados(op){
 
   /* RENOMBRAR: sólo con una, y se escribe AQUÍ, en la barra. */
   if (una && op.renombrar){
-    trozos.push('<input type="text" id="' + P + 'RenameInp" maxlength="' +
+    trozos.push('<input autocomplete="off" type="text" id="' + P + 'RenameInp" maxlength="' +
                 (op.renombrar.max || 40) + '" value="' + _escAttr(sel[0]) + '">');
     trozos.push('<button class="btn btn-primary btn-sm cfg-pick-primaria" id="' + P + 'RenameBtn" disabled ' +
                 'title="Type a different name first">Rename</button>');
@@ -20628,7 +20771,7 @@ function _renderCategoriesTab(items){
     '<div class="mon-chips" id="catChips"></div>' +
     '<div class="cfg-pickbar" id="catBar"></div>' +
     '<div class="cfg-add-row">' +
-      '<input type="text" id="cfgNewVal" placeholder="New Category name…" ' +
+      '<input autocomplete="off" type="text" id="cfgNewVal" placeholder="New Category name…" ' +
              'onkeydown="if(event.key===\'Enter\')_cfgAdd(\'categories\')">' +
       '<button class="btn btn-primary btn-sm" onclick="_cfgAdd(\'categories\')">+ Add</button>' +
     '</div>';
@@ -20803,7 +20946,7 @@ function _renderLocationsTab(){
       '</div>' +
       _locBloqueHuerfanas() +
       '<div id="locNewRow" class="cfg-add-row" style="display:none">' +
-        '<input type="text" id="locNewVal" placeholder="Name…" onkeydown="if(event.key===\'Enter\')_locCreate()">' +
+        '<input autocomplete="off" type="text" id="locNewVal" placeholder="Name…" onkeydown="if(event.key===\'Enter\')_locCreate()">' +
         '<button class="btn btn-primary btn-sm" onclick="_locCreate()">Create</button>' +
         '<button class="btn btn-ghost btn-sm" onclick="document.getElementById(\'locNewRow\').style.display=\'none\'">Cancel</button>' +
       '</div>' +
@@ -21928,7 +22071,7 @@ function _drawErrorLog(filterText) {
       '<button class="btn btn-sm btn-danger" onclick="_clearErrorLog(\'all\')"' + (_errorLogData.length ? '' : ' disabled') + '>' +
         '🗑 Clear everything</button>' +
     '</div>' +
-    '<input type="text" id="errLogSearch" placeholder="Search message, action, user, or ID…" ' +
+    '<input autocomplete="off" type="text" id="errLogSearch" placeholder="Search message, action, user, or ID…" ' +
       'style="width:100%;margin-bottom:.6rem;padding:.4rem .6rem;border:1px solid var(--border);border-radius:6px;font-size:.8rem;background:var(--bg);color:var(--text)" ' +
       'oninput="_drawErrorLog(this.value)" value="'+_he(filterText||'')+'">' +
     '<div style="flex:1;min-height:0;overflow:auto;border:1px solid var(--border);border-radius:6px">' +
@@ -22043,7 +22186,7 @@ function _drawPmDirectory() {
     '<div class="cfg-pickbar" id="pmPickBar"></div>' +
     '<ul class="cfg-list">'+(rows || '<li style="padding:.5rem;color:var(--muted);font-size:.82rem">No contacts registered yet.</li>')+'</ul>' +
     '<div class="cfg-add-row" style="flex-wrap:wrap">' +
-      '<input type="text" id="pmDirNewName" placeholder="Name…" style="flex:1;min-width:120px">' +
+      '<input autocomplete="off" type="text" id="pmDirNewName" placeholder="Name…" style="flex:1;min-width:120px">' +
       '<input type="email" id="pmDirNewEmail" placeholder="Email…" style="flex:1;min-width:160px">' +
       '<button class="btn btn-primary btn-sm" onclick="_pmDirAdd()">+ Add</button>' +
     '</div>';
@@ -22449,7 +22592,7 @@ function _preciosPintarCuerpo(){
         : '. Every movement out of this category is valued.') +
     '</div>' +
     '<div class="mat-search-row">' +
-      '<input type="text" id="priceSearchInp" placeholder="Search material name…" ' +
+      '<input autocomplete="off" type="text" id="priceSearchInp" placeholder="Search material name…" ' +
              'oninput="_preciosFiltrar()">' +
     '</div>' +
     '<div class="mat-list" id="priceList"></div>';
@@ -22478,7 +22621,7 @@ function _preciosFiltrar(){
         _he(String(m.enMano)) + ' ' + _he(m.unit) + ' on hand</span>' +
       '<span style="display:inline-flex;align-items:center;gap:.25rem;white-space:nowrap">' +
         '<span style="color:var(--muted);font-size:.78rem">$</span>' +
-        '<input type="number" step="0.01" min="0" class="price-inp" ' +
+        '<input autocomplete="off" type="number" step="0.01" min="0" class="price-inp" ' +
                'style="width:92px;padding:.25rem .4rem;font-size:.82rem" ' +
                'value="' + (m.precio === null ? '' : _escAttr(String(m.precio))) + '" ' +
                'placeholder="' + (m.precio === null ? 'no price' : '') + '" ' +
@@ -22578,7 +22721,7 @@ function _renderMaterialsTab() {
     '<div class="packs-panel" id="packsPanel"></div>' +
     '<p style="font-size:.8rem;color:var(--muted);margin-bottom:.75rem">Search, rename, merge, or move materials between categories. All changes update every row in the archive.</p>' +
     '<div class="mat-search-row">' +
-      '<input type="text" id="matSearchInp" placeholder="Search material name…" oninput="_filterMatList()">' +
+      '<input autocomplete="off" type="text" id="matSearchInp" placeholder="Search material name…" oninput="_filterMatList()">' +
       '<button class="btn btn-ghost btn-sm" onclick="_loadMatList()">↺ Refresh</button>' +
     '</div>' +
     '<div class="cfg-pickbar" id="matPickBar"></div>' +
@@ -22734,7 +22877,7 @@ function _packsPanelAdd(){
         mats.map(function(m){ return '<option value="' + _escAttr(m.name) + '">' + _he(m.category) + '</option>'; }).join('') +
       '</datalist>' +
       '<select id="packAddUnit">' + unitOpts + '</select>' +
-      '<input type="number" class="pack-qty" id="packAddQty" min="0" step="any" placeholder="12">' +
+      '<input autocomplete="off" type="number" class="pack-qty" id="packAddQty" min="0" step="any" placeholder="12">' +
       '<button type="button" class="pack-save" id="packAddSave">+ Add it</button>' +
       '<button type="button" class="cfg-btn" id="packAddCancel">Cancel</button>' +
       '<div class="pack-warn" id="packAddWarn" style="display:none"></div>' +
@@ -24156,7 +24299,7 @@ function addDocGroup(suggestedName, containerId, idPrefix) {
          `_he` escapa `& " < >`. Para un atributo entre comillas dobles eso es
          de sobra, y como los nombres de hoy no llevan ninguno de esos cuatro
          caracteres, el resultado visible es IDÉNTICO. */
-      '<input class="doc-group-name" type="text" value="' + _he(name) + '" placeholder="Document name">' +
+      '<input autocomplete="off" class="doc-group-name" type="text" value="' + _he(name) + '" placeholder="Document name">' +
       '<button class="doc-group-remove" title="Remove" onclick="this.closest(\'.doc-group\').remove();_updateDocPhotoCount()">×</button>' +
     '</div>' +
     '<div class="doc-photos-strip" id="strip-' + uid + '"></div>' +
@@ -24168,7 +24311,7 @@ function addDocGroup(suggestedName, containerId, idPrefix) {
       '<span class="doc-more-hint" id="hint-' + uid + '" style="display:none">— 📸 tap again to add a page</span>' +
     '</div>' +
     '<div class="doc-drive-row" id="driveRow-' + uid + '" style="display:none">' +
-      '<input type="text" id="driveInput-' + uid + '" placeholder="Paste a Google Drive link" ' +
+      '<input autocomplete="off" type="text" id="driveInput-' + uid + '" placeholder="Paste a Google Drive link" ' +
         'onkeydown="if(event.key===\'Enter\'){event.preventDefault();addDriveRef(\'' + uid + '\')}">' +
       '<button class="btn-gallery" onclick="addDriveRef(\'' + uid + '\')">Add</button>' +
     '</div>' +
@@ -27115,7 +27258,7 @@ function openMoveContents(rack, opciones){
        * en camino. Con `oninput` cada tecla recalcula. (Y `_vacSubmit` lo
        * vuelve a comprobar antes de mandar, que es el cinturón.) */
       '<span class="vac-qty">' +
-        '<input type="number" min="0" step="any" value="' + _he(l.qty) + '" ' +
+        '<input autocomplete="off" type="number" min="0" step="any" value="' + _he(l.qty) + '" ' +
           'data-vacqty="' + i + '" oninput="_vacRedibujar()"> of ' + _he(l.qty) +
       '</span>' +
       '<span class="vac-dest">' +
@@ -28832,7 +28975,7 @@ function _monItemHtml(st){
     '<span class="monitor-item-name" title="' + _he(st.name) + '">' + _he(st.name) + '</span>' +
     '<div class="monitor-item-min">' +
       '<label>Min</label>' +
-      '<input type="number" class="mon-min-inp" min="0" step="any" placeholder="—" data-name="' + esc + '"' +
+      '<input autocomplete="off" type="number" class="mon-min-inp" min="0" step="any" placeholder="—" data-name="' + esc + '"' +
         (minv !== '' ? ' value="' + _escAttr(minv) + '"' : '') + (on ? '' : ' disabled') +
         ' onclick="event.stopPropagation()"' +
         ' title="' + (on ? 'Alert when available stock drops below this' : 'Tick the box first') + '">' +
@@ -30368,16 +30511,16 @@ function _renderEmailDrafts(){
       .map(function(m){ return '<option value="' + m[0] + '"' + (d.dateMode === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('');
     return '<div class="ei-card" id="ei-' + i + '">' +
       '<div class="ei-grid">' +
-        '<div class="field full"><label>What is arriving</label><input id="ei-name-' + i + '" value="' + _escAttr(d.name) + '"></div>' +
+        '<div class="field full"><label>What is arriving</label><input autocomplete="off" id="ei-name-' + i + '" value="' + _escAttr(d.name) + '"></div>' +
         '<div class="field"><label>Category</label><select id="ei-cat-' + i + '">' + catOpts + '</select></div>' +
-        '<div class="field"><label>Qty</label><input type="number" id="ei-qty-' + i + '" value="' + (d.qty || '') + '" min="0" step="any"></div>' +
-        '<div class="field"><label>Supplier</label><input id="ei-sup-' + i + '" value="' + _escAttr(d.supplier) + '"></div>' +
-        '<div class="field"><label>PO #</label><input id="ei-po-' + i + '" value="' + _escAttr(d.po) + '"></div>' +
+        '<div class="field"><label>Qty</label><input autocomplete="off" type="number" id="ei-qty-' + i + '" value="' + (d.qty || '') + '" min="0" step="any"></div>' +
+        '<div class="field"><label>Supplier</label><input autocomplete="off" id="ei-sup-' + i + '" value="' + _escAttr(d.supplier) + '"></div>' +
+        '<div class="field"><label>PO #</label><input autocomplete="off" id="ei-po-' + i + '" value="' + _escAttr(d.po) + '"></div>' +
         '<div class="field"><label>When</label><select id="ei-mode-' + i + '" onchange="_eiSyncMode(' + i + ')">' + modeOpts + '</select></div>' +
         '<div class="field"><label id="ei-datelbl-' + i + '">Date</label><input type="date" id="ei-date-' + i + '" value="' + _escAttr(d.estDate) + '"></div>' +
         '<div class="field" id="ei-endwrap-' + i + '"><label>…and</label><input type="date" id="ei-end-' + i + '" value="' + _escAttr(d.estDateEnd) + '"></div>' +
-        '<div class="field full" id="ei-notewrap-' + i + '"><label>What the email said about timing</label><input id="ei-note-' + i + '" value="' + _escAttr(d.dateNote) + '"></div>' +
-        '<div class="field full"><label>Notes</label><input id="ei-notes-' + i + '" value="' + _escAttr(d.notes) + '"></div>' +
+        '<div class="field full" id="ei-notewrap-' + i + '"><label>What the email said about timing</label><input autocomplete="off" id="ei-note-' + i + '" value="' + _escAttr(d.dateNote) + '"></div>' +
+        '<div class="field full"><label>Notes</label><input autocomplete="off" id="ei-notes-' + i + '" value="' + _escAttr(d.notes) + '"></div>' +
       '</div>' +
       '<div class="ei-foot">' +
         (d.dateMode === 'unknown' ? '<span class="ei-guess">The email did not give a date — saved as "not known yet" rather than a guess.</span>' : '<span class="ei-guess"></span>') +
@@ -30542,7 +30685,7 @@ function _mdyToIso(ts) {
 // the one point where the truth enters the building.
 //
 // Two halves to the fix, and both are needed: this reader, and `step="any"` on
-// the inputs themselves — an <input type="number"> with no step attribute
+// the inputs themselves — an <input autocomplete="off" type="number"> with no step attribute
 // defaults to step=1, so the browser marks 2.5 invalid before any script gets
 // to see it.
 function _qty(v) {
@@ -31294,7 +31437,7 @@ function qrSvg(txt, lado){
  * segundos de más: con `ACP1:CAT|||NOMBRE:UBICACIÓN`, un nombre de material
  * con dos puntos —«PANEL 1/4": CLEAR»— parte el código por donde no es. Un
  * salto de línea NO PUEDE aparecer en ninguno de estos campos, porque todos
- * salen de `<input>` de una sola línea. Así que el separador imposible es el
+ * salen de `<input autocomplete="off">` de una sola línea. Así que el separador imposible es el
  * salto de línea, y el análisis es un `split`.
  *
  *     ACP1
@@ -32044,7 +32187,7 @@ function _openLabels(rows, alCerrar){
           : '') +
       '</span>' +
       // step="1" porque media etiqueta no existe — son copias, no cantidad.
-      '<span class="lbl-row-n">×<input type="number" min="1" max="99" step="1" ' +
+      '<span class="lbl-row-n">×<input autocomplete="off" type="number" min="1" max="99" step="1" ' +
         'value="' + (Number(r.copies) || 1) + '" ' +
         'data-copies="' + i + '" onchange="_labelsRedraw()" onclick="event.preventDefault()"></span>' +
     '</label>';
@@ -34537,7 +34680,7 @@ function _vigilarGuardar(op){
 
   var campos       = (op.campos || []).filter(Boolean);
   var obligatorios = (op.obligatorios || []).filter(Boolean);
-  /* Lo que cambia y NO vive en un `<input>`: una imagen elegida, un orden
+  /* Lo que cambia y NO vive en un `<input autocomplete="off">`: una imagen elegida, un orden
    * arrastrado. `extra()` dice cómo está ahora y `baseExtra` cómo estaba al
    * guardarse. Hacen falta los dos: si se dedujera el punto de partida de lo
    * que hay en pantalla, elegir un logo y repintar dejaría el botón apagado
@@ -36713,6 +36856,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.10',
+    titulo: 'The name a warning shows you is the name you can search for',
+    puntos: [
+      '<b>A refusal was handing you a name that exists nowhere.</b> When the app would not let something move, the warning named the material without its dots or commas \u2014 <i>LGI.LOT1001 2W</i> came out as <i>LGILOT1001 2W</i> \u2014 because it strips them in order to compare. Searching for that name found nothing. It now says the name <b>exactly as you typed it</b>.',
+      '<b>The browser suggestion that did nothing is gone.</b> On top of the app\u2019s own list, the browser showed another one with whatever had been typed there before: not ours, with no idea how much there is or where, and tapping it only repeated the same text. Switched off across all one hundred and three fields \u2014 except your email when you sign in, where it genuinely helps.',
+      '<b>And the app warns before creating a material that reads the same as another one.</b> A capital O and a zero are the same shape on screen, so a zero would get typed where the stored material has an O, and a twin was born with the stock split between the two.',
+      'On save you now see <b>both names</b> and choose. What gets stored never changes on its own: people decide, not the app. Typing a zero where an O belongs still will not find the material in the search \u2014 that is being looked at separately.'
+    ],
+    antes:  'A warning naming a material you cannot find',
+    ahora:  'The name you can search, and no twins by accident' },
+
   { ver: '17.9',
     titulo: 'The screen and the save now count the warehouse the same way',
     puntos: [
@@ -36747,18 +36901,6 @@ var NOVEDADES = [
     ],
     antes:  'Ninety-three movements and no way back',
     ahora:  'Undo, and the trash empties when you ask it to' },
-
-  { ver: '17.6',
-    titulo: 'Locations that appeared for a moment and were never there',
-    puntos: [
-      '<b>Moving material made a location appear that nobody had created</b> \u2014 a second <i>JOE L BAY</i> next to your <i>JOE L. BAY</i>, with the stock split between the two, or a <i>MIRRORS_SHOWERS WAREHOUSE</i> with an underscore. It went away on its own a few seconds later, which is why it was easy to doubt your own eyes.',
-      '<b>Nothing was ever wrong in your data.</b> To work out whether a move is allowed, the app has to treat <i>B1A</i>, <i>b1a</i> and <i>B1A&nbsp;</i> as one shelf, so it compares a tidied-up version of every location name. Those tidied names are for comparing, not for reading \u2014 and the figures sent straight back after a save were carrying them. The screen printed what it was given.',
-      '<b>Now what comes back is spelled the way you spell it</b>, and the tidied version stays where it belongs: inside the check that decides whether material can move.',
-      'It was not new, and it was not only the move window \u2014 entries, exits and single transfers could do it too, for any location with a dot or a slash in its name. Moving ninety-three materials at once is simply where it became impossible to miss.',
-      '<b>And in the move window, only the tick box ticks.</b> Clicking the material\u2019s name used to tick and untick the line, which is exactly where you click to read it.'
-    ],
-    antes:  'A location you never made, holding half your stock',
-    ahora:  'The names on screen are the names you typed' },
 
 ];
 

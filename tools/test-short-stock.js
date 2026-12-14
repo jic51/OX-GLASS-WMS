@@ -68,8 +68,13 @@ console.log('\n═══ el contrato entre servidor y navegador ═══\n');
     /return ' ' \+ SHORT_PREFIX/.test(tag));
   check('...y las dos frases de "no hay suficiente" la llevan',
     (GS.match(/shortStockTag_\(/g) || []).length === 3);   // 1 definición + 2 usos
+  /* SIN FIJAR EL NOMBRE DE LA VARIABLE. Decía `+ name` y se puso rojo sobre
+   * código sano en la v17.10, cuando el material pasó a nombrarse con
+   * `nombreVisible` —el nombre tal como se escribe, que es el que se puede
+   * buscar; ver I-5—. Lo que esta prueba quiere es que la FRASE siga entera
+   * delante de la etiqueta, no cómo se llame la variable que la rellena. */
   check('la frase humana se conserva entera delante de la etiqueta',
-    /INSUFFICIENT at ' \+ src \+ ' for ' \+ name[\s\S]{0,200}shortStockTag_/.test(GS));
+    /INSUFFICIENT at ' \+ src \+ ' for '[\s\S]{0,220}shortStockTag_/.test(GS));
   check('si JSON.stringify fallara, se devuelve cadena vacía y la frase humana ' +
         'sigue sirviendo — la etiqueta nunca puede empeorar el mensaje',
     /catch \(e\) \{ return ''; \}/.test(tag));

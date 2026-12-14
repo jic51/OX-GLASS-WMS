@@ -165,8 +165,13 @@ console.log('\n═══ the Quantity box opens empty, and an empty one means "n
   // escrito, ni siquiera '0' en qty" — reached the five movement windows and
   // missed this one. It matters more here: a delivery booked from an attached
   // load sheet often genuinely has no count until the truck arrives.
-  const box = HTML.slice(HTML.indexOf('<input type="number" id="incQty"'),
-                         HTML.indexOf('>', HTML.indexOf('<input type="number" id="incQty"')) + 1);
+  /* LA ETIQUETA SE BUSCA POR SU `id`, NO POR EL ORDEN DE SUS ATRIBUTOS.
+   * Decía `<input type="number" id="incQty"` literal, y se puso roja sobre
+   * código sano en la v17.10 al añadirle `autocomplete="off"` por delante:
+   * el `indexOf` devolvía -1 y lo que se medía era un trozo cualquiera del
+   * archivo. Lo que importa es qué dice ESTA etiqueta, esté como esté escrita. */
+  const box = (HTML.match(/<input\b[^>]*\bid="incQty"[^>]*>/) || [''])[0];
+  check('la etiqueta de incQty se encuentra', box.length > 0);
   check('the markup no longer ships a 1 in the box', !/value="1"/.test(box));
   check('...and zero is allowed, since a delivery with no count is a real state',
     /min="0"/.test(box));
