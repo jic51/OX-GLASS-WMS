@@ -4667,3 +4667,110 @@ pase sin teclado. Hay que reproducirlo antes de tocar nada.
 
 **Estado: anotado el 13/12 con hipótesis y una prueba de una línea. No
 reproducido.**
+
+---
+
+## 🟠 MU-23 · La sugerencia del navegador que no hace nada
+
+**Jose, 14/12, vídeo 1:** *"la app o el navegador me ofrecen una opción al
+nombre que escribo en la ventana de salida, pero (creo que es la sugerencia del
+navegador) no hace nada, solo aparece y al darle clic no hace nada, esa hay que
+eliminarla totalmente de toda la app ya que no sirve."*
+
+Tiene razón en de quién es. En el vídeo se ven **las dos cajas a la vez**: la
+nuestra, blanca y a la izquierda (`📦 In Warehouse · WINDOW · SUNRIDGE.5050.C02
+· 2 avail`), y encima una **burbuja oscura** con el nombre repetido. La oscura es
+de Chrome.
+
+**Y no es el `datalist`**, que es lo que ya se arregló el 22/10. Aquel arreglo
+—`_listaNavegador`, que le quita el atributo `list` al campo mientras nuestra
+caja está puesta— sigue en pie y sigue haciendo su trabajo. Lo que queda es otra
+cosa: el **autorrelleno** de Chrome, que recuerda lo que se escribió antes en un
+campo y lo ofrece. No lo gobierna `list`; lo gobierna `autocomplete`.
+
+**Por qué parece que "no hace nada":** sí hace algo — rellena el campo con el
+mismo texto que ya está. Desde fuera es indistinguible de un clic perdido.
+
+**Lo medido en el archivo:** de **170** campos de texto, sólo **5** llevan
+`autocomplete="off"`. En todos los demás Chrome puede ofrecerlo.
+
+**Lo que haría falta mirar antes de tocar:** `autocomplete="off"` a secas no
+siempre basta en Chrome; el campo también se delata por su `name` cuando se
+parece a uno de dirección o de contacto. Hay que comprobarlo en el teléfono de
+Jose, no darlo por hecho.
+
+**Estado: anotado el 14/12. Sin tocar.**
+
+---
+
+## 🟠 MU-24 · Al pegar un nombre entero no se sugiere nada
+
+**Jose, 14/12:** *"al copiar y pegar un nombre en el campo, no se sugiere nada,
+aunque sea un nombre escrito correctamente. Solo al borrar parte del nombre
+aparece la sugerencia de la app."*
+
+**Lo que sí está comprobado en el código:** `_checkStockSuggest` cuelga de
+`oninput` **y** de `onfocus`, así que pegar debería dispararla y tocar el campo
+también. El filtro pide tres cosas: categoría igual, `availableQty > 0`, y que
+el nombre guardado **contenga** lo tecleado. El valor se recorta (`.trim()`)
+antes de comparar, así que un espacio suelto al final no es la causa.
+
+**La hipótesis que mejor encaja, y hay que confirmarla antes de tocar nada:**
+que el nombre pegado y el guardado **no sean el mismo texto**. En el vídeo,
+nuestra caja enseña `SUNRIDGE.5050.C02` — con **cero**— y el campo lleva
+`SUNRIDGE.5050.CO2` — con **letra O**. Si es eso, el entero no casa y sólo
+empieza a casar cuando se borra hasta antes de la diferencia, que es exactamente
+lo que Jose describe. Y entonces esto no es un fallo de la sugerencia: es que
+**la cero y la O se leen igual y la app no ayuda a distinguirlas**, que es un
+problema más grande y más interesante.
+
+**Cómo confirmarlo en diez segundos:** pegar el nombre y borrar sólo el último
+carácter. Si la sugerencia aparece **y el nombre que ofrece es distinto del que
+estaba escrito**, es esto.
+
+**Estado: anotado el 14/12 con hipótesis. No reproducido.**
+
+---
+
+## 🟠 MU-25 · Un espacio delante al pegar, y la app no lo reconoce
+
+**Jose, 14/12:** *"debemos manejar que la app busque nombres con un espacio
+delante, o al copiar y pegar no deje que se peguen espacios delante del nombre,
+por ejemplo al copiar y pegar 'LGILOT1001' a veces se copia ' LGILOT1001' y la
+app no lo reconoce."*
+
+**Dónde NO está el fallo, para no buscarlo ahí:** `normalizeString` recorta y
+junta espacios, así que el **servidor** ya trata ` LGILOT1001` y `LGILOT1001`
+como el mismo material. La sugerencia de la pantalla también recorta
+(`.trim()`).
+
+**Dónde hay que buscarlo entonces:** en los sitios de la pantalla que comparan
+el valor **crudo** del campo, sin pasar por `_normKey`. Son los que deciden si
+un material "existe" antes de mandarlo, y son los que harían que un nombre
+correcto con un espacio delante se vea como uno nuevo. Hay que recorrerlos uno a
+uno; el mapa (`MAPA-INDICE.md`) dice cuáles tocan `stockData`.
+
+**Y la otra mitad, que es la barata:** recortar al pegar y al perder el foco, en
+el campo, una vez. Jose pidió que se discutan las dos.
+
+**Estado: anotado el 14/12 para discutir.**
+
+---
+
+## 🟠 MU-26 · Al actualizarse, la app repinta todo en vez de lo que cambió
+
+**Jose, 14/12:** *"al actualizarse no debe repintarse todo ni recalcular todo,
+solo debe aparecer o desaparecer lo que falta o se borró, eso debe pasar siempre
+en la app en todos lados."*
+
+Es una regla de toda la app, no un arreglo suelto, y por eso va aquí y no en el
+backlog: `renderAll()` vuelve a dibujar pantallas enteras donde lo que cambió es
+una fila. Se nota en la tabla de movimientos (las casillas marcadas se pierden —
+MU-15) y en Ajustes → Sistema.
+
+**Lo que ya existe y habría que aprovechar antes de escribir nada nuevo:** el
+servidor ya devuelve `movimientos` —las filas recién escritas— y `stockAfter`
+desde la v12.24, precisamente para no tener que repintar. Algunos caminos lo
+usan y otros llaman a `renderAll()` por costumbre.
+
+**Estado: anotado el 14/12 para revisar en toda la app.**
