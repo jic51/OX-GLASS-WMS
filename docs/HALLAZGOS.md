@@ -4548,3 +4548,96 @@ candado en memoria y repinta; si entre medias llega una recarga silenciosa con
 la lista de candados ANTERIOR, lo borra de la pantalla hasta la siguiente.
 
 **Estado: anotado el 10/12. No reproducido.**
+
+---
+
+## 🔴 MU-21 · «Someone else took the last of…» de un material que está ahí
+
+**Jose, 13/12, dos vídeos del 11/12 grabados en la app de OX.** Vídeo 1: un
+traslado de 72 unidades de `2PER SAGE@COMPASS` desde B2B, con la pantalla
+diciendo `✓ Available: 72 units | B2B (72)` encima del formulario. Vídeo 2: la
+mudanza de 34 materiales de C3B a A5C. Los dos acaban igual:
+
+> ⚠️ *Nothing left. Someone else took the last of … while this window was open
+> — nothing was saved. The numbers on screen are updated.*
+
+Nadie se llevó nada. El navegador está traduciendo un rechazo del servidor que
+dice `Available: 0`, y lo traduce bien: con `there <= 0` y sin reserva de por
+medio, "alguien se lo llevó" es la única explicación que esa función conoce.
+
+**La causa, reproducida con el código de la v17.8 y dos filas:** la pantalla y
+el validador suman los mismos movimientos de formas distintas.
+
+```
+filas:  ENTRY 72 → B2B     ·     EXIT 12 sin estante de origen
+
+LIVE_STOCK escrito:   ["SCREEN","2PER SAGE@COMPASS","","B2B",72,"UNIT"]
+PANTALLA  (buildStockFromDerivedSheets_):  warehouseQty = 72   locs = {"B2B":72}
+VALIDADOR (buildStockSnapshot_):           wh           = 60   locs = {"B2B":60}
+```
+
+Las 12 unidades se restan **de dos sitios distintos**: `refreshDerivedSheets_`
+las quita del cajón `UNASSIGNED` —que no existe, así que la fila sale negativa y
+se tira al escribir la hoja— y `applyMovementToSnapshot_` las quita del primer
+estante con material (`findFirstWarehouseLoc`). Con todas las salidas de un
+material así, la pantalla se queda con todo lo que entró alguna vez y el
+validador baja a cero.
+
+**Segundo camino al mismo sitio, sin ninguna fila rara:** un estante con punto o
+barra en el nombre. `JOE L. BAY` y `JOE L BAY` son **dos** estantes para la
+pantalla (`toUpperCase().trim()`) y **uno** para el validador
+(`normalizeString`). En OX existen los dos nombres.
+
+**Lo que empeora el golpe:** `addMovementsBatch_` valida las 34 filas antes de
+escribir ninguna, así que **un** material malo tumba la mudanza entera.
+
+**Y el aviso miente dos veces:** nadie se llevó nada, y el nombre que enseña es
+el normalizado (`name = normalizeString(d.name)`), así que buscarlo en
+Movimientos o en Stock no encuentra nada — que es justo lo que le pasó a Jose en
+el vídeo 2 con `LGILOT1001 2W`.
+
+**Y mueve dinero:** el coste medio se calcula sobre ese mismo `wh`
+(`(whAntes × media + qty × coste) / (whAntes + qty)`). Un `wh` que vale 0 cuando
+debería valer 72 tira la media al coste de la compra siguiente.
+
+**Reconstruir el stock no lo arregla**: la reconstrucción usa el lector que no
+cuadra.
+
+Todo el análisis, con los cuatro lectores comparados, en
+[`MAPA-DE-LA-APP.md`](MAPA-DE-LA-APP.md) §2.
+
+**Estado: diagnosticado y reproducido el 13/12. Sin arreglar — esperando
+decisión.**
+
+---
+
+## 🟠 MU-22 · En el teléfono el dedo toca una cosa y se mueve otra
+
+**Jose, 13/12, vídeo 1:** *"al tocar la pantalla no se tocan los botones donde
+están, parece que siempre estaba desfasada la parte táctil y podía tocar la
+pantalla pero se movía otra cosa en otro lado."*
+
+**Lo comprobado en el código, no en el teléfono:**
+
+- `<meta name="viewport" content="width=device-width, initial-scale=1.0">` —
+  sin la directiva `interactive-widget`.
+- `.overlay{position:fixed;inset:0}` con `.modal{max-height:90dvh;overflow-y:auto}`.
+- **Cero** usos de `window.visualViewport` en todo el archivo.
+
+En Android Chrome el teclado encoge el *visual viewport* y deja quieto el
+*layout viewport* (`interactive-widget=resizes-visual`, que es el valor por
+defecto). Un `position:fixed` se dimensiona contra el layout viewport, así que
+la ventana sigue midiendo la pantalla entera y se mete por debajo del teclado.
+Dentro del iframe de Apps Script eso se nota como lo que describe Jose: el dibujo
+se desplaza y las zonas sensibles se quedan donde estaban.
+
+**Lo barato de probar, una línea:** añadir `interactive-widget=resizes-content`
+al meta. Hace que el teclado encoja el layout viewport, con lo que `position:
+fixed` y `dvh` vuelven a medir lo que se ve.
+
+**Lo que NO se puede afirmar todavía:** que ésa sea la causa. El vídeo enseña el
+desfase **con el teclado abierto**, y eso encaja; no hay ninguna prueba de que
+pase sin teclado. Hay que reproducirlo antes de tocar nada.
+
+**Estado: anotado el 13/12 con hipótesis y una prueba de una línea. No
+reproducido.**

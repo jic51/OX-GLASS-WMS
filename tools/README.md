@@ -245,6 +245,7 @@ node tools/check-changelog.js
 node tools/check-publicado.js
 node tools/test-solo-ingles.js
 node tools/sync-legal.js --check
+node tools/mapa.js --check
 node tools/build-fingerprint.js --check
 node tools/check-suite.js
 ```
@@ -1376,6 +1377,15 @@ come back from — is invisible to both. Those get a browser test.
   personal Gmail standing as the public contact on three pages. The third is
   still failing on purpose — it is Jose's decision, not a defect, and nothing
   publishes until he makes it.
+- `mapa.js` — not a test; the generator of `docs/MAPA-INDICE.md`, the callejero
+  of all 1.306 functions (who calls whom, both files). `--check` fails the
+  release when that file no longer matches the code, which is the whole point:
+  an index of 1.306 entries kept by hand is wrong within a week — the six
+  broken-suite mornings at the top of `andamio.js` are the measurement. The
+  half that thinks lives in `docs/MAPA-DE-LA-APP.md`, written by hand: the
+  calculations, what has to add up with what, and what breaks if you touch
+  each thing. `node tools/mapa.js --quien <función>` answers "who calls this
+  and what does it call" before you change it.
 - `check-changelog.js` — not a test; a guard against rot. Both public
   changelog pages sat at v10.6 while the app shipped v11.22 — fifteen versions
   of silence on a page whose whole promise is "every change that reaches your
