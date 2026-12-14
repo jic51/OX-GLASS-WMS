@@ -4665,8 +4665,23 @@ fixed` y `dvh` vuelven a medir lo que se ve.
 desfase **con el teclado abierto**, y eso encaja; no hay ninguna prueba de que
 pase sin teclado. Hay que reproducirlo antes de tocar nada.
 
-**Estado: anotado el 13/12 con hipótesis y una prueba de una línea. No
-reproducido.**
+**CONFIRMADO el 14/12.** Jose, con un vídeo: *"tu suposición es correcta, la
+pantalla que no se puede tocar bien tiene que ver con el teclado; cuando el
+teclado está a la vista sí se comporta bien, cada cosa en su lugar y botón y
+todo."*
+
+Y los fotogramas enseñan la otra mitad: con el teclado abierto, la ventana sale
+**cortada** — se ve una tira con *Material 1 needs a name · Cancel · Save to
+System* y el resto queda fuera. Es lo que se espera de un `position:fixed` que
+se dimensiona contra el área de siempre mientras lo que se ve es más pequeño.
+
+Así que la causa es la del apunte de arriba y el primer intento sigue siendo el
+mismo: `interactive-widget=resizes-content` en el meta. Lo que **no** se sabe
+todavía es si esa línea basta dentro del iframe de Apps Script, y eso sólo lo
+dice el teléfono de Jose.
+
+**Estado: confirmado el 14/12. La prueba de una línea, pendiente de meterla en
+una versión para que Jose la pruebe en el almacén.**
 
 ---
 
@@ -4728,7 +4743,29 @@ problema más grande y más interesante.
 carácter. Si la sugerencia aparece **y el nombre que ofrece es distinto del que
 estaba escrito**, es esto.
 
-**Estado: anotado el 14/12 con hipótesis. No reproducido.**
+**CONFIRMADO el 14/12, con dos capturas de Jose, y no es lo que parecía.**
+
+  * Captura 1 — campo: `SUNRIDGE.5050.C` → la tarjeta sale y ofrece
+    **`SUNRIDGE.5050.CO2`**, con **letra O**.
+  * Captura 2 — campo: `SUNRIDGE.5050.C0`, con **cero** (se ve en la barra de
+    predicción del teclado: *0C · 0.99 · 0.15*) → **la tarjeta desaparece**.
+
+La sugerencia funciona perfectamente. Lo que falla es que **en este tipo de
+letra la O y el cero son el mismo dibujo**, así que Jose teclea o pega un cero
+donde el material guardado lleva una O, y a partir de ese carácter no hay nada
+que casar. Al borrar, vuelve a casar — exactamente lo que describió.
+
+Entonces esto **no es un fallo de la caja de sugerencias**: es que la app no
+ayuda a distinguir caracteres que se leen igual. Y es más grande de lo que
+parecía, porque la misma confusión crea **materiales gemelos** — un
+`...CO2` y un `...C02` con existencias cada uno y nadie los suma nunca.
+
+**Lo que NO se puede hacer, y conviene dejarlo escrito antes de que a nadie se
+le ocurra:** tratar la O y el cero como el mismo carácter **al guardar**. Eso
+fundiría dos materiales que pueden ser de verdad distintos, y es irreversible.
+La equivalencia sólo puede vivir en la **búsqueda**.
+
+**Estado: confirmado el 14/12. Esperando decisión sobre cómo buscarlo.**
 
 ---
 
