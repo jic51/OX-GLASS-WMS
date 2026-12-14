@@ -6871,7 +6871,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.11';
+var APP_VERSION = '17.12';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6896,7 +6896,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'a4429e16';
+var APP_BUILD = '5016fb67';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -36936,6 +36936,16 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.12',
+    titulo: 'Emptying the trash actually finishes',
+    puntos: [
+      '<b>Emptying the trash failed with a message that was not ours:</b> <i>\u201cit is not possible to delete all non-frozen rows\u201d</i>. The trash sheet keeps its header row pinned at the top, and removing every row underneath would leave it with none at all \u2014 which Google does not allow.',
+      '<b>So the last row is no longer deleted: its contents are cleared instead.</b> What you see is the same \u2014 the trash says there is nothing, because there is nothing \u2014 and the button finishes the job.',
+      'The previous fix split the deleting into batches so a trash holding thousands would not run out of time. That stays; what was missing was <b>the last batch</b>, which is precisely the one that takes them all \u2014 so a trash small enough to go in one batch failed every single time.'
+    ],
+    antes:  'A button that refused, in Google\u2019s words, not ours',
+    ahora:  'Press it once and the trash is empty' },
+
   { ver: '17.11',
     titulo: 'Undo a move whenever you need to, not just within twenty seconds',
     puntos: [
@@ -36969,17 +36979,6 @@ var NOVEDADES = [
     ],
     antes:  'Material you can see on the shelf but cannot move',
     ahora:  'One count, and the total is the sum of the shelves' },
-
-  { ver: '17.8',
-    titulo: 'Undo brings the reservations back, and the trash empties',
-    puntos: [
-      '<b>Undoing a move left the reservations behind.</b> The material went back where it was, but the reservations stayed pointing at the place it had been moved to \u2014 at a shelf that was now empty. The strip said so, in orange: <i>holds nothing</i>. Nobody had released them; the undo simply did not bring them back.',
-      'It is the other half of a change from v17.4, where a reservation travels with its material. Undoing now walks the same rule <b>backwards</b> \u2014 there is one answer to where a reservation goes, not two.',
-      '<b>And the trash empties.</b> It was deleting every row in one go, which on a trash holding thousands runs out of the time the script is allowed \u2014 so the button did nothing at all, not even fail. It now goes in batches of three hundred until there is none left, the same way everything else that deletes a lot already worked. You press once; the app finishes the job.',
-      '<b>Settings stops asking the server about boxes nobody touched.</b> With the app sitting still, the twenty-second heartbeat was making the System tab re-measure the file over and over. It now asks only when something in the warehouse actually changed.'
-    ],
-    antes:  'Reservations stranded, and a trash that would not empty',
-    ahora:  'Undo puts everything back, including the reservations' },
 
 ];
 

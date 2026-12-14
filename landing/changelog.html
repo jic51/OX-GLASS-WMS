@@ -108,6 +108,22 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.12 . la papelera se vacia de verdad. Jose, 14/12, tercer video. -->
+    <div class="entry" id="v17-12">
+      <span class="ver">v17.12</span>
+      <span class="tag fix">Fix</span>
+      <h3>Emptying the trash actually finishes</h3>
+      <p><b>Emptying the trash failed with a message that was not ours:</b>
+         <i>&ldquo;it is not possible to delete all non-frozen rows&rdquo;</i>. The trash sheet
+         keeps its header row pinned at the top, and removing every row underneath would leave
+         it with none at all &mdash; which Google does not allow. So the last row is no longer
+         deleted: <b>its contents are cleared instead</b>. What you see is the same &mdash; the
+         trash says there is nothing, because there is nothing &mdash; and the button finishes
+         the job.</p>
+      <p class="meta">The previous fix split the deleting into batches so a trash holding
+         thousands would not run out of time. That stays; what was missing was the last batch,
+         which is precisely the one that takes them all.</p>
+    </div>
     <!-- v17.11 . deshacer una mudanza cuando quieras + el teclado. Jose, 10/12 y 14/12. -->
     <div class="entry" id="v17-11">
       <span class="ver">v17.11</span>

@@ -434,7 +434,21 @@ function Hoja(nombre, filas, maxCols) {
   this.pedidos = [];      // 'getValues' | 'setValues' | … — para contar viajes
 }
 Hoja.prototype.getName        = function(){ return this.nombre; };
-Hoja.prototype.getLastRow     = function(){ this.pedidos.push('getLastRow'); return this.rows.length; };
+/* LA ÚLTIMA FILA **CON CONTENIDO**, que es lo que devuelve Sheets. Devolvía
+   `rows.length` a secas, y eso no es lo mismo: una fila vaciada sigue estando
+   en la hoja pero Sheets ya no la cuenta. La diferencia importa de verdad —
+   `emptyTrash` vacía la última fila en vez de borrarla (ver su nota) y lo que
+   hace que la papelera diga después «no hay nada» es precisamente esta regla. */
+Hoja.prototype.getLastRow     = function(){
+  this.pedidos.push('getLastRow');
+  for (let i = this.rows.length - 1; i >= 0; i--) {
+    const r = this.rows[i] || [];
+    for (let j = 0; j < r.length; j++) {
+      if (r[j] !== '' && r[j] !== null && r[j] !== undefined) return i + 1;
+    }
+  }
+  return 0;
+};
 Hoja.prototype.getMaxRows     = function(){ return Math.max(this.rows.length, 200); };
 Hoja.prototype.getMaxColumns  = function(){ return this._maxCols; };
 Hoja.prototype.getLastColumn  = function(){
@@ -442,9 +456,36 @@ Hoja.prototype.getLastColumn  = function(){
 };
 Hoja.prototype.insertColumnsAfter = function(a, n){ this._maxCols += n; };
 Hoja.prototype.insertRowsAfter    = function(){};
-Hoja.prototype.setFrozenRows      = function(){};
-Hoja.prototype.deleteRow  = function(r){ this.pedidos.push('deleteRow'); this.rows.splice(r - 1, 1); };
-Hoja.prototype.deleteRows = function(r, n){ this.rows.splice(r - 1, n); };
+Hoja.prototype.setFrozenRows      = function(n){ this._congeladas = Number(n) || 0; };
+Hoja.prototype.getFrozenRows      = function(){ return this._congeladas || 0; };
+/* ── Y SE NIEGA A QUEDARSE SIN UNA SOLA FILA NO CONGELADA ──────────────────
+ *
+ * Sheets no deja borrar TODAS las filas no congeladas de una hoja: contesta
+ * «Sorry, it is not possible to delete all non-frozen rows.» Esta hoja falsa
+ * las borraba tan contenta, así que `emptyTrash` pasaba en verde aquí y
+ * fallaba SIEMPRE en la hoja de Jose — tres veces, con vídeo, sin que ninguna
+ * de las 235 pruebas dijera nada.
+ *
+ * Es exactamente la tercera cosa que esta hoja tiene que imitar, por el mismo
+ * motivo que las dos de arriba: porque ya rompió datos de verdad. */
+Hoja.prototype._comprobarNoCongeladas = function(n){
+  const congeladas = this._congeladas || 0;
+  if (!congeladas) return;
+  const noCongeladas = Math.max(0, this.rows.length - congeladas);
+  if (n >= noCongeladas && noCongeladas > 0) {
+    throw new Error('Sorry, it is not possible to delete all non-frozen rows.');
+  }
+};
+Hoja.prototype.deleteRow  = function(r){
+  this.pedidos.push('deleteRow');
+  this._comprobarNoCongeladas(1);
+  this.rows.splice(r - 1, 1);
+};
+Hoja.prototype.deleteRows = function(r, n){
+  this.pedidos.push('deleteRows');
+  this._comprobarNoCongeladas(n);
+  this.rows.splice(r - 1, n);
+};
 Hoja.prototype.clearContents = function(){ this.pedidos.push('clearContents'); this.rows = []; };
 Hoja.prototype.appendRow  = function(r){
   this.pedidos.push('appendRow');

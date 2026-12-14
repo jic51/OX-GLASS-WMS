@@ -4859,4 +4859,14 @@ servidor ya devuelve `movimientos` —las filas recién escritas— y `stockAfte
 desde la v12.24, precisamente para no tener que repintar. Algunos caminos lo
 usan y otros llaman a `renderAll()` por costumbre.
 
-**Estado: anotado el 14/12 para revisar en toda la app.**
+**Y hay una prueba de ello, del vídeo del 14/12 por la noche:** al refrescarse,
+la caja de *Deleted movements* vuelve a poner **«Checking…»** y se dibuja
+entera, aunque lo único que haya cambiado sea una fila. Eso es, exactamente, la
+queja de Jose con nombre y apellidos.
+
+Lo que ya existe y hay que aprovechar: `_sysLoad` **tiene** la respuesta
+anterior guardada (`_sysBox[key].payload`) y ya sabe callarse cuando es
+idéntica. Lo que no sabe es pintar **la diferencia** cuando no lo es.
+
+**Estado: anotado el 14/12, con la prueba del vídeo. Para revisar en toda la
+app.**

@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.11';
+var APP_VERSION = '17.12';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.11';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'a4429e16';
+var APP_BUILD = '5016fb67';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -17892,7 +17892,31 @@ function manageMaterialLocked_(data, auth) {
      * era. Se borran las FILAS, no su contenido: dejar filas vacías haría que
      * la papelera pareciera llena de movimientos sin datos la próxima vez. */
     var n = Math.min(hay, MAX_BORRADO_POR_TANDA);
-    tSh.deleteRows(tSh.getLastRow() - n + 1, n);
+    /* ── Y LA ÚLTIMA TANDA NO SE BORRA: SE VACÍA ─────────────────────────
+     *
+     * Jose, 14/12, con un vídeo, por tercera vez con la papelera: el aviso
+     * decía *"Could not empty the trash: Sorry, it is not possible to delete
+     * all non-frozen rows."* Es Sheets hablando, y tiene razón: esta hoja
+     * tiene la cabecera CONGELADA (`setFrozenRows(1)` al crearla), así que
+     * borrar todas las filas de datos dejaría la hoja sin una sola fila no
+     * congelada, y eso Sheets no lo permite.
+     *
+     * O sea que el troceado de la v17.8 arregló la papelera grande —la que se
+     * quedaba sin tiempo— y dejó rota la pequeña: cualquier papelera que
+     * cupiera en una sola tanda fallaba SIEMPRE, con un error que no era
+     * nuestro y que no decía qué hacer. Por eso Jose lo vio fallar tanto.
+     *
+     * Así que la última fila no se borra: se le quitan los datos. Sheets
+     * cuenta una fila vacía como si no estuviera —`getLastRow()` devuelve la
+     * última fila CON CONTENIDO— así que al volver a mirar la papelera dice
+     * «no hay nada», que es la verdad, y la hoja conserva su fila para que
+     * Sheets esté contento. */
+    if (n === hay) {
+      if (n > 1) tSh.deleteRows(3, n - 1);     // de la tercera en adelante, de un tirón
+      tSh.getRange(2, 1, 1, tSh.getMaxColumns()).clearContent();
+    } else {
+      tSh.deleteRows(tSh.getLastRow() - n + 1, n);
+    }
     auditLog_(ss, 'TRASH_EMPTIED', auth.email, n + ' deleted movement(s) discarded for good', '', '');
     return { status: 'success', removed: n, more: (hay - n) > 0 };
 
