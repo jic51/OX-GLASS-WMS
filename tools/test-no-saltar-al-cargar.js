@@ -182,6 +182,33 @@ function check(label, cond, extra) {
         trasHistorico >= antesDelHistorico,
         { antes: antesDelHistorico, despues: trasHistorico });
 
+  /* ═══ MU-26 · DEJAR DE REPINTAR TIENE UN PRECIO, Y SE PAGA AQUÍ ═══════
+   *
+   * Desde la v17.14 `renderMovements` no reescribe la tabla cuando el HTML
+   * saldría idéntico. Eso es lo que Jose pidió — *"solo debe aparecer o
+   * desaparecer lo que falta"* — y trae un peligro que no existía antes:
+   * `addEventListener` con una función anónima **añade** otro manejador cada
+   * vez, no sustituye. Mientras la tabla se tiraba entera daba igual, porque
+   * los nodos viejos se iban con sus manejadores dentro. Ahora los nodos se
+   * quedan, y pasar otra vez por ahí engancharía el segundo y el tercero sobre
+   * el mismo botón: un clic abriría la ventana de documentos tres veces.
+   *
+   * Se cuenta de verdad, en el navegador: se repinta diez veces y se mira
+   * cuántas veces contesta UN clic. Leyendo el código esto no se ve. */
+  const vecesQueAbre = await page.evaluate(async () => {
+    const original = window.openAttachModal;
+    let veces = 0;
+    window.openAttachModal = function(){ veces++; };
+    for (let i = 0; i < 10; i++) renderMovements();
+    const btn = document.querySelector('#tableContainer [data-row]');
+    if (!btn) { window.openAttachModal = original; return 'no hay botón de documentos'; }
+    btn.click();
+    window.openAttachModal = original;
+    return veces;
+  });
+  check('tras diez repintados, un clic abre la ventana UNA vez — no diez',
+        vecesQueAbre === 1, vecesQueAbre);
+
   check('y la página sigue sin errores de JavaScript', errores.length === 0, errores);
 
   await browser.close();

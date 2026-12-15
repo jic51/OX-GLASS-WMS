@@ -40,7 +40,12 @@ const m    = A.marcador('selección viva');
    aquí: cuando se le escribe innerHTML, las casillas que quedan pintadas son
    las de las filas que ese HTML contiene. */
 function tabla(){
-  const nodo = { html: '', casillas: [] };
+  /* `escrituras` y `scrollTop` llegan con la v17.14. La tabla dejó de
+     reescribirse cuando no cambia nada, y eso no se puede medir mirando lo
+     pintado —queda igual— sino contando si se TOCÓ el DOM. Y `scrollTop`
+     porque el sitio donde estabas mirando es justo lo que se perdía en cada
+     recarga silenciosa. */
+  const nodo = { html: '', casillas: [], escrituras: 0, scrollTop: 0 };
   nodo.querySelectorAll = (sel) => {
     if (sel !== '.mov-select-cb' && sel !== '[data-row]') return [];
     if (sel === '[data-row]') return [];
@@ -50,6 +55,7 @@ function tabla(){
     get(){ return nodo.html; },
     set(v){
       nodo.html = v;
+      nodo.escrituras++;
       // Cada data-movid del HTML es una casilla pintada.
       const ids = (v.match(/data-movid="([^"]*)"/g) || [])
         .map(x => x.replace(/.*data-movid="([^"]*)".*/, '$1'))
@@ -117,7 +123,12 @@ function mundo(nMovs){
   const cuerpo = A.fnSrc(HTML, 'renderMovements');
   if (!cuerpo) throw new Error('no está renderMovements');
   const iPag = cuerpo.indexOf('// ── Pagination');
-  const iFin = cuerpo.indexOf("tc.querySelectorAll('[data-row]')");
+  /* El final del trozo se movió en la v17.14: enganchar los manejadores pasó a
+     estar DENTRO de `if (_tablaReescrita)` —si no se reescribe la tabla no se
+     puede volver a enganchar, o se duplicarían— así que la marca de antes caía
+     dentro de un bloque y el trozo salía con las llaves descuadradas. Se corta
+     en el comentario que abre ese bloque, que es el borde de verdad. */
+  const iFin = cuerpo.indexOf('/* ── Y ESTO SÓLO SI SE ESCRIBIERON NODOS NUEVOS');
   if (iPag === -1 || iFin === -1) throw new Error('renderMovements cambió de forma');
 
   /* Se le da `filtered` hecho y se le quitan tres cosas que aquí no dicen
@@ -136,9 +147,17 @@ function mundo(nMovs){
   }
 
   let trozo = cuerpo.slice(iPag, iFin);
+  /* La fila de mentira lleva DOS cosas de la de verdad, y las dos por el mismo
+     motivo: son las que esta prueba mide. El `data-movid`, porque es como se
+     reconoce una casilla; y el `checked`, **escrito igual que en el archivo**
+     (`_movSelection[m.movId] ? ' checked' : ''`), porque desde la v17.14 la
+     tabla sólo se reescribe cuando el HTML cambia — y marcar una fila es un
+     cambio que SÓLO se ve ahí. Sin esto, la caja diría que marcar no repinta,
+     que es verdad de la caja y mentira del producto. */
   trozo = cortar(trozo, 'var rows = paged.map(function(m){', "\n  }).join('');",
     "var rows = paged.map(function(m){ return '<tr><td>" +
-    "<input class=\"mov-select-cb\" data-movid=\"' + m.movId + '\"></td></tr>'; }).join('');");
+    "<input class=\"mov-select-cb\" data-movid=\"' + m.movId + '\"'" +
+    " + (m.movId && _movSelection[m.movId] ? ' checked' : '') + '></td></tr>'; }).join('');");
   trozo = cortar(trozo, 'var foot = total',       '\n  var loadMoreBtn', "var foot = '';\n  var loadMoreBtn");
   trozo = cortar(trozo, 'var loadMoreBtn',        '\n\n  var tc',        "var loadMoreBtn = '';\n\n  var tc");
   /* Lo de la cabecera se quita porque aquí no se mide la cabecera — pero se
@@ -187,7 +206,27 @@ function mundo(nMovs){
       });
     },
     marcados(){ return Object.keys(caja._movSelection).sort(); },
-    pintadas(){ return tc.casillas.map(c => c.getAttribute('data-movid')); }
+    pintadas(){ return tc.casillas.map(c => c.getAttribute('data-movid')); },
+    /** Llega un movimiento NUEVO, como después de guardar: la lista se recibe
+     *  entera otra vez, con las filas nuevas delante (la app pinta de la más
+     *  nueva a la más vieja). No se muta la de antes: `loadDataFromGoogle`
+     *  REEMPLAZA `movements` por objetos recién parseados, y copiarlo mal aquí
+     *  haría pasar en verde un caso que en la app no existe. */
+    llegaUnoNuevo(id){
+      const nuevo = { movId: id, rowIdx: 0, archived: false,
+        moveType: 'ENTRY', qty: 1, unit: 'UNIT', name: 'MAT ' + id,
+        category: 'WINDOW', date: '2026-09-16', po: '', project: '',
+        sourceLoc: '', destLoc: 'A1', user: 'jose@ox.com', receivedBy: '',
+        comments: '', supplier: '', gc: '' };
+      caja.movements = [nuevo].concat(caja.movements.map(m => Object.assign({}, m)));
+    },
+    /** Los que siguen marcados Y además siguen pintados. Marcado sin pintar es
+     *  la mitad peligrosa: Delete armado sobre filas que no se ven. */
+    marcadosYVisibles(){
+      const vistos = {};
+      tc.casillas.forEach(c => { vistos[c.getAttribute('data-movid')] = 1; });
+      return Object.keys(caja._movSelection).filter(id => vistos[id]).sort();
+    }
   };
 }
 
@@ -313,6 +352,107 @@ m.seccion('el fallo del video, ejecutado');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+m.seccion('MU-15 · llega un movimiento nuevo con filas marcadas');
+{
+  /* ── EL CASO DE JOSE, QUE NO ESTABA MEDIDO ────────────────────────────────
+   *
+   * Jose, 10/12: *"los checkboxes de los movimientos siguen desapareciendo
+   * luego de hacer algún movimiento o después de que la app ha hecho un
+   * movimiento"*.
+   *
+   * Lo de septiembre —la tabla plegándose a la página 1— está arreglado y
+   * medido arriba. Esto es lo OTRO: la lista no se pliega, **crece por
+   * delante**. La ventana pintada es `filtered.slice(0, pageEnd)`, y `pageEnd`
+   * es un NÚMERO: cada fila nueva que entra por arriba empuja una por abajo.
+   *
+   * Si la que cae era una de las marcadas, la poda de después la borra de
+   * `_movSelection` —no está pintada— y la casilla desaparece sin que nadie
+   * la haya tocado. Eso es exactamente lo que Jose describe.
+   *
+   * Y la app recibe la lista ENTERA otra vez, con objetos nuevos, así que aquí
+   * también: ver `llegaUnoNuevo`. */
+  const w = mundo(25);
+  w.pintar();
+  w.ctx._movPage = 2;
+  w.pintar();
+  m.check('se ven veinte de veinticinco', w.pintadas().length === 20, w.pintadas().length);
+
+  w.marcar(['M2', 'M19', 'M20']);
+  m.check('tres marcados, uno de ellos el último de la ventana',
+    w.marcados().join(',') === 'M19,M2,M20', w.marcados());
+
+  /* Llegan DOS movimientos nuevos, que es lo que pasa al guardar una entrada
+   * de dos materiales. La ventana sigue siendo de veinte. */
+  w.llegaUnoNuevo('N1');
+  w.llegaUnoNuevo('N2');
+  w.pintar();
+
+  m.check('los tres siguen marcados después de que llegue lo nuevo',
+    w.marcados().join(',') === 'M19,M2,M20', w.marcados());
+  m.check('...y los tres se siguen VIENDO, que es lo que Jose mira',
+    w.marcadosYVisibles().join(',') === 'M19,M2,M20', {
+      marcados: w.marcados(), pintadas: w.pintadas().length,
+      visibles: w.marcadosYVisibles() });
+}
+
+m.seccion('MU-26 · si no cambió nada, la tabla no se toca');
+{
+  /* ── LA REGLA DE JOSE, EN LA PANTALLA DONDE TRABAJA ──────────────────────
+   *
+   * Jose, 14/12: *"al actualizarse no debe repintarse todo ni recalcular todo,
+   * solo debe aparecer o desaparecer lo que falta o se borró."*
+   *
+   * `renderAll` corre en CADA recarga silenciosa —cada veinte segundos si otra
+   * cuenta guardó algo— y esta tabla se reescribía entera cada vez. Reescribir
+   * el `innerHTML` no «redibuja lo mismo»: tira los nodos y hace otros, y con
+   * ellos se va el sitio donde estabas mirando y el foco.
+   *
+   * Esto no se puede medir mirando lo pintado —queda idéntico, que es el
+   * punto— sino contando si se tocó el DOM. */
+  const w = mundo(12);
+  w.pintar();
+  const trasLaPrimera = w.tc.escrituras;
+  m.check('la primera vez sí se pinta', trasLaPrimera === 1, trasLaPrimera);
+
+  w.pintar(); w.pintar(); w.pintar();
+  m.check('tres recargas silenciosas con los mismos datos NO tocan la tabla',
+    w.tc.escrituras === trasLaPrimera, w.tc.escrituras);
+
+  /* Y EN CUANTO CAMBIA ALGO DE VERDAD, SE PINTA. Una guarda que se queda
+   * pegada es peor que no tenerla: la pantalla dejaría de enterarse. */
+  w.llegaUnoNuevo('N1');
+  w.pintar();
+  m.check('...y llega un movimiento nuevo y sí se pinta',
+    w.tc.escrituras === trasLaPrimera + 1, w.tc.escrituras);
+  m.check('...y el nuevo se ve', w.pintadas().indexOf('N1') !== -1, w.pintadas().slice(0, 3));
+
+  /* MARCAR TAMBIÉN ES UN CAMBIO, y tiene que repintarse: la fila lleva su
+   * `checked` dentro del HTML, así que si la guarda no lo notara, marcar
+   * dejaría de verse. Es la prueba de que comparar el HTML entero —y no una
+   * lista de campos que hay que acordarse de mantener— era lo correcto. */
+  const antesDeMarcar = w.tc.escrituras;
+  w.marcar(['M5']);
+  w.pintar();
+  m.check('marcar una fila cuenta como cambio y se repinta',
+    w.tc.escrituras === antesDeMarcar + 1, w.tc.escrituras);
+}
+
+m.seccion('MU-26 · y cuando sí se pinta, la vista no se va arriba');
+{
+  /* Jose, 4/10, con «Load more»: *"la vista siempre se va al final… debe
+   * quedarse viendo los movimientos que ya se veían"*. Se arregló entonces con
+   * `_repintarSinSaltar`, pero sólo lo usaban los dos botones de cargar más: la
+   * recarga silenciosa repintaba y te mandaba arriba igual. La guarda vive
+   * ahora dentro del único sitio que escribe esta tabla. */
+  const w = mundo(30);
+  w.pintar();
+  w.tc.scrollTop = 420;          // la persona estaba mirando por la mitad
+  w.llegaUnoNuevo('N9');
+  w.pintar();
+  m.check('tras repintar, la vista sigue donde estaba', w.tc.scrollTop === 420,
+    w.tc.scrollTop);
+}
+
 m.seccion('dónde SÍ se vuelve a la página 1');
 
 {

@@ -108,6 +108,22 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.14 . la tabla de movimientos deja de repintarse sola. Jose, 14/12. -->
+    <div class="entry" id="v17-14">
+      <span class="ver">v17.14</span>
+      <span class="tag fix">Fix</span>
+      <h3>The movements table stops redrawing itself when nothing changed</h3>
+      <p><b>Every twenty seconds the app checks whether somebody else saved something, and
+         until now that redrew the whole table</b> even when there was nothing new. Redrawing
+         is not repeating the same thing: the rows are thrown away and new ones made, and your
+         place in the list goes with them.</p>
+      <p><b>Now, if what you would see is exactly the same, the table is left alone.</b> And
+         when it does change &mdash; a movement arrives, you delete one &mdash; it is redrawn
+         and <b>your place is kept</b> instead of jumping to the top.</p>
+      <p class="meta">This is the first step of something larger: the app painting what
+         changed instead of redrawing everything. The rack drawer and the reservations strip
+         come next.</p>
+    </div>
     <!-- v17.13 . la pantalla deja de parpadear. Jose, 14/12, tres videos. -->
     <div class="entry" id="v17-13">
       <span class="ver">v17.13</span>

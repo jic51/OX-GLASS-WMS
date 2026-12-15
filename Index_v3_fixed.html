@@ -6871,7 +6871,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.13';
+var APP_VERSION = '17.14';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6896,7 +6896,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '38b5090d';
+var APP_BUILD = 'f70a9bda';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -11415,19 +11415,66 @@ function renderMovements(){
 
   var tc = document.getElementById('tableContainer');
   var headHtml = _colHeadRowHtml('mov');
-  tc.innerHTML = '<table><thead><tr id="movHeadRow">' + headHtml + '</tr></thead>' +
-                 '<tbody>' + rows + '</tbody>' + foot + '</table>' + loadMoreBtn;
+  var htmlNuevo = '<table><thead><tr id="movHeadRow">' + headHtml + '</tr></thead>' +
+                  '<tbody>' + rows + '</tbody>' + foot + '</table>' + loadMoreBtn;
 
-  // El mínimo de la tabla depende de QUÉ columnas se están viendo, y eso cambia
-  // en cada dibujado: con el ojo de "⚙ Columns", con el editor abierto (que las
-  // enseña todas) y con el filtro de categoría (que esconde la suya).
-  _fijarMinTabla('mov', headHtml);
-  _sincronizarTarjetasMov();   // M-01: en el teléfono, esta tabla son tarjetas
-  _sincronizarBotonFiltros();  // M-06: el botón dice si hay filtros puestos
+  /* ═══ SI NO CAMBIÓ NADA, NO SE TOCA LA TABLA ═══════════════════════════
+   *
+   * Jose, 14/12: *"al actualizarse no debe repintarse todo ni recalcular todo,
+   * solo debe aparecer o desaparecer lo que falta o se borró."* Esto es esa
+   * regla (MU-26) en la pantalla donde más duele, que es donde él trabaja.
+   *
+   * ── POR QUÉ IMPORTA, Y NO ES LA VELOCIDAD ──────────────────────────────
+   *
+   * `renderAll` corre en CADA recarga silenciosa — cada veinte segundos si otra
+   * cuenta guardó algo — y esta función reescribía la tabla entera cada vez.
+   * Reescribir el `innerHTML` no «redibuja lo mismo»: **tira los nodos y hace
+   * otros**. Con ellos se va el sitio donde estabas mirando, el foco, y
+   * cualquier cosa que viva en el nodo y no en los datos. Veinte segundos de
+   * trabajo y otra vez arriba.
+   *
+   * ── LA FIRMA ES EL PROPIO HTML, y eso es a propósito ───────────────────
+   *
+   * Se podría comparar «los datos que importan», y entonces habría que
+   * acordarse de añadir cada campo nuevo a esa lista — la pareja de siempre:
+   * dos cosas que tienen que coincidir sin que nada lo obligue. El HTML que se
+   * va a escribir YA contiene todo lo que se vería, incluido lo marcado (las
+   * filas llevan su `checked` dentro). Si es idéntico carácter por carácter, en
+   * la pantalla no habría ni un píxel distinto. No hay nada que acordarse de
+   * añadir mañana.
+   *
+   * Es la misma decisión que `_sysLoad` ya tomó para las cajas de Ajustes
+   * —*«Ya está en pantalla y es idéntico. No se toca el DOM»*— aplicada a la
+   * tabla, que es lo caro de verdad.
+   *
+   * ── Y LO DE DESPUÉS TAMPOCO SE REHACE ──────────────────────────────────
+   *
+   * Medir anchos, construir las tarjetas del teléfono y volver a enganchar el
+   * editor de columnas son trabajo SOBRE los nodos recién escritos. Si no se
+   * escribieron, no hay nada que rehacer, y hacerlo igual sería el repintado
+   * otra vez por la puerta de atrás. */
+  var _tablaReescrita = (tc.innerHTML !== htmlNuevo);
+  if (_tablaReescrita) {
+    /* Y CUANDO SÍ CAMBIA, LA VISTA SE QUEDA DONDE ESTABA. `_repintarSinSaltar`
+     * existía desde el 4/10 por la queja de Jose con «Load more», pero sólo lo
+     * usaban esos dos botones: la recarga silenciosa repintaba y te mandaba
+     * arriba. La guarda va aquí dentro, en el único sitio que escribe esta
+     * tabla, así que lo heredan todos los caminos y no hay que acordarse. */
+    var _posAntes = tc.scrollTop;
+    tc.innerHTML = htmlNuevo;
+    if (_posAntes) tc.scrollTop = _posAntes;
 
-  // The header is rebuilt with the table, so its drag/hide/rename handlers have
-  // to be attached again each time.
-  if (_colEdit.mov) _wireColEdit('mov');
+    // El mínimo de la tabla depende de QUÉ columnas se están viendo, y eso cambia
+    // en cada dibujado: con el ojo de "⚙ Columns", con el editor abierto (que las
+    // enseña todas) y con el filtro de categoría (que esconde la suya).
+    _fijarMinTabla('mov', headHtml);
+    _sincronizarTarjetasMov();   // M-01: en el teléfono, esta tabla son tarjetas
+    _sincronizarBotonFiltros();  // M-06: el botón dice si hay filtros puestos
+
+    // The header is rebuilt with the table, so its drag/hide/rename handlers have
+    // to be attached again each time.
+    if (_colEdit.mov) _wireColEdit('mov');
+  }
 
   /* LO MARCADO ES LO QUE SE VE. SIEMPRE.
    *
@@ -11483,9 +11530,22 @@ function renderMovements(){
   _syncMovSelectAll();
   _updateMovActionBar();
 
-  tc.querySelectorAll('[data-row]').forEach(function(btn){
-    btn.addEventListener('click', function(){ openAttachModal(parseInt(btn.dataset.row), btn.dataset.po); });
-  });
+  /* ── Y ESTO SÓLO SI SE ESCRIBIERON NODOS NUEVOS ───────────────────────
+   *
+   * `addEventListener` con una función anónima AÑADE otro manejador cada vez
+   * que se llama: no sustituye. Mientras la tabla se reescribía entera daba
+   * igual —los nodos de antes se iban con sus manejadores— pero en cuanto se
+   * deja de reescribir, volver a pasar por aquí engancharía el segundo, el
+   * tercero y el cuarto sobre el MISMO botón, y un clic abriría la ventana de
+   * documentos tres veces.
+   *
+   * Es el precio de dejar de repintar, y hay que pagarlo aquí: lo que se
+   * engancha a un nodo se engancha cuando ese nodo nace. */
+  if (_tablaReescrita) {
+    tc.querySelectorAll('[data-row]').forEach(function(btn){
+      btn.addEventListener('click', function(){ openAttachModal(parseInt(btn.dataset.row), btn.dataset.po); });
+    });
+  }
 }
 
 /* EL BOTÓN TRAE UNA TANDA MÁS CADA VEZ, Y DICE CUÁNTAS QUEDAN.
@@ -37034,6 +37094,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.14',
+    titulo: 'The movements table stops redrawing itself when nothing changed',
+    puntos: [
+      '<b>Every twenty seconds the app checks whether somebody else saved something, and until now that redrew the whole table</b> even when there was nothing new. Redrawing is not repeating the same thing: the rows are thrown away and new ones made, and your place in the list goes with them.',
+      '<b>Now, if what you would see is exactly the same, the table is left alone.</b> It compares what it is about to draw against what is already on screen \u2014 including which rows you have ticked, since that is part of what you see.',
+      '<b>And when it does change, your place is kept.</b> A movement arrives, you delete one: the table is redrawn and the view stays where it was instead of jumping to the top.',
+      'This is the first step of something larger: <b>the app painting what changed instead of redrawing everything</b>. The rack drawer and the reservations strip come next.'
+    ],
+    antes:  'Back to the top every twenty seconds',
+    ahora:  'The table only moves when something moved' },
+
   { ver: '17.13',
     titulo: 'The screen stops throwing away what it already knew',
     puntos: [
@@ -37065,17 +37136,6 @@ var NOVEDADES = [
     ],
     antes:  'Twenty seconds to undo, and then never again',
     ahora:  'The move is still there to undo tomorrow' },
-
-  { ver: '17.10',
-    titulo: 'The name a warning shows you is the name you can search for',
-    puntos: [
-      '<b>A refusal was handing you a name that exists nowhere.</b> When the app would not let something move, the warning named the material without its dots or commas \u2014 <i>LGI.LOT1001 2W</i> came out as <i>LGILOT1001 2W</i> \u2014 because it strips them in order to compare. Searching for that name found nothing. It now says the name <b>exactly as you typed it</b>.',
-      '<b>The browser suggestion that did nothing is gone.</b> On top of the app\u2019s own list, the browser showed another one with whatever had been typed there before: not ours, with no idea how much there is or where, and tapping it only repeated the same text. Switched off across all one hundred and three fields \u2014 except your email when you sign in, where it genuinely helps.',
-      '<b>And the app warns before creating a material that reads the same as another one.</b> A capital O and a zero are the same shape on screen, so a zero would get typed where the stored material has an O, and a twin was born with the stock split between the two.',
-      'On save you now see <b>both names</b> and choose. What gets stored never changes on its own: people decide, not the app. Typing a zero where an O belongs still will not find the material in the search \u2014 that is being looked at separately.'
-    ],
-    antes:  'A warning naming a material you cannot find',
-    ahora:  'The name you can search, and no twins by accident' },
 
 ];
 

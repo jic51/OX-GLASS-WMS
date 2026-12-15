@@ -110,6 +110,22 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.14 . la tabla de movimientos deja de repintarse sola. Jose, 14/12. -->
+    <div class="entry" id="v17-14">
+      <span class="ver">v17.14</span>
+      <span class="tag fix">Arreglo</span>
+      <h3>La tabla de movimientos deja de repintarse cuando no ha cambiado nada</h3>
+      <p><b>Cada veinte segundos la app comprueba si alguien m&aacute;s guard&oacute; algo, y
+         hasta ahora eso volv&iacute;a a dibujar la tabla entera</b> aunque no hubiera nada
+         nuevo. Volver a dibujarla no es repetir lo mismo: se tiran las filas y se hacen
+         otras, y con ellas se va el sitio donde estabas mirando.</p>
+      <p><b>Ahora, si lo que se ver&iacute;a es exactamente igual, la tabla no se toca.</b> Y
+         cuando s&iacute; cambia &mdash;llega un movimiento, borras uno&mdash; se dibuja y la
+         vista <b>se queda donde estaba</b>, en vez de saltar arriba.</p>
+      <p class="meta">Es el primer paso de algo m&aacute;s grande: que la app pinte lo que
+         cambi&oacute; en vez de volver a dibujarlo todo. Siguen el caj&oacute;n del estante y
+         la tira de reservas.</p>
+    </div>
     <!-- v17.13 . la pantalla deja de parpadear. Jose, 14/12, tres videos. -->
     <div class="entry" id="v17-13">
       <span class="ver">v17.13</span>
