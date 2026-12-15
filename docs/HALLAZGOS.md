@@ -4870,3 +4870,76 @@ idéntica. Lo que no sabe es pintar **la diferencia** cuando no lo es.
 
 **Estado: anotado el 14/12, con la prueba del vídeo. Para revisar en toda la
 app.**
+
+---
+
+## 🟠 MU-27 · Al recargar aparece el logo y se pierde el nombre
+
+**Jose, 14/12:** *"al recargar la página de Acopio, solo aparece el logo y no el
+nombre, y cuando hay solo nombre sí aparece el nombre nomás."*
+
+Las dos mitades del mismo sitio —la marca de la empresa— y sólo una sobrevive a
+la recarga cuando están las dos. Con nombre solo, el nombre se queda.
+
+**Dónde mirar, sin tocar nada todavía:** quien pinta la cabecera decide entre
+logo y nombre, y la sospecha es que lo trata como una cosa **o** la otra en vez
+de las dos. Si es eso, se arregla donde se decide y no donde se pinta.
+
+**Estado: anotado el 14/12. Sin reproducir.**
+
+---
+
+## 🟠 MU-28 · Soltar una reserva no contesta, y se puede pulsar tres veces
+
+**Jose, 14/12, vídeo 1:** *"al hacer release de una reserva no hay feedback, se
+puede aplastar el botón algunas veces y la app solo le pone x2, x3 al toast."*
+
+En los fotogramas se ve exactamente eso: la fila **se queda** en la lista
+después de soltarla, se vuelve a pulsar, y el aviso contesta *"🔓 You already
+released this one. Nothing left to do."* con un **×2** y un **×3** al lado.
+
+La app no está haciendo nada malo con los datos —la segunda pulsación no suelta
+nada, y lo dice— pero la pantalla no contesta a la primera, y una pantalla que
+no contesta se vuelve a pulsar. Es la misma familia que MU-26: la lista espera a
+que vuelva el servidor para enterarse de algo que ya se sabe.
+
+**Y Jose dejó dicho el comportamiento entero, que es más de lo que yo habría
+escrito solo:**
+
+1. la fila **desaparece enseguida**, antes de que conteste el servidor;
+2. el aviso se queda, para que haya constancia de lo que pasó;
+3. si falla, **la app lo reintenta ella sola**;
+4. y si de verdad no se puede, **la fila vuelve a la lista con un texto que lo
+   diga**.
+
+Eso es, con otras palabras, el patrón que la app ya usa al mover material: pinta
+el resultado antes de tenerlo y lo corrige si el servidor no acompaña. Lo que no
+hay todavía es **devolver la fila** cuando no acompaña, y ésa es la pieza que
+hay que escribir con cuidado: una fila que vuelve sin decir por qué es peor que
+una que nunca se fue.
+
+**Estado: anotado el 14/12, con el comportamiento especificado por Jose.**
+
+---
+
+## 🔵 MU-29 · Un anillo que cuenta los veinte segundos del deshacer
+
+**Jose, 14/12:** *"los 20 segundos del undo del traslado de una locación a otra
+debe tener un anillo que se vaya llenando hasta que lleguen los 20 segundos y
+desaparezca. ¿Qué piensas?"*
+
+**Me parece que sí, y hay un argumento que hace una semana no existía.** Hasta la
+v17.11, esos veinte segundos eran *la única* oportunidad de deshacer una
+mudanza: un reloj corriendo encima habría sido una cuenta atrás de verdad, de
+las que hacen decidir con prisa. Desde la v17.11 la mudanza está también en
+Ajustes → Sistema y se puede deshacer mañana.
+
+Así que el anillo ya no dice *"se te acaba el tiempo"*: dice *"este atajo se va,
+el otro camino se queda"*. Eso es información y no presión, y es justo lo que un
+aviso temporal debería saber decir de sí mismo.
+
+**Dónde vivirá, para no hacerlo dos veces:** no en el aviso de la mudanza, sino
+en `showToast`, que es quien conoce la duración. Cualquier aviso con acción y
+con tiempo lo hereda — y los hay: el de deshacer un import es el mismo caso.
+
+**Estado: anotado el 14/12. Aprobado en la idea, sin escribir.**
