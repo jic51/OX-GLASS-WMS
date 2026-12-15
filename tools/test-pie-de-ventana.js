@@ -221,18 +221,36 @@ const VENTANAS = [
     console.log('       (al alargar un rótulo el vecino se corre ' + movido.toFixed(0) +
                 'px — informativo, no es fallo)');
 
-    const busy = A_btnBusyFijaElAncho();
-    check('y al ponerse a girar un botón NO cambia de ancho — _btnBusy fija el ' +
-          'ancho antes de cambiar el texto', busy);
+    /* ── Y SE MIDE EN EL NAVEGADOR, NO SE LEE EN EL ARCHIVO ──────────────
+     *
+     * Esto comprobaba con una expresión regular que `_btnBusy` escribiera
+     * `style.minWidth = btn.getBoundingClientRect().width`. Fijaba LA LETRA, y
+     * se puso roja sobre código sano en la v17.13 — el ancho ahora se mide a
+     * una variable y se fija dos veces, lo cual es MÁS correcto, no menos.
+     *
+     * Peor todavía: lo que fijaba era exactamente lo que NO bastaba. Jose
+     * volvió el 14/12 con el mismo salto, esta vez en «Reserve», porque
+     * `min-width` impide encoger y no crecer. La prueba daba verde sobre el
+     * fallo que decía vigilar.
+     *
+     * Así que ahora se mide el EFECTO: se le pone al botón una etiqueta de
+     * trabajo MÁS LARGA que la suya — el caso que fallaba — y se mira si la
+     * caja se movió. */
+    const salto = await page.evaluate(() => {
+      const bt = document.querySelector('#incomingOverlay .modal-actions .btn');
+      const antes = bt.getBoundingClientRect().width;
+      _btnBusy(bt, 'Reserving and notifying everybody…');
+      const durante = bt.getBoundingClientRect().width;
+      _btnReset(bt);
+      return { antes: antes, durante: durante,
+               despues: bt.getBoundingClientRect().width };
+    });
+    check('al ponerse a girar, el botón NO cambia de ancho — ni con una etiqueta ' +
+          'más larga que la suya, que es el caso que fallaba',
+          Math.abs(salto.durante - salto.antes) < 1, salto);
+    check('...y al terminar recupera su ancho, no se queda estrecho',
+          Math.abs(salto.despues - salto.antes) < 1, salto);
     await page.close();
-  }
-
-  function A_btnBusyFijaElAncho() {
-    const src = fs.readFileSync(SRC, 'utf8');
-    const i = src.indexOf('function _btnBusy(');
-    const trozo = src.slice(i, i + 900);
-    return /style\.minWidth\s*=\s*btn\.getBoundingClientRect\(\)\.width/.test(trozo) &&
-           trozo.indexOf('minWidth') < trozo.indexOf('btn.innerHTML =');
   }
 
   /* ═══════════════════════════════════════════════════════════════════════

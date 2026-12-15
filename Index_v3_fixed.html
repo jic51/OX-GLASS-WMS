@@ -6871,7 +6871,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.12';
+var APP_VERSION = '17.13';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6896,7 +6896,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '5016fb67';
+var APP_BUILD = '38b5090d';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -18187,6 +18187,41 @@ function _movRowIndexAt(i){ return _movRenderedRows[i]; }
 
 function _renderSystemTab() {
   var content = document.getElementById('settingsTabContent');
+
+  /* ── LO QUE YA SE SABÍA NO SE BORRA PARA VOLVER A PREGUNTARLO ──────────
+   *
+   * Jose, 14/12, vídeo 1: *"las recargas constantes de movement ids y deleted
+   * movements"*. Y lo que se ve en los fotogramas, uno por segundo, es esto:
+   * cada veinte segundos —el latido— las dos cajas vuelven a poner
+   * «Checking…» durante un segundo largo y luego recuperan lo mismo que
+   * ponían antes.
+   *
+   * La causa no es que se pregunte de más: es que esta función **reconstruye
+   * la pestaña entera** y el HTML nuevo trae «Checking…» dentro. Da igual que
+   * la respuesta esté a un milisegundo o a un segundo: el hueco se ve.
+   *
+   * Así que lo que ya estaba escrito en esas cajas se guarda antes de
+   * reconstruir y se devuelve después. Si la respuesta no ha cambiado, nadie
+   * nota nada; si cambió, se pinta encima cuando llega, que es lo que ya hacía.
+   *
+   * Es la regla que Jose pidió para toda la app (MU-26) aplicada donde más se
+   * nota: **pintar la diferencia, no volver a dibujarlo todo.** No la arregla
+   * entera —la pestaña se sigue reconstruyendo— pero quita lo que se ve. */
+  var _yaPuesto = {};
+  ['movIdBox', 'trashBox', 'movesBox', 'spaceBox',
+   'sysRespaldo', 'sysReporte', 'sysLector'].forEach(function(id){
+    var b = document.getElementById(id);
+    if (b && b.innerHTML && b.innerHTML.indexOf('Checking…') === -1 &&
+             b.innerHTML.indexOf('Measuring…') === -1) {
+      _yaPuesto[id] = b.innerHTML;
+    }
+  });
+  function _devolverLoQueYaSeSabia(){
+    Object.keys(_yaPuesto).forEach(function(id){
+      var b = document.getElementById(id);
+      if (b) b.innerHTML = _yaPuesto[id];
+    });
+  }
   var months = String((_settingsData && _settingsData.archiveCutoffMonths) || 12);
   // Everything the app did on its own EXCEPT backups. Backups have their own
   // section below, built from the Drive folder itself, and listing them twice
@@ -18314,6 +18349,9 @@ function _renderSystemTab() {
       '</label>' +
       '<div id="movesBox"><span style="font-size:.8rem;color:var(--muted)">Checking…</span></div>' +
     '</div>';
+
+  // Y antes de que el navegador pinte nada: lo que ya se sabía, de vuelta.
+  _devolverLoQueYaSeSabia();
 
   // The list exists in the DOM as of the line above, so this is the earliest
   // moment the spotlight can land — and the only one that does not depend on
@@ -27588,6 +27626,34 @@ function _vacDeshacerAhora(tanda, yaQuitadas){
         showToast('↩️ Undone — ' + n + ' movement' + (n === 1 ? '' : 's') +
                   ' removed. They are in the trash if you need them back.', 'ok', 6000);
       }
+      /* ── LO QUE CAMBIÓ SE QUITA YA, NO CUANDO VUELVA EL SERVIDOR ─────────
+       *
+       * Jose, 14/12, vídeo 3: *"la parte de 'recent moves' no se actualiza en
+       * el momento en que aparece el toast de done"*. Y tenía razón: el aviso
+       * sale cuando el servidor contesta, y la recarga completa viene DETRÁS,
+       * así que durante unos segundos la lista sigue ofreciendo deshacer una
+       * mudanza que ya no existe.
+       *
+       * No hace falta preguntar nada para saberlo: la mudanza que se acaba de
+       * deshacer es la que se acaba de deshacer. Se quita de la lista que ya
+       * está en memoria y se repinta esa caja. Es la primera vez que se aplica
+       * aquí la regla que Jose pidió para toda la app (MU-26): pintar la
+       * diferencia, no volver a dibujarlo todo.
+       *
+       * Las otras cajas de Ajustes —la papelera, sobre todo, que acaba de
+       * recibir estas filas— sí dependen del servidor, así que se les tira la
+       * caché para que la siguiente pasada pregunte de verdad en vez de servir
+       * lo de antes. */
+      try {
+        var _guardadas = _sysBox['moves'] && _sysBox['moves'].payload;
+        if (_guardadas && _guardadas.tandas) {
+          _guardadas.tandas = _guardadas.tandas.filter(function(t){ return t.batchId !== tanda; });
+          _sysRemember('moves', _guardadas);
+          _paintMoves(_guardadas);
+        }
+        _sysCacheDrop('trash');
+        delete _sysBox['trash'];
+      } catch (e) { console.error('recent moves tras deshacer', e); }
       loadDataFromGoogle(true, true);
     },
     fail: function(e, ocupado){
@@ -34812,11 +34878,42 @@ function _btnBusy(btn, label){
   // this can be entered a second time, and a naive capture would "remember" the
   // spinner as the button's real label and never give the text back.
   if (btn.innerHTML.indexOf('btn-spin') === -1) btn._acHtml = btn.innerHTML;
-  // Pin the width BEFORE the label changes, or it is already the wrong width.
-  try { btn.style.minWidth = btn.getBoundingClientRect().width + 'px'; } catch (e) {}
+  /* ── EL BOTÓN NO SE MUEVE, Y ANTES SÓLO NO SE ENCOGÍA ──────────────────
+   *
+   * Jose, 14/12, con un vídeo de «Reserve»: *"al tocar 'reserve' el botón se
+   * mueve y cambia de tamaño muy rápido por las letras dentro"*.
+   *
+   * El ancho ya se fijaba antes de cambiar la etiqueta, y eso evitaba que el
+   * botón ENCOGIERA. Pero `min-width` no evita que CREZCA, y aquí crecía:
+   * «🔒 Reserve» son siete letras y «Reserving…» son diez. El botón daba un
+   * salto, y con él todo lo que tenía al lado.
+   *
+   * Ahora se fija el ancho de verdad (`width`), así que la caja es la misma
+   * antes y durante. Y como un ancho fijo con un texto que no cabe sería peor
+   * —texto saliéndose del botón—, se mide después: si no cabe, **se queda la
+   * rueda sola**. Una rueda siempre cabe, y «está trabajando» ya lo dice.
+   *
+   * Vale para los treinta y pico botones de la app de una vez, que es por lo
+   * que se arregla aquí y no en el de Reserve. */
+  var _anchoQuieto = 0;
+  try { _anchoQuieto = btn.getBoundingClientRect().width; } catch (e) {}
+  if (_anchoQuieto) {
+    btn.style.minWidth = _anchoQuieto + 'px';
+    btn.style.width    = _anchoQuieto + 'px';
+  }
   btn.disabled = true;
   btn.classList.add('is-busy');
   btn.innerHTML = '<span class="btn-spin"></span>' + (label ? '<span>' + _he(label) + '</span>' : '');
+  if (_anchoQuieto && label) {
+    /* El +1 es por el redondeo del navegador: `scrollWidth` es entero y la
+     * medida de arriba no, así que sin ese margen un botón que cabe justo se
+     * quedaría sin su texto por medio píxel. */
+    try {
+      if (btn.scrollWidth > Math.ceil(_anchoQuieto) + 1) {
+        btn.innerHTML = '<span class="btn-spin"></span>';
+      }
+    } catch (e) {}
+  }
 }
 
 /* ═══ UNA VENTANA QUE SE ABRE ESTÁ RECIÉN ABIERTA ═══════════════════════════
@@ -34920,6 +35017,7 @@ function _btnReset(btn){
   btn._acHtml = null;
   btn.disabled = false;
   btn.style.minWidth = '';
+  btn.style.width    = '';     // el ancho fijado por _btnBusy se suelta aquí
   btn.classList.remove('is-busy');
 }
 
@@ -36936,6 +37034,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.13',
+    titulo: 'The screen stops throwing away what it already knew',
+    puntos: [
+      '<b>In Settings \u2192 System, the boxes went back to \u201cChecking\u2026\u201d every twenty seconds</b> and then showed exactly what they had shown before. Nothing was being asked twice: the tab was rebuilt whole, and the new markup carried that gap inside it. What is already on screen now stays there until the answer arrives.',
+      '<b>The reserve button jumped when you pressed it.</b> Its width was pinned before the label changed, but only against shrinking \u2014 and \u201cReserving\u2026\u201d is longer than \u201cReserve\u201d. The box is now the same before and during, on every button in the app; if the word does not fit, the spinner stands alone.',
+      '<b>And a move you just undid leaves the list immediately</b>, without waiting for the server to answer \u2014 the app already knows which one it was.',
+      'The three are the same rule in three places: <b>paint what changed, do not redraw everything</b>.'
+    ],
+    antes:  'Boxes blinking, a button hopping, a list out of date',
+    ahora:  'What is on screen stays until there is something new' },
+
   { ver: '17.12',
     titulo: 'Emptying the trash actually finishes',
     puntos: [
@@ -36967,18 +37076,6 @@ var NOVEDADES = [
     ],
     antes:  'A warning naming a material you cannot find',
     ahora:  'The name you can search, and no twins by accident' },
-
-  { ver: '17.9',
-    titulo: 'The screen and the save now count the warehouse the same way',
-    puntos: [
-      '<b>&ldquo;Someone else took the last of it&rdquo; — about material that was right there.</b> Moving material, one item or a whole shelf, could be refused with a message saying nothing was left, while the screen showed its units on the shelf just above. Nobody had taken anything.',
-      '<b>The screen and the check were adding up the same movements in different ways.</b> A dispatch recorded without a source shelf, or a shelf name written with one extra full stop, was enough to pull the two counts apart — and once apart, the material could be seen but not moved.',
-      '<b>Now there is one count.</b> Every part of the app that turns movements into stock uses it, so they cannot drift again.',
-      '<b>And the warehouse total is no longer kept on the side: it is the sum of its shelves.</b> A number that is worked out from the shelves cannot disagree with them.',
-      'When a material’s figures cannot be true, the app now names <b>which shelf</b> is wrong instead of quietly rounding it to zero. And a shelf written two ways — with a full stop or without — stops counting as two different places on the map.'
-    ],
-    antes:  'Material you can see on the shelf but cannot move',
-    ahora:  'One count, and the total is the sum of the shelves' },
 
 ];
 
