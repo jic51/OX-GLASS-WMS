@@ -6871,7 +6871,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.14';
+var APP_VERSION = '17.15';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6896,7 +6896,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'f70a9bda';
+var APP_BUILD = 'c6a7232c';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -11453,16 +11453,18 @@ function renderMovements(){
    * editor de columnas son trabajo SOBRE los nodos recién escritos. Si no se
    * escribieron, no hay nada que rehacer, y hacerlo igual sería el repintado
    * otra vez por la puerta de atrás. */
-  var _tablaReescrita = (tc.innerHTML !== htmlNuevo);
+  /* La guarda vive en `_pintarSiCambia`, que es de donde la heredan también el
+   * cajón del estante y el mapa. Aquí sólo hay algo de más: el sitio donde
+   * estabas mirando, que esta tabla sí tiene y las otras dos no. */
+  var _posAntesDePintar = tc.scrollTop;
+  var _tablaReescrita = _pintarSiCambia(tc, htmlNuevo);
   if (_tablaReescrita) {
     /* Y CUANDO SÍ CAMBIA, LA VISTA SE QUEDA DONDE ESTABA. `_repintarSinSaltar`
      * existía desde el 4/10 por la queja de Jose con «Load more», pero sólo lo
      * usaban esos dos botones: la recarga silenciosa repintaba y te mandaba
      * arriba. La guarda va aquí dentro, en el único sitio que escribe esta
      * tabla, así que lo heredan todos los caminos y no hay que acordarse. */
-    var _posAntes = tc.scrollTop;
-    tc.innerHTML = htmlNuevo;
-    if (_posAntes) tc.scrollTop = _posAntes;
+    if (_posAntesDePintar) tc.scrollTop = _posAntesDePintar;
 
     // El mínimo de la tabla depende de QUÉ columnas se están viendo, y eso cambia
     // en cada dibujado: con el ojo de "⚙ Columns", con el editor abierto (que las
@@ -11636,6 +11638,42 @@ function _loadOlderHistoryClicked() {
  * así que devolver el `scrollTop` de antes deja la vista exactamente donde
  * estaba. Va en una función compartida porque hay DOS botones que hacen crecer
  * esta misma lista, y arreglar uno solo deja al otro sorprendiendo igual. */
+/* ═══ PINTAR SÓLO SI CAMBIÓ ═══════════════════════════════════════════════
+ *
+ * Jose, 14/12: *"al actualizarse no debe repintarse todo ni recalcular todo,
+ * solo debe aparecer o desaparecer lo que falta o se borró"* (MU-26).
+ *
+ * Escribir `innerHTML` no «vuelve a dibujar lo mismo»: **tira los nodos y hace
+ * otros**. Con ellos se va el sitio donde estabas mirando, el foco, y todo lo
+ * que viva en el nodo y no en los datos — en el cajón del estante, por ejemplo,
+ * las acciones que acabas de desplegar de un material.
+ *
+ * Y `renderAll` corre en CADA recarga silenciosa, cada veinte segundos si otra
+ * cuenta guardó algo. O sea que esto pasaba tres veces por minuto mientras
+ * Jose miraba.
+ *
+ * ── LA FIRMA ES EL PROPIO HTML, y es la decisión que importa ───────────────
+ *
+ * Comparar «los datos que importan» obligaría a mantener una lista de campos, y
+ * una columna nueva nacería sin vigilancia: la pareja de siempre, dos cosas que
+ * tienen que coincidir sin que nada lo obligue. El HTML que se va a escribir YA
+ * contiene todo lo que se vería. Si es idéntico carácter por carácter, en la
+ * pantalla no habría ni un píxel distinto.
+ *
+ * ── LO QUE ESTA FUNCIÓN NO PUEDE SABER ────────────────────────────────────
+ *
+ * Si quien llama engancha manejadores a los nodos recién escritos, tiene que
+ * mirar lo que esto devuelve: `addEventListener` con una función anónima AÑADE
+ * otro manejador, no sustituye, así que volver a engancharlos sobre nodos que
+ * no se tocaron abre la misma ventana dos y tres veces. Devuelve `true` sólo
+ * cuando de verdad escribió. */
+function _pintarSiCambia(nodo, html) {
+  if (!nodo) return false;
+  if (nodo.innerHTML === html) return false;
+  nodo.innerHTML = html;
+  return true;
+}
+
 function _repintarSinSaltar(repintar) {
   var tc  = document.getElementById('tableContainer');
   var pos = tc ? tc.scrollTop : 0;
@@ -26662,7 +26700,11 @@ function renderWarehouseMap(){
   //
   // Y sólo aparece si hay alguna. Una tira que dice "0 reservations" todos los
   // días le roba sitio al plano, que es a lo que se viene.
-  container.innerHTML = _reservasTiraHtml() + '<div class="wh-map">' + html + '</div>';
+  /* El mapa y la tira de reservas van juntos y se pintan juntos: la tira es la
+   * cabecera de este mismo contenedor. Ver `_pintarSiCambia` — nadie engancha
+   * manejadores aquí (todo va por `data-action`), así que no hay que mirar lo
+   * que devuelve. */
+  _pintarSiCambia(container, _reservasTiraHtml() + '<div class="wh-map">' + html + '</div>');
 }
 
 /* PLEGADA POR DEFECTO, y abierta si quien la usa la dejó abierta.
@@ -27023,9 +27065,17 @@ function openRackDrawer(rackName) {
   // está, su nombre no puede seguir en la cabecera.
   _rdwTitle('📦 ' + rackName);
 
+  /* ── EL CUERPO SE COMPONE Y SE PINTA UNA SOLA VEZ, AL FINAL ──────────────
+   *
+   * Las dos ramas escribían cada una en `rackDrawerBody`, así que la guarda de
+   * «no pintes si no cambió» habría que escribirla dos veces — y dos sitios que
+   * tienen que decir lo mismo es de lo que va la mitad de este archivo. Se
+   * arma el HTML en una variable y se pinta abajo, en un sitio. */
+  var cuerpoHtml;
+
   if (!items.length) {
     _rdwItems = [];
-    document.getElementById('rackDrawerBody').innerHTML =
+    cuerpoHtml =
       '<p style="padding:1rem;color:var(--muted);font-size:.85rem">No items in this rack.</p>';
   } else {
     /* MU-03 · «Mover todo» va ARRIBA DEL TODO y no en el menú de una fila,
@@ -27057,7 +27107,7 @@ function openRackDrawer(rackName) {
     _rdwItems = items.map(function(item){
       return { category: item.category, name: item.name, rack: rackName, matId: item.matId };
     });
-    document.getElementById('rackDrawerBody').innerHTML =
+    cuerpoHtml =
       barraMover +
       '<div style="padding:.35rem .5rem .15rem;display:flex;justify-content:space-between;font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">'+
         '<span>Material — tap for actions</span><span>In Rack&nbsp;/&nbsp;Total WH</span>'+
@@ -27106,6 +27156,20 @@ function openRackDrawer(rackName) {
         '</div>';
       }).join('');
   }
+
+  /* ── Y AQUÍ, SÓLO SI CAMBIÓ ──────────────────────────────────────────────
+   *
+   * `renderAll` repinta este cajón en cada recarga silenciosa, y repintarlo se
+   * lleva **las acciones que acabas de desplegar**: pulsas el nombre de un
+   * material para ver Exit / Transfer / Waste, pasan veinte segundos, y se
+   * cierran solas delante de ti. Eso es lo que Jose ve como «la ventana de las
+   * reservas no cambia enseguida» y como las casillas que se van.
+   *
+   * Nadie engancha manejadores a estos nodos —el cajón entero va por
+   * `data-action`— así que no hay que mirar lo que devuelve `_pintarSiCambia`.
+   * `_rdwItems` sí se vuelve a calcular siempre: es DATO, no pantalla, y lo lee
+   * el que pulsa un botón. */
+  _pintarSiCambia(document.getElementById('rackDrawerBody'), cuerpoHtml);
 
   document.getElementById('rackDrawer').classList.add('open');
   document.getElementById('rackDrawerOverlay').classList.add('open');
@@ -28976,12 +29040,92 @@ function unlockMaterialConfirm(lockId, name){
   });
 }
 
+/* Lo que hay que repintar cuando una reserva entra o sale: el cajón, el stock
+ * y el mapa —que es donde vive la tira—. Y la ventana de mudanza si está
+ * abierta: desde la v17.4 se puede soltar desde dentro de ella, y una ventana
+ * que sigue enseñando el candado que acabas de quitar invita a pulsarlo otra
+ * vez. `conservar` mantiene lo ya elegido, igual que tras un lote fallido.
+ *
+ * Estaba escrito dentro del manejador de éxito. Se saca porque ahora hace falta
+ * en TRES momentos —al soltar, al confirmar y al devolver la fila si falla— y
+ * tres copias de esto es como una de ellas se queda sin la ventana de mudanza. */
+function _repintarTrasReserva(){
+  _repintarCajonSiProcede();
+  try {
+    var ovMud = document.getElementById('moveContentsOverlay');
+    if (ovMud && ovMud.classList.contains('show') && _vacOrigen) {
+      openMoveContents(_vacOrigen, { conservar: true });
+    }
+  } catch (e) { console.error('repintar la ventana de mudanza', e); }
+  renderStock();
+  renderWarehouseMap();
+}
+
+/* ═══ MU-28 · LA FILA SE VA AL PULSAR, NO AL CONTESTAR ══════════════════════
+ *
+ * Jose, 14/12, vídeo 1: *"al hacer release de una reserva no hay feedback, se
+ * puede aplastar el botón algunas veces y la app solo le pone x2, x3 al
+ * toast."* En los fotogramas: la fila sigue ahí después de soltarla, se vuelve
+ * a pulsar, y sale *«You already released this one»* con un ×2 y un ×3.
+ *
+ * Los datos nunca sufrieron —la segunda pulsación no suelta nada y lo dice—
+ * pero **una pantalla que no contesta se vuelve a pulsar**. Es lo que hace
+ * cualquiera, y tiene razón en hacerlo.
+ *
+ * Jose dejó especificado el comportamiento entero y es el que se escribe aquí:
+ *
+ *   1. la fila desaparece ENSEGUIDA, antes de que conteste el servidor;
+ *   2. el aviso se queda, como constancia de lo que pasó;
+ *   3. si falla porque el sistema está ocupado, se reintenta solo;
+ *   4. y si de verdad no se puede, **la fila vuelve con un texto que lo diga**.
+ *
+ * ── POR QUÉ ESTO NO ES «EL NAVEGADOR ADIVINANDO» ──────────────────────────
+ *
+ * Este archivo tiene una nota que dice lo contrario —*«el navegador deja de
+ * adivinar»*, v12.59— y conviene no romperla por despiste. Aquella hablaba de
+ * la lista DEFINITIVA: antes el navegador decidía qué candados quedaban y se
+ * equivocaba. Eso sigue igual: cuando el servidor contesta, su `locksAfter`
+ * pisa lo que hubiera aquí. Lo que se adelanta es sólo **lo que se ve mientras
+ * viaja la pregunta**, y dura lo que tarda la respuesta.
+ *
+ * ── Y SE REINTENTA POR LA COLA, NO A MANO ─────────────────────────────────
+ *
+ * `_acWrite` ya reintenta cuando el sistema está ocupado y se rinde con lo que
+ * no tiene arreglo reintentando. Escribir aquí un reintento propio sería la
+ * segunda forma de esperar al servidor en la misma app. */
 function _doUnlockMaterial(lockId){
   // Se lee ANTES de quitarlo de la lista: después ya no está, y el aviso se
   // quedaría sin poder decir qué material se soltó.
   var lock = _lockById(lockId);
-  google.script.run
-    .withSuccessHandler(function(res){
+
+  // 1 · LA FILA SE VA YA. Se guarda el índice para poder devolverla donde
+  //     estaba y no al final, que sería otra cosa cambiando sin motivo.
+  var dondeEstaba = -1;
+  (materialLocks || []).forEach(function(l, i){ if (l.id === lockId) dondeEstaba = i; });
+  if (dondeEstaba !== -1) {
+    materialLocks.splice(dondeEstaba, 1);
+    _rebuildLocksIndex();
+    _repintarTrasReserva();
+  }
+
+  _acWrite({
+    args: ['unlockMaterial', _h({ id: lockId })],
+    fail: function(err, ocupado){
+      /* 4 · VUELVE A LA LISTA, Y DICIENDO POR QUÉ. Una fila que reaparece sin
+       *     explicación es peor que una que nunca se fue: parece que la app
+       *     deshizo algo por su cuenta. */
+      if (lock && dondeEstaba !== -1) {
+        materialLocks.splice(Math.min(dondeEstaba, materialLocks.length), 0, lock);
+        _rebuildLocksIndex();
+        _repintarTrasReserva();
+      }
+      showToast('🔒 ' + ((lock && lock.name) ? lock.name : 'That reservation') +
+        ' is still reserved — ' +
+        (ocupado ? 'the system has been busy for a while, so nothing was released'
+                 : 'it could not be released: ' + _humanErr(err)) +
+        '. It is back in the list.', 'warn', 9000);
+    },
+    ok: function(res){
       _aplicarCandados(res, [lockId]);
       // Si otro lo quitó primero, el resultado es el mismo, y se dice como lo
       // que es: una coincidencia, no un fallo de quien pulsó. Todo lo de abajo
@@ -29010,23 +29154,11 @@ function _doUnlockMaterial(lockId){
           (lock && lock.name ? ' — ' + lock.name + (lock.rack ? ' at ' + lock.rack : '') : '') +
           '.', 'ok');
       }
-      _repintarCajonSiProcede();
-      /* Y LA VENTANA DE MUDANZA, SI ESTÁ ABIERTA. Desde la v17.4 se puede
-       * soltar una reserva desde dentro de ella, y una ventana que sigue
-       * enseñando el candado que acabas de quitar invita a pulsarlo otra vez.
-       * `conservar` mantiene lo ya elegido —cantidades y destinos—, que es lo
-       * mismo que hace la reapertura tras un lote fallido. */
-      try {
-        var ovMud = document.getElementById('moveContentsOverlay');
-        if (ovMud && ovMud.classList.contains('show') && _vacOrigen) {
-          openMoveContents(_vacOrigen, { conservar: true });
-        }
-      } catch (e) { console.error('repintar la ventana de mudanza', e); }
-      renderStock();
-      renderWarehouseMap();
-    })
-    .withFailureHandler(function(err){ showToast('Error: ' + _stripTags(err), 'err', 6000); })
-    .processMovement('unlockMaterial', _h({ id: lockId }));
+      // 2 · El aviso se queda; la lista ya estaba al día desde el clic, y lo
+      //     que acaba de llegar del servidor manda sobre ella.
+      _repintarTrasReserva();
+    }
+  });
 }
 
 // ── Render All ────────────────────────────────────────────────────────────────
@@ -37094,6 +37226,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.15',
+    titulo: 'Releasing a reservation answers on the press',
+    puntos: [
+      '<b>When you released a reservation, the row stayed in the list until the server answered.</b> The natural thing is to press again \u2014 and the app replied <i>\u201cyou already released this one\u201d</i> with a \u00d72 and a \u00d73. Nothing broke: the second press released nothing. But a screen that does not answer gets pressed again, and rightly so.',
+      '<b>The row now disappears on the press.</b> The message arrives when the server confirms, and the list it sends back is still the one that counts.',
+      '<b>And if something goes wrong, the row comes back to its place and says why</b> \u2014 telling \u201cthe system is busy, nothing was released\u201d apart from \u201cthis cannot be done\u201d, which are two different things to be told.',
+      '<b>The rack drawer and the warehouse map stop redrawing when nothing changed.</b> Until now, every twenty seconds, the actions you had just opened on a material closed themselves in front of you.'
+    ],
+    antes:  'Press, nothing happens, press again, \u00d73',
+    ahora:  'The row goes when you press it' },
+
   { ver: '17.14',
     titulo: 'The movements table stops redrawing itself when nothing changed',
     puntos: [
@@ -37125,17 +37268,6 @@ var NOVEDADES = [
     ],
     antes:  'A button that refused, in Google\u2019s words, not ours',
     ahora:  'Press it once and the trash is empty' },
-
-  { ver: '17.11',
-    titulo: 'Undo a move whenever you need to, not just within twenty seconds',
-    puntos: [
-      '<b>Settings \u2192 System now lists your recent moves</b>, each with its own Undo button. Until now that button lived only inside the notice that appears when you move something, and only for twenty seconds \u2014 long enough to look at the map and decide, not long enough to walk out to the racks, see it was the wrong one, and come back.',
-      'Each line says where the material came from, where it went, how many materials it was and when. <b>If a move split one rack across several places, it says so</b> instead of naming just one \u2014 naming one would be the kind of half-truth that gets the wrong move undone.',
-      '<b>Undoing does exactly what it always did:</b> it removes the rows the move wrote and the material goes back where it was. Nothing is invented in the history. The rows land in the trash, so they can still be put back one by one.',
-      '<b>And on the phone, opening the keyboard now resizes the window to what is actually visible.</b> It used to keep measuring the whole screen, so the drawing and the touchable areas drifted apart and what you tapped was not what sat under your finger.'
-    ],
-    antes:  'Twenty seconds to undo, and then never again',
-    ahora:  'The move is still there to undo tomorrow' },
 
 ];
 

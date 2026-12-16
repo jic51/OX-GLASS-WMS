@@ -184,9 +184,13 @@ function mundo(nMovs){
   // Y el botón de filtros de la v15.4, por la misma razón y con la misma regla.
   trozo = quitar(trozo, "_sincronizarBotonFiltros();");
 
+  /* `_pintarSiCambia` entra en la v17.14: es la guarda compartida —tabla,
+     cajón del estante y mapa— y se levanta de VERDAD, no se finge. Fingirla
+     sería fingir justo lo que estas dos secciones miden. */
   const caja = A.montar(ctx, HTML, ['_syncMovSelectAll', '_updateMovActionBar',
                                     '_selectedMovements', '_movCanAct',
-                                    'toggleMovSelect', 'toggleMovSelectAll'], {});
+                                    'toggleMovSelect', 'toggleMovSelectAll',
+                                    '_pintarSiCambia'], {});
   // isAdmin se calcula unas líneas por encima del trozo extraído, así que se
   // recalcula igual que lo hace el archivo — no se pasa a mano: si mañana la
   // regla de quién puede actuar cambia, esta caja cambia con ella.

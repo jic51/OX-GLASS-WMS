@@ -108,6 +108,24 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.15 . el cajon y las reservas. Jose, 14/12, video 1 + el repintado. -->
+    <div class="entry" id="v17-15">
+      <span class="ver">v17.15</span>
+      <span class="tag fix">Fix</span>
+      <h3>Releasing a reservation answers on the press, and the drawer stops closing itself</h3>
+      <p><b>When you released a reservation, the row stayed in the list until the server
+         answered.</b> The natural thing is to press again &mdash; and the app replied
+         <i>&ldquo;you already released this one&rdquo;</i> with a &times;2 and a &times;3.
+         Nothing broke: the second press released nothing. But a screen that does not answer
+         gets pressed again, and rightly so.</p>
+      <p><b>The row now disappears on the press</b>, the message arrives when the server
+         confirms, and if something goes wrong <b>the row comes back to its place and says
+         why</b> &mdash; telling &ldquo;the system is busy&rdquo; apart from &ldquo;this
+         cannot be done&rdquo;, which are two different things.</p>
+      <p><b>And the rack drawer and the warehouse map stop redrawing when nothing changed.</b>
+         Until now, every twenty seconds, the actions you had just opened on a material closed
+         themselves in front of you.</p>
+    </div>
     <!-- v17.14 . la tabla de movimientos deja de repintarse sola. Jose, 14/12. -->
     <div class="entry" id="v17-14">
       <span class="ver">v17.14</span>

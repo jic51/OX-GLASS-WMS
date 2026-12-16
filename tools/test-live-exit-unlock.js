@@ -205,7 +205,26 @@ console.log('\n═══ desbloquear algo que otro ya desbloqueó no es un error
   // manejador de ÉXITO, que ya quitaba el candado y repintaba. El de FALLO no
   // hacía nada de eso, y por eso el candado se quedaba en pantalla con la
   // palabra "Unlock" al lado.
-  const exito = cli.slice(cli.indexOf('withSuccessHandler'), cli.indexOf('withFailureHandler'));
+  /* ── Y OTRA VEZ, DOS VERSIONES DESPUÉS: EL CORTE ERA LA FORMA ───────────
+   *
+   * Esto cortaba el camino de éxito entre `withSuccessHandler` y
+   * `withFailureHandler`, y la v17.15 se llevó los dos: soltar pasó a ir por
+   * `_acWrite` —la cola compartida, que reintenta sola cuando el sistema está
+   * ocupado— con un `ok:` y un `fail:`. El trozo salía vacío y las dos
+   * comprobaciones de abajo acusaban a un código sano.
+   *
+   * Es el mismo tropiezo que esta prueba YA tiene contado dos veces más arriba
+   * en este mismo bloque, con las mismas palabras: medir la línea en vez del
+   * efecto. Así que el corte se hace por lo que de verdad delimita el camino
+   * de éxito —la rama `ok:` hasta el final— y se busca por las dos formas, la
+   * de antes y la de ahora, para que esta caja no vuelva a caerse el día que
+   * alguien la cambie otra vez. */
+  var _iExito = cli.indexOf('ok: function(res)');
+  if (_iExito === -1) _iExito = cli.indexOf('withSuccessHandler');
+  var _iFin = cli.indexOf('withFailureHandler');
+  const exito = _iExito === -1 ? '' : cli.slice(_iExito, _iFin === -1 ? cli.length : _iFin);
+  check('el camino de éxito se encuentra — si esto cae, lo de abajo no mide nada',
+    exito.length > 0, cli.slice(0, 120));
   /* ── ESTAS DOS SE REESCRIBIERON EN LA v12.59, Y CONVIENE DECIR POR QUÉ ──────
    *
    * Medían la FORMA del código —`materialLocks = materialLocks.filter` y
@@ -234,16 +253,47 @@ console.log('\n═══ desbloquear algo que otro ya desbloqueó no es un error
    *
    * Se mide el EFECTO y en dos pasos, igual que arriba: que el camino de éxito
    * pida el repintado, y que el repintado repinte de verdad. */
+  /* ── TRES VERSIONES, TRES MUDANZAS, Y SIEMPRE EN DOS PASOS ──────────────
+   *
+   * Esto exigía `_repintarCajonSiProcede()` y `renderWarehouseMap()` escritos
+   * dentro del camino de éxito. La v17.15 los juntó en `_repintarTrasReserva`,
+   * porque ahora hacen falta en TRES momentos —al soltar, al confirmar, y al
+   * devolver la fila si falla— y tres copias es como una se queda sin la
+   * ventana de mudanza.
+   *
+   * Se mide en dos pasos, que es lo que esta prueba ya hace con
+   * `_aplicarCandados`: que el camino de éxito PIDA el repintado, y que el
+   * repintado repinte de verdad. Así la caja sobrevive a la próxima mudanza
+   * sin dejar de exigir nada. */
+  const pideRepintar = /_repintarTrasReserva\(\)/.test(exito) ||
+                       (/_repintarCajonSiProcede\(\)/.test(exito) && /renderWarehouseMap\(\)/.test(exito));
   check('...y repinta el estante abierto y el mapa — esto es lo que faltaba, y ' +
         'no había que escribirlo: ya existía en el camino equivocado',
-    /_repintarCajonSiProcede\(\)/.test(exito) && /renderWarehouseMap\(\)/.test(exito), exito);
+    pideRepintar, exito);
+  const trasReserva = fnSrc(SRC, '_repintarTrasReserva') || exito;
+  check('...y ese repintado toca el cajón, el stock y el mapa, los tres',
+    /_repintarCajonSiProcede\(\)/.test(trasReserva) &&
+    /renderStock\(\)/.test(trasReserva) &&
+    /renderWarehouseMap\(\)/.test(trasReserva), trasReserva);
+  /* Y LA VENTANA DE MUDANZA, que es la que se quedaba enseñando el candado que
+   * acabas de quitar (Jose, 9/12). Vivía en el camino de éxito y se mudó con
+   * los otros tres: si alguien la pierde por el camino, aquí se ve. */
+  check('...y la ventana de mudanza, si está abierta, también',
+    /moveContentsOverlay/.test(trasReserva) && /conservar/.test(trasReserva), trasReserva);
   const repintar = fnSrc(SRC, '_repintarCajonSiProcede');
   check('...y ese repintado abre el cajón de verdad', /openRackDrawer\(/.test(repintar), repintar);
   check('...pero NO lo trae al frente si hay una ventana delante — es lo que ' +
         'abría el cajón encima de la ventana de mudanza al soltar una reserva',
     /moveContentsOverlay/.test(repintar) && /return;/.test(repintar), repintar);
+  /* El error se limpia antes de enseñarlo. Pedía `_stripTags(err)` literal; la
+   * v17.15 pasó a `_humanErr(err)`, que llama a `_stripTags` por dentro Y
+   * además quita el id de soporte y convierte un «Error» pelado en una frase.
+   * O sea, lo mismo y más — así que lo que se exige es que pase por ALGUNA de
+   * las dos, y aparte que la que se use limpie de verdad. */
   check('y el error de verdad, si lo hubiera, se enseña sin etiquetas internas',
-    /_stripTags\(err\)/.test(cli));
+    /_humanErr\(err\)/.test(cli) || /_stripTags\(err\)/.test(cli), cli.length);
+  check('...y la que se usa limpia de verdad',
+    /_stripTags\(/.test(fnSrc(SRC, '_humanErr') || ''), 'no está _humanErr');
 }
 
 // ── Quién lo cerró, cuándo y por qué — ANTES de quitarlo ────────────────────
