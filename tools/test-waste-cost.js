@@ -91,6 +91,12 @@ function run(label, opts, expectTile) {
   sandbox.movements = opts.movements || [];
   sandbox.config = opts.config || {};
   sandbox.monitoredMaterials = null;
+  /* SIN LOS TOTALES DEL SERVIDOR, a propósito: esta prueba mide el camino de
+   * respaldo, que es el que cuenta aquí a partir de `movements`. El camino
+   * normal —los cuatro números contados sobre las dos hojas— lo mide
+   * test-el-tablero-cuenta-todo-el-archivo.js. Si esta línea pasa a ser un
+   * objeto, estas comprobaciones dejan de medir lo que dicen que miden. */
+  sandbox.totalesTablero = opts.totalesTablero || null;
   sandbox.userRole = 'ADMIN';
   sandbox._canSeeCosts = function () { return opts.canSeeCosts !== false; };
   sandbox.document = makeDocument();

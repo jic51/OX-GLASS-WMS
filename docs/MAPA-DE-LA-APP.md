@@ -203,6 +203,24 @@ Orden de las comprobaciones, que importa:
 | `Total Cost` (columna V) | `qty × unitCost`, siempre | `refreshDerivedSheets_` lo repara solo si no cuadra |
 | valor del inventario | `warehouseQty × media` | hereda cualquier error de `wh` |
 
+### 3.4 · Las cifras del tablero
+
+| tarjeta | de dónde sale | ojo |
+|---|---|---|
+| `SKUs Tracked` | `items.length` | cuenta **todo**, incluido lo que está a cero |
+| «N with stock» | `warehouseQty > 0` | es lo que HAY. No `availableQty` — lo reservado sigue estando en el estante (v17.16) |
+| `In Warehouse` / `Dispatched` | suma de `warehouseQty` / `siteQty` | **suma nueve unidades de medida distintas**; abierto en MU-30 punto 5 |
+| `Reserved` | `_reservasResumen()` | la tarjeta sólo aparece si hay alguna |
+| `Active Projects` | **el servidor**: `WMS_DASH_TOTALS.proyectos` | sobre las dos hojas, sin `GENERIC`, normalizado. Respaldo local si llega `null` |
+| `Waste Cost` + «N of M» | **el servidor**: `WMS_DASH_TOTALS.waste*` | igual. `wasteCost` llega en `null` a quien no puede ver costes |
+| `Total Wasted` | `stock[].wasted` | sale de las hojas derivadas, no de `movements` |
+
+**Los cuatro del servidor se cuentan en `refreshDerivedSheets_`**, que ya recorre
+las dos hojas, y se guardan en una propiedad del script. No hay hoja nueva y no
+hay viaje extra a Sheets al entrar. Si la propiedad no está —instalación recién
+actualizada, antes del primer guardado— el navegador cuenta sobre `movements` y
+se queda corto, que es lo que hacía antes.
+
 ---
 
 ## 4 · Dónde viven los movimientos
@@ -255,6 +273,7 @@ vigila con `test-stock-mira-las-dos-hojas.js`.
 | el formato del rechazo de stock | `shortStockTag_` ↔ `_shortStockFix` | la etiqueta es un contrato entre servidor y navegador |
 | las columnas `AC.*` | `AC_WIDTH`, y toda fila que se escriba | una columna nueva al final mueve el ancho |
 | `movementValues_` | los cuatro lectores | todos dependen del orden histórico-delante |
+| lo que cuenta `refreshDerivedSheets_` para el tablero | `getInitialData` **y** `renderStats` | son tres sitios: quien cuenta, quien lo manda y quien lo pinta; el navegador tiene además su propio respaldo y los dos tienen que decir lo mismo |
 
 ---
 

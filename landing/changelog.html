@@ -108,6 +108,26 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.16 . el tablero cuenta todo el archivo. Jose, 19/12. -->
+    <div class="entry" id="v17-16">
+      <span class="ver">v17.16</span>
+      <span class="tag fix">Fix</span>
+      <h3>Three dashboard numbers were counting part of your history</h3>
+      <p><b>Older movements live in a second sheet.</b> Three cards on the dashboard were
+         counted only over the recent one, so a third of a long history simply did not
+         exist for them: <b>Waste Cost</b> &mdash; including the <i>&ldquo;N of M waste
+         records priced&rdquo;</i> line that card exists to be honest with &mdash; and
+         <b>Active Projects</b>, where a project whose movements had been archived dropped
+         out of the count.</p>
+      <p><b>They are counted over the whole archive now</b>, and Active Projects stopped
+         counting two things it should never have counted: <i>GENERIC</i>, which was the
+         old word for &ldquo;not assigned to a job&rdquo;, and the same job spelled two
+         ways by two people.</p>
+      <p><b>And &ldquo;N with stock&rdquo; now counts what is in the warehouse, not what is
+         free to take.</b> Material held by a reservation is still material on the rack
+         &mdash; it can be touched, counted and moved between racks &mdash; so it counts.
+         What is held, and why, is what the Reserved card is for.</p>
+    </div>
     <!-- v17.15 . el cajon y las reservas. Jose, 14/12, video 1 + el repintado. -->
     <div class="entry" id="v17-15">
       <span class="ver">v17.15</span>

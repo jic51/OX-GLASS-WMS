@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.15';
+var APP_VERSION = '17.16';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.15';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'c6a7232c';
+var APP_BUILD = 'f1b31bdc';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -3512,12 +3512,25 @@ function getInitialData(sessionToken) {
     // consumer in the front end is already behind _canSeeCosts(), so a role
     // that could not see these numbers sees exactly what it saw before; the
     // difference is that now it was never handed them.
+    /* Los cuatro números del tablero que se cuentan sobre LAS DOS hojas. Ver
+     * `totalesDelTablero_`: se calculan al guardar, así que esto no cuesta ni
+     * un viaje a Sheets. `null` cuando todavía no se ha guardado nada desde
+     * que existen, y entonces el navegador cuenta como contaba. */
+    var totalesTablero = totalesDelTablero_();
+
     if (!canSeeCosts_(auth)) {
       for (var ci = 0; ci < movements.length; ci++) {
         movements[ci].unitCost  = null;
         movements[ci].totalCost = null;
       }
       if (config) config.avgCost = {};
+      /* Y EL TOTAL DE LO DESPERDICIADO EN DINERO, POR LO MISMO. Es un coste, y
+       * el único sitio por el que algo sale de este servidor es éste. Las
+       * CUENTAS se quedan —cuántas filas de desperdicio hay y cuántas tienen
+       * precio no es un precio— porque la tarjeta que las usa ya está detrás
+       * de `_canSeeCosts()` en el navegador y porque un número que dice
+       * «cuántas» no dice «cuánto». */
+      if (totalesTablero) totalesTablero.wasteCost = null;
     }
 
     // Found while doing the above, in the same shape and worse: loadConfig()
@@ -3675,6 +3688,10 @@ function getInitialData(sessionToken) {
       // deja al navegador con datos viejos y sello nuevo — y entonces el latido
       // no vuelve a pedir nada nunca.
       dataStamp:          selloAlEmpezar,
+      /* Los cuatro del tablero contados sobre las dos hojas — proyectos
+       * distintos, filas de desperdicio, cuántas con precio, y cuánto. `null`
+       * mientras nadie haya guardado desde que esto existe. */
+      totalesTablero:     totalesTablero,
       rolePerms:          rolePerms_(),
       warehouseRoleLabel: warehouseRoleLabel_(),
       userName:           auth.name || '',
@@ -9471,6 +9488,11 @@ function refreshDerivedSheets_(ss) {
   // this bug forever; every rebuild repairs it going forward automatically.
   var matIdFixes = []; // { sheet: archive|history, rowNum, correctMatId }
 
+  /* Los dos totales del tablero que no se pueden contar en el navegador. Ver
+   * la nota dentro del bucle, donde se llenan. */
+  var proyectosVistos = {};
+  var totWasteRows = 0, totWastePriced = 0, totWasteCost = 0;
+
   /* ── Y EL TOTAL, QUE ERA LA ÚNICA DE LAS TRES QUE NADIE VIGILABA ───────────
    *
    * De la auditoría de columnas del 06/10: `Total Cost` (columna V) es
@@ -9561,6 +9583,52 @@ function refreshDerivedSheets_(ss) {
           antes: (ahora === null ? '(blank)' : String(ahora)),
           what: (m.category ? m.category + ' — ' : '') + (m.name || '(no name)')
         });
+      }
+    }
+
+    /* ── LOS DOS TOTALES QUE EL NAVEGADOR NO PUEDE CONTAR ────────────────
+     *
+     * Jose, 19/12, al pedir que revisara el tablero: dos tarjetas contaban
+     * sobre `movements`, que es **sólo la hoja reciente**. En su instalación
+     * eso son 514 de 1.068 filas: más de un tercio de su historia fuera, sin
+     * que nada lo dijera.
+     *
+     *   · «Waste Cost — N of M waste records priced». Esa tarjeta se escribió
+     *     PRECISAMENTE para ser honesta con lo que no sabe —por eso dice «N de
+     *     M» en vez de fingir que un desperdicio sin precio costó cero— y el M
+     *     estaba mal.
+     *   · «Active Projects». Un proyecto cuyos movimientos ya se archivaron
+     *     desaparecía de la cuenta.
+     *
+     * ── POR QUÉ SE CUENTA AQUÍ Y NO AL ENTRAR ───────────────────────────
+     *
+     * Porque aquí ya se están recorriendo LAS DOS HOJAS, fila a fila, para
+     * otra cosa. Contarlo al entrar costaría un viaje más a Sheets en cada
+     * inicio de sesión —unos 400 ms medidos en la hoja de Jose— para dos
+     * números que no cambian hasta que alguien guarda.
+     *
+     * Es el mismo camino que ya tomó `WASTED_STOCK`: su propio comentario dice
+     * que existía *«forcing getInitialData() to fall back to a full movement
+     * scan just to know how much of something was wasted»*. Lo caro se calcula
+     * cuando se escribe, no cuando se mira.
+     *
+     * ── GENERIC NO ES UN PROYECTO ────────────────────────────────────────
+     *
+     * Era la palabra de la app para «en stock, sin asignar», y las filas
+     * viejas la llevan escrita. El resto del archivo la excluye en tres sitios
+     * distintos (`proj && proj !== 'GENERIC'`); esta cuenta no lo hacía y la
+     * sumaba como si fuera una obra.
+     *
+     * Y se cuenta NORMALIZADO, que es la otra mitad: `YARROW PHASE 2` y
+     * `Yarrow  Phase 2` son la misma obra escrita por dos personas. */
+    var projKey = normalizeString(m.project || '');
+    if (projKey && projKey !== 'GENERIC') proyectosVistos[projKey] = 1;
+    if (m.moveType === 'WASTE') {
+      totWasteRows++;
+      var tcW = row[AC.TOTAL_COST];
+      if (tcW !== '' && tcW !== null && tcW !== undefined && isFinite(Number(tcW))) {
+        totWasteCost += Number(tcW);
+        totWastePriced++;
       }
     }
 
@@ -9726,6 +9794,41 @@ function refreshDerivedSheets_(ss) {
   }
   waste.clearContents();
   if (wasteRows.length > 0) waste.getRange(1, 1, wasteRows.length, 4).setValues(wasteRows.map(textSafeRow_));
+
+  /* ── Y LOS DOS TOTALES DEL TABLERO, EN UNA PROPIEDAD ─────────────────────
+   *
+   * No en una hoja. Son cuatro números: una hoja nueva obligaría a cada
+   * instalación que ya existe a crearla y a migrarla, y a esta función a
+   * leerla. Una propiedad del script se escribe y se lee sin tocar Sheets —
+   * cero viajes— que es justo lo que esto venía a evitar.
+   *
+   * En su propio try: estos cuatro números son para MIRAR. Que fallen no puede
+   * tumbar un guardado que ya está hecho, igual que el refresco de arriba.
+   * Si no están, el navegador cuenta como contaba —sobre la hoja reciente— y
+   * se queda corto, que es lo de antes y no algo peor. */
+  try {
+    PropertiesService.getScriptProperties().setProperty(TOTALES_KEY, JSON.stringify({
+      proyectos:   Object.keys(proyectosVistos).length,
+      wasteRows:   totWasteRows,
+      wastePriced: totWastePriced,
+      wasteCost:   round2_(totWasteCost)
+    }));
+  } catch (e) {
+    Logger.log('totales del tablero: ' + e.message);
+  }
+}
+
+var TOTALES_KEY = 'WMS_DASH_TOTALS';
+
+/** Los cuatro números del tablero que se cuentan sobre LAS DOS hojas, leídos
+ *  de donde `refreshDerivedSheets_` los dejó. `null` si todavía no se ha
+ *  guardado nada desde que esto existe: quien llama entonces se las arregla
+ *  como antes, que es quedarse corto y no romperse. */
+function totalesDelTablero_() {
+  try {
+    var txt = PropertiesService.getScriptProperties().getProperty(TOTALES_KEY);
+    return txt ? JSON.parse(txt) : null;
+  } catch (e) { return null; }
 }
 
 // ─── RESERVAS ────────────────────────────────────────────────────────────────

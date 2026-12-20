@@ -6871,7 +6871,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.15';
+var APP_VERSION = '17.16';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6896,7 +6896,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'c6a7232c';
+var APP_BUILD = 'f1b31bdc';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -7042,6 +7042,7 @@ var rackPhotos = {}; // { LOCATION_UPPER: { url, uploadedBy, uploadedAt } }
  * deja de estar en la cesta en vez de aparecer con datos de un pasado. */
 var _stockSelection = {}; // { matId: true } — casillas marcadas en el Stock Dashboard
 var materialLocks = []; // [{id, matId, category, name, rack, allowedDest:[...], reason, lockedBy, lockedAt}]
+var totalesTablero = null; // { proyectos, wasteRows, wastePriced, wasteCost } contados por el servidor sobre LAS DOS hojas de movimientos; null hasta el primer guardado tras actualizar
 var _locksByKey = {}; // 'MATID|||RACK' -> lock object, rebuilt whenever materialLocks changes (fast lookup for row rendering)
 function _rebuildLocksIndex(){
   _locksByKey = {};
@@ -9942,11 +9943,45 @@ function _alertasDeStock(vigilados, minimos){
 
 function renderStats(){
   var items = Object.values(stockData);
-  var inStock  = items.filter(function(s){ return s.availableQty > 0; }).length;
+  /* ── «CON EXISTENCIAS» ES LO QUE HAY, NO LO QUE SE PUEDE SACAR ───────────
+   *
+   * Jose, 19/12, al revisar el tablero. La línea dice *«N with stock»* y la
+   * ayuda dice «cuántos tienen existencias ahora mismo», y esto contaba
+   * `availableQty`, que es lo DISPONIBLE: el almacén menos lo reservado.
+   *
+   * O sea que un material con 43 unidades en el estante y las 43 reservadas
+   * —que está ahí, se puede tocar y se puede trasladar— no contaba. Jose
+   * trabaja con reservas puestas todos los días, así que este número llevaba
+   * tiempo siendo bajo para él.
+   *
+   * Lo disponible tiene su sitio y es la tarjeta de reservas, que dice
+   * cuánto hay retenido y por qué. Aquí la pregunta es otra. */
+  var inStock  = items.filter(function(s){ return s.warehouseQty > 0; }).length;
   var totalWh  = items.reduce(function(a,s){ return a + Math.max(0, s.warehouseQty); }, 0);
   var totalSite   = items.reduce(function(a,s){ return a + Math.max(0, s.siteQty); }, 0);
   var totalWasted = items.reduce(function(a,s){ return a + Math.max(0, s.wastedQty||0); }, 0);
-  var activeProjects = new Set(movements.map(function(m){ return m.project; }).filter(Boolean)).size;
+  /* ── DOS NÚMEROS QUE EL NAVEGADOR NO PUEDE CONTAR ───────────────────────
+   *
+   * `movements` es **sólo la hoja reciente**: lo viejo vive en otra y se carga
+   * aparte, a mano, para ver y exportar (ver `oldMovements`). Así que contar
+   * aquí los proyectos o los desperdicios era contar un trozo del almacén y
+   * enseñarlo como el total. En la instalación de Jose, 514 de 1.068 filas
+   * quedaban fuera.
+   *
+   * Los cuenta ahora el servidor mientras recorre las dos hojas para otra cosa
+   * —ver `refreshDerivedSheets_`— y viajan en la respuesta que ya venía.
+   *
+   * SI NO VIENEN, se cuenta como antes. Pasa entre desplegar un archivo y el
+   * otro, y hasta el primer guardado: quedarse corto es lo que ya hacía, y es
+   * mejor que una tarjeta vacía. Y la regla de `GENERIC` se aplica también en
+   * ese camino, que es donde faltaba: era la palabra de la app para «sin
+   * asignar» y se contaba como si fuera una obra. */
+  var totTablero = totalesTablero || null;
+  var activeProjects = totTablero
+    ? totTablero.proyectos
+    : new Set(movements.map(function(m){ return m.project; })
+        .filter(function(p){ return p && _normKey(p) !== 'GENERIC'; })
+        .map(function(p){ return _normKey(p); })).size;
 
   // Inventory value: sum of (avg cost × warehouse qty) over materials that
   // actually HAVE a cost on record. Cost is opt-in (see addMovementsBatch_'s
@@ -9966,11 +10001,20 @@ function renderStats(){
   // pattern as Inventory Value: shows "X of Y waste records priced" instead
   // of pretending an unpriced WASTE row cost $0.
   var wasteCost = 0, wastePriced = 0, wasteRows = 0;
-  movements.forEach(function(m){
-    if (normMT(m.moveType) !== 'WASTE') return;
-    wasteRows++;
-    if (m.totalCost !== null && m.totalCost !== undefined) { wasteCost += m.totalCost; wastePriced++; }
-  });
+  if (totTablero) {
+    // Del servidor, contados sobre las dos hojas. `wasteCost` llega en `null`
+    // para quien no puede ver costes: la tarjeta ya no se dibuja para esa
+    // persona, y el número nunca sale del servidor.
+    wasteRows   = totTablero.wasteRows   || 0;
+    wastePriced = totTablero.wastePriced || 0;
+    wasteCost   = totTablero.wasteCost   || 0;
+  } else {
+    movements.forEach(function(m){
+      if (normMT(m.moveType) !== 'WASTE') return;
+      wasteRows++;
+      if (m.totalCost !== null && m.totalCost !== undefined) { wasteCost += m.totalCost; wastePriced++; }
+    });
+  }
 
   // ── Low-stock alert ───────────────────────────────────────────────────────
   // La regla vive en `_alertasDeStock`, que es el ÚNICO sitio donde está
@@ -34334,6 +34378,11 @@ function _applyData(data) {
   rackPhotos         = data.rackPhotos         || {};
   materialPacks      = data.materialPacks      || {};
   materialLocks      = data.materialLocks      || [];
+  /* Los cuatro números del tablero que el navegador no puede contar porque no
+   * tiene delante las dos hojas de movimientos. Los cuenta el servidor al
+   * guardar. `null` mientras no haya habido un guardado desde la actualización;
+   * `renderStats` cuenta como antes en ese caso. Ver allí. */
+  totalesTablero     = data.totalesTablero     || null;
   systemActivity     = data.systemActivity     || [];
   if (data.columnPrefs) { columnPrefs = data.columnPrefs; _applyColumnPrefs(); }
   _rebuildLocksIndex();
@@ -37226,6 +37275,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.16',
+    titulo: 'Three dashboard numbers were counting part of your history',
+    puntos: [
+      '<b>Older movements live in a second sheet, and three cards on the dashboard were counted only over the recent one.</b> In a long history that leaves a third of the rows out \u2014 with nothing on screen saying so.',
+      '<b>Waste Cost was one of them</b>, including the <i>\u201cN of M waste records priced\u201d</i> line that card exists for: it is there to be honest about what it does not know, and the M was wrong.',
+      '<b>Active Projects was the other</b>, and it also counted two things it never should have: <i>GENERIC</i>, the old word for \u201cnot assigned to a job\u201d, and the same job spelled two ways by two people.',
+      '<b>And \u201cN with stock\u201d now counts what is in the warehouse, not what is free to take.</b> Material held by a reservation is still material on the rack \u2014 it can be touched, counted and moved between racks \u2014 so it counts. What is held, and why, is what the Reserved card is for.'
+    ],
+    antes:  'Counted over the recent sheet only',
+    ahora:  'Counted over the whole archive' },
+
   { ver: '17.15',
     titulo: 'Releasing a reservation answers on the press',
     puntos: [
@@ -37258,16 +37318,6 @@ var NOVEDADES = [
     ],
     antes:  'Boxes blinking, a button hopping, a list out of date',
     ahora:  'What is on screen stays until there is something new' },
-
-  { ver: '17.12',
-    titulo: 'Emptying the trash actually finishes',
-    puntos: [
-      '<b>Emptying the trash failed with a message that was not ours:</b> <i>\u201cit is not possible to delete all non-frozen rows\u201d</i>. The trash sheet keeps its header row pinned at the top, and removing every row underneath would leave it with none at all \u2014 which Google does not allow.',
-      '<b>So the last row is no longer deleted: its contents are cleared instead.</b> What you see is the same \u2014 the trash says there is nothing, because there is nothing \u2014 and the button finishes the job.',
-      'The previous fix split the deleting into batches so a trash holding thousands would not run out of time. That stays; what was missing was <b>the last batch</b>, which is precisely the one that takes them all \u2014 so a trash small enough to go in one batch failed every single time.'
-    ],
-    antes:  'A button that refused, in Google\u2019s words, not ours',
-    ahora:  'Press it once and the trash is empty' },
 
 ];
 

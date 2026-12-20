@@ -4943,3 +4943,56 @@ en `showToast`, que es quien conoce la duración. Cualquier aviso con acción y
 con tiempo lo hereda — y los hay: el de deshacer un import es el mismo caso.
 
 **Estado: anotado el 14/12. Aprobado en la idea, sin escribir.**
+
+---
+
+## 🟢 MU-30 · El tablero contaba un trozo del almacén (y lo que queda por hacer)
+
+**Jose, 19/12:** *"mejor analiza las gráficas y los sku y dime si lo que muestran
+es real o se lo inventan y propón el arreglo"*.
+
+**Primero, lo que no pasa: nada se lo inventa.** Las cinco llamadas a
+`Math.random` del producto son temblor de gráfica (para que dos puntos iguales no
+se tapen), identificadores del DOM, identificadores de tanda y el estado de
+OAuth. Ningún número del tablero sale de un relleno: todos se cuentan, y el
+problema era *sobre qué* se contaban.
+
+### Arreglado en la v17.16
+
+1. **Waste Cost** — ese `M` de *"N of M waste records priced"* se contaba sobre
+   `movements`, que es **sólo `MASTER_ARCHIVE_V3`**. En la instalación de Jose,
+   554 de 1.068 filas viven en `ARCHIVE_HISTORY`. La tarjeta se escribió
+   precisamente para ser honesta con lo que no sabe, y el denominador estaba mal.
+2. **Active Projects** — lo mismo, más dos cosas: contaba `GENERIC` (la palabra
+   antigua para «sin asignar»; el resto del archivo la excluye en tres sitios) y
+   contaba el texto crudo, así que `YARROW PHASE 2` y `Yarrow  Phase 2` eran dos.
+3. **«N with stock»** — contaba `availableQty`, que es el almacén **menos lo
+   reservado**. Un material con sus 43 unidades enteras reservadas no contaba, y
+   está ahí: se puede tocar, contar y trasladar. Su propia ayuda dice *"cuántos
+   tienen existencias ahora mismo"*, que es otra pregunta. Ahora cuenta
+   `warehouseQty`.
+
+**Cómo:** los dos primeros los cuenta el servidor en `refreshDerivedSheets_`,
+que ya recorre las dos hojas fila a fila para otra cosa, y los deja en una
+propiedad del script (`WMS_DASH_TOTALS`). Contarlos al entrar costaría un viaje
+más a Sheets —unos 400 ms medidos— en cada inicio de sesión, para números que no
+cambian hasta que alguien guarda. Es el camino que ya tomó `WASTED_STOCK`.
+Mientras no haya habido un guardado desde la actualización llegan en `null` y el
+navegador cuenta como antes: corto, no roto. Medido por
+`test-el-tablero-cuenta-todo-el-archivo.js`.
+
+### Lo que sigue abierto
+
+4. **🟠 La barra Top-8 corta los nombres a 20 caracteres y no enseña la
+   categoría.** `GOLDEN ACRE APARTMENTS A` y `GOLDEN ACRE APARTMENTS H` se
+   quedan los dos en `GOLDEN ACRE APARTMEN…` — y los dos existen en los datos de
+   Jose. Dos barras con el mismo rótulo y números distintos no se pueden leer.
+5. **🟠 Los totales suman nueve unidades de medida distintas.** `In Warehouse`
+   suma UNIT con BOX, PALLET, LF… y el ranking ordena por ese total. Hoy no le
+   hace daño a OX —todo lo que se ve en los vídeos es `UNIT`— pero es una suma
+   que no significa nada en cuanto alguien use cajas.
+6. **🟠 `SKUs Tracked` da un número distinto según por dónde arranque la app.**
+   El camino rápido (hojas derivadas) y el de respaldo (recorrido completo) no
+   cuentan lo mismo.
+
+**Estado: 1, 2 y 3 en la v17.16. 4, 5 y 6 anotados, sin tocar.**
