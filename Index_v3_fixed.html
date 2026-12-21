@@ -1566,6 +1566,9 @@
     .inc-suggest-item{padding:var(--sp-3) var(--sp-5);cursor:pointer;font-size:var(--fs-base);border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;gap:.2rem var(--sp-3);transition:background .12s}
     .inc-suggest-item:last-child{border-bottom:none}
     .inc-suggest-item:hover{background:#EFF6FF}
+    /* Lo marcado con las flechas del teclado se ve igual que lo que se señala
+       con el ratón: son la misma cosa dicha con otro dedo. */
+    .inc-suggest-item.sug-sel{background:#EFF6FF;outline:2px solid var(--accent);outline-offset:-2px}
     .inc-suggest-item .inc-tag{font-size:var(--fs-xs);font-weight:700;background:#DBEAFE;color:var(--accent2);border-radius:var(--r-pildora);padding:var(--pad-pildora);flex-shrink:0}
     .inc-suggest-item>span:not(.inc-tag):not(.inc-meta){flex:1 1 100px;min-width:0;overflow-wrap:break-word;word-break:break-word}
     .inc-suggest-item .inc-meta{font-size:var(--fs-sm);color:var(--muted);margin-left:auto;flex-shrink:0;max-width:100%}
@@ -4208,6 +4211,29 @@
      *    arriba de la tarjeta, donde se ve de un vistazo en vertical.
      */
     @media (max-width:768px){
+      /* ── «⚙ COLUMNS» NO PINTA NADA DONDE NO HAY COLUMNAS ──────────────────
+       *
+       * Jose, 20/12: *"como la app en teléfono funciona con tarjetas, entonces
+       * ya no es necesario el botón de mover/ocultar columnas"*. Tiene razón y
+       * es literal: en modo tarjeta la cabecera de la tabla está escondida
+       * —`.tarjetas thead{display:none}`, tres líneas más abajo— y ese botón
+       * abre justamente un editor que se maneja arrastrando cabeceras. Era un
+       * botón que no podía hacer su trabajo, ocupando la fila donde en
+       * Movements viven Editar y Borrar, que sí hacen falta desde la bodega.
+       *
+       * VA AQUÍ, EN LA MISMA REGLA QUE HACE LAS TARJETAS, y no en una media
+       * query nueva con el mismo ancho escrito otra vez: son la misma decisión.
+       * El día que el ancho cambie, cambia una vez. (La parte de JavaScript lee
+       * ese mismo ancho con `matchMedia` — ver `MOV_TARJETAS_MQ`.)
+       *
+       * En Movements se esconde el botón y su «i»; la fila se queda, porque
+       * lleva las acciones. En el Dashboard la fila no lleva nada más, así que
+       * se va entera — una franja vacía con su margen es un hueco que nadie
+       * dejó ahí a propósito. */
+      #btnEditCols_mov,
+      #movColHelp,
+      #stockColBar{display:none}
+
       .tarjetas table,
       .tarjetas tbody,
       .tarjetas tr,
@@ -5360,7 +5386,7 @@
           <button id="btnMonitorSettingsToolbar" class="btn btn-ghost btn-sm" onclick="openMonitorModal()" title="Choose which materials to monitor and set minimum-stock thresholds" style="display:none">⚙ Stock Alerts</button>
         </div>
       </div>
-      <div class="col-bar">
+      <div class="col-bar" id="stockColBar">
         <button class="btn btn-ghost btn-sm" id="btnEditCols_stock" onclick="toggleColEdit('stock')">⚙ Columns</button>
         <span class="col-edit-help" id="colEditHelp_stock" style="display:none">
           Drag a heading to move it · click the eye to hide it<span id="colEditAdminHelp_stock"> · click a name to rename it for everyone</span>
@@ -5465,7 +5491,7 @@
                selected. A button that appears is a button that moves the page. -->
       <div class="col-bar" id="movColBar">
         <button class="btn btn-ghost btn-sm" id="btnEditCols_mov" onclick="toggleColEdit('mov')">⚙ Columns</button>
-        <span class="info-ic tip" tabindex="0" data-tip="Drag a heading to move it &#183; click the eye to hide it &#183; click a name to rename it for everyone. Your order and what you hide are yours; a renamed heading is the company's and everyone sees it.">i</span>
+        <span class="info-ic tip" id="movColHelp" tabindex="0" data-tip="Drag a heading to move it &#183; click the eye to hide it &#183; click a name to rename it for everyone. Your order and what you hide are yours; a renamed heading is the company's and everyone sees it.">i</span>
         <span class="mov-act-sep" id="movActBar" style="display:none">
           <button class="btn btn-ghost btn-sm" id="btnMovEdit" onclick="editSelectedMovement()" disabled>✏️ Edit</button>
           <button class="btn btn-danger btn-sm" id="btnMovDel"  onclick="deleteSelectedMovements()" disabled>🗑 Delete</button>
@@ -6871,7 +6897,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.18';
+var APP_VERSION = '17.19';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6896,7 +6922,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'a3685330';
+var APP_BUILD = 'df58495b';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -8213,6 +8239,19 @@ function toggleColEdit(t){
   _colEdit[t] = !_colEdit[t];
   _setColBarMode(t);
   _colCfg(t).refresh();
+}
+
+/* Cierra el editor de columnas de las dos tablas, si estaba abierto, y repinta
+ * sólo las que lo estaban. Lo llama el cambio a modo tarjeta: ver la nota en el
+ * `resize` de `_wireTarjetas`. Nada que cerrar significa no repintar nada —
+ * esto corre en cada giro del teléfono. */
+function _cerrarEditorDeColumnas(){
+  Object.keys(_colEdit).forEach(function(t){
+    if (!_colEdit[t]) return;
+    _colEdit[t] = false;
+    _setColBarMode(t);
+    try { _colCfg(t).refresh(); } catch (e) { console.error('cerrar columnas:', e); }
+  });
 }
 
 function finishColEdit(t){
@@ -11160,6 +11199,17 @@ function _wireTarjetas(id, propia){
       Array.prototype.forEach.call(tc.querySelectorAll('tr.abierta'),
         function(f){ f.classList.remove('abierta'); });
     }
+    /* Y AL ENTRAR EN MODO TARJETA, EL EDITOR DE COLUMNAS SE CIERRA.
+     *
+     * Su botón deja de verse ahí (v17.19) y lo que se queda abierto detrás no
+     * se puede cerrar: el editor se maneja arrastrando cabeceras, y en tarjeta
+     * la cabecera no está. Peor aún al volver al ordenador, donde las cabeceras
+     * reaparecerían a medio editar hasta el siguiente repintado.
+     *
+     * Va SÓLO aquí, en el cambio de ancho, y no dentro de
+     * `_sincronizarTarjetas`: esa la llama también cada repintado, y cerrar
+     * desde ahí dispararía otro repintado — repintado, cierre, repintado. */
+    if (!antes && tc.classList.contains('tarjetas')) _cerrarEditorDeColumnas();
   });
 }
 
@@ -12798,7 +12848,7 @@ function _syncTransferSrcRacks(racks, locs){
   }
   var which = racks.length ? 'transferSrcRacks' : 'rackList';
   document.querySelectorAll('#transferRowsContainer .tr-rack').forEach(function(inp){
-    inp.setAttribute('list', which);
+    _sugApuntarA(inp, which);
   });
 }
 
@@ -13209,7 +13259,7 @@ function _origProjMostrar(on, etiqueta){
      * —y con `data-cfg-new` puesto, porque se puede devolver de una obra que
      * todavía no está en la lista y hay que poder añadirla sin salir—. */
     var salida = (currentMoveType === 'EXIT');
-    inp.setAttribute('list', salida ? 'boneList' : 'projList');
+    _sugApuntarA(inp, salida ? 'boneList' : 'projList');
     if (salida) inp.removeAttribute('data-cfg-new');
     else        inp.setAttribute('data-cfg-new', 'projects');
   }
@@ -13343,10 +13393,14 @@ function setModalType(type){
   if (typeof _fueraOlvidar === 'function') _fueraOlvidar();
   var cajaSug = document.getElementById('stockSuggestBox');
   if (cajaSug){ cajaSug.style.display = 'none'; cajaSug.classList.remove('caja-fuera'); }
-  /* Y se le devuelve al campo su lista del navegador: en la pantalla nueva
-   * puede que la nuestra no ofrezca nada, y entonces la del navegador es la
-   * única ayuda que hay. Ver `_listaNavegador`. */
-  _listaNavegador(document.getElementById('mName'), true);
+  /* Y LA CAJA DE NOMBRES TAMBIÉN SE CIERRA. Aquí había un
+   * `_listaNavegador(mName, true)` que le devolvía al campo la lista del
+   * navegador, porque en la pantalla nueva nuestra caja rica podía no ofrecer
+   * nada. Ya no hay lista del navegador que devolver (v17.19) y la de nombres
+   * se abre sola al entrar en el campo, así que lo que toca al cambiar de
+   * pantalla es cerrar: dejarla abierta sobre un formulario recién cambiado es
+   * el mismo cuadro flotando que acaba de cerrarse dos líneas más arriba. */
+  _ayudaDeNombres(document.getElementById('mName'), false);
 
   // Point rackListDest at racks by default
   mDestDl.id = 'rackListDest';
@@ -16147,6 +16201,11 @@ function _fillSharedFromHistory(name, category, n) {
 // Close suggestion boxes when clicking outside
 document.addEventListener('click', function(e){
   document.querySelectorAll('.inc-suggest-box').forEach(function(box){
+    /* `#sugBox` NO, y no por capricho: cuelga del `body`, así que
+     * `box.parentElement.contains(e.target)` es verdad para cualquier clic de la
+     * página y esta regla nunca la cerraría. Tiene las suyas —foco perdido,
+     * Escape, elegir— en `_sugArrancar`. */
+    if (box.id === 'sugBox') return;
     if (!box.parentElement.contains(e.target)) box.style.display = 'none';
   });
   // Also close warehouse stock suggest
@@ -16430,35 +16489,323 @@ function updateExitMatNameList(n){
 // movimiento, y como sólo hay un sitio donde se enciende, no hay nada que
 // sincronizar. La diferencia de ancho —la de fuera lleva el sitio— es una clase
 // que esta misma función pone y quita.
-/* ── UNA LISTA, NO DOS ──────────────────────────────────────────────────────
+/* ══ LA LISTA DEL NAVEGADOR SE VA DE TODA LA APP ══════════════════════════════
  *
- * Jose, 22/10, con una captura de la pantalla de devoluciones: *"¿por qué se
- * muestran 2 listas? Eso lo veo SIEMPRE en la app"*.
+ * Jose, 14/12, vídeo 1: *"la app o el navegador me ofrecen una opción al nombre
+ * que escribo en la ventana de salida, pero (creo que es la sugerencia del
+ * navegador) no hace nada, solo aparece y al darle clic no hace nada, esa hay
+ * que eliminarla totalmente de toda la app ya que no sirve."*
  *
- * Las dos son reales y una no es nuestra: `#mName` lleva `list="matList"`, y
- * eso hace que el NAVEGADOR dibuje su propio desplegable encima, con los mismos
- * nombres, en su estilo y sin nada de lo que la nuestra añade —cuánto hay fuera
- * y en qué sitio—. Se tapan, se pisan y hay que elegir entre dos cosas que
- * dicen lo mismo a medias.
+ * Acertó de quién era. Un campo con el atributo `list` hace que el NAVEGADOR dibuje su
+ * propio desplegable: burbuja oscura con puntero, un ▼ en el campo, su estilo y
+ * no el nuestro. Y cuando sólo queda un nombre —porque ya lo escribiste casi
+ * entero— ofrece exactamente el texto que ya está en el campo. Pulsarlo escribe
+ * lo mismo que había. De fuera es indistinguible de un clic perdido: *"no hace
+ * nada"* es literal.
  *
- * MANDA LA NUESTRA. Mientras nuestra caja está puesta se le quita el atributo
- * `list` al campo, que es lo único que apaga la del navegador; al esconderla se
- * le devuelve, porque en las pantallas donde no ofrecemos nada esa lista es la
- * única que hay y quitarla sería quitar una ayuda.
+ * ── POR QUÉ NO BASTABA EL ARREGLO DEL 22/10 ─────────────────────────────────
  *
- * Se guarda el nombre del datalist en vez de darlo por supuesto: el campo
- * apunta a uno distinto según la pantalla, y escribir «matList» aquí sería la
- * decimoséptima vez de dos sitios que tienen que coincidir sin que nada lo
- * obligue. */
-function _listaNavegador(inputEl, encender){
-  if (!inputEl) return;
-  if (encender) {
-    var g = inputEl.dataset.listaOrig;
-    if (g) inputEl.setAttribute('list', g);
-  } else if (inputEl.getAttribute('list')) {
-    inputEl.dataset.listaOrig = inputEl.getAttribute('list');
-    inputEl.removeAttribute('list');
+ * Aquél quitaba el `list` **mientras** nuestra caja estaba puesta, y se lo
+ * devolvía al esconderla, **y sólo en `#mName`**. Dos agujeros:
+ *
+ *   · en `#mName`, en cuanto nuestra caja no tenía nada que decir —menos de dos
+ *     letras, o ninguna coincidencia— la del navegador volvía. Que es
+ *     exactamente el fotograma del vídeo.
+ *   · en los otros 33 campos con `list=` nunca se tocó nada.
+ *
+ * ── POR QUÉ NO SE QUITA Y YA ────────────────────────────────────────────────
+ *
+ * Porque en esos 33 campos —los estantes, los proyectos, los proveedores, los
+ * nombres de material— esa lista era la ÚNICA ayuda que había. Quitarla sin más
+ * habría sido quitar algo que sirve, y Jose escribe en esos campos todo el día.
+ *
+ * Así que se cambia por la nuestra en todos. La caja ya existía y ya estaba
+ * probada —es la de `#mName`, con sus mismas clases y su mismo colocador— y lo
+ * único que hacía falta era **de dónde saca los nombres**: los saca del propio
+ * `<datalist>`, que sigue en la página y lo sigue llenando el mismo código de
+ * siempre (`refreshDropdowns`, `refreshProjectDropdown`, …). Ni una lista
+ * duplicada, ni un segundo sitio que mantener.
+ *
+ * El campo pierde su `list` —que es lo único que apaga al navegador— y se
+ * guarda el nombre de la lista en `data-sug`. El atributo se queda escrito en
+ * el HTML a propósito: así el campo sigue DICIENDO a qué lista pertenece, y
+ * quien añada mañana un campo nuevo no tiene que acordarse de nada.
+ */
+var SUG_MAX = 12;
+var _sugInput = null;   // el campo al que está pegada la caja ahora mismo
+var _sugItems = [];     // lo que se está enseñando
+var _sugSel   = -1;     // cuál está marcado con las flechas
+var _sugDentro = false; // el ratón está sobre la caja: no cerrar al perder foco
+
+/* LOS CAMPOS QUE YA TIENEN CAJA PROPIA, y más rica que ésta: `#mName` enseña
+ * cuánto hay disponible y en qué estante, o qué hay fuera y en qué obra. Esta
+ * caja es su respaldo, no su sustituta: entra cuando aquélla no tiene nada que
+ * decir. Ver `_ayudaDeNombres`, que es quien conmuta entre las dos. */
+var SUG_CAJA_PROPIA = { mName: 'stockSuggestBox' };
+
+function _sugCaja(){
+  var b = document.getElementById('sugBox');
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'sugBox';
+    b.className = 'inc-suggest-box';
+    b.style.display = 'none';
+    /* COLGADA DEL BODY, no al lado del campo: estos campos viven dentro de
+     * ventanas que se desplazan y que recortan lo que se sale. `position:fixed`
+     * más el body es lo que hace que la caja nunca quede cortada por el borde de
+     * una ventana — es lo mismo que ya hace `_positionSuggestBox`. */
+    document.body.appendChild(b);
   }
+  return b;
+}
+
+/** Los nombres de la lista a la que pertenece el campo, leídos de ella misma. */
+function _sugOpciones(inp){
+  var id = inp && inp.dataset ? inp.dataset.sug : '';
+  var dl = id ? document.getElementById(id) : null;
+  if (!dl) return [];
+  return Array.prototype.map.call(dl.querySelectorAll('option'), function(o){
+    return o.value || o.textContent || '';
+  }).filter(function(v){ return v; });
+}
+
+/* LO QUE EMPIEZA POR LO ESCRITO, PRIMERO. Buscar por trozo encuentra
+ * `SUNRIDGE.5050` escribiendo `5050`, que es como se buscan estos nombres; pero
+ * si además hay uno que empieza igual, ése es casi siempre el que se quería. */
+function _sugFiltrar(opciones, escrito){
+  var q = String(escrito || '').trim().toLowerCase();
+  if (!q) return opciones.slice(0, SUG_MAX);
+  var empiezan = [], contienen = [];
+  opciones.forEach(function(v){
+    var l = v.toLowerCase(), i = l.indexOf(q);
+    if (i === 0) empiezan.push(v);
+    else if (i > 0) contienen.push(v);
+  });
+  return empiezan.concat(contienen).slice(0, SUG_MAX);
+}
+
+/* ¿ESTÁ PUESTA LA CAJA RICA DE ESTE CAMPO? Si lo está, ésta no se abre: dos
+ * cajas a la vez es el fallo del 22/10 otra vez, con otra de las dos. */
+function _sugTieneCajaRica(inp){
+  var id = inp && SUG_CAJA_PROPIA[inp.id];
+  if (!id) return false;
+  var caja = document.getElementById(id);
+  return !!(caja && caja.style.display !== 'none');
+}
+
+function _sugCerrar(){
+  var b = document.getElementById('sugBox');
+  if (b) b.style.display = 'none';
+  _sugInput = null; _sugItems = []; _sugSel = -1; _sugDentro = false;
+}
+
+function _sugAbrir(inp){
+  if (!inp || !inp.dataset || !inp.dataset.sug) return _sugCerrar();
+  if (inp.disabled || inp.readOnly) return _sugCerrar();
+  if (_sugTieneCajaRica(inp)) return _sugCerrar();
+
+  var items = _sugFiltrar(_sugOpciones(inp), inp.value);
+  /* NADA QUE OFRECER, NADA QUE ENSEÑAR. Ni un cartel de «no encontré nada»:
+   * estos campos son texto libre —un estante o una obra nuevos se escriben sin
+   * pedir permiso— así que un aviso en cada letra sería un estorbo permanente.
+   * Y tampoco se ofrece lo que ya está escrito entero: ofrecer exactamente lo
+   * que hay en el campo es, palabra por palabra, lo que Jose pidió que
+   * desapareciera. */
+  if (items.length === 1 && items[0].toLowerCase() === String(inp.value || '').trim().toLowerCase()) items = [];
+  if (!items.length) return _sugCerrar();
+
+  _sugInput = inp; _sugItems = items; _sugSel = -1;
+  var b = _sugCaja();
+  b.innerHTML = items.map(function(v, i){
+    return '<div class="inc-suggest-item" data-action="sug-pick" data-i="' + i + '">' +
+             '<span>' + _he(v) + '</span></div>';
+  }).join('');
+  b.style.display = 'block';
+  _sugColocar(b, inp);
+}
+
+/* DÓNDE SE PONE LA CAJA.
+ *
+ * En el ordenador, al lado del campo, igual que las demás: `_positionSuggestBox`
+ * lo resuelve y no se reescribe aquí.
+ *
+ * EN EL TELÉFONO, NO. Esa colocación busca hueco a la derecha o a la izquierda,
+ * y en una pantalla de 360 px no hay ni a un lado ni al otro: la caja mide
+ * `max-width:40vw`, que son 144 px, y en 144 px no cabe `SUNRIDGE.5050.CO2`. Así
+ * que debajo del campo y de borde a borde, que es donde el teclado no la tapa
+ * —el campo con el foco está siempre por encima del teclado— y donde el nombre
+ * entero se lee. Se usa el mismo ancho que decide las tarjetas, ver
+ * `_enModoTarjeta`. */
+function _sugColocar(b, inp){
+  if (_enModoTarjeta()) {
+    var r = inp.getBoundingClientRect();
+    b.style.position = 'fixed';
+    b.style.left = '8px'; b.style.right = '8px';
+    b.style.width = 'auto'; b.style.maxWidth = 'none';
+    var alto  = Math.min(b.scrollHeight || 240, 240);
+    var abajo = r.bottom + 4;
+    b.style.top = (abajo + alto > window.innerHeight - 8
+      ? Math.max(8, r.top - alto - 4) : abajo) + 'px';
+    return;
+  }
+  b.style.right = ''; b.style.width = ''; b.style.maxWidth = '';
+  _positionSuggestBox(b, inp);
+}
+
+function _sugElegir(i){
+  var inp = _sugInput, v = _sugItems[i];
+  if (!inp || v === undefined) return _sugCerrar();
+  inp.value = v;
+  _sugCerrar();
+  /* El mismo aviso que daría teclear: todo lo que cuelga de estos campos
+   * —comprobar existencias, rellenar la fila de salida, marcar duplicados— está
+   * colgado de `input`, y elegir de la lista es escribir. */
+  try { inp.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+  try { inp.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+  try { inp.focus(); } catch (e) {}
+}
+
+function _sugMarcar(n){
+  var b = document.getElementById('sugBox');
+  if (!b || b.style.display === 'none' || !_sugItems.length) return;
+  _sugSel = (n + _sugItems.length) % _sugItems.length;
+  Array.prototype.forEach.call(b.querySelectorAll('.inc-suggest-item'), function(el, i){
+    el.classList.toggle('sug-sel', i === _sugSel);
+    if (i === _sugSel && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+  });
+}
+
+/* ── QUITARLE EL `list` A TODO CAMPO QUE LO TRAIGA ───────────────────────────
+ *
+ * Y a los que vengan después: once de los treinta y cuatro los escribe el
+ * JavaScript —las filas de estante de una entrada, la ventana de traslado, los
+ * mazos— así que una pasada al arrancar dejaría la mitad del trabajo sin hacer y
+ * la otra mitad esperando a que alguien se acuerde. El observador no se olvida.
+ *
+ * `locationList` NO EXISTE, y lleva así desde siempre: los dos campos de la
+ * ventana de editar un movimiento apuntan a una lista que no está en ninguna
+ * parte del archivo, así que el navegador no les enseñaba nada. Se les manda a
+ * `rackList`, que es la lista de estantes de verdad. */
+var SUG_LISTA_MUERTA = { locationList: 'rackList' };
+
+function _sugDesengancharLista(inp){
+  var g = inp.getAttribute('list');
+  if (!g) return;
+  inp.removeAttribute('list');
+  inp.dataset.sug = SUG_LISTA_MUERTA[g] || g;
+}
+
+/* APUNTAR UN CAMPO A UNA LISTA, desde el código. Cuatro sitios cambian la lista
+ * de un campo sobre la marcha —los estantes de origen de un traslado, las obras
+ * con sobras frente a la lista entera de proyectos, y un sitio de fuera de la
+ * bodega frente a un estante— y los cuatro lo hacían con `setAttribute('list')`,
+ * que es volver a encender al navegador en el campo que más se usa.
+ *
+ * No basta con cambiarlos: hay que hacer que no se pueda volver a hacer sin
+ * querer. Por eso además el observador de `_sugArrancar` vigila el atributo
+ * `list`, no sólo los campos nuevos — si mañana alguien escribe el
+ * `setAttribute` otra vez, se deshace solo. */
+function _sugApuntarA(el, lista){
+  if (!el) return;
+  try { el.removeAttribute('list'); } catch (e) {}
+  if (lista) el.dataset.sug = SUG_LISTA_MUERTA[lista] || lista;
+  else if (el.dataset) delete el.dataset.sug;
+}
+
+/* A QUÉ LISTA PERTENECE UN CAMPO, lo diga como lo diga. Existe porque
+ * `_esCampoDeUbicacion` decidía si un campo es de estantes leyendo su atributo
+ * `list`, y quitarlo lo habría dejado sin reconocer ni uno: adiós al aviso de
+ * «esa locación no existe» y al botón de crearla. Dos sitios que tenían que
+ * coincidir, y el segundo no se enteraba. */
+function _sugListaDe(el){
+  if (!el || !el.getAttribute) return '';
+  return (el.dataset && el.dataset.sug) || el.getAttribute('list') || '';
+}
+
+function _sugDesengancharTodas(raiz){
+  var r = raiz && raiz.querySelectorAll ? raiz : document;
+  try {
+    Array.prototype.forEach.call(r.querySelectorAll('input[list]'), _sugDesengancharLista);
+    if (r.matches && r.matches('input[list]')) _sugDesengancharLista(r);
+  } catch (e) { console.error('sug:', e); }
+}
+
+function _sugArrancar(){
+  if (document.body._sugWired) return;
+  document.body._sugWired = true;
+
+  _sugDesengancharTodas(document);
+  try {
+    new MutationObserver(function(muts){
+      muts.forEach(function(m){
+        if (m.type === 'attributes') {
+          if (m.target && m.target.getAttribute && m.target.getAttribute('list')) {
+            _sugDesengancharLista(m.target);
+          }
+          return;
+        }
+        Array.prototype.forEach.call(m.addedNodes || [], function(n){
+          if (n && n.nodeType === 1) _sugDesengancharTodas(n);
+        });
+      });
+    }).observe(document.body, { childList: true, subtree: true,
+                                attributes: true, attributeFilter: ['list'] });
+  } catch (e) { console.error('sug observer:', e); }
+
+  document.addEventListener('focusin', function(ev){
+    var inp = ev.target;
+    if (inp && inp.dataset && inp.dataset.sug) _sugAbrir(inp); else _sugCerrar();
+  });
+  document.addEventListener('input', function(ev){
+    var inp = ev.target;
+    if (inp && inp.dataset && inp.dataset.sug) _sugAbrir(inp);
+  });
+  document.addEventListener('focusout', function(ev){
+    if (ev.target === _sugInput && !_sugDentro) setTimeout(function(){
+      if (!_sugDentro && document.activeElement !== _sugInput) _sugCerrar();
+    }, 120);
+  });
+  document.addEventListener('keydown', function(ev){
+    if (!_sugInput || ev.target !== _sugInput) return;
+    var b = document.getElementById('sugBox');
+    if (!b || b.style.display === 'none') return;
+    if (ev.key === 'ArrowDown')      { ev.preventDefault(); _sugMarcar(_sugSel + 1); }
+    else if (ev.key === 'ArrowUp')   { ev.preventDefault(); _sugMarcar(_sugSel - 1); }
+    else if (ev.key === 'Escape')    { _sugCerrar(); }
+    else if (ev.key === 'Enter' && _sugSel >= 0) { ev.preventDefault(); _sugElegir(_sugSel); }
+  });
+  /* `mousedown` y no `click`: pulsar fuera del campo le quita el foco, y el
+   * cierre por foco perdido llegaría antes que el clic. Con `mousedown` se
+   * elige antes de que nada se mueva. En el teléfono, `touchstart` hace lo
+   * mismo un instante antes que el toque. */
+  ['mousedown', 'touchstart'].forEach(function(evt){
+    _sugCaja().addEventListener(evt, function(ev){
+      var it = ev.target.closest ? ev.target.closest('[data-action="sug-pick"]') : null;
+      if (!it) return;
+      ev.preventDefault();
+      _sugElegir(Number(it.getAttribute('data-i')));
+    });
+  });
+  _sugCaja().addEventListener('mouseenter', function(){ _sugDentro = true; });
+  _sugCaja().addEventListener('mouseleave', function(){ _sugDentro = false; });
+
+  /* Al desplazar la ventana o girar el teléfono la caja se queda donde estaba,
+   * porque está colgada del body: se vuelve a colocar. */
+  window.addEventListener('scroll', function(){ if (_sugInput) _sugColocar(_sugCaja(), _sugInput); }, true);
+  window.addEventListener('resize', function(){ if (_sugInput) _sugColocar(_sugCaja(), _sugInput); });
+}
+
+/* EL CONMUTADOR ENTRE LAS DOS CAJAS DE `#mName`.
+ *
+ * Se llamaba `_listaNavegador` y encendía y apagaba la lista del navegador. Ya
+ * no hay lista del navegador que encender: lo que enciende ahora es ESTA caja,
+ * la de los nombres a secas, cuando la caja rica —la que dice cuánto hay y
+ * dónde— no tiene nada que decir. El nombre cambió para que diga lo que hace;
+ * lo que decide sigue siendo lo mismo y sigue decidiéndose en los mismos
+ * sitios. */
+function _ayudaDeNombres(inputEl, encender){
+  if (!inputEl) return;
+  if (encender) _sugAbrir(inputEl); else _sugCerrar();
 }
 
 function _checkStockSuggest(inputEl){
@@ -16480,7 +16827,7 @@ function _checkStockSuggest(inputEl){
     })
     .sort(function(a,b){ return b.availableQty - a.availableQty; })
     .slice(0, 7);
-  if (!matches.length) { box.style.display = 'none'; _listaNavegador(inputEl, true); return; }
+  if (!matches.length) { box.style.display = 'none'; _ayudaDeNombres(inputEl, true); return; }
   box.innerHTML = '<div class="inc-suggest-hdr">📦 In Warehouse</div>' +
     matches.map(function(s){
       return '<div class="inc-suggest-item" data-action="stock-suggest" data-name="' + _he(s.name) + '">' +
@@ -16491,7 +16838,7 @@ function _checkStockSuggest(inputEl){
       '</div>';
     }).join('');
   box.style.display = 'block';
-  _listaNavegador(inputEl, false);
+  _ayudaDeNombres(inputEl, false);
   _positionSuggestBox(box, inputEl);
 }
 
@@ -16503,7 +16850,7 @@ function _applyStockSuggest(name){
   }
   var box = document.getElementById('stockSuggestBox');
   if (box) box.style.display = 'none';
-  _listaNavegador(inp, true);
+  _ayudaDeNombres(inp, true);
   // For ENTRY (if modal type is ENTRY) fill shared fields from history
   if (currentMoveType === 'ENTRY') {
     var cat = (document.getElementById('mType') || {}).value || '';
@@ -16610,7 +16957,7 @@ function _fueraSugerir(box, inputEl){
     box.innerHTML = '<div class="inc-suggest-hdr">↩ Out on site</div>' +
       '<div class="fuera-nada">Checking what is out…</div>';
     box.style.display = 'block';
-    _listaNavegador(inputEl, false);
+    _ayudaDeNombres(inputEl, false);
     _positionSuggestBox(box, inputEl, 360);
     return;
   }
@@ -16631,13 +16978,13 @@ function _fueraSugerir(box, inputEl){
      * encima de cada letra que se teclea sería un estorbo permanente. Con el
      * campo vacío sí se dice, porque entonces el cartel es el dato: en esta
      * categoría no hay nada fuera, así que esto probablemente no es un RETURN. */
-    if (typed) { box.style.display = 'none'; _fueraVista = []; _listaNavegador(inputEl, true); return; }
+    if (typed) { box.style.display = 'none'; _fueraVista = []; _ayudaDeNombres(inputEl, true); return; }
     box.innerHTML = '<div class="inc-suggest-hdr">↩ Out on site</div>' +
       '<div class="fuera-nada">Nothing from this category is out on a site right ' +
       'now. You can still type a name — the warehouse history may start after ' +
       'this material left.</div>';
     box.style.display = 'block';
-    _listaNavegador(inputEl, false);
+    _ayudaDeNombres(inputEl, false);
     _fueraVista = [];
     _positionSuggestBox(box, inputEl, 360);
     return;
@@ -16659,7 +17006,7 @@ function _fueraSugerir(box, inputEl){
       '</div>';
     }).join('');
   box.style.display = 'block';
-  _listaNavegador(inputEl, false);
+  _ayudaDeNombres(inputEl, false);
   _positionSuggestBox(box, inputEl, 360);
 }
 
@@ -16760,7 +17107,7 @@ function _fueraOrigenAuto(){
    * más que Jose vino a quitar. */
   var cajaUno = document.getElementById('stockSuggestBox');
   if (cajaUno) cajaUno.style.display = 'none';
-  _listaNavegador(inp, true);
+  _ayudaDeNombres(inp, true);
 
   var f = filas[0];
   var pon = function(id, val){
@@ -16854,7 +17201,7 @@ function _fueraAplicar(i){
    * `_checkStockSuggest` y la abriría otra vez. */
   var box = document.getElementById('stockSuggestBox');
   if (box) box.style.display = 'none';
-  _listaNavegador(inp, true);
+  _ayudaDeNombres(inp, true);
 
   /* Y el foco al único campo que de verdad falta: a qué estante va. Es lo que
    * Jose dijo que rellena él, y el servidor lo exige. */
@@ -26383,14 +26730,14 @@ function _marcarSitioDeFuera(el, esDeFuera){
   if (!el) return;
   if (esDeFuera){
     el.setAttribute('data-fuera', '1');
-    el.setAttribute('list', 'fueraSitioList');
+    _sugApuntarA(el, 'fueraSitioList');
     // Un aviso de «no existe en tu almacén» que se quedó pegado de antes de
     // cambiar de pestaña no tiene sentido aquí, y era justo lo que Jose tenía
     // delante.
     try { _quitarAvisoUbic(el); } catch (e) {}
   } else {
     el.removeAttribute('data-fuera');
-    el.setAttribute('list', 'rackList');
+    _sugApuntarA(el, 'rackList');
   }
 }
 
@@ -26400,7 +26747,7 @@ function _esCampoDeUbicacion(el){
   // Un sitio de FUERA de la bodega nunca es una ubicación del almacén, aunque
   // se escriba en el mismo recuadro.
   if (_esSitioDeFuera(el)) return false;
-  var lista = el.getAttribute('list') || '';
+  var lista = _sugListaDe(el);
   if (lista === 'rackList' || lista === 'rackListDest') return true;
   return !!(el.classList && (el.classList.contains('loc-rack') ||
                              el.classList.contains('el-rack')));
@@ -36063,6 +36410,9 @@ document.addEventListener('DOMContentLoaded', function(){
   // manejador por fila se perdería en cada dibujado.
   try { _wireTarjetasMov(); } catch (e) { Logger && 0; }
   try { _wireTarjetasStock(); } catch (e) { Logger && 0; }
+  // La caja de nombres, y de paso quitarle el `list` a todo campo que lo traiga
+  // —y a los que el propio JavaScript escriba después. Ver `_sugArrancar`.
+  try { _sugArrancar(); } catch (e) { console.error('_sugArrancar:', e); }
   _safeOn('morningOverlay','click',  function(e){ if (e.target===document.getElementById('morningOverlay')) closeMorningPopup(); });
 
   // Open modal buttons
@@ -37420,6 +37770,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.19',
+    titulo: 'The browser\u2019s own suggestion is gone from every field',
+    puntos: [
+      '<b>A suggestion would appear over the name you were typing, and clicking it did nothing.</b> It was the browser\u2019s, not ours: a field wired to a list makes the browser draw its own dropdown, and once you have typed most of a name that dropdown is left with one entry \u2014 the text already in the field. Clicking it writes what was there.',
+      '<b>No field in the app offers it any more.</b> Not one, and not after opening a window that builds its fields as it goes.',
+      '<b>What replaces it is the app\u2019s own box</b>, the one the material field already used. It reads the same lists the app was already keeping, so the suggestions are the same ones \u2014 your racks, your jobs, your suppliers \u2014 wide enough on a phone to read a full name, and never offering a name you have already finished typing.',
+      '<b>And on a phone the \u201cColumns\u201d button is gone</b>, because the phone shows cards: that button opens an editor you work by dragging column headings, and in card view there are no headings.'
+    ],
+    antes:  'A suggestion that wrote what was already there',
+    ahora:  'One list, ours, in every field' },
+
   { ver: '17.18',
     titulo: 'Nine units of measure were being added together',
     puntos: [
@@ -37452,17 +37813,6 @@ var NOVEDADES = [
     ],
     antes:  'Counted over the recent sheet only',
     ahora:  'Counted over the whole archive' },
-
-  { ver: '17.15',
-    titulo: 'Releasing a reservation answers on the press',
-    puntos: [
-      '<b>When you released a reservation, the row stayed in the list until the server answered.</b> The natural thing is to press again \u2014 and the app replied <i>\u201cyou already released this one\u201d</i> with a \u00d72 and a \u00d73. Nothing broke: the second press released nothing. But a screen that does not answer gets pressed again, and rightly so.',
-      '<b>The row now disappears on the press.</b> The message arrives when the server confirms, and the list it sends back is still the one that counts.',
-      '<b>And if something goes wrong, the row comes back to its place and says why</b> \u2014 telling \u201cthe system is busy, nothing was released\u201d apart from \u201cthis cannot be done\u201d, which are two different things to be told.',
-      '<b>The rack drawer and the warehouse map stop redrawing when nothing changed.</b> Until now, every twenty seconds, the actions you had just opened on a material closed themselves in front of you.'
-    ],
-    antes:  'Press, nothing happens, press again, \u00d73',
-    ahora:  'The row goes when you press it' },
 
 ];
 

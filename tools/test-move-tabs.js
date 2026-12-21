@@ -30,6 +30,17 @@
 // Uso:  node tools/test-move-tabs.js
 
 const fs = require('fs'), path = require('path'), vm = require('vm');
+const A = require('./andamio.js');
+
+/* LOS DOBLES, declarados una vez y en un sitio. Son las funciones que escriben
+ * en pantallas que esta caja no tiene montadas —el recuadro de existencias, los
+ * totales de las otras pestañas— y que no es lo que esta prueba mide. Van
+ * también como stubs en el contexto, abajo: la lista le dice a `levantar` «ésas
+ * no las levantes», el contexto es quien las pone. */
+const DOBLES = ['checkStock', '_updateMoveSubmitState', 'updateMatLineNameList',
+  'syncMatLineQty', 'updateMultiMatTotal', 'updateExitMatNameList',
+  'syncExitRackAvail', 'syncExitMatTotal', 'updateMultiExitTotal',
+  '_syncAdjustCount', '_readAdjust', '_findLock', '_ayudaDeNombres'];
 const ROOT = path.join(__dirname, '..');
 const HTML = fs.readFileSync(path.join(ROOT, 'Index_v3_fixed.html'), 'utf8');
 
@@ -64,6 +75,13 @@ function El(cls, id){
 }
 El.prototype.setAttribute = function(k, v){ this.attrs[k] = v; };
 El.prototype.getAttribute = function(k){ return this.attrs[k]; };
+/* QUITAR UN ATRIBUTO ES ALGO QUE EL NAVEGADOR SABE HACER, así que esta caja
+ * también. Sin esto, `_sugApuntarA` —que quita el `list` para que el navegador
+ * no dibuje su desplegable— se tragaba el fallo en su try/catch y el atributo
+ * seguía puesto: la prueba habría pasado en verde midiendo un DOM más
+ * permisivo que el de Chrome. Es el mismo descuido que dejó rota la papelera
+ * pequeña (ver test-vaciar-la-papelera). */
+El.prototype.removeAttribute = function(k){ delete this.attrs[k]; };
 El.prototype.querySelector = function(sel){
   const c = sel.replace('.', '');
   for (const k of this.kids) if (k.cls.split(' ').indexOf(c) !== -1) return k;
@@ -117,13 +135,24 @@ function mundo(stock, tipo){
     updateMultiMatTotal: () => {}, updateExitMatNameList: () => {},
     syncExitRackAvail: () => {}, syncExitMatTotal: () => {},
     updateMultiExitTotal: () => {}, _syncAdjustCount: () => {},
-    _readAdjust: () => ({ delta: 0 })
+    _readAdjust: () => ({ delta: 0 }),
+    _ayudaDeNombres: () => {},
+    /* Las reservas: la caja no tiene ninguna puesta, que es el caso que esta
+     * prueba mide. Van como variables del módulo y no como dobles para que, si
+     * mañana la regla de las reservas cambia, esto lo note. */
+    materialLocks: [], _locksByKey: {}
   });
-  vm.runInContext([
-    fnSrc('_soleRackFor'), fnSrc('_syncTransferSrcRacks'),
-    fnSrc('renderTransferLocPicker'), fnSrc('validateTransferRows'),
-    fnSrc('_syncMoveMatTotal'), fnSrc('_applyMoveMaterial')
-  ].join('\n'), c);
+  /* La lista de seis `fnSrc(...)` que había aquí se cambió por `levantar`: en
+   * cuanto una de estas funciones llamó a algo nuevo —`_sugApuntarA`, al irse
+   * la lista del navegador en la v17.19— la prueba amaneció roja midiendo la
+   * lista en vez del producto. `levantar` las busca ella. */
+  vm.runInContext(A.levantar(HTML, [
+    '_soleRackFor', '_syncTransferSrcRacks', 'renderTransferLocPicker',
+    'validateTransferRows', '_syncMoveMatTotal', '_applyMoveMaterial',
+    // La usan las comprobaciones, para preguntar a qué lista apunta un campo
+    // con la función del propio producto en vez de con un atributo a mano.
+    '_sugListaDe'
+  ], { dobles: DOBLES }), c);
 
   return {
     ctx: c, ids,
@@ -216,8 +245,16 @@ console.log('\n═══ la lista de estantes de origen ═══\n');
     (dl.match(/<option/g) || []).length === 1);
   check('con cuánto hay, para no tener que mirar dos veces',
     /142 in stock/.test(dl));
+  /* A QUÉ LISTA APUNTA, no con qué atributo lo dice. Desde la v17.19 el campo
+   * ya no lleva `list` —lo lleva el navegador a dibujar su propio desplegable—
+   * y lo dice en `data-sug`. Se pregunta con la función del propio producto,
+   * así que el próximo cambio de mecanismo no vuelve a poner esta prueba en
+   * rojo sobre código sano. */
   check('y la casilla apunta a esa lista',
-    row.querySelector('.tr-rack').getAttribute('list') === 'transferSrcRacks');
+    vm.runInContext('_sugListaDe', m.ctx)(row.querySelector('.tr-rack')) === 'transferSrcRacks');
+  check('...y NO lleva el atributo `list`, que es lo que hacía aparecer la ' +
+        'burbuja del navegador encima',
+    !row.querySelector('.tr-rack').getAttribute('list'));
 }
 
 {
@@ -228,7 +265,7 @@ console.log('\n═══ la lista de estantes de origen ═══\n');
   vm.runInContext('renderTransferLocPicker()', m.ctx);
   check('si la app no reconoce el material, la casilla vuelve a ofrecer TODOS ' +
         'los estantes — un desplegable vacío se lee como una casilla rota',
-    row.querySelector('.tr-rack').getAttribute('list') === 'rackList');
+    vm.runInContext('_sugListaDe', m.ctx)(row.querySelector('.tr-rack')) === 'rackList');
 }
 
 {
@@ -239,7 +276,7 @@ console.log('\n═══ la lista de estantes de origen ═══\n');
   vm.runInContext('renderTransferLocPicker()', m.ctx);
   check('y sin material escrito tampoco se queda con las sugerencias del ' +
         'material anterior',
-    row.querySelector('.tr-rack').getAttribute('list') === 'rackList');
+    vm.runInContext('_sugListaDe', m.ctx)(row.querySelector('.tr-rack')) === 'rackList');
 }
 
 // ── Lo que se lee del archivo ───────────────────────────────────────────────

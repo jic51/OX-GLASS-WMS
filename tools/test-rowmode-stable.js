@@ -150,15 +150,41 @@ function check(label, cond) {
         return a.indeterminate === true && a.checked === false;
       }));
 
-    // Y el panel de Columns, que era el que empujaba todo.
-    const colBefore = await rect(page, '#btnMovEdit');
-    await page.click('#btnEditCols_mov');
-    await page.waitForTimeout(200);
-    check('abrir Columns tampoco mueve Edit — el texto largo vive en el ⓘ, que ' +
-          'es la corrección de Jose y mejor que mi panel flotante',
-      same(colBefore, await rect(page, '#btnMovEdit')));
-    check('y el botón de guardar dice "Save", no "Done"',
-      await page.evaluate(() => (document.getElementById('btnColDone_mov').textContent || '').trim() === 'Save'));
+    /* Y EL PANEL DE COLUMNS, que era el que empujaba todo — donde ese botón
+     * existe. Desde la v17.19 no se enseña en el teléfono: ahí la tabla son
+     * tarjetas, la cabecera está escondida y ese botón abre un editor que se
+     * maneja arrastrando cabeceras (Jose, 20/12). Así que en los anchos
+     * estrechos lo que se comprueba es que NO esté, y en el ancho de ordenador
+     * lo de siempre: que abrirlo no mueva nada. */
+    const hayCols = await page.evaluate(() => {
+      const e = document.getElementById('btnEditCols_mov');
+      if (!e) return false;
+      const b = e.getBoundingClientRect();
+      return b.width > 0 && b.height > 0;
+    });
+
+    if (!hayCols) {
+      check('en este ancho no hay botón de Columns, porque no hay columnas que ' +
+            'mover: la tabla son tarjetas', w <= 768, w);
+      /* Y LA FILA NO SE QUEDA COJA: las acciones, que son las que hacen falta
+       * desde la bodega, siguen donde estaban. */
+      check('...pero Edit y Delete siguen en su sitio',
+        await page.evaluate(() => {
+          const e = document.getElementById('btnMovEdit');
+          const b = e.getBoundingClientRect();
+          return b.width > 0 && b.height > 0;
+        }));
+    } else {
+      check('en el ancho de ordenador el botón de Columns sigue estando', w > 768, w);
+      const colBefore = await rect(page, '#btnMovEdit');
+      await page.click('#btnEditCols_mov');
+      await page.waitForTimeout(200);
+      check('abrir Columns tampoco mueve Edit — el texto largo vive en el ⓘ, que ' +
+            'es la corrección de Jose y mejor que mi panel flotante',
+        same(colBefore, await rect(page, '#btnMovEdit')));
+      check('y el botón de guardar dice "Save", no "Done"',
+        await page.evaluate(() => (document.getElementById('btnColDone_mov').textContent || '').trim() === 'Save'));
+    }
 
     await page.close();
   }

@@ -87,18 +87,18 @@ m.seccion('y donde sí sirve se deja en paz');
     correos.filter(t => t.indexOf('autocomplete') !== -1).slice(0, 3));
 }
 
-m.seccion('la otra lista, la del datalist, sigue apagándose sola');
+m.seccion('la otra lista, la del navegador, sigue sin poder salir');
 {
-  /* El arreglo del 22/10 no se toca y no se repite: se comprueba que sigue ahí.
-   * Son dos interruptores distintos para dos listas distintas, y perder uno
-   * mientras se arregla el otro es exactamente cómo vuelve un fallo viejo. */
+  /* Son dos interruptores distintos para dos listas distintas —el autorrelleno
+   * lo gobierna `autocomplete`, el desplegable lo gobierna `list`— y perder uno
+   * mientras se arregla el otro es exactamente cómo vuelve un fallo viejo. Aquí
+   * sólo se comprueba que el segundo sigue en pie; lo que hace, y en los 34
+   * campos, lo mide test-la-lista-del-navegador-se-fue.js. */
   const src = A.sinComentarios(HTML);
-  m.check('`_listaNavegador` sigue existiendo',
-    /function _listaNavegador\s*\(/.test(src));
-  m.check('...y sigue quitando el atributo `list`, que es lo único que la apaga',
+  m.check('sigue habiendo quien le quite el atributo `list` a un campo',
     /removeAttribute\(['"]list['"]\)/.test(src));
-  m.check('...y `_checkStockSuggest` sigue llamándola',
-    /_listaNavegador\(/.test(A.fnSrc(src, '_checkStockSuggest') || ''));
+  m.check('...y `_checkStockSuggest` sigue conmutando la ayuda de nombres',
+    /_ayudaDeNombres\(/.test(A.fnSrc(src, '_checkStockSuggest') || ''));
 }
 
 m.fin();

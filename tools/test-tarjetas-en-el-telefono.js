@@ -243,6 +243,75 @@ const TELEFONOS = ['Galaxy S9+', 'iPhone 12', 'Pixel 5'];
     await p.close();
   }
 
+  console.log('\n═══ 4 · DONDE NO HAY COLUMNAS, NO HAY BOTÓN DE COLUMNAS ═══\n');
+
+  /* Jose, 20/12: *"como la app en teléfono funciona con tarjetas, entonces ya no
+   * es necesario el botón de mover/ocultar columnas"*. Es literal: en modo
+   * tarjeta la cabecera de la tabla está escondida, y ese botón abre un editor
+   * que se maneja ARRASTRANDO cabeceras. Un botón que no puede hacer su trabajo,
+   * ocupando la fila donde viven Editar y Borrar.
+   *
+   * SE MIDE LO QUE SE VE, no la regla: un `display:none` en una media query
+   * puede perder contra otra regla más específica y el archivo seguiría
+   * diciendo lo correcto. Aquí se mide el rectángulo. */
+  {
+    const p = await abrir(devices['Pixel 5']);
+    const r = await p.evaluate(() => {
+      const ver = (id) => { const e = document.getElementById(id);
+        if (!e) return null; const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
+      return { cols: ver('btnEditCols_mov'), ayuda: ver('movColHelp'),
+               barra: ver('movColBar'), editar: ver('btnMovEdit') };
+    });
+    check('en el teléfono no se ve el botón de columnas', r.cols === false, r);
+    check('...ni su «i»', r.ayuda === false, r);
+    /* LA FILA SE QUEDA. Lleva Editar y Borrar, que sí hacen falta desde la
+     * bodega: borrar diez movimientos de golpe es de lo que más se usa. */
+    check('...pero la fila sigue ahí, con Editar y Borrar', r.barra === true && r.editar === true, r);
+
+    await p.evaluate(() => showTab('dashboard', 'btn-dashboard'));
+    await p.waitForTimeout(300);
+    const d = await p.evaluate(() => {
+      const e = document.getElementById('stockColBar');
+      if (!e) return null;
+      const b = e.getBoundingClientRect();
+      return b.width > 0 && b.height > 0;
+    });
+    /* En el Dashboard la fila no lleva nada más, así que se va entera: una
+     * franja vacía con su margen es un hueco que nadie dejó a propósito. */
+    check('en el Dashboard la fila entera desaparece', d === false, d);
+    await p.close();
+  }
+
+  {
+    const p = await abrir({ viewport: { width: 1600, height: 900 } });
+    const r = await p.evaluate(() => {
+      const e = document.getElementById('btnEditCols_mov');
+      const b = e.getBoundingClientRect();
+      return b.width > 0 && b.height > 0;
+    });
+    check('en el ordenador el botón sigue estando, porque ahí SÍ hay columnas', r === true);
+
+    /* Y AL ESTRECHAR CON EL EDITOR ABIERTO, SE CIERRA. Si no, queda abierto algo
+     * que ya no se puede cerrar —su botón no se ve y la cabecera no está— y al
+     * volver al ordenador las cabeceras reaparecen a medio editar. */
+    await p.evaluate(() => toggleColEdit('mov'));
+    await p.waitForTimeout(200);
+    const abierto = await p.evaluate(() => !!_colEdit.mov);
+    check('con el editor abierto en el ordenador...', abierto === true);
+
+    await p.setViewportSize({ width: 420, height: 900 });
+    await p.waitForTimeout(400);
+    const cerrado = await p.evaluate(() => ({
+      abierto: !!_colEdit.mov,
+      guardar: (() => { const e = document.getElementById('btnColDone_mov');
+        return e ? e.style.display : null; })()
+    }));
+    check('...al estrechar la ventana se cierra solo', cerrado.abierto === false, cerrado);
+    check('...y su botón de Guardar se va con él', cerrado.guardar === 'none', cerrado);
+
+    await p.close();
+  }
+
   await b.close();
 
   if (fallos.length) {

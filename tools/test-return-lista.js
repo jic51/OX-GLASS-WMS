@@ -458,10 +458,18 @@ const leerCaja = () => ({
   console.log('\n═══ 11. UNA lista, no dos ═══\n');
 
   /* Jose, 22/10, con una captura: *"¿por qué se muestran 2 listas? Eso lo veo
-   * SIEMPRE en la app"*. Las dos eran reales y una no es nuestra: `#mName`
-   * lleva `list="matList"`, y eso hace que el NAVEGADOR dibuje su propio
-   * desplegable encima, con los mismos nombres y sin nada de lo que la nuestra
-   * añade — cuánto hay fuera y en qué sitio. */
+   * SIEMPRE en la app"*. Las dos eran reales y una no era nuestra: el atributo
+   * `list` hace que el NAVEGADOR dibuje su propio desplegable encima, con los
+   * mismos nombres y sin nada de lo que la nuestra añade — cuánto hay fuera y
+   * en qué sitio.
+   *
+   * ESTA SECCIÓN CAMBIÓ EN LA v17.19 Y CONVIENE SABER POR QUÉ. Pedía que al
+   * salir de RETURN se le DEVOLVIERA al campo su `list`, porque en las
+   * pantallas donde la nuestra no ofrece nada aquélla era la única ayuda.
+   * Devolverla era precisamente el agujero: Jose volvió a filmar la burbuja el
+   * 14/12. Ahora no se devuelve nunca, en ningún campo de la app, y lo que
+   * entra en su lugar es nuestra caja de nombres. Así que lo que se mide es lo
+   * contrario de lo que se medía, a propósito. */
   const listas = await p.evaluate(async () => {
     setModalType('RETURN');
     const s = document.getElementById('mType');
@@ -474,23 +482,27 @@ const leerCaja = () => ({
     return {
       nuestra: getComputedStyle(document.getElementById('stockSuggestBox')).display !== 'none',
       delNavegador: inp.getAttribute('list'),
-      guardada: inp.dataset.listaOrig || null
+      apunta: inp.dataset.sug || null
     };
   });
   check('nuestra lista está puesta', listas.nuestra, true);
   check('y la del navegador está apagada — manda la nuestra, que es la que dice ' +
         'cuánto hay fuera y dónde', listas.delNavegador, null);
-  check('...pero su nombre queda guardado, no tirado: en las pantallas donde no ' +
-        'ofrecemos nada esa lista es la única ayuda que hay',
-    !!listas.guardada, true);
+  check('...y el campo sigue sabiendo a qué lista pertenece, para que nuestra ' +
+        'caja de nombres pueda ofrecerla cuando la rica no tenga nada que decir',
+    listas.apunta, 'matList');
 
   const devuelta = await p.evaluate(() => {
     const inp = document.getElementById('mName');
     setModalType('WASTE');                      // una pantalla sin lista nuestra
-    return inp.getAttribute('list');
+    return { atributo: inp.getAttribute('list'), apunta: inp.dataset.sug || null };
   });
-  check('al irse de RETURN se le devuelve al campo su lista del navegador',
-    devuelta, 'matList');
+  check('al irse de RETURN la lista del navegador NO vuelve — es el agujero por ' +
+        'el que la burbuja seguía saliendo después del arreglo del 22/10',
+    devuelta.atributo, null);
+  check('...y el campo sigue apuntando a su lista, que es de donde salen los ' +
+        'nombres de nuestra caja',
+    devuelta.apunta, 'matList');
 
   console.log('\n═══ 12. Filtrar mientras se escribe, no al parar ═══\n');
 

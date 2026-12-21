@@ -275,6 +275,7 @@ vigila con `test-stock-mira-las-dos-hojas.js`.
 | las columnas `AC.*` | `AC_WIDTH`, y toda fila que se escriba | una columna nueva al final mueve el ancho |
 | `movementValues_` | los cuatro lectores | todos dependen del orden histórico-delante |
 | **qué filas escribe `refreshDerivedSheets_`** | `buildStockFromDerivedSheets_` y `locationUsage_` | son los dos únicos lectores de LIVE_STOCK, y uno decide qué materiales EXISTEN mientras el otro decide qué locaciones se pueden borrar |
+| **a qué lista apunta un campo** (`data-sug`) | `_sugListaDe`, y todo lo que decida por la lista de un campo | `_esCampoDeUbicacion` reconoce los campos de estante por ahí; leerlo del atributo `list` deja de funcionar desde la v17.19 y se lleva por delante el aviso de locación desconocida sin que nada chille |
 | lo que cuenta `refreshDerivedSheets_` para el tablero | `getInitialData` **y** `renderStats` | son tres sitios: quien cuenta, quien lo manda y quien lo pinta; el navegador tiene además su propio respaldo y los dos tienen que decir lo mismo |
 
 ---

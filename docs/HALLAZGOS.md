@@ -4685,7 +4685,7 @@ una versión para que Jose la pruebe en el almacén.**
 
 ---
 
-## 🟠 MU-23 · La sugerencia del navegador que no hace nada
+## 🟢 MU-23 · La sugerencia del navegador que no hace nada
 
 **Jose, 14/12, vídeo 1:** *"la app o el navegador me ofrecen una opción al
 nombre que escribo en la ventana de salida, pero (creo que es la sugerencia del
@@ -4737,12 +4737,46 @@ campos con `list=` — el de entregas, el de la ventana de editar, los estantes,
 los proyectos, los proveedores — y en todos ellos la lista del navegador sigue
 saliendo, encima de la nuestra cuando la hay.
 
-**Lo que hay que decidir antes de tocar** (y por eso esto sigue abierto): en
-los campos donde la app **no** ofrece su propia caja, esa lista del navegador
-es la única ayuda que hay, y quitarla sin más sería quitar algo que sirve. O
-se extiende la regla «manda la nuestra» a los campos que tienen las dos, o se
-les da caja propia y se quita la del navegador en todos. Lo primero es media
-sesión; lo segundo es bastante más y es mejor.
+**Lo que había que decidir** era qué hacer con los campos donde la app **no**
+ofrece su propia caja: ahí esa lista era la única ayuda que había, y quitarla
+sin más habría sido quitar algo que sirve. Dos caminos: extender la regla
+«manda la nuestra» sólo a los campos que tienen las dos, o darles caja propia a
+todos y quitar la del navegador en la app entera. Jose ya lo había dicho
+—*«eliminarla totalmente de toda la app»*— y el 20/12 pidió seguir con esto.
+
+**ARREGLADO EN LA v17.19, por el segundo camino.**
+
+El trabajo resultó ser menos de lo que parecía porque **la caja ya existía y ya
+estaba probada**: es la de `#mName`. Lo único que faltaba era de dónde saca los
+nombres, y los saca **del propio `<datalist>`**, que sigue en la página y lo
+sigue llenando el mismo código de siempre. Ni una lista duplicada, ni un segundo
+sitio que mantener. El campo pierde su `list` —que es lo único que apaga al
+navegador— y guarda el nombre de la lista en `data-sug`.
+
+Tres cosas que hubo que resolver y que no se veían desde fuera:
+
+  * **Once de los 34 campos los escribe el JavaScript** al abrir una ventana o
+    añadir una fila. Una pasada al arrancar habría dejado la mitad sin hacer, así
+    que hay un observador; y vigila también el **atributo**, no sólo los campos
+    nuevos, porque cuatro sitios cambiaban la lista con `setAttribute('list')` y
+    volver a escribirlo reabriría el agujero. Ahora se deshace solo.
+  * **`_esCampoDeUbicacion` decidía si un campo es de estantes leyendo ese mismo
+    atributo.** Quitarlo lo habría dejado sin reconocer ni uno: adiós al aviso de
+    «esa locación no existe en tu almacén» y al botón de crearla, en silencio.
+    Es la trampa de siempre —dos sitios que tienen que coincidir— y casi se
+    escapa. Ahora los dos preguntan por `_sugListaDe`.
+  * **`locationList` no existe**, y llevaba así desde siempre: los dos campos de
+    la ventana de editar un movimiento apuntaban a una lista que no está en
+    ninguna parte del archivo, así que el navegador no les enseñaba nada.
+    Apuntan a `rackList`, que es la de verdad.
+
+En el teléfono la caja va **debajo del campo y de borde a borde**: la colocación
+de las otras busca hueco a los lados, y en 360 px de ancho la caja mide 144 px,
+donde no cabe `SUNRIDGE.5050.CO2`.
+
+Medido por `test-la-lista-del-navegador-se-fue.js`, **en un navegador de
+verdad**, porque el arreglo del 22/10 ya pasó en verde una vez sobre este mismo
+fallo leyendo el archivo.
 
 **Lo que sí entró en la v17.10 y se queda:** el autorrelleno apagado en los 103
 campos. No era lo que Jose veía, pero es correcto por su cuenta — ofrecía lo
@@ -5045,3 +5079,36 @@ navegador cuenta como antes: corto, no roto. Medido por
 
 **Estado: 1, 2 y 3 en la v17.16. 4 y 6 en la v17.17. 5 en la v17.18. MU-30
 cerrado.**
+
+---
+
+## 🟢 MU-31 · El botón de columnas en el teléfono
+
+**Jose, 20/12:** *"como la app en teléfono funciona con tarjetas, entonces ya no
+es necesario el botón de mover/ocultar columnas."*
+
+Tiene razón y es literal: en modo tarjeta la cabecera de la tabla está escondida
+(`.tarjetas thead{display:none}`) y ese botón abre un editor **que se maneja
+arrastrando cabeceras**. Era un botón que no podía hacer su trabajo, ocupando la
+fila donde en Movements viven Editar y Borrar, que sí hacen falta desde la
+bodega.
+
+**Arreglado en la v17.19.** La regla va **dentro de la misma media query que hace
+las tarjetas**, no en una nueva con el mismo ancho escrito otra vez: son la misma
+decisión, y el día que el ancho cambie cambia una vez. (La parte de JavaScript
+lee ese ancho con `matchMedia`, ver `MOV_TARJETAS_MQ`.)
+
+  * En **Movements** se esconde el botón y su «i»; la fila se queda, porque lleva
+    las acciones.
+  * En el **Dashboard** la fila no lleva nada más, así que se va entera: una
+    franja vacía con su margen es un hueco que nadie dejó a propósito.
+  * **Y al estrechar la ventana con el editor abierto, se cierra solo.** Si no,
+    queda abierto algo que ya no se puede cerrar —su botón no se ve y la cabecera
+    no está— y al volver al ordenador las cabeceras reaparecerían a medio editar.
+    Va sólo en el cambio de ancho y no dentro de `_sincronizarTarjetas`, que
+    corre en cada repintado: cerrar desde ahí dispararía otro repintado.
+
+**En el ordenador el botón se queda**, porque ahí sí hay columnas. Medido en
+`test-tarjetas-en-el-telefono.js` sección 4, midiendo el rectángulo y no la
+regla: un `display:none` puede perder contra otra regla más específica y el
+archivo seguiría diciendo lo correcto.
