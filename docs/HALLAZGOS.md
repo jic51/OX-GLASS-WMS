@@ -4946,7 +4946,7 @@ con tiempo lo hereda — y los hay: el de deshacer un import es el mismo caso.
 
 ---
 
-## 🟢 MU-30 · El tablero contaba un trozo del almacén (y lo que queda por hacer)
+## 🟢 MU-30 · El tablero contaba un trozo del almacén
 
 **Jose, 19/12:** *"mejor analiza las gráficas y los sku y dime si lo que muestran
 es real o se lo inventan y propón el arreglo"*.
@@ -5011,17 +5011,37 @@ navegador cuenta como antes: corto, no roto. Medido por
    `test-un-material-a-cero-sigue-estando.js`, que ejecuta **los dos caminos de
    arranque y compara las listas de materiales**.
 
-### Lo que sigue abierto
+### Arreglado en la v17.18
 
-5. **🟠 Los totales suman nueve unidades de medida distintas.** `In Warehouse`
-   suma UNIT con BOX, PALLET, LF… y el ranking del Top 8 ordena por ese total,
-   así que 40 PALLET salen por encima de 300 UNIT. Hoy no le hace daño a OX
-   —todo lo que se ve en los vídeos es `UNIT`— pero es una suma que no
-   significa nada en cuanto alguien use cajas. **Va aparte porque no tiene un
-   arreglo obvio: cambia lo que la tarjeta SIGNIFICA**, y hay por lo menos tres
-   formas (un total por unidad, rankear dentro de cada unidad, o sólo
-   advertirlo). Es de Jose. Lo único hecho de momento es que el rótulo de la
-   barra diga la unidad cuando no todas coinciden, que no arregla la suma pero
-   deja de esconderla.
+5. **Las tarjetas sumaban nueve unidades de medida.** `In Warehouse`,
+   `Dispatched` y `Total Wasted` sumaban UNIT con BOX, CASE, PALLET, BAG, SET,
+   ROLL, SHEET y LF, y enseñaban el resultado como si fuera una cantidad. No lo
+   es: 1.240 unidades más 32 cajas no son 1.272 de nada.
 
-**Estado: 1, 2 y 3 en la v17.16. 4 y 6 en la v17.17. 5 pendiente de decisión.**
+   **Pregunta hecha el 20/12 con tres opciones** —un total por unidad, un total
+   con aviso, o dejarlo anotado— porque no es un fallo con una respuesta obvia:
+   cambia lo que la tarjeta SIGNIFICA. **Jose eligió el total por unidad.**
+
+   Hecho así: la tarjeta enseña la unidad que más tiene y nombra las demás en la
+   línea de debajo (no en la cifra grande: la tarjeta mide 175 px y el número va
+   a 1.8 rem, así que tres cantidades ahí se desbordan, que es otra forma de no
+   decir nada). La ayuda las lista todas y dice que no se pueden sumar.
+
+   **Lo que de verdad había que vigilar no era partir el número, era que con una
+   sola unidad no cambiara nada.** Todo lo de OX está en `UNIT`. Las tres
+   tarjetas salen con el mismo número y el mismo texto que antes, y
+   `test-no-se-suman-unidades-distintas.js` lo comprueba contra la cuenta vieja
+   —escrita dentro de la propia prueba— y pintando `renderStats` entero.
+
+   La tarta de categorías lo dice en el título cuando hay mezcla, y no se
+   arregla más: un trozo de tarta **es** una proporción de un total, así que ahí
+   no hay forma de no mezclar; lo que sí se puede es no callarlo.
+
+   El ranking del Top 8 sigue ordenando por una cantidad que mezcla unidades
+   (40 PALLET por encima de 300 UNIT). Lo que hay desde la v17.17 es que el
+   rótulo de cada barra diga su unidad, así que la mezcla se ve. Ordenar dentro
+   de cada unidad querría decir ocho barras de una sola unidad y dejar fuera las
+   demás — otra decisión, y sin un caso real que la pida.
+
+**Estado: 1, 2 y 3 en la v17.16. 4 y 6 en la v17.17. 5 en la v17.18. MU-30
+cerrado.**

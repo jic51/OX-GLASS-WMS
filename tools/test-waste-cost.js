@@ -15,17 +15,6 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = process.argv[2] || path.join(__dirname, '..', 'Index_v3_fixed.html');
 const src = fs.readFileSync(SRC, 'utf8');
 
-function extractFn(name) {
-  const a = src.indexOf('function ' + name + '(');
-  if (a === -1) throw new Error('function not found: ' + name);
-  let depth = 0, i = src.indexOf('{', a);
-  for (; i < src.length; i++) {
-    if (src[i] === '{') depth++;
-    else if (src[i] === '}') { depth--; if (depth === 0) return src.slice(a, i + 1); }
-  }
-  throw new Error('unbalanced braces in ' + name);
-}
-
 let ok = 0, fail = 0;
 function check(label, cond) {
   if (cond) { ok++; console.log('  ok  ', label); }
@@ -55,33 +44,28 @@ function makeDocument() {
   return { getElementById: function (id) { return els[id] || null; }, els: els };
 }
 
-const sandbox = { console: console };
+/* ── LA CAJA SE BUSCA SOLA LAS DEPENDENCIAS ──────────────────────────────────
+ *
+ * Aquí había una lista de once `extractFn(...)` escrita a mano, que es
+ * exactamente el problema que `andamio.js` vino a terminar: cada vez que
+ * `renderStats` llamaba a algo nuevo, esta prueba amanecía roja con un
+ * «X is not defined» y no estaba midiendo el producto, estaba midiendo la
+ * lista. Pasó dos veces en dos días: con `totalesTablero` (v17.16) y con
+ * `_porUnidadDeMedida` (v17.18).
+ *
+ * `levantar` lee `renderStats`, mira a quién nombra, y lo levanta todo hasta
+ * el fondo. Y las levanta DE VERDAD, no como dobles — que es lo que quería
+ * decir el comentario que había aquí sobre `_reservasResumen` y
+ * `_alertasDeStock`: con `materialLocks` vacío y este almacén de mentira las
+ * dos devuelven cero y sus tarjetas no se dibujan, que es el caso que esta
+ * prueba mide; y si mañana una de esas reglas cambia, esta prueba lo nota en
+ * vez de medir un doble que se quedó viejo. */
+const A = require('./andamio.js');
+const sandbox = { console: console, Set: Set, isFinite: isFinite,
+                  String: String, Number: Number, Array: Array, Object: Object,
+                  Math: Math, JSON: JSON, Date: Date };
 vm.createContext(sandbox);
-vm.runInContext(
-  extractFn('nt') + '\n' +
-  extractFn('normMT') + '\n' +
-  extractFn('_normKey') + '\n' +
-  extractFn('_he') + '\n' +
-  extractFn('_escAttr') + '\n' +
-  extractFn('_infoIc') + '\n' +
-  extractFn('_statLabel') + '\n' +
-  // La tarjeta de Reserved (v12.01) se arma dentro de renderStats, así que su
-  // cuenta tiene que existir en la caja. Se levantan las de verdad, no un
-  // doble: con materialLocks vacío devuelven cero y la tarjeta no se dibuja,
-  // que es el caso que esta prueba mide — y así, si mañana la cuenta cambia,
-  // esta prueba lo nota en vez de medir un doble que se quedó viejo.
-  extractFn('_reservasActivas') + '\n' +
-  extractFn('_reservasResumen') + '\n' +
-  /* La regla de qué está en cero y qué está bajo el mínimo salió de dentro de
-   * `renderStats` en la v14.2 —la ventana del monitor necesitaba hacerse la
-   * misma pregunta y una copia habrían sido dos respuestas— así que hay que
-   * levantarla con él. Se levanta LA DE VERDAD y no un doble: con este
-   * almacén de mentira no devuelve nada, que es el caso que esta prueba mide,
-   * y si mañana la regla cambia, esto lo nota. */
-  extractFn('_alertasDeStock') + '\n' +
-  extractFn('renderStats'),
-  sandbox
-);
+vm.runInContext(A.levantar(src, ['renderStats'], { dobles: ['_buildStockDetailPanel'] }), sandbox);
 sandbox.materialLocks = [];
 sandbox._buildStockDetailPanel = function () {}; // unrelated to waste cost; no-op stub
 

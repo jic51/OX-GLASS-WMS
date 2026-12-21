@@ -6871,7 +6871,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.17';
+var APP_VERSION = '17.18';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6896,7 +6896,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'ee870bdd';
+var APP_BUILD = 'a3685330';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -9941,6 +9941,59 @@ function _alertasDeStock(vigilados, minimos){
   return { zero: zero, below: below, mirados: mirados.length, total: items.length };
 }
 
+/* CUÁNTO HAY DE CADA UNIDAD DE MEDIDA, DE MAYOR A MENOR.
+ *
+ * Clampa cada material a cero igual que hacía la suma de antes —un negativo es
+ * un error de datos y nunca debe restarle a otro material— así que con una sola
+ * unidad el total es EL MISMO NÚMERO que daba la línea vieja. Esa es la
+ * comprobación que importa: el arreglo no puede mover los números de nadie. */
+function _porUnidadDeMedida(items, campo){
+  var por = {};
+  (items || []).forEach(function(s){
+    var q = Math.max(0, Number(s && s[campo]) || 0);
+    if (!q) return;
+    var u = String((s && s.unit) || 'UNIT').toUpperCase().trim() || 'UNIT';
+    por[u] = (por[u] || 0) + q;
+  });
+  return Object.keys(por).map(function(u){ return { unit: u, qty: por[u] }; })
+    .sort(function(a, b){ return b.qty - a.qty || (a.unit < b.unit ? -1 : 1); });
+}
+
+/* LA TARJETA, EN TRES PIEZAS: el número grande, la línea de debajo y lo que se
+ * añade a la ayuda.
+ *
+ * `colaUnit` es el texto de hoy, con la palabra «units» dentro, y se usa tal
+ * cual cuando todo está medido en UNIT — que es el caso de OX y el que no se
+ * puede mover. `colaSola` es el mismo texto sin esa palabra, para cuando la
+ * unidad ya va escrita en el número.
+ *
+ * Con varias unidades, el número grande es el de la unidad que más tiene y las
+ * demás van debajo. No en el número grande: la tarjeta mide 175px de ancho y la
+ * cifra va a 1.8rem, así que tres cantidades ahí no caben — y una tarjeta cuyo
+ * texto se desborda es otra forma de no decir nada. */
+function _cifraPorUnidad(lista, colaUnit, colaSola){
+  if (!lista.length) return { val: '0', sub: colaUnit, ayuda: '' };
+
+  var primera = lista[0];
+  var soloUna = lista.length === 1;
+  var val = primera.qty.toLocaleString() +
+            (soloUna && primera.unit === 'UNIT' ? '' : ' ' + primera.unit);
+
+  if (soloUna) {
+    return { val: val, sub: (primera.unit === 'UNIT' ? colaUnit : colaSola), ayuda: '' };
+  }
+
+  var resto = lista.slice(1).map(function(x){ return x.qty.toLocaleString() + ' ' + x.unit; });
+  var todas = lista.map(function(x){ return x.qty.toLocaleString() + ' ' + x.unit; }).join(' · ');
+  return {
+    val:   val,
+    sub:   '+ ' + resto.join(' · '),
+    ayuda: '\n\nThis material is measured in ' + lista.length + ' different units of ' +
+           'measure, which cannot be added together: ' + todas + '. Each one is counted ' +
+           'on its own.'
+  };
+}
+
 function renderStats(){
   var items = Object.values(stockData);
   /* ── «CON EXISTENCIAS» ES LO QUE HAY, NO LO QUE SE PUEDE SACAR ───────────
@@ -9957,9 +10010,28 @@ function renderStats(){
    * Lo disponible tiene su sitio y es la tarjeta de reservas, que dice
    * cuánto hay retenido y por qué. Aquí la pregunta es otra. */
   var inStock  = items.filter(function(s){ return s.warehouseQty > 0; }).length;
-  var totalWh  = items.reduce(function(a,s){ return a + Math.max(0, s.warehouseQty); }, 0);
-  var totalSite   = items.reduce(function(a,s){ return a + Math.max(0, s.siteQty); }, 0);
-  var totalWasted = items.reduce(function(a,s){ return a + Math.max(0, s.wastedQty||0); }, 0);
+  /* ── NUEVE UNIDADES DE MEDIDA NO SE PUEDEN SUMAR ─────────────────────────
+   *
+   * MU-30 punto 5. Estas tres tarjetas sumaban UNIT con BOX, con PALLET, con
+   * LF y con las cinco que faltan, y enseñaban el resultado como si fuera una
+   * cantidad. No lo es: 1.240 unidades más 32 cajas no son 1.272 de nada.
+   *
+   * A OX hoy no le hace daño —todo lo que hay en los vídeos es `UNIT`— y por
+   * eso el arreglo está hecho para NO VERSE mientras eso siga siendo verdad:
+   * con una sola unidad de medida la tarjeta sale exactamente igual que antes,
+   * con el mismo número y el mismo texto debajo. El día que alguien dé entrada
+   * en cajas, la tarjeta deja de sumar y lo dice.
+   *
+   * Es la gramática que ya usa el resto del tablero: la tarjeta de reservas
+   * sólo aparece cuando hay reservas, e «Inventory Value» dice de cuántos SKU
+   * sabe el precio en vez de contar los demás como si valieran cero. Una
+   * tarjeta dice lo que sabe, y cuando no lo sabe lo dice. */
+  var whPorUnidad    = _porUnidadDeMedida(items, 'warehouseQty');
+  var sitePorUnidad  = _porUnidadDeMedida(items, 'siteQty');
+  var wastePorUnidad = _porUnidadDeMedida(items, 'wastedQty');
+  var totalWh     = whPorUnidad.reduce(function(a,u){ return a + u.qty; }, 0);
+  var totalSite   = sitePorUnidad.reduce(function(a,u){ return a + u.qty; }, 0);
+  var totalWasted = wastePorUnidad.reduce(function(a,u){ return a + u.qty; }, 0);
   /* ── DOS NÚMEROS QUE EL NAVEGADOR NO PUEDE CONTAR ───────────────────────
    *
    * `movements` es **sólo la hoja reciente**: lo viejo vive en otra y se carga
@@ -10069,13 +10141,19 @@ function renderStats(){
   // sería recorrerlo todo dos veces por repintado.
   var resumen = _reservasResumen();
 
+  // Las tres cifras que no se pueden sumar entre unidades de medida. Ver
+  // `_cifraPorUnidad`: con una sola unidad sale el texto de siempre.
+  var cifraWh    = _cifraPorUnidad(whPorUnidad,    'units across all racks',  'across all racks');
+  var cifraSite  = _cifraPorUnidad(sitePorUnidad,  'units sent to site',      'sent to site');
+  var cifraWaste = _cifraPorUnidad(wastePorUnidad, 'units recorded as waste', 'recorded as waste');
+
   document.getElementById('statsRow').innerHTML =
     '<div class="stat">'+_statLabel('SKUs Tracked','Every distinct category + material combination the system has ever seen — including ones with zero stock right now. The line below shows how many currently have stock.')+'<div class="val">'+items.length+'</div><div class="sub">'+inStock+' with stock</div></div>'+
     (_canSeeCosts() && pricedCount > 0 ?
       '<div class="stat" style="border-left-color:var(--green)">'+_statLabel('Inventory Value','Average cost × quantity in warehouse, added up across every material that has a recorded cost. Materials with no cost on record are left out rather than counted as $0 — see how many are priced below.')+'<div class="val">$'+
         Math.round(invValue).toLocaleString()+'</div><div class="sub">'+pricedCount+' of '+items.length+' SKUs priced</div></div>' : '')+
-    '<div class="stat" style="border-left-color:var(--green)">'+_statLabel('In Warehouse','Total units currently sitting in any rack or location, added up across every material.')+'<div class="val">'+totalWh.toLocaleString()+'</div><div class="sub">units across all racks</div></div>'+
-    '<div class="stat" style="border-left-color:var(--red)">'+_statLabel('Dispatched','Total units currently sent out to a project or site and not yet back in the warehouse.')+'<div class="val">'+totalSite.toLocaleString()+'</div><div class="sub">units sent to site</div></div>'+
+    '<div class="stat" style="border-left-color:var(--green)">'+_statLabel('In Warehouse','Quantity currently sitting in any rack or location, added up across every material.'+cifraWh.ayuda)+'<div class="val">'+cifraWh.val+'</div><div class="sub">'+cifraWh.sub+'</div></div>'+
+    '<div class="stat" style="border-left-color:var(--red)">'+_statLabel('Dispatched','Quantity currently sent out to a project or site and not yet back in the warehouse.'+cifraSite.ayuda)+'<div class="val">'+cifraSite.val+'</div><div class="sub">'+cifraSite.sub+'</div></div>'+
     // LAS RESERVAS, SITIO 1 DE 3 (tablero). La tarjeta sólo aparece cuando hay
     // alguna: una tarjeta que dice 0 todos los días es una tarjeta que se deja
     // de leer, y el sitio del tablero es caro. El detalle —qué material, en qué
@@ -10102,7 +10180,7 @@ function renderStats(){
       '</div>' : '')+
     '<div class="stat" style="border-left-color:var(--orange)">'+_statLabel('Active Projects','Number of distinct projects that have at least one movement recorded against them.')+'<div class="val">'+activeProjects+'</div><div class="sub">in system</div></div>'+
     '<div class="stat" style="border-left-color:var(--yellow)">'+_statLabel('Zero Stock','Materials with nothing left in the warehouse and nothing at any site. "Below min" counts materials that still have some stock but less than the minimum you set in the Low-Stock Monitor.')+'<div class="val" style="color:'+(zeroItems.length>0?'var(--red)':'var(--green)')+'">'+zeroItems.length+'</div><div class="sub">'+(belowMin.length?' · '+belowMin.length+' below min':'need restocking')+'</div></div>'+
-    (totalWasted>0?'<div class="stat" style="border-left-color:#6B7280">'+_statLabel('Total Wasted','Total units ever recorded as WASTE, all-time — this never resets.')+'<div class="val" style="color:var(--red)">'+totalWasted.toLocaleString()+'</div><div class="sub">units recorded as waste</div></div>':'')+
+    (totalWasted>0?'<div class="stat" style="border-left-color:#6B7280">'+_statLabel('Total Wasted','Everything ever recorded as WASTE, all-time — this never resets.'+cifraWaste.ayuda)+'<div class="val" style="color:var(--red)">'+cifraWaste.val+'</div><div class="sub">'+cifraWaste.sub+'</div></div>':'')+
     (_canSeeCosts() && wastePriced > 0 ?
       '<div class="stat" style="border-left-color:var(--red)">'+_statLabel('Waste Cost','Sum of the cost recorded at the moment each WASTE happened — never recalculated from today\'s price, so last year\'s waste doesn\'t change value later.')+'<div class="val" style="color:var(--red)">$'+
         Math.round(wasteCost).toLocaleString()+'</div><div class="sub">'+wastePriced+' of '+wasteRows+' waste records priced</div></div>' : '');
@@ -12535,15 +12613,25 @@ function drawInventoryCharts(){
    * saber pedirlas: cargar la librería desde la cabecera hacía esperar a las
    * cinco pantallas por la única que las usa. */
   if (!chartsReady) { _cargarCharts(drawInventoryCharts); return; }
-  var catData = {};
+  var catData = {}, unidadesVistas = {};
   Object.values(stockData).forEach(function(s){
-    if (s.warehouseQty > 0) catData[s.category] = (catData[s.category]||0) + s.warehouseQty;
+    if (s.warehouseQty > 0) {
+      catData[s.category] = (catData[s.category]||0) + s.warehouseQty;
+      unidadesVistas[String(s.unit || 'UNIT').toUpperCase().trim() || 'UNIT'] = 1;
+    }
   });
+  /* LA TARTA TAMBIÉN SUMA UNIDADES DISTINTAS, y no hay forma de que no lo haga:
+   * un trozo de tarta ES una proporción de un total. Lo que sí se puede es no
+   * callarlo. Con una sola unidad de medida —el caso de OX— el título es el de
+   * siempre. Ver `_cifraPorUnidad` para el mismo problema en las tarjetas. */
+  var variasUds = Object.keys(unidadesVistas).length > 1;
+  var tituloTarta = 'Warehouse stock by category' +
+    (variasUds ? ' — mixing ' + Object.keys(unidadesVistas).length + ' units of measure' : '');
   var pieArr = [['Category','Units']].concat(Object.entries(catData).filter(function(e){ return e[1]>0; }));
   if (pieArr.length > 1){
     new google.visualization.PieChart(document.getElementById('piechart_div')).draw(
       google.visualization.arrayToDataTable(pieArr),
-      {title:'Warehouse stock by category',pieHole:.4,colors:['#1B2A4A','#3B7DD8','#2563EB','#059669','#EA580C','#D97706','#7C3AED','#DB2777'],
+      {title:tituloTarta,pieHole:.4,colors:['#1B2A4A','#3B7DD8','#2563EB','#059669','#EA580C','#D97706','#7C3AED','#DB2777'],
        fontName:'DM Sans',chartArea:{width:'90%',height:'78%'},legend:{position:'bottom',textStyle:{fontSize:11}}}
     );
   }
@@ -37332,6 +37420,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.18',
+    titulo: 'Nine units of measure were being added together',
+    puntos: [
+      '<b>1,240 units plus 32 boxes are not 1,272 of anything.</b> Three cards \u2014 In Warehouse, Dispatched and Total Wasted \u2014 added up UNIT with BOX, CASE, PALLET, BAG, SET, ROLL, SHEET and LF, and showed the result as if it were a quantity.',
+      '<b>Each unit of measure is now counted on its own.</b> The card shows the one with the most and names the others underneath; the help text lists them all and says plainly that they cannot be added together.',
+      '<b>If everything is measured the same way, nothing changes at all</b> \u2014 same number, same wording as before. This only shows up on the day something arrives in boxes or in linear feet.',
+      'The stock-by-category chart says so in its title for the same reason: a slice of a pie is a share of a total, and when the total mixes units of measure, that is worth knowing.'
+    ],
+    antes:  'One number made of nine different things',
+    ahora:  'Each unit of measure counted on its own' },
+
   { ver: '17.17',
     titulo: 'A material counted down to zero stopped showing up at all',
     puntos: [
@@ -37364,17 +37463,6 @@ var NOVEDADES = [
     ],
     antes:  'Press, nothing happens, press again, \u00d73',
     ahora:  'The row goes when you press it' },
-
-  { ver: '17.14',
-    titulo: 'The movements table stops redrawing itself when nothing changed',
-    puntos: [
-      '<b>Every twenty seconds the app checks whether somebody else saved something, and until now that redrew the whole table</b> even when there was nothing new. Redrawing is not repeating the same thing: the rows are thrown away and new ones made, and your place in the list goes with them.',
-      '<b>Now, if what you would see is exactly the same, the table is left alone.</b> It compares what it is about to draw against what is already on screen \u2014 including which rows you have ticked, since that is part of what you see.',
-      '<b>And when it does change, your place is kept.</b> A movement arrives, you delete one: the table is redrawn and the view stays where it was instead of jumping to the top.',
-      'This is the first step of something larger: <b>the app painting what changed instead of redrawing everything</b>. The rack drawer and the reservations strip come next.'
-    ],
-    antes:  'Back to the top every twenty seconds',
-    ahora:  'The table only moves when something moved' },
 
 ];
 

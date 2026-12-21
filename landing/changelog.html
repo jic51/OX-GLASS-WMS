@@ -108,6 +108,24 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.18 . un total por unidad de medida. Jose eligio el arreglo el 20/12. -->
+    <div class="entry" id="v17-18">
+      <span class="ver">v17.18</span>
+      <span class="tag fix">Fix</span>
+      <h3>Nine units of measure were being added together</h3>
+      <p><b>1,240 units plus 32 boxes are not 1,272 of anything.</b> Three cards
+         &mdash; In Warehouse, Dispatched and Total Wasted &mdash; added up UNIT with
+         BOX, CASE, PALLET, BAG, SET, ROLL, SHEET and LF, and showed the result as if
+         it were a quantity.</p>
+      <p><b>Each unit of measure is now counted on its own.</b> The card shows the one
+         with the most, and names the others underneath; the help text lists them all
+         and says plainly that they cannot be added together.</p>
+      <p><b>If everything is measured the same way, nothing changes at all</b> &mdash;
+         same number, same wording as before. The fix only shows up on the day
+         something arrives in boxes or in linear feet. The stock-by-category chart says
+         so in its title for the same reason: a slice of a pie is a share of a total,
+         and when the total mixes units of measure, that is worth knowing.</p>
+    </div>
     <!-- v17.17 . los rotulos del Top 8 y el material a cero. Jose, 19/12. -->
     <div class="entry" id="v17-17">
       <span class="ver">v17.17</span>

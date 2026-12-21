@@ -209,7 +209,7 @@ Orden de las comprobaciones, que importa:
 |---|---|---|
 | `SKUs Tracked` | `items.length` | cuenta **todo**, incluido lo que está a cero — que sólo está en la lista porque LIVE_STOCK le guarda una fila vacía (v17.17) |
 | «N with stock» | `warehouseQty > 0` | es lo que HAY. No `availableQty` — lo reservado sigue estando en el estante (v17.16) |
-| `In Warehouse` / `Dispatched` | suma de `warehouseQty` / `siteQty` | **suma nueve unidades de medida distintas**; abierto en MU-30 punto 5 |
+| `In Warehouse` / `Dispatched` / `Total Wasted` | `_porUnidadDeMedida` → `_cifraPorUnidad` | **una cifra por unidad de medida** (v17.18). Con una sola unidad sale idéntica a la suma de antes, y eso es lo que no se puede mover |
 | `Zero Stock` | `warehouseQty <= 0` sobre `items` | depende de la misma fila vacía: sin ella, el material a cero no está en `items` y la tarjeta no puede verlo |
 | `Reserved` | `_reservasResumen()` | la tarjeta sólo aparece si hay alguna |
 | `Active Projects` | **el servidor**: `WMS_DASH_TOTALS.proyectos` | sobre las dos hojas, sin `GENERIC`, normalizado. Respaldo local si llega `null` |
