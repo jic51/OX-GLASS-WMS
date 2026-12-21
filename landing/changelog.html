@@ -108,6 +108,31 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.17 . los rotulos del Top 8 y el material a cero. Jose, 19/12. -->
+    <div class="entry" id="v17-17">
+      <span class="ver">v17.17</span>
+      <span class="tag fix">Fix</span>
+      <h3>A material counted down to zero stopped showing up at all</h3>
+      <p><b>The three calculated sheets only held a row where there was a
+         quantity.</b> A material that reaches zero everywhere &mdash; a count
+         correction leaves it right there &mdash; wrote no row in any of them, so
+         for the way the app normally starts up it simply <b>stopped existing</b>:
+         gone from the Stock table, where you could no longer see it, set a minimum
+         for it, or find it to enter stock again; and gone from <b>Zero Stock</b>,
+         the one card whose entire job is to show the materials that are at zero.
+         It came back on the days the app fell through to the slow path, with
+         nothing having changed in the warehouse.</p>
+      <p><b>A material at zero now keeps its row</b>, with no rack and no quantity
+         &mdash; which is exactly what is true about it.</p>
+      <p><b>And the Top 8 chart stops drawing two bars with the same name.</b> The
+         label was cut at 20 characters from the end, and in this warehouse what
+         tells two materials apart is <i>at</i> the end: the building letter,
+         <i>PHASE 2</i>, <i>2W</i>. Two bars reading the same with different numbers
+         are not an ugly label &mdash; they are a chart you cannot read. The cut now
+         happens in the middle, the category is named when two materials share a
+         name, and the unit of measure when the bars are not all measured the
+         same.</p>
+    </div>
     <!-- v17.16 . el tablero cuenta todo el archivo. Jose, 19/12. -->
     <div class="entry" id="v17-16">
       <span class="ver">v17.16</span>

@@ -6871,7 +6871,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.16';
+var APP_VERSION = '17.17';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6896,7 +6896,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'f1b31bdc';
+var APP_BUILD = 'ee870bdd';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -12470,6 +12470,63 @@ function renderProjectView(){
   });
 }
 
+/* ── DOS BARRAS CON EL MISMO RÓTULO NO SE PUEDEN LEER ──────────────────────────
+ *
+ * Jose, 19/12, al pedir que revisara las gráficas. El rótulo de la barra se
+ * cortaba a 20 caracteres por el final:
+ *
+ *     GOLDEN ACRE APARTMENTS A  →  GOLDEN ACRE APARTMEN…
+ *     GOLDEN ACRE APARTMENTS H  →  GOLDEN ACRE APARTMEN…
+ *
+ * Los dos existen en sus datos. Dos barras con el mismo nombre y números
+ * distintos no son un rótulo feo: son una gráfica que no se puede leer, y
+ * «Top 8» es justamente la pantalla donde se mira cuál es cuál.
+ *
+ * LO QUE FALLABA NO ERA EL LARGO, ERA POR DÓNDE SE CORTA. En este almacén lo
+ * que distingue un material está AL FINAL —la letra del edificio, `PHASE 2`,
+ * `2W`, `LOT1001`— y cortar por el final se come exactamente eso. Así que se
+ * corta por el medio: el principio dice de qué familia es y el final cuál de
+ * ellos es.
+ *
+ * Y DOS COSAS MÁS QUE EL RÓTULO NO DECÍA:
+ *   · la categoría, cuando dos materiales de categorías distintas se llaman
+ *     igual. Son dos existencias distintas (el MatID es categoría + nombre) y
+ *     en la gráfica eran dos barras gemelas.
+ *   · la unidad de medida, cuando no todas las barras miden lo mismo. Ordenar
+ *     40 PALLET por encima de 300 UNIT no es un ranking; mientras no se
+ *     arregle la suma (MU-30 punto 5), que al menos se vea en el rótulo.
+ *
+ * LA REGLA, Y ES LA QUE SE MIDE: de ocho barras no pueden salir dos rótulos
+ * iguales. Si después de cortar los hubiera, esos dos se quedan con el nombre
+ * entero — más largo, pero legible, que es lo que se vino a arreglar. */
+function _rotulosDeBarra(lista){
+  var nombres = {}, unidades = {};
+  lista.forEach(function(s){
+    var n = String(s.name || '');
+    nombres[n] = (nombres[n] || 0) + 1;
+    unidades[String(s.unit || 'UNIT')] = 1;
+  });
+  var variasUnidades = Object.keys(unidades).length > 1;
+
+  var base = lista.map(function(s){
+    var t = String(s.name || '');
+    // La categoría SÓLO cuando hace falta: ponerla siempre gastaría la mitad
+    // del rótulo en una palabra que se repite en las ocho barras.
+    if (nombres[t] > 1 && s.category) t = String(s.category) + ' · ' + t;
+    if (variasUnidades) t += ' (' + String(s.unit || 'UNIT') + ')';
+    return t;
+  });
+
+  var cortos = base.map(function(t){
+    if (t.length <= 22) return t;
+    return t.slice(0, 12) + '…' + t.slice(-9);
+  });
+
+  var cuantos = {};
+  cortos.forEach(function(t){ cuantos[t] = (cuantos[t] || 0) + 1; });
+  return cortos.map(function(t, i){ return cuantos[t] > 1 ? base[i] : t; });
+}
+
 // ── Charts ────────────────────────────────────────────────────────────────────
 function drawInventoryCharts(){
   if (!Object.keys(stockData).length) return;
@@ -12492,8 +12549,8 @@ function drawInventoryCharts(){
   }
   var sorted = Object.values(stockData).filter(function(s){ return s.warehouseQty>0; })
                .sort(function(a,b){ return b.warehouseQty-a.warehouseQty; }).slice(0,8);
-  var barArr = [['Material','Units',{role:'style'}]].concat(sorted.map(function(s,i){
-    return [s.name.length>22?s.name.substring(0,20)+'…':s.name, s.warehouseQty, i%2===0?'#3B7DD8':'#1B2A4A'];
+  var barArr = [['Material','Units',{role:'style'}]].concat(_rotulosDeBarra(sorted).map(function(r,i){
+    return [r, sorted[i].warehouseQty, i%2===0?'#3B7DD8':'#1B2A4A'];
   }));
   if (barArr.length > 1){
     new google.visualization.BarChart(document.getElementById('barchart_div')).draw(
@@ -37275,6 +37332,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.17',
+    titulo: 'A material counted down to zero stopped showing up at all',
+    puntos: [
+      '<b>The three calculated sheets only held a row where there was a quantity.</b> A material that reaches zero everywhere \u2014 a count correction leaves it right there \u2014 wrote no row in any of them, so for the way the app normally starts up it stopped existing.',
+      '<b>It was gone from the Stock table</b>, where you could no longer see it, set a minimum for it, or find it to enter stock again \u2014 and gone from <b>Zero Stock</b>, the one card whose entire job is to show the materials that are at zero. It came back on the days the app fell through to the slow path, with nothing having changed in the warehouse.',
+      '<b>A material at zero now keeps its row</b>, with no rack and no quantity, which is exactly what is true about it.',
+      '<b>And the Top 8 chart stops drawing two bars with the same name.</b> The label was cut at 20 characters from the end, and what tells two materials apart here is <i>at</i> the end: the building letter, <i>PHASE 2</i>, <i>2W</i>. The cut now happens in the middle, and the label names the category when two materials share a name.'
+    ],
+    antes:  'Two bars reading \u201cGOLDEN ACRE APARTMEN\u2026\u201d',
+    ahora:  'Every bar says which one it is' },
+
   { ver: '17.16',
     titulo: 'Three dashboard numbers were counting part of your history',
     puntos: [
@@ -37307,17 +37375,6 @@ var NOVEDADES = [
     ],
     antes:  'Back to the top every twenty seconds',
     ahora:  'The table only moves when something moved' },
-
-  { ver: '17.13',
-    titulo: 'The screen stops throwing away what it already knew',
-    puntos: [
-      '<b>In Settings \u2192 System, the boxes went back to \u201cChecking\u2026\u201d every twenty seconds</b> and then showed exactly what they had shown before. Nothing was being asked twice: the tab was rebuilt whole, and the new markup carried that gap inside it. What is already on screen now stays there until the answer arrives.',
-      '<b>The reserve button jumped when you pressed it.</b> Its width was pinned before the label changed, but only against shrinking \u2014 and \u201cReserving\u2026\u201d is longer than \u201cReserve\u201d. The box is now the same before and during, on every button in the app; if the word does not fit, the spinner stands alone.',
-      '<b>And a move you just undid leaves the list immediately</b>, without waiting for the server to answer \u2014 the app already knows which one it was.',
-      'The three are the same rule in three places: <b>paint what changed, do not redraw everything</b>.'
-    ],
-    antes:  'Boxes blinking, a button hopping, a list out of date',
-    ahora:  'What is on screen stays until there is something new' },
 
 ];
 

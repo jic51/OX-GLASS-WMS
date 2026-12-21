@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.16';
+var APP_VERSION = '17.17';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.16';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'f1b31bdc';
+var APP_BUILD = 'ee870bdd';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -9754,11 +9754,47 @@ function refreshDerivedSheets_(ss) {
   for (var k in stock) {
     if (!stock.hasOwnProperty(k)) continue;
     var item = stock[k];
+    var puesto = false;
     for (var loc in item.locs) {
       if (!item.locs.hasOwnProperty(loc)) continue;
       var q = item.locs[loc];
       // El rótulo, no la clave: esta columna se enseña. Ver `locsParaPantalla_`.
-      if (q > 0) liveRows.push([item.cat, item.name, item.project, (rotulos[loc] || loc), q, item.unit]);
+      if (q > 0) { liveRows.push([item.cat, item.name, item.project, (rotulos[loc] || loc), q, item.unit]); puesto = true; }
+    }
+
+    /* ── UN MATERIAL A CERO SIGUE SIENDO UN MATERIAL ──────────────────────
+     *
+     * Jose, 19/12, al revisar el tablero: `SKUs Tracked` daba un número
+     * distinto según por dónde hubiera arrancado la app. Esto es por qué, y es
+     * bastante peor que un número.
+     *
+     * Estas tres hojas sólo tenían fila donde había CANTIDAD. Un material que
+     * llega a cero en todas partes —y no es raro: una corrección de conteo lo
+     * deja ahí— no escribía fila en ninguna de las tres, así que para
+     * `buildStockFromDerivedSheets_`, que es el camino NORMAL de arranque,
+     * simplemente **dejaba de existir**:
+     *
+     *   · desaparecía de la tabla de Stock. No se podía ver, ni ponerle un
+     *     mínimo, ni encontrarlo para volver a darle entrada.
+     *   · desaparecía de «Zero Stock», que es la tarjeta cuyo único trabajo es
+     *     enseñar precisamente los materiales que están a cero.
+     *   · y volvía a aparecer el día que la app caía al recorrido completo,
+     *     sin que nada hubiera cambiado en el almacén.
+     *
+     * La fila lleva la locación en blanco y cantidad 0, que es exactamente lo
+     * que pasa: el material existe y no hay nada suyo en ningún estante. Los
+     * otros dos lectores de esta hoja no se inmutan — `locationUsage_` salta
+     * las filas con cantidad 0 y además una locación en blanco no es un
+     * estante, y `buildStockFromDerivedSheets_` crea la ficha y no le suma
+     * nada, que es el punto. */
+    if (!puesto) {
+      var enObra = false;
+      for (var sp0 in item.siteProjs) {
+        if (item.siteProjs.hasOwnProperty(sp0) && item.siteProjs[sp0] > 0) { enObra = true; break; }
+      }
+      if (!enObra && !(item.wasted > 0)) {
+        liveRows.push([item.cat, item.name, item.project, '', 0, item.unit]);
+      }
     }
   }
   live.clearContents();

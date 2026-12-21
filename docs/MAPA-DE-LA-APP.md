@@ -207,9 +207,10 @@ Orden de las comprobaciones, que importa:
 
 | tarjeta | de dónde sale | ojo |
 |---|---|---|
-| `SKUs Tracked` | `items.length` | cuenta **todo**, incluido lo que está a cero |
+| `SKUs Tracked` | `items.length` | cuenta **todo**, incluido lo que está a cero — que sólo está en la lista porque LIVE_STOCK le guarda una fila vacía (v17.17) |
 | «N with stock» | `warehouseQty > 0` | es lo que HAY. No `availableQty` — lo reservado sigue estando en el estante (v17.16) |
 | `In Warehouse` / `Dispatched` | suma de `warehouseQty` / `siteQty` | **suma nueve unidades de medida distintas**; abierto en MU-30 punto 5 |
+| `Zero Stock` | `warehouseQty <= 0` sobre `items` | depende de la misma fila vacía: sin ella, el material a cero no está en `items` y la tarjeta no puede verlo |
 | `Reserved` | `_reservasResumen()` | la tarjeta sólo aparece si hay alguna |
 | `Active Projects` | **el servidor**: `WMS_DASH_TOTALS.proyectos` | sobre las dos hojas, sin `GENERIC`, normalizado. Respaldo local si llega `null` |
 | `Waste Cost` + «N of M» | **el servidor**: `WMS_DASH_TOTALS.waste*` | igual. `wasteCost` llega en `null` a quien no puede ver costes |
@@ -273,6 +274,7 @@ vigila con `test-stock-mira-las-dos-hojas.js`.
 | el formato del rechazo de stock | `shortStockTag_` ↔ `_shortStockFix` | la etiqueta es un contrato entre servidor y navegador |
 | las columnas `AC.*` | `AC_WIDTH`, y toda fila que se escriba | una columna nueva al final mueve el ancho |
 | `movementValues_` | los cuatro lectores | todos dependen del orden histórico-delante |
+| **qué filas escribe `refreshDerivedSheets_`** | `buildStockFromDerivedSheets_` y `locationUsage_` | son los dos únicos lectores de LIVE_STOCK, y uno decide qué materiales EXISTEN mientras el otro decide qué locaciones se pueden borrar |
 | lo que cuenta `refreshDerivedSheets_` para el tablero | `getInitialData` **y** `renderStats` | son tres sitios: quien cuenta, quien lo manda y quien lo pinta; el navegador tiene además su propio respaldo y los dos tienen que decir lo mismo |
 
 ---

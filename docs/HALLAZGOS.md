@@ -4981,18 +4981,47 @@ Mientras no haya habido un guardado desde la actualización llegan en `null` y e
 navegador cuenta como antes: corto, no roto. Medido por
 `test-el-tablero-cuenta-todo-el-archivo.js`.
 
+### Arreglado en la v17.17
+
+4. **La barra Top-8 daba dos rótulos iguales.** Se cortaba a 20 caracteres por
+   el final, y en este almacén lo que DISTINGUE un material está al final:
+   `GOLDEN ACRE APARTMENTS A` y `...H` quedaban los dos en
+   `GOLDEN ACRE APARTMEN…`, y los dos existen en los datos de Jose. Dos barras
+   que se leen igual con números distintos no son un rótulo feo: son una
+   gráfica que no se puede leer, y el Top 8 es justo la pantalla donde se mira
+   cuál es cuál. Ahora se corta **por el medio**, se nombra la categoría cuando
+   dos materiales se llaman igual, y la unidad cuando las barras no miden todas
+   lo mismo. Medido por `test-dos-barras-no-se-llaman-igual.js`, que pide **la
+   propiedad y no la forma**: de ocho barras no pueden salir dos rótulos
+   iguales. La línea vieja cumplía «mide menos de 22» perfectamente mientras
+   producía dos nombres idénticos.
+6. **`SKUs Tracked` daba cifras distintas según por dónde arrancara la app — y
+   debajo había algo bastante peor.** Las tres hojas calculadas sólo tenían fila
+   **donde había cantidad**. Un material que llega a cero en todas partes —una
+   corrección de conteo lo deja ahí— no escribía fila en ninguna, así que para
+   `buildStockFromDerivedSheets_`, que es el arranque NORMAL, dejaba de existir:
+   fuera de la tabla de Stock (no se podía ver, ni ponerle un mínimo, ni
+   encontrarlo para darle entrada) y fuera de **Zero Stock**, que es la tarjeta
+   cuyo único trabajo es enseñar los materiales a cero. Volvía a aparecer el día
+   que la app caía al recorrido completo, sin que nada hubiera cambiado en el
+   almacén. Ahora conserva su fila en LIVE_STOCK, con la locación en blanco y
+   cantidad 0 — que es exactamente lo que pasa. Los otros dos lectores de esa
+   hoja no se inmutan: `locationUsage_` salta las filas a cero y una locación en
+   blanco no es un estante. Medido por
+   `test-un-material-a-cero-sigue-estando.js`, que ejecuta **los dos caminos de
+   arranque y compara las listas de materiales**.
+
 ### Lo que sigue abierto
 
-4. **🟠 La barra Top-8 corta los nombres a 20 caracteres y no enseña la
-   categoría.** `GOLDEN ACRE APARTMENTS A` y `GOLDEN ACRE APARTMENTS H` se
-   quedan los dos en `GOLDEN ACRE APARTMEN…` — y los dos existen en los datos de
-   Jose. Dos barras con el mismo rótulo y números distintos no se pueden leer.
 5. **🟠 Los totales suman nueve unidades de medida distintas.** `In Warehouse`
-   suma UNIT con BOX, PALLET, LF… y el ranking ordena por ese total. Hoy no le
-   hace daño a OX —todo lo que se ve en los vídeos es `UNIT`— pero es una suma
-   que no significa nada en cuanto alguien use cajas.
-6. **🟠 `SKUs Tracked` da un número distinto según por dónde arranque la app.**
-   El camino rápido (hojas derivadas) y el de respaldo (recorrido completo) no
-   cuentan lo mismo.
+   suma UNIT con BOX, PALLET, LF… y el ranking del Top 8 ordena por ese total,
+   así que 40 PALLET salen por encima de 300 UNIT. Hoy no le hace daño a OX
+   —todo lo que se ve en los vídeos es `UNIT`— pero es una suma que no
+   significa nada en cuanto alguien use cajas. **Va aparte porque no tiene un
+   arreglo obvio: cambia lo que la tarjeta SIGNIFICA**, y hay por lo menos tres
+   formas (un total por unidad, rankear dentro de cada unidad, o sólo
+   advertirlo). Es de Jose. Lo único hecho de momento es que el rótulo de la
+   barra diga la unidad cuando no todas coinciden, que no arregla la suma pero
+   deja de esconderla.
 
-**Estado: 1, 2 y 3 en la v17.16. 4, 5 y 6 anotados, sin tocar.**
+**Estado: 1, 2 y 3 en la v17.16. 4 y 6 en la v17.17. 5 pendiente de decisión.**

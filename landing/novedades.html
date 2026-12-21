@@ -110,6 +110,32 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.17 . los rotulos del Top 8 y el material a cero. Jose, 19/12. -->
+    <div class="entry" id="v17-17">
+      <span class="ver">v17.17</span>
+      <span class="tag fix">Arreglo</span>
+      <h3>Un material que llegaba a cero dejaba de aparecer</h3>
+      <p><b>Las tres hojas calculadas s&oacute;lo ten&iacute;an fila donde hab&iacute;a
+         cantidad.</b> Un material que llega a cero en todas partes &mdash; una
+         correcci&oacute;n de conteo lo deja ah&iacute; &mdash; no escrib&iacute;a fila
+         en ninguna, as&iacute; que para el arranque normal de la app sencillamente
+         <b>dejaba de existir</b>: fuera de la tabla de Stock, donde ya no se pod&iacute;a
+         ver, ni ponerle un m&iacute;nimo, ni encontrarlo para volver a darle entrada; y
+         fuera de <b>Zero Stock</b>, que es la tarjeta cuyo &uacute;nico trabajo es
+         ense&ntilde;ar los materiales que est&aacute;n a cero. Volv&iacute;a a aparecer
+         los d&iacute;as en que la app ca&iacute;a al camino lento, sin que nada hubiera
+         cambiado en el almac&eacute;n.</p>
+      <p><b>Un material a cero conserva ahora su fila</b>, sin estante y sin cantidad
+         &mdash; que es exactamente lo que es verdad de &eacute;l.</p>
+      <p><b>Y la gr&aacute;fica del Top 8 deja de dibujar dos barras con el mismo
+         nombre.</b> El r&oacute;tulo se cortaba a 20 caracteres por el final, y en este
+         almac&eacute;n lo que distingue un material est&aacute; <i>al</i> final: la letra
+         del edificio, <i>PHASE 2</i>, <i>2W</i>. Dos barras que se leen igual con
+         n&uacute;meros distintos no son un r&oacute;tulo feo: son una gr&aacute;fica que
+         no se puede leer. Ahora se corta por el medio, se nombra la categor&iacute;a
+         cuando dos materiales se llaman igual, y la unidad de medida cuando las barras
+         no miden todas lo mismo.</p>
+    </div>
     <!-- v17.16 . el tablero cuenta todo el archivo. Jose, 19/12. -->
     <div class="entry" id="v17-16">
       <span class="ver">v17.16</span>
