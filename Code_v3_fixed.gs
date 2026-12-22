@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.20';
+var APP_VERSION = '17.21';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.20';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'e216169c';
+var APP_BUILD = 'e228b271';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -1999,33 +1999,58 @@ function geminiUrl_(model, apiKey) {
 // by hand, because it can, and nobody should be left staring at a dead screen
 // waiting for Google.
 function geminiErrorText_(code, googleMessage) {
-  if (code === 503 || code === 429) {
-    return 'The AI reader is busy right now — this is on Google\'s side, not yours, ' +
-           'and nothing was lost.\n\n' +
-           'It usually clears in a few minutes. Try again shortly, or just type the ' +
-           'details in by hand.\n\n' +
-           (code === 429
-             ? 'If it keeps happening, you are hitting the limits of a free Google AI key. ' +
-               'Adding billing to that key in Google AI Studio raises them.'
-             : 'Free Google AI keys are served after paying ones, so this happens more ' +
-               'often on a free key. Adding billing to it in Google AI Studio makes it rarer.') +
-           '\n\n(Google said: ' + googleMessage + ')';
+  /* ── CORTO, Y LO IMPORTANTE PRIMERO ──────────────────────────────────────
+   *
+   * Jose, 22/12, con la captura del aviso que había aquí: *"el texto es
+   * demasiado largo, ni siquiera yo lo quiero leer, pero el problema es que no
+   * le estamos dando la información importante y directamente al cliente. Solo
+   * debe decir: Google is not responding because you're using the free version
+   * of Gemini, add billing to your account to make it faster. Y el link para
+   * que lo haga, o alguna otra sugerencia de hacer lo que quiere."*
+   *
+   * Tenía razón en las dos cosas. Lo que había eran cuatro frases, y la que
+   * importaba —de QUIÉN es el problema y qué se puede hacer AHORA— estaba en
+   * la tercera, detrás de dos de consuelo. Un aviso que no se lee no avisa.
+   *
+   * LA REGLA QUE SE SIGUE AQUÍ: una frase que diga de quién es el problema y
+   * qué hacer, y nada más. Las acciones —el enlace de facturación, meterlo a
+   * mano— las pone la pantalla, no este texto: un enlace dentro de una cadena
+   * de error llega al navegador como letras, no como algo que se pueda pulsar.
+   *
+   * `[AI_FREE_KEY]` es la marca que la pantalla cambia por ese enlace. Es el
+   * mismo truco que `NO_AI_KEY`, y existe para que el texto siga viviendo en
+   * un solo sitio: si la frase y el enlace se escribieran cada uno por su
+   * lado, serían dos cosas que tienen que coincidir sin que nada lo obligue.
+   *
+   * LO DE GOOGLE («Google said: …») SE QUEDA SÓLO DONDE SIRVE: cuando rechaza
+   * la clave, sus palabras son el diagnóstico. Cuando está ocupado no dicen
+   * nada que nadie pueda hacer, y ocupaban dos líneas. Van al registro igual,
+   * que es donde se buscan.
+   */
+  if (code === 429) {
+    return 'Google is not answering: your free Gemini key is over its limit for now. ' +
+           'Adding billing to it removes the limit. [AI_FREE_KEY]';
+  }
+  if (code === 503) {
+    return 'Google is not answering right now. Free Gemini keys wait behind paying ones, ' +
+           'so adding billing to yours makes this rare. [AI_FREE_KEY]';
   }
   if (code === 400 || code === 403) {
-    return 'Google would not accept the AI key on this system.\n\n' +
-           'Usually the key was copied incompletely, or the "Generative Language API" ' +
-           'is not switched on for the Google project it belongs to. An admin can ' +
-           'replace it in Settings → System → Document reader.\n\n' +
-           '(Google said: ' + googleMessage + ')';
+    /* ÉSTE SE QUEDA CON SUS DOS CAUSAS, y no es una excepción a la regla de
+     * arriba: aquí quien lee es un admin poniendo la clave, y «copiada a
+     * medias» o «la API no está encendida» son las dos cosas que de verdad
+     * pasan y las dos que puede arreglar. Cortarlas dejaría un aviso corto que
+     * no dice qué hacer, que es el fallo de antes con menos palabras. */
+    return 'Google would not accept the AI key \u2014 usually copied incomplete, or the ' +
+           'Generative Language API is off for its Google project. An admin can replace it ' +
+           'in Settings \u2192 System. (Google said: ' + googleMessage + ')';
   }
   if (code >= 500) {
-    return 'Google\'s AI service had a problem. Nothing was lost and nothing is wrong ' +
-           'with your data — try again in a few minutes, or enter the details by hand.\n\n' +
-           '(Google said: ' + googleMessage + ')';
+    return 'Google\'s AI had a problem on their side. Nothing was lost \u2014 try again in a minute.';
   }
-  return 'The AI reader could not finish (error ' + code + '). You can still enter the ' +
-         'details by hand.\n\n(Google said: ' + googleMessage + ')';
+  return 'Google\'s AI could not finish (error ' + code + '). Try again in a minute.';
 }
+
 
 // ─── THE AI KEY, SET FROM INSIDE THE APP ────────────────────────────────────
 // The document reader runs on the customer's own Gemini key, billed to them by
@@ -19294,7 +19319,17 @@ function parseIncomingEmail(data, auth) {
     items = JSON.parse(raw) || [];
   } catch (e) {
     Logger.log('parseIncomingEmail parse error: ' + e.message + ' | ' + body.substring(0, 400));
-    throw new Error('The AI answered in a shape this could not read. Try pasting a bit less of the email.');
+    /* Jose, 22/12, con la captura: *"no tiene sentido lo que dice aquí, hay que
+     * buscar una forma clara y corta de decir que Google es el que no está
+     * respondiendo correctamente, y darle una alternativa al usuario"*.
+     *
+     * Tiene razón: *"answered in a shape this could not read"* describe el
+     * fallo desde dentro del código. Desde fuera lo que pasó es que Google
+     * contestó algo que no era lo que se le pidió, y casi siempre es de una
+     * vez: el modelo se corta o se pone a explicar en vez de contestar. Lo que
+     * hay que decir es de quién es y qué hacer. */
+    throw new Error('Google answered with something this could not read. ' +
+                    'Try again \u2014 it is usually a one-off.');
   }
   if (!Array.isArray(items)) items = [];
 

@@ -4956,7 +4956,7 @@ una que nunca se fue.
 
 ---
 
-## 🔵 MU-29 · Un anillo que cuenta los veinte segundos del deshacer
+## 🟢 MU-29 · Un anillo que cuenta los veinte segundos del deshacer
 
 **Jose, 14/12:** *"los 20 segundos del undo del traslado de una locación a otra
 debe tener un anillo que se vaya llenando hasta que lleguen los 20 segundos y
@@ -4976,7 +4976,19 @@ aviso temporal debería saber decir de sí mismo.
 en `showToast`, que es quien conoce la duración. Cualquier aviso con acción y
 con tiempo lo hereda — y los hay: el de deshacer un import es el mismo caso.
 
-**Estado: anotado el 14/12. Aprobado en la idea, sin escribir.**
+**HECHO EN LA v17.21.** Vive en `showToast`, como se dijo: sale cuando el aviso
+tiene **acción** y dura al menos seis segundos. Sin botón no hay plazo que
+contar, y por debajo de seis segundos el anillo se completa antes de que a nadie
+le dé tiempo a mirarlo.
+
+**Se llena, no se vacía**, por el argumento de arriba: lo que se acaba es el
+atajo, no la oportunidad. Es un SVG con `stroke-dashoffset` animado y no un
+`conic-gradient`, que para animarse necesita `@property` y esto corre en los
+teléfonos que haya en la bodega.
+
+Medido en `test-el-anillo-de-los-veinte-segundos.js`, **leyendo el trazo
+dibujado en dos momentos** dentro de un navegador: el CSS puede tener la
+animación escrita y no avanzar, y todo lo demás daría verde igual.
 
 ---
 
@@ -5226,3 +5238,178 @@ ocupado de la clave rechazada desde la v12.47, y la usan el lector de documentos
 y la comprobación de la clave. El lector de **correos** era la única puerta que
 se había escrito la suya a mano. Tres sitios diciendo lo mismo de tres maneras es
 cómo uno de los tres acaba mintiendo, y éste mentía.
+
+---
+
+## 🟠 MU-36 · El candado: apagado cuando no hay reserva, y «Reserve» a secas
+
+**Jose, 22/12, imagen 1:**
+
+> *"Quiero que solo aparezca el candado cuando esté activo y haya una reserva y
+> que el icono esté desactivado cuando no lo haya, así cuando está desactivado se
+> le da clic para activarlo. También el texto al hacer hover no debe ser tan
+> largo, solo debe decir 'Reserve' ya que no tendrá nombre, solo el icono. Ahora
+> otra cosa, el Acopio Básico el icono debe aparecer desactivado siempre y al dar
+> clic debe mostrar el toast de Acopio Pro."*
+
+Tres cosas, y las tres son la misma idea: **el icono es un interruptor y tiene
+que decir en qué posición está.** Hoy el botón dice `🔒 Reserve` con texto, y la
+ayuda al pasar por encima es una frase larga.
+
+  * **Apagado** cuando ese material en ese estante no tiene reserva; **encendido**
+    cuando la tiene. Al pulsarlo apagado, se reserva.
+  * La ayuda dice sólo `Reserve`. Sin nombre al lado, la frase larga tapa la
+    propia lista.
+  * En **Básico** siempre apagado, y al pulsarlo sale el aviso de Pro — que es lo
+    que ya hace el resto de lo que Básico no incluye.
+
+**Lo que hay que preguntarle antes de tocar** y está preguntado el 22/12: con el
+candado ENCENDIDO, ¿pulsarlo suelta la reserva? Eso lo convierte en un
+interruptor de ida y vuelta, y hoy soltar es una fila aparte en la lista de
+reservas. Las dos cosas se pueden defender y la decisión es suya.
+
+**Estado: anotado, con una pregunta abierta.**
+
+---
+
+## 🟠 MU-37 · La app guarda en MAYÚSCULAS y el aviso enseña lo tecleado
+
+**Jose, 22/12, imágenes 2, 3 y 4:**
+
+> *"La app solo guarda locaciones y nombres en mayúscula, pero si escribo una
+> locación en minúscula y la guardo con el botón '+create…' entonces sí se
+> guarda en minúsculas. La app debe mostrar el nombre real que se puede guardar.
+> En este caso debe decir 'AAA is not a location, +Create AAA', porque si no la
+> app no tiene un formato establecido completamente."*
+
+Y la imagen 3 lo prueba: en su lista de locaciones hay una `aca` en minúsculas,
+entre setenta y dos en mayúsculas.
+
+**Es el fallo de siempre con otra cara:** dos sitios que tienen que coincidir sin
+que nada lo obligue. Uno normaliza al guardar y el otro enseña lo que se tecleó.
+
+**El arreglo tiene dos mitades y las dos hacen falta:**
+
+  1. **El aviso enseña lo que se va a guardar**, no lo que se escribió: `📍 AAA is
+     not a location yet` y `+ Create AAA`.
+  2. **Y lo que se manda al servidor es eso mismo.** Sólo cambiar el cartel
+     dejaría el cartel diciendo `AAA` y la fila guardada diciendo `aaa`, que es
+     peor que ahora: mentiría con cara de precisión.
+
+**Y hay una tercera, que es la que lo cierra:** mirar por qué `_cfgAddValue`
+—o quien recibe el alta— no normaliza ya. Si el resto del archivo normaliza y
+esta puerta no, la puerta es el fallo, no el cartel.
+
+**Lo de `aca` que ya está guardado** no se arregla solo: hay que renombrarlo o
+borrarlo en Settings → Locations.
+
+**Estado: anotado el 22/12, sin tocar.**
+
+---
+
+## 🟠 MU-38 · La categoría no puede venir elegida de antemano
+
+**Jose, 22/12, imagen 5:** *"la app pone como categoría inicial siempre BONEYARD
+por ser la primera en la lista, debe no elegir nada, para evitar errores, debe
+decir 'Select one' o algo parecido, y el movimiento no debe guardarse si no hay
+una categoría seleccionada."*
+
+Tiene razón y el daño es silencioso: un `<select>` sin opción vacía viene con la
+primera puesta, así que **un movimiento guardado sin tocar ese campo queda
+clasificado como BONEYARD** sin que nadie lo haya decidido. Y BONEYARD es
+precisamente la categoría de las sobras: lo que entre ahí por descuido se mezcla
+con lo que de verdad lo es.
+
+**Dos mitades, otra vez, y la segunda es la que importa:**
+
+  1. Una opción vacía por delante —`Select a category`— en todos los
+     desplegables de categoría.
+  2. **Y que no se pueda guardar sin ella.** Sólo lo primero cambia el fallo de
+     sitio: en vez de guardar BONEYARD sin querer, guardaría vacío sin querer.
+     La comprobación tiene que estar en el servidor también, que es quien decide
+     si una fila entra.
+
+**Estado: anotado el 22/12, sin tocar. Jose pidió que esté en el plan.**
+
+---
+
+## 🔵 MU-39 · Que el incoming enseñe de qué correo salió
+
+**Jose, 22/12:**
+
+> *"La parte del lector de correos es una muy buena feature pero no lo hemos
+> probado en todo su potencial, porque que una persona entre a la app y encuentre
+> las lecturas de los emails y los incomings listos para ser verificados y
+> guardados es algo muy importante y de alto valor, pero seguro habrá algunos que
+> la persona no entenderá o no tendrán suficiente información, entonces la app
+> (que ya tiene acceso al correo) debe mostrar el link o el correo dentro de la
+> ventana por si el usuario quiere leer de dónde sale ese incoming y si está
+> correcto, ¿qué piensas?"*
+
+**Me parece que sí, y lo más importante es que casi no hay que inventar nada.**
+`scanGmail` ya se queda con `emailId` (el id del hilo), `subject`, `from` y
+`date` de cada correo, y hoy sólo se usan para ordenar. El enlace a Gmail se
+arma con ese id.
+
+**Y hay un argumento más fuerte que la comodidad:** lo que la IA saca de un
+correo es una LECTURA, no un dato. Una pantalla que ofrece guardar una lectura
+sin dejar ver el original le está pidiendo a alguien que confirme algo que no
+puede comprobar. El enlace no es un extra: es lo que convierte «guardar esto»
+en una decisión en vez de un acto de fe.
+
+**Lo que habría que decidir, y es suyo:** enseñar sólo el enlace —un clic, abre
+Gmail, fuera de la app— o además las primeras líneas del correo dentro de la
+ventana. Lo segundo se lee sin salir pero mete texto de correo en una pantalla
+que hoy es corta, y hay que decidir cuánto.
+
+**Estado: anotado el 22/12. Aprobado en la idea, sin escribir.**
+
+---
+
+## 🟢 MU-40 · Los avisos de la IA: cortos, y con algo que pulsar
+
+**Jose, 22/12, dos capturas y un apunte:**
+
+> **Imagen 1** (el error de lectura): *"no tiene sentido lo que dice aquí, hay
+> que buscar una forma clara y corta de decir que Google es el que no está
+> respondiendo correctamente, y darle una alternativa al usuario para que haga
+> lo que necesita."*
+>
+> **Imagen 2** (el 503): *"el texto es demasiado largo, ni siquiera yo lo quiero
+> leer, pero el problema es que no le estamos dando la información importante y
+> directamente al cliente. Solo debe decir: Google is not responding because
+> you're using the free version of Gemini, add billing to your account to make
+> it faster. Y el link para que lo haga, o alguna otra sugerencia."*
+>
+> *"También no debemos poner un id en el mensaje porque no significa nada para
+> el usuario."*
+
+**Tenía razón en las tres.** El aviso del 503 eran cuatro frases, y la que
+importaba —de quién es el problema y qué hacer ahora— estaba en la tercera,
+detrás de dos de consuelo. Un aviso que no se lee no avisa. Y *"answered in a
+shape this could not read"* describe el fallo desde dentro del código: desde
+fuera lo que pasó es que Google contestó algo que no era lo que se le pidió.
+
+**ARREGLADO EN LA v17.21.**
+
+  * **Una frase**, que empieza diciendo que es Google quien no contesta y nombra
+    la causa de verdad: la clave gratuita espera detrás de las de pago.
+  * **Dos botones**: `Add billing`, que lleva a Google AI Studio, y
+    `Add it by hand`, que cierra el lector y abre la ventana de añadir la
+    entrega. Un aviso tiene que terminar en algo que se pueda pulsar.
+  * **El `[ID: …]` fuera.** Y aquí había un despiste con nombre propio:
+    `_humanErr` lo quita y lo manda a la consola desde la v12.56, y esta
+    pantalla se había escrito su propia limpieza —un `replace` del `Error:`—
+    que se dejaba las otras dos cosas. Una tercera copia de algo que ya existía,
+    y la copia estaba a medias.
+
+**El enlace no cabe en el texto del error**: una cadena lanzada desde el
+servidor llega al navegador como letras. Así que el texto lleva la marca
+`[AI_FREE_KEY]` y la pantalla la cambia por el botón — el mismo truco que
+`NO_AI_KEY`, y por el mismo motivo: que la frase siga viviendo en un solo sitio.
+
+**Lo que NO se acortó, a propósito:** el aviso de clave rechazada sigue nombrando
+sus dos causas —copiada a medias, o la API sin encender— porque ahí quien lee es
+un admin poniendo la clave y eso es justo lo que puede arreglar. Cortarlo habría
+dejado un aviso corto que no dice qué hacer, que es el fallo de antes con menos
+palabras.

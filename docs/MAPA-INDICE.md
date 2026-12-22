@@ -10,8 +10,8 @@
 | | funciones |
 |---|---|
 | `Code_v3_fixed.gs` (servidor) | 366 |
-| `Index_v3_fixed.html` (navegador) | 975 |
-| **total** | **1341** |
+| `Index_v3_fixed.html` (navegador) | 976 |
+| **total** | **1342** |
 
 ## Sin llamadas desde el código (139)
 
@@ -25,1350 +25,1351 @@ es dónde mirar para encontrarlo.
 
 | función | línea | líneas | llama a | la llaman |
 |---|---:|---:|---|---|
-| `_clearRefreshPending_` | 4870 | 4 | — | `refreshDerivedSheetsSafely_` `refreshOrDefer_` |
-| `_findMostRecentBackup_` | 8695 | 11 | `backupFolderName_` `getOrCreateFolder_` | `getBackupStatus` |
-| `_findWebAppDeploymentId_` | 15017 | 10 | `_scriptApiRequest_` | `selfActivateWebApp_` |
-| `_scriptApiRequest_` | 15030 | 19 | — | `_findWebAppDeploymentId_` `selfActivateWebApp_` |
-| `_soltarCandadoPorReasignacion_` | 6892 | 16 | `auditLog_` | `reassignMaterial` |
+| `_clearRefreshPending_` | 4895 | 4 | — | `refreshDerivedSheetsSafely_` `refreshOrDefer_` |
+| `_findMostRecentBackup_` | 8720 | 11 | `backupFolderName_` `getOrCreateFolder_` | `getBackupStatus` |
+| `_findWebAppDeploymentId_` | 15042 | 10 | `_scriptApiRequest_` | `selfActivateWebApp_` |
+| `_scriptApiRequest_` | 15055 | 19 | — | `_findWebAppDeploymentId_` `selfActivateWebApp_` |
+| `_soltarCandadoPorReasignacion_` | 6917 | 16 | `auditLog_` | `reassignMaterial` |
 | `acceptedDocFolderIds_` | 1849 | 9 | `acceptedDocFolderNames_` | `isFileWithinAppFolder_` |
 | `acceptedDocFolderNames_` | 1821 | 15 | `docsFolderName_` | `acceptedDocFolderIds_` `isFileWithinAppFolder_` |
-| `addIncoming` | 18384 | 69 | `cleanDisplay_` `ensureIncomingSheet_` `getUserRole` `incomingDateCell_` `incomingDateMode_` `incomingStatus_` `requireQuota_` `textSafeRow_` `uploadIncomingDoc_` `withStockLock_` | `_eiSave` `processMovementInner_` `saveIncomingItem` |
-| `addMovementsBatch_` | 5124 | 916 | `adjustDirection_` `anotarRotulo_` `applyMovementToSnapshot_` `auditLog_` `autorDeLaFila_` `buildStockSnapshot_` `canSeeCosts_` `checkDuplicateInValues_` `checkNotifications_` `cleanDisplay_` `cuentaComoAjuste_` `dedupeMovementIds_` `enforceMaterialLock_` `ensureArchiveWidth_` `getActiveLocksMap_` `getMaterialId` `loadConfig` `locsParaPantalla_` `logError_` `mapaDeUbicaciones_` `movementValues_` `moverReservasDeTraslados_` `newRequestId_` `normalizeString` `parseArchiveRow` `refreshDerivedSheets_` `reservedQtyFromRacks_` `richTextForDocLinks_` `round2_` `round6_` `saveAvgCostUpdates_` `sendBatchNotifyEmail_` `shortStockTag_` `statusForMoveType_` `sugerirUbicacion_` `textSafeRow_` `ubicacionDeLlegada_` `uniqueMovId_` `uploadDocGroups_` `uploadFiles_` `writeMovIdColumn_` | `addMultiEntry` `addMultiExit` `commitImport` `moveLocationContents` `processMovementInner_` `reassignMaterial` |
-| `addMultiEntry` | 6383 | 99 | `addMovementsBatch_` `requireAuth_` `sendPmGroupedEmails_` | `processMovementInner_` `submitMultiEntry` |
-| `addMultiExit` | 6912 | 61 | `addMovementsBatch_` `requireAuth_` | `processMovementInner_` `submitMultiExit` |
-| `addUser` | 16303 | 32 | `auditLog_` `basicNiega_` `ensureUsersSheet_` `invitarUsuario_` `requireAuth_` `textCell_` | `_guardarUsuario_` `adminAction_` `processMovementInner_` |
-| `addUser_` | 11401 | 5 | `textCell_` | `adminAction_` |
-| `adjustDirection_` | 15958 | 5 | — | `addMovementsBatch_` `modifyMovementLocked_` |
-| `adminAction_` | 11349 | 11 | `addUser` `addUser_` `backfillMovementIds_` `movementIdStatus_` `removeUser` `removeUser_` `runReconciliation_` `updateMinStock_` `updateTruck_` | `processMovementInner_` |
+| `addIncoming` | 18409 | 69 | `cleanDisplay_` `ensureIncomingSheet_` `getUserRole` `incomingDateCell_` `incomingDateMode_` `incomingStatus_` `requireQuota_` `textSafeRow_` `uploadIncomingDoc_` `withStockLock_` | `_eiSave` `processMovementInner_` `saveIncomingItem` |
+| `addMovementsBatch_` | 5149 | 916 | `adjustDirection_` `anotarRotulo_` `applyMovementToSnapshot_` `auditLog_` `autorDeLaFila_` `buildStockSnapshot_` `canSeeCosts_` `checkDuplicateInValues_` `checkNotifications_` `cleanDisplay_` `cuentaComoAjuste_` `dedupeMovementIds_` `enforceMaterialLock_` `ensureArchiveWidth_` `getActiveLocksMap_` `getMaterialId` `loadConfig` `locsParaPantalla_` `logError_` `mapaDeUbicaciones_` `movementValues_` `moverReservasDeTraslados_` `newRequestId_` `normalizeString` `parseArchiveRow` `refreshDerivedSheets_` `reservedQtyFromRacks_` `richTextForDocLinks_` `round2_` `round6_` `saveAvgCostUpdates_` `sendBatchNotifyEmail_` `shortStockTag_` `statusForMoveType_` `sugerirUbicacion_` `textSafeRow_` `ubicacionDeLlegada_` `uniqueMovId_` `uploadDocGroups_` `uploadFiles_` `writeMovIdColumn_` | `addMultiEntry` `addMultiExit` `commitImport` `moveLocationContents` `processMovementInner_` `reassignMaterial` |
+| `addMultiEntry` | 6408 | 99 | `addMovementsBatch_` `requireAuth_` `sendPmGroupedEmails_` | `processMovementInner_` `submitMultiEntry` |
+| `addMultiExit` | 6937 | 61 | `addMovementsBatch_` `requireAuth_` | `processMovementInner_` `submitMultiExit` |
+| `addUser` | 16328 | 32 | `auditLog_` `basicNiega_` `ensureUsersSheet_` `invitarUsuario_` `requireAuth_` `textCell_` | `_guardarUsuario_` `adminAction_` `processMovementInner_` |
+| `addUser_` | 11426 | 5 | `textCell_` | `adminAction_` |
+| `adjustDirection_` | 15983 | 5 | — | `addMovementsBatch_` `modifyMovementLocked_` |
+| `adminAction_` | 11374 | 11 | `addUser` `addUser_` `backfillMovementIds_` `movementIdStatus_` `removeUser` `removeUser_` `runReconciliation_` `updateMinStock_` `updateTruck_` | `processMovementInner_` |
 | `adminNotifyEmail_` | 790 | 7 | `loadConfig` | `checkNotifications_` `modifyMovementLocked_` `notifyAdminOfError_` `requirePerm_` `runBackupNow_` |
-| `adoptarUsuarioDeConfig_` | 3016 | 22 | `auditLog_` `ensureUsersSheet_` | `getUserRole` `revisarUsuarios_` |
-| `alinearPapelera_` | 7432 | 31 | — | `ensureTrashSheet_` `findTrashedById_` `manageMaterialLocked_` |
+| `adoptarUsuarioDeConfig_` | 3041 | 22 | `auditLog_` `ensureUsersSheet_` | `getUserRole` `revisarUsuarios_` |
+| `alinearPapelera_` | 7457 | 31 | — | `ensureTrashSheet_` `findTrashedById_` `manageMaterialLocked_` |
 | `anchosDelArchivo_` | 1133 | 13 | — | `aplicarFormatoEstandar_` |
-| `anotarRotulo_` | 6249 | 6 | `normalizeString` | `addMovementsBatch_` `buildStockSnapshot_` `calculateStock` `refreshDerivedSheets_` |
-| `aplicarAEstantes_` | 4112 | 26 | `cuentaComoAjuste_` `findFirstWarehouseLoc` | `applyMovementToSnapshot_` `calculateStock` `getCurrentStockForItem` `refreshDerivedSheets_` |
+| `anotarRotulo_` | 6274 | 6 | `normalizeString` | `addMovementsBatch_` `buildStockSnapshot_` `calculateStock` `refreshDerivedSheets_` |
+| `aplicarAEstantes_` | 4137 | 26 | `cuentaComoAjuste_` `findFirstWarehouseLoc` | `applyMovementToSnapshot_` `calculateStock` `getCurrentStockForItem` `refreshDerivedSheets_` |
 | `aplicarFormatoEstandar_` | 1167 | 89 | `anchosDelArchivo_` `gruposDeFormato_` `hojaVacia_` `notasPorHoja_` `protegerConAviso_` | `ensureCoreSheets_` `menuCheckInstallation` `menuPrepareMasterTemplate` |
-| `applyDataQualityFix` | 19055 | 4 | `applyDataQualityFixLocked_` `requireAuth_` `withStockLock_` | `_dqApply` `processMovementInner_` |
-| `applyDataQualityFixLocked_` | 19060 | 53 | `dqFillGapLocked_` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` | `applyDataQualityFix` |
-| `applyMovementToSnapshot_` | 6280 | 6 | `aplicarAEstantes_` `totalEnEstantes_` | `addMovementsBatch_` `buildStockSnapshot_` |
-| `applyReservationsAndFinalize_` | 3971 | 81 | `reservedQtyFromRacks_` `saldarEstantes_` `totalEnEstantes_` | `calculateStock` `getInitialData` `stockAfterParaIds_` |
-| `archiveOldMovements` | 7575 | 457 | `auditLog_` `avisarFalloDeArchivo_` `contarConDatos_` `dedupeMovementIds_` `ensureArchiveHistorySheet_` `ensureArchiveWidth_` `escribirHojaCompleta_` `loadConfig` `logError_` `newRequestId_` `padRow_` `writeMovIdColumn_` | `archiveOldMovementsTrigger` `menuArchivarAhora` `menuProbarArchivado` `updateConfig` |
-| `archiveOldMovementsTrigger` | 8098 | 15 | `archiveOldMovements` `auditLog_` `requireOwnerContext_` `setVerifiedAuth_` | `ensureArchiveTrigger_` `menuCheckInstallation` |
-| `auditLog_` | 13209 | 5 | `textCell_` | `_soltarCandadoPorReasignacion_` `addMovementsBatch_` `addUser` `adoptarUsuarioDeConfig_` `archiveOldMovements` `archiveOldMovementsTrigger` `avisarFalloDeArchivo_` `backfillMovementIds_` `clearErrorLog` `commitImport` `deleteMaterialPack` `deleteMovements` `deleteRackPhoto` `deleteUserRow` `dqFillGapLocked_` `ensureCoreSheets_` `invitarUsuario_` `lockMaterial` `manageMaterialLocked_` `managePmDirectory` `menuNormalizeStatus` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `modifyMovementLocked_` `moveLocationContents` `moverReservasDeTraslados_` `reassignMaterial` `refreshDerivedSheets_` `registrarAccesoDenegado_` `removeUser` `reportIssue` `runBackupNow_` `runDataQualityScan` `saveColumnPrefs` `saveCompanyProfile` `saveDailyReportSettings` `saveLocationLayout` `saveMaterialPack` `saveSetupWizard` `selfActivateWebApp_` `setAiKey` `setBackupEnabled` `setMaterialPrice` `setRolePerms` `setWarehouseRoleLabel` `undoImport` `undoMoveBatch` `unlockMaterial` `unlockMaterials` `updateConfig` `updateMinStockBulk` `updateUser` `uploadRackPhoto` |
+| `applyDataQualityFix` | 19080 | 4 | `applyDataQualityFixLocked_` `requireAuth_` `withStockLock_` | `_dqApply` `processMovementInner_` |
+| `applyDataQualityFixLocked_` | 19085 | 53 | `dqFillGapLocked_` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` | `applyDataQualityFix` |
+| `applyMovementToSnapshot_` | 6305 | 6 | `aplicarAEstantes_` `totalEnEstantes_` | `addMovementsBatch_` `buildStockSnapshot_` |
+| `applyReservationsAndFinalize_` | 3996 | 81 | `reservedQtyFromRacks_` `saldarEstantes_` `totalEnEstantes_` | `calculateStock` `getInitialData` `stockAfterParaIds_` |
+| `archiveOldMovements` | 7600 | 457 | `auditLog_` `avisarFalloDeArchivo_` `contarConDatos_` `dedupeMovementIds_` `ensureArchiveHistorySheet_` `ensureArchiveWidth_` `escribirHojaCompleta_` `loadConfig` `logError_` `newRequestId_` `padRow_` `writeMovIdColumn_` | `archiveOldMovementsTrigger` `menuArchivarAhora` `menuProbarArchivado` `updateConfig` |
+| `archiveOldMovementsTrigger` | 8123 | 15 | `archiveOldMovements` `auditLog_` `requireOwnerContext_` `setVerifiedAuth_` | `ensureArchiveTrigger_` `menuCheckInstallation` |
+| `auditLog_` | 13234 | 5 | `textCell_` | `_soltarCandadoPorReasignacion_` `addMovementsBatch_` `addUser` `adoptarUsuarioDeConfig_` `archiveOldMovements` `archiveOldMovementsTrigger` `avisarFalloDeArchivo_` `backfillMovementIds_` `clearErrorLog` `commitImport` `deleteMaterialPack` `deleteMovements` `deleteRackPhoto` `deleteUserRow` `dqFillGapLocked_` `ensureCoreSheets_` `invitarUsuario_` `lockMaterial` `manageMaterialLocked_` `managePmDirectory` `menuNormalizeStatus` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `modifyMovementLocked_` `moveLocationContents` `moverReservasDeTraslados_` `reassignMaterial` `refreshDerivedSheets_` `registrarAccesoDenegado_` `removeUser` `reportIssue` `runBackupNow_` `runDataQualityScan` `saveColumnPrefs` `saveCompanyProfile` `saveDailyReportSettings` `saveLocationLayout` `saveMaterialPack` `saveSetupWizard` `selfActivateWebApp_` `setAiKey` `setBackupEnabled` `setMaterialPrice` `setRolePerms` `setWarehouseRoleLabel` `undoImport` `undoMoveBatch` `unlockMaterial` `unlockMaterials` `updateConfig` `updateMinStockBulk` `updateUser` `uploadRackPhoto` |
 | `autorDeLaFila_` | 627 | 3 | — | `addMovementsBatch_` |
-| `avisarDeStockImposible_` | 13530 | 23 | `logError_` | `getInitialData` |
-| `avisarFalloDeArchivo_` | 8075 | 22 | `auditLog_` `basicApagado_` `loadConfig` | `archiveOldMovements` |
-| `avisoDeEnlaceEnTexto_` | 14886 | 5 | — | `mostrarEnlaceDeLaApp_` |
-| `backfillMovementIds_` | 13132 | 75 | `auditLog_` `ensureArchiveWidth_` `textCell_` `uniqueMovId_` `withStockLock_` | `adminAction_` |
-| `backupEnabled_` | 8405 | 9 | `dailyBackupTrigger` | `getBackupStatus` `setBackupEnabled` |
+| `avisarDeStockImposible_` | 13555 | 23 | `logError_` | `getInitialData` |
+| `avisarFalloDeArchivo_` | 8100 | 22 | `auditLog_` `basicApagado_` `loadConfig` | `archiveOldMovements` |
+| `avisoDeEnlaceEnTexto_` | 14911 | 5 | — | `mostrarEnlaceDeLaApp_` |
+| `backfillMovementIds_` | 13157 | 75 | `auditLog_` `ensureArchiveWidth_` `textCell_` `uniqueMovId_` `withStockLock_` | `adminAction_` |
+| `backupEnabled_` | 8430 | 9 | `dailyBackupTrigger` | `getBackupStatus` `setBackupEnabled` |
 | `backupFolderName_` | 775 | 1 | `companySettings_` | `_findMostRecentBackup_` `getBackupStatus` `listBackups_` `menuRunBackupNow` `organizeDriveFolders_` `renamedAppFolders_` `runBackupNow_` |
 | `basicApagado_` | 246 | 1 | — | `avisarFalloDeArchivo_` `checkNotifications_` `createStartHereSheet_` `ensureArchiveTrigger_` `ensureBackupTrigger_` `ensureCheckinTrigger_` `getActiveLocksMap_` `getSetupState` `getUserRole` `invitarUsuario_` `leerFilasDelFichero_` `modifyMovementLocked_` `notifyAdminOfError_` `onEdit` `onOpen` `onSelectionChange` `requireAuth_` `requireOwnerContext_` `runCheckin_` `runDailyReport_` `saveBasicIdentity` `sendBatchNotifyEmail_` `sendPmGroupedEmails_` `tirarALaPapeleraDeDrive_` |
 | `basicIdentidad_` | 286 | 7 | — | `getInitialData` `getUserRole` |
 | `basicNiega_` | 325 | 7 | — | `addUser` `deleteRackPhoto` `photosToDocPdf_` `removeUser` `runBackupOnDemand` `scanGmailForDeliveries` `setAiKey` `setBackupEnabled` `setRolePerms` `updateUser` `uploadRackPhoto` |
-| `borrarFilasEnTanda_` | 12604 | 106 | `ensureArchiveHistorySheet_` `ensureArchiveWidth_` `ensureTrashSheet_` `escribirHojaCompleta_` `textSafeRow_` | `deleteMovements` `undoImport` `undoMoveBatch` |
-| `buildStockFromDerivedSheets_` | 4172 | 54 | `getMaterialId` | `getInitialData` `stockAfterParaIds_` |
-| `buildStockSnapshot_` | 6161 | 50 | `anotarRotulo_` `applyMovementToSnapshot_` `getMaterialId` `normalizeString` `saldarEstantes_` `tipoDeMovimiento_` `totalEnEstantes_` | `addMovementsBatch_` `manageMaterialLocked_` `undoMoveBatch` |
-| `bumpDataStamp_` | 5001 | 11 | — | `processMovement` |
-| `cacheGet_` | 10045 | 10 | — | `getMaterialLocks` `getRackPhotos` |
-| `calculateStock` | 3786 | 126 | `anotarRotulo_` `aplicarAEstantes_` `applyReservationsAndFinalize_` `cuentaComoAjuste_` `getMaterialId` `normalizeString` | `getInitialData` |
-| `callerCanReadDriveFile_` | 11077 | 27 | — | `importDriveFileIntoFolder_` |
-| `candadosDespues_` | 10405 | 3 | `getMaterialLocks` | `unlockMaterial` `unlockMaterials` |
-| `canSeeCosts_` | 2702 | 6 | `rolePerms_` | `addMovementsBatch_` `getInitialData` `loadOlderHistory` `manageMaterialLocked_` `modifyMovementLocked_` `setMaterialPrice` |
-| `checkDeploymentReady` | 14732 | 8 | `requireOwnerContext_` | — |
-| `checkDuplicateInValues_` | 6289 | 29 | `normalizeString` | `addMovementsBatch_` |
-| `checkDuplicateMovement_` | 10972 | 50 | `normalizeString` | — |
-| `checkNotifications_` | 13830 | 24 | `adminNotifyEmail_` `basicApagado_` `companySettings_` `loadConfig` | `addMovementsBatch_` |
-| `chooseImportSheet_` | 11753 | 14 | — | `leerFilasDelFichero_` |
-| `classifyErrorSeverity_` | 13479 | 10 | — | `processMovement` |
-| `cleanDisplay_` | 3201 | 3 | — | `addIncoming` `addMovementsBatch_` `modifyMovementLocked_` `reassignMaterial` `setMaterialPrice` `updateIncoming` |
-| `clearErrorLog` | 13683 | 32 | `auditLog_` `ensureErrorLogSheet_` `requireAuth_` | `_clearErrorLog` `processMovementInner_` |
-| `columnPrefs_` | 16809 | 10 | — | `getInitialData` |
-| `commitImport` | 12258 | 168 | `addMovementsBatch_` `auditLog_` `leerFilasDelFichero_` `loadConfig` `logError_` `newRequestId_` `requireAuth_` `resumenDeImportacion_` `writeConfigColumn_` `writeConfigColumns_` | `_commitImport` `processMovementInner_` |
+| `borrarFilasEnTanda_` | 12629 | 106 | `ensureArchiveHistorySheet_` `ensureArchiveWidth_` `ensureTrashSheet_` `escribirHojaCompleta_` `textSafeRow_` | `deleteMovements` `undoImport` `undoMoveBatch` |
+| `buildStockFromDerivedSheets_` | 4197 | 54 | `getMaterialId` | `getInitialData` `stockAfterParaIds_` |
+| `buildStockSnapshot_` | 6186 | 50 | `anotarRotulo_` `applyMovementToSnapshot_` `getMaterialId` `normalizeString` `saldarEstantes_` `tipoDeMovimiento_` `totalEnEstantes_` | `addMovementsBatch_` `manageMaterialLocked_` `undoMoveBatch` |
+| `bumpDataStamp_` | 5026 | 11 | — | `processMovement` |
+| `cacheGet_` | 10070 | 10 | — | `getMaterialLocks` `getRackPhotos` |
+| `calculateStock` | 3811 | 126 | `anotarRotulo_` `aplicarAEstantes_` `applyReservationsAndFinalize_` `cuentaComoAjuste_` `getMaterialId` `normalizeString` | `getInitialData` |
+| `callerCanReadDriveFile_` | 11102 | 27 | — | `importDriveFileIntoFolder_` |
+| `candadosDespues_` | 10430 | 3 | `getMaterialLocks` | `unlockMaterial` `unlockMaterials` |
+| `canSeeCosts_` | 2727 | 6 | `rolePerms_` | `addMovementsBatch_` `getInitialData` `loadOlderHistory` `manageMaterialLocked_` `modifyMovementLocked_` `setMaterialPrice` |
+| `checkDeploymentReady` | 14757 | 8 | `requireOwnerContext_` | — |
+| `checkDuplicateInValues_` | 6314 | 29 | `normalizeString` | `addMovementsBatch_` |
+| `checkDuplicateMovement_` | 10997 | 50 | `normalizeString` | — |
+| `checkNotifications_` | 13855 | 24 | `adminNotifyEmail_` `basicApagado_` `companySettings_` `loadConfig` | `addMovementsBatch_` |
+| `chooseImportSheet_` | 11778 | 14 | — | `leerFilasDelFichero_` |
+| `classifyErrorSeverity_` | 13504 | 10 | — | `processMovement` |
+| `cleanDisplay_` | 3226 | 3 | — | `addIncoming` `addMovementsBatch_` `modifyMovementLocked_` `reassignMaterial` `setMaterialPrice` `updateIncoming` |
+| `clearErrorLog` | 13708 | 32 | `auditLog_` `ensureErrorLogSheet_` `requireAuth_` | `_clearErrorLog` `processMovementInner_` |
+| `columnPrefs_` | 16834 | 10 | — | `getInitialData` |
+| `commitImport` | 12283 | 168 | `addMovementsBatch_` `auditLog_` `leerFilasDelFichero_` `loadConfig` `logError_` `newRequestId_` `requireAuth_` `resumenDeImportacion_` `writeConfigColumn_` `writeConfigColumns_` | `_commitImport` `processMovementInner_` |
 | `companySettings_` | 665 | 14 | — | `backupFolderName_` `checkNotifications_` `doGet` `docsFolderName_` `feedbackFolderName_` `getSetupState` `invitarUsuario_` `masterFolderName_` `modifyMovementLocked_` `notifyAdminOfError_` `onOpen` `onSelectionChange` `publicCompany_` `reportIssue` `runCheckin_` `runDailyReport_` `saveCompanyProfile` `saveSetupWizard` `sendBatchNotifyEmail_` `sendPmGroupedEmails_` |
-| `contarConDatos_` | 8040 | 8 | — | `archiveOldMovements` |
-| `createLegalSheets_` | 14424 | 32 | — | `createStartHereSheet_` |
-| `createStartHereSheet_` | 14480 | 155 | `basicApagado_` `createLegalSheets_` `sheetLink_` | `explainDialogPermission_` `menuPrepareMasterTemplate` `onOpen` |
-| `cuentaComoAjuste_` | 15991 | 3 | — | `addMovementsBatch_` `aplicarAEstantes_` `calculateStock` `modifyMovementLocked_` `ubicacionDeLlegada_` |
-| `dailyBackupTrigger` | 8145 | 5 | `requireOwnerContext_` `runBackupNow_` `setVerifiedAuth_` | `backupEnabled_` `ensureBackupTrigger_` `menuCheckInstallation` `setBackupEnabled` |
-| `dailyCheckinTrigger` | 8790 | 21 | `requireOwnerContext_` `runCheckin_` | `ensureCheckinTrigger_` `menuCheckInstallation` |
-| `dailyReportHtml_` | 9238 | 69 | `escHtml_` | `runDailyReport_` |
-| `dailyReportMovements_` | 9101 | 36 | `parseArchiveRow` | `runDailyReport_` |
-| `dailyReportRecipients_` | 8952 | 11 | `dailyReportSettings_` | `getDailyReportSettings` `menuCheckInstallation` `runDailyReport_` `sendDailyReportNow` |
-| `dailyReportSettings_` | 8937 | 13 | — | `dailyReportRecipients_` `ensureDailyReportTrigger_` `getDailyReportSettings` `menuCheckInstallation` `runDailyReport_` `sendDailyReportNow` |
-| `dailyReportTrigger` | 9081 | 13 | `requireOwnerContext_` `runDailyReport_` `setVerifiedAuth_` | `ensureDailyReportTrigger_` |
-| `dataStamp_` | 5013 | 5 | — | `getInitialData` `pulse` |
-| `dedupeMovementIds_` | 13059 | 23 | `uniqueMovId_` | `addMovementsBatch_` `archiveOldMovements` |
-| `deleteIncoming` | 18517 | 20 | `getUserRole` `requireQuota_` `withStockLock_` | `_doDeleteIncomingItem` `processMovementInner_` |
-| `deleteMaterialPack` | 7313 | 26 | `auditLog_` `requireAuth_` `requirePerm_` | `_packsPanelDelete` `processMovementInner_` |
-| `deleteMovements` | 12874 | 37 | `auditLog_` `borrarFilasEnTanda_` `refreshDerivedSheets_` `requireAuth_` `requirePerm_` `withStockLock_` | `_tandaPaso` `processMovementInner_` |
-| `deleteRackPhoto` | 10892 | 26 | `auditLog_` `basicNiega_` `docLinkFileId_` `requireAuth_` `tirarALaPapeleraDeDrive_` | `_quitarFotoDeEstante` `processMovementInner_` |
-| `deleteUserRow` | 16570 | 33 | `auditLog_` `limpiarUsuarioDeConfig_` `requireAuth_` | `deleteUserPermanently` `processMovementInner_` |
-| `describeMatIdFixes_` | 13253 | 14 | — | `refreshDerivedSheets_` |
-| `detectFolderPrefixes_` | 15249 | 12 | — | `menuCheckInstallation` |
-| `diaDelInforme_` | 9060 | 5 | — | `runDailyReport_` |
-| `diagnoseApp_` | 19615 | 35 | `getInitialData` `getUserRole` `loadConfig` `requireOwnerContext_` `setVerifiedAuth_` | — |
-| `dismissSystemCard` | 13303 | 13 | `requireAuth_` `sysDismissKey_` | `_dismissSysCard` `processMovementInner_` |
-| `distanciaEdicion_` | 5101 | 22 | — | `sugerirUbicacion_` |
-| `docIdSigueEnUso_` | 10597 | 25 | `docLinkFileId_` | `trashDroppedDocs_` |
-| `docLinkFileId_` | 10580 | 10 | — | `deleteRackPhoto` `docIdSigueEnUso_` `forgetRackPhotos_` `trashDroppedDocs_` `uploadRackPhoto` |
+| `contarConDatos_` | 8065 | 8 | — | `archiveOldMovements` |
+| `createLegalSheets_` | 14449 | 32 | — | `createStartHereSheet_` |
+| `createStartHereSheet_` | 14505 | 155 | `basicApagado_` `createLegalSheets_` `sheetLink_` | `explainDialogPermission_` `menuPrepareMasterTemplate` `onOpen` |
+| `cuentaComoAjuste_` | 16016 | 3 | — | `addMovementsBatch_` `aplicarAEstantes_` `calculateStock` `modifyMovementLocked_` `ubicacionDeLlegada_` |
+| `dailyBackupTrigger` | 8170 | 5 | `requireOwnerContext_` `runBackupNow_` `setVerifiedAuth_` | `backupEnabled_` `ensureBackupTrigger_` `menuCheckInstallation` `setBackupEnabled` |
+| `dailyCheckinTrigger` | 8815 | 21 | `requireOwnerContext_` `runCheckin_` | `ensureCheckinTrigger_` `menuCheckInstallation` |
+| `dailyReportHtml_` | 9263 | 69 | `escHtml_` | `runDailyReport_` |
+| `dailyReportMovements_` | 9126 | 36 | `parseArchiveRow` | `runDailyReport_` |
+| `dailyReportRecipients_` | 8977 | 11 | `dailyReportSettings_` | `getDailyReportSettings` `menuCheckInstallation` `runDailyReport_` `sendDailyReportNow` |
+| `dailyReportSettings_` | 8962 | 13 | — | `dailyReportRecipients_` `ensureDailyReportTrigger_` `getDailyReportSettings` `menuCheckInstallation` `runDailyReport_` `sendDailyReportNow` |
+| `dailyReportTrigger` | 9106 | 13 | `requireOwnerContext_` `runDailyReport_` `setVerifiedAuth_` | `ensureDailyReportTrigger_` |
+| `dataStamp_` | 5038 | 5 | — | `getInitialData` `pulse` |
+| `dedupeMovementIds_` | 13084 | 23 | `uniqueMovId_` | `addMovementsBatch_` `archiveOldMovements` |
+| `deleteIncoming` | 18542 | 20 | `getUserRole` `requireQuota_` `withStockLock_` | `_doDeleteIncomingItem` `processMovementInner_` |
+| `deleteMaterialPack` | 7338 | 26 | `auditLog_` `requireAuth_` `requirePerm_` | `_packsPanelDelete` `processMovementInner_` |
+| `deleteMovements` | 12899 | 37 | `auditLog_` `borrarFilasEnTanda_` `refreshDerivedSheets_` `requireAuth_` `requirePerm_` `withStockLock_` | `_tandaPaso` `processMovementInner_` |
+| `deleteRackPhoto` | 10917 | 26 | `auditLog_` `basicNiega_` `docLinkFileId_` `requireAuth_` `tirarALaPapeleraDeDrive_` | `_quitarFotoDeEstante` `processMovementInner_` |
+| `deleteUserRow` | 16595 | 33 | `auditLog_` `limpiarUsuarioDeConfig_` `requireAuth_` | `deleteUserPermanently` `processMovementInner_` |
+| `describeMatIdFixes_` | 13278 | 14 | — | `refreshDerivedSheets_` |
+| `detectFolderPrefixes_` | 15274 | 12 | — | `menuCheckInstallation` |
+| `diaDelInforme_` | 9085 | 5 | — | `runDailyReport_` |
+| `diagnoseApp_` | 19650 | 35 | `getInitialData` `getUserRole` `loadConfig` `requireOwnerContext_` `setVerifiedAuth_` | — |
+| `dismissSystemCard` | 13328 | 13 | `requireAuth_` `sysDismissKey_` | `_dismissSysCard` `processMovementInner_` |
+| `distanciaEdicion_` | 5126 | 22 | — | `sugerirUbicacion_` |
+| `docIdSigueEnUso_` | 10622 | 25 | `docLinkFileId_` | `trashDroppedDocs_` |
+| `docLinkFileId_` | 10605 | 10 | — | `deleteRackPhoto` `docIdSigueEnUso_` `forgetRackPhotos_` `trashDroppedDocs_` `uploadRackPhoto` |
 | `docsFolderName_` | 774 | 1 | `companySettings_` | `acceptedDocFolderNames_` `menuRevokePublicSharing` `organizeDriveFolders_` `renamedAppFolders_` `saveCompanyProfile` `saveSetupWizard` `uploadDocGroups_` `uploadFiles_` `uploadRackPhoto` |
 | `doGet` | 1620 | 53 | `companySettings_` `handleOAuthCallback_` | — |
-| `dqDigitsOf_` | 19014 | 3 | — | `runDataQualityScan` |
-| `dqEditDistance_` | 19028 | 20 | — | `runDataQualityScan` |
-| `dqFillGapLocked_` | 19122 | 62 | `auditLog_` `dqReadRows_` `normalizeString` `refreshOrDefer_` `rewriteArchiveColumn_` | `applyDataQualityFixLocked_` |
-| `dqId_` | 18606 | 3 | — | `runDataQualityScan` |
-| `dqReadRows_` | 18591 | 12 | — | `dqFillGapLocked_` `runDataQualityScan` |
+| `dqDigitsOf_` | 19039 | 3 | — | `runDataQualityScan` |
+| `dqEditDistance_` | 19053 | 20 | — | `runDataQualityScan` |
+| `dqFillGapLocked_` | 19147 | 62 | `auditLog_` `dqReadRows_` `normalizeString` `refreshOrDefer_` `rewriteArchiveColumn_` | `applyDataQualityFixLocked_` |
+| `dqId_` | 18631 | 3 | — | `runDataQualityScan` |
+| `dqReadRows_` | 18616 | 12 | — | `dqFillGapLocked_` `runDataQualityScan` |
 | `driveThumbnailAtSize_` | 1757 | 17 | — | `getPrivateFileThumbnail` |
-| `emailFromIdToken_` | 2286 | 8 | — | `handleOAuthCallback_` |
-| `enforceMaterialLock_` | 10313 | 28 | — | `addMovementsBatch_` |
-| `ensureArchiveHistorySheet_` | 7538 | 12 | `readWidth_` | `archiveOldMovements` `borrarFilasEnTanda_` `ensureCoreSheets_` `loadOlderHistory` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `refreshDerivedSheets_` `updateConfig` |
-| `ensureArchiveTrigger_` | 8116 | 9 | `archiveOldMovementsTrigger` `basicApagado_` | `menuCheckInstallation` `updateConfig` |
+| `emailFromIdToken_` | 2311 | 8 | — | `handleOAuthCallback_` |
+| `enforceMaterialLock_` | 10338 | 28 | — | `addMovementsBatch_` |
+| `ensureArchiveHistorySheet_` | 7563 | 12 | `readWidth_` | `archiveOldMovements` `borrarFilasEnTanda_` `ensureCoreSheets_` `loadOlderHistory` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `refreshDerivedSheets_` `updateConfig` |
+| `ensureArchiveTrigger_` | 8141 | 9 | `archiveOldMovementsTrigger` `basicApagado_` | `menuCheckInstallation` `updateConfig` |
 | `ensureArchiveWidth_` | 642 | 5 | — | `addMovementsBatch_` `archiveOldMovements` `backfillMovementIds_` `borrarFilasEnTanda_` `ensureTrashSheet_` `manageMaterialLocked_` `writeMovIdColumn_` |
-| `ensureBackupTrigger_` | 8740 | 9 | `basicApagado_` `dailyBackupTrigger` | `menuCheckInstallation` `menuRunBackupNow` `saveSetupWizard` `setBackupEnabled` |
-| `ensureCheckinTrigger_` | 8778 | 11 | `basicApagado_` `dailyCheckinTrigger` | `menuCheckInstallation` `saveSetupWizard` |
+| `ensureBackupTrigger_` | 8765 | 9 | `basicApagado_` `dailyBackupTrigger` | `menuCheckInstallation` `menuRunBackupNow` `saveSetupWizard` `setBackupEnabled` |
+| `ensureCheckinTrigger_` | 8803 | 11 | `basicApagado_` `dailyCheckinTrigger` | `menuCheckInstallation` `saveSetupWizard` |
 | `ensureCoreSheets_` | 898 | 124 | `aplicarFormatoEstandar_` `auditLog_` `ensureArchiveHistorySheet_` `ensureErrorLogSheet_` `ensureIncomingSheet_` `ensureMaterialLocksSheet_` `ensurePmDirectorySheet_` `ensureRackPhotosSheet_` `ensureUsersSheet_` `ensureWasteSheet_` `fillMissingHeaders_` `renombrarCabeceras_` | `menuCheckInstallation` `saveSetupWizard` |
-| `ensureDailyReportTrigger_` | 8972 | 69 | `dailyReportSettings_` `dailyReportTrigger` | `menuCheckInstallation` `saveDailyReportSettings` |
-| `ensureErrorLogSheet_` | 13402 | 10 | — | `clearErrorLog` `ensureCoreSheets_` `getErrorLog` `logError_` |
-| `ensureIncomingSheet_` | 18210 | 18 | — | `addIncoming` `ensureCoreSheets_` `updateIncoming` |
-| `ensureMaterialLocksSheet_` | 10028 | 10 | — | `ensureCoreSheets_` `lockMaterial` `moverReservasDeTraslados_` |
-| `ensurePacksSheet_` | 7205 | 10 | — | `saveMaterialPack` |
-| `ensurePmDirectorySheet_` | 9907 | 10 | — | `ensureCoreSheets_` `getPmDirectory` `managePmDirectory` |
-| `ensureRackPhotosSheet_` | 10786 | 10 | — | `ensureCoreSheets_` `uploadRackPhoto` |
-| `ensureTrashSheet_` | 7464 | 23 | `alinearPapelera_` `ensureArchiveWidth_` `padRow_` `readWidth_` | `borrarFilasEnTanda_` `manageMaterialLocked_` |
+| `ensureDailyReportTrigger_` | 8997 | 69 | `dailyReportSettings_` `dailyReportTrigger` | `menuCheckInstallation` `saveDailyReportSettings` |
+| `ensureErrorLogSheet_` | 13427 | 10 | — | `clearErrorLog` `ensureCoreSheets_` `getErrorLog` `logError_` |
+| `ensureIncomingSheet_` | 18235 | 18 | — | `addIncoming` `ensureCoreSheets_` `updateIncoming` |
+| `ensureMaterialLocksSheet_` | 10053 | 10 | — | `ensureCoreSheets_` `lockMaterial` `moverReservasDeTraslados_` |
+| `ensurePacksSheet_` | 7230 | 10 | — | `saveMaterialPack` |
+| `ensurePmDirectorySheet_` | 9932 | 10 | — | `ensureCoreSheets_` `getPmDirectory` `managePmDirectory` |
+| `ensureRackPhotosSheet_` | 10811 | 10 | — | `ensureCoreSheets_` `uploadRackPhoto` |
+| `ensureTrashSheet_` | 7489 | 23 | `alinearPapelera_` `ensureArchiveWidth_` `padRow_` `readWidth_` | `borrarFilasEnTanda_` `manageMaterialLocked_` |
 | `ensureUnderMaster_` | 717 | 11 | `getMasterFolder_` | `getOrCreateFolder_` |
-| `ensureUsersSheet_` | 16215 | 11 | — | `addUser` `adoptarUsuarioDeConfig_` `ensureCoreSheets_` `revisarUsuarios_` `saveSetupWizard` |
-| `ensureWasteSheet_` | 7173 | 10 | — | `ensureCoreSheets_` `refreshDerivedSheets_` |
-| `erroresDeFilaImport_` | 11838 | 14 | — | `leerFilasDelFichero_` |
-| `escapeHtmlSrv_` | 2300 | 5 | — | `handleOAuthCallback_` |
-| `escHtml_` | 13639 | 4 | — | `dailyReportHtml_` `invitarUsuario_` `notifyAdminOfError_` `pintarEnlaceEnVentana_` `runCheckin_` |
-| `escribirHojaCompleta_` | 8059 | 10 | `textSafeRow_` | `archiveOldMovements` `borrarFilasEnTanda_` |
-| `esDeLaImportacion_` | 12745 | 7 | — | `undoImport` |
-| `excelToSheets_` | 11683 | 65 | — | `leerFilasDelFichero_` |
-| `explainDialogPermission_` | 14692 | 27 | `createStartHereSheet_` | `showSetupWizardDialog` |
-| `extractDocumentInfo` | 19969 | 80 | `geminiErrorText_` `geminiFetch_` `getUserRole` | `aiExtractFromIncoming` `aiExtractFromModal` |
-| `fechaUS_` | 9069 | 4 | — | `runDailyReport_` |
+| `ensureUsersSheet_` | 16240 | 11 | — | `addUser` `adoptarUsuarioDeConfig_` `ensureCoreSheets_` `revisarUsuarios_` `saveSetupWizard` |
+| `ensureWasteSheet_` | 7198 | 10 | — | `ensureCoreSheets_` `refreshDerivedSheets_` |
+| `erroresDeFilaImport_` | 11863 | 14 | — | `leerFilasDelFichero_` |
+| `escapeHtmlSrv_` | 2325 | 5 | — | `handleOAuthCallback_` |
+| `escHtml_` | 13664 | 4 | — | `dailyReportHtml_` `invitarUsuario_` `notifyAdminOfError_` `pintarEnlaceEnVentana_` `runCheckin_` |
+| `escribirHojaCompleta_` | 8084 | 10 | `textSafeRow_` | `archiveOldMovements` `borrarFilasEnTanda_` |
+| `esDeLaImportacion_` | 12770 | 7 | — | `undoImport` |
+| `excelToSheets_` | 11708 | 65 | — | `leerFilasDelFichero_` |
+| `explainDialogPermission_` | 14717 | 27 | `createStartHereSheet_` | `showSetupWizardDialog` |
+| `extractDocumentInfo` | 20004 | 80 | `geminiErrorText_` `geminiFetch_` `getUserRole` | `aiExtractFromIncoming` `aiExtractFromModal` |
+| `fechaUS_` | 9094 | 4 | — | `runDailyReport_` |
 | `feedbackFolderName_` | 776 | 1 | `companySettings_` | `organizeDriveFolders_` `renamedAppFolders_` `reportIssue` |
 | `fillMissingHeaders_` | 1271 | 21 | — | `ensureCoreSheets_` |
-| `findFirstWarehouseLoc` | 4053 | 9 | — | `aplicarAEstantes_` |
-| `findMovementById_` | 7491 | 25 | `padRow_` `readWidth_` | `manageMaterialLocked_` |
-| `findTrashedById_` | 7519 | 18 | `alinearPapelera_` | `manageMaterialLocked_` |
+| `findFirstWarehouseLoc` | 4078 | 9 | — | `aplicarAEstantes_` |
+| `findMovementById_` | 7516 | 25 | `padRow_` `readWidth_` | `manageMaterialLocked_` |
+| `findTrashedById_` | 7544 | 18 | `alinearPapelera_` | `manageMaterialLocked_` |
 | `folderPrefixFor_` | 779 | 7 | — | `saveSetupWizard` |
-| `forgetRackPhotos_` | 17068 | 22 | `docLinkFileId_` `tirarALaPapeleraDeDrive_` | `saveLocationLayout` |
-| `geminiErrorText_` | 2001 | 28 | — | `extractDocumentInfo` `parseIncomingEmail` `setAiKey` |
-| `geminiFetch_` | 2172 | 18 | `geminiModels_` `geminiUrl_` | `extractDocumentInfo` `parseEmailsBatch_` `parseIncomingEmail` `setAiKey` |
+| `forgetRackPhotos_` | 17093 | 22 | `docLinkFileId_` `tirarALaPapeleraDeDrive_` | `saveLocationLayout` |
+| `geminiErrorText_` | 2001 | 52 | — | `extractDocumentInfo` `parseIncomingEmail` `setAiKey` |
+| `geminiFetch_` | 2197 | 18 | `geminiModels_` `geminiUrl_` | `extractDocumentInfo` `parseEmailsBatch_` `parseIncomingEmail` `setAiKey` |
 | `geminiModel_` | 1962 | 4 | — | `geminiModels_` `getAiStatus` `testGemini_` |
 | `geminiModels_` | 1970 | 14 | `geminiModel_` | `geminiFetch_` `parseEmailTextAsIncoming_` |
 | `geminiUrl_` | 1985 | 3 | — | `geminiFetch_` `testGemini_` |
-| `getActiveLocksMap_` | 10091 | 43 | `basicApagado_` `normalizeString` | `addMovementsBatch_` `getCurrentStockForItem` `getInitialData` `reassignMaterial` `stockAfterParaIds_` `undoMoveBatch` |
-| `getAiStatus` | 2040 | 9 | `geminiModel_` `requireAuth_` | `_loadAiStatus` `processMovementInner_` |
-| `getBackupStatus` | 8583 | 81 | `_findMostRecentBackup_` `backupEnabled_` `backupFolderName_` `listBackups_` `requireAuth_` | `_loadBackupStatus` `processMovementInner_` |
-| `getCurrentStockForItem` | 7120 | 52 | `aplicarAEstantes_` `getActiveLocksMap_` `getMaterialId` `movementValues_` `normalizeString` `reservedQtyFromRacks_` `saldarEstantes_` `tipoDeMovimiento_` `totalEnEstantes_` | — |
-| `getDailyReportSettings` | 9309 | 6 | `dailyReportRecipients_` `dailyReportSettings_` `requireAuth_` | `_loadDailyReport` `processMovementInner_` `saveDailyReportSettings` |
-| `getErrorLog` | 13716 | 21 | `ensureErrorLogSheet_` `pruneErrorLog_` `requireAuth_` | `_loadSettings` `_refrescarErrorLog` `processMovementInner_` |
-| `getIncoming` | 18259 | 67 | `getUserRole` `incomingCellDate_` `incomingDateMode_` `requireQuota_` `safeStr_` | `getInitialData` |
-| `getInitialData` | 3338 | 379 | `applyReservationsAndFinalize_` `avisarDeStockImposible_` `basicIdentidad_` `buildStockFromDerivedSheets_` `calculateStock` `canSeeCosts_` `columnPrefs_` `dataStamp_` `getActiveLocksMap_` `getIncoming` `getMaterialLocks` `getMonitoredMaterials` `getRackPhotos` `getSystemActivity_` `getUserRole` `getUsers` `heartbeat` `loadConfig` `logError_` `newRequestId_` `oauthCfg_` `parseArchiveRow` `parsedHistoryMovements_` `publicCompany_` `readPacks_` `redirectUri_` `refreshDerivedSheetsSafely_` `refreshPending_` `requireQuota_` `rolePerms_` `setVerifiedAuth_` `totalesDelTablero_` `userDirectory_` `warehouseRoleLabel_` | `diagnoseApp_` `loadDataFromGoogle` |
-| `getLegacyMaterialId` | 3333 | 3 | `normalizeString` | — |
+| `getActiveLocksMap_` | 10116 | 43 | `basicApagado_` `normalizeString` | `addMovementsBatch_` `getCurrentStockForItem` `getInitialData` `reassignMaterial` `stockAfterParaIds_` `undoMoveBatch` |
+| `getAiStatus` | 2065 | 9 | `geminiModel_` `requireAuth_` | `_loadAiStatus` `processMovementInner_` |
+| `getBackupStatus` | 8608 | 81 | `_findMostRecentBackup_` `backupEnabled_` `backupFolderName_` `listBackups_` `requireAuth_` | `_loadBackupStatus` `processMovementInner_` |
+| `getCurrentStockForItem` | 7145 | 52 | `aplicarAEstantes_` `getActiveLocksMap_` `getMaterialId` `movementValues_` `normalizeString` `reservedQtyFromRacks_` `saldarEstantes_` `tipoDeMovimiento_` `totalEnEstantes_` | — |
+| `getDailyReportSettings` | 9334 | 6 | `dailyReportRecipients_` `dailyReportSettings_` `requireAuth_` | `_loadDailyReport` `processMovementInner_` `saveDailyReportSettings` |
+| `getErrorLog` | 13741 | 21 | `ensureErrorLogSheet_` `pruneErrorLog_` `requireAuth_` | `_loadSettings` `_refrescarErrorLog` `processMovementInner_` |
+| `getIncoming` | 18284 | 67 | `getUserRole` `incomingCellDate_` `incomingDateMode_` `requireQuota_` `safeStr_` | `getInitialData` |
+| `getInitialData` | 3363 | 379 | `applyReservationsAndFinalize_` `avisarDeStockImposible_` `basicIdentidad_` `buildStockFromDerivedSheets_` `calculateStock` `canSeeCosts_` `columnPrefs_` `dataStamp_` `getActiveLocksMap_` `getIncoming` `getMaterialLocks` `getMonitoredMaterials` `getRackPhotos` `getSystemActivity_` `getUserRole` `getUsers` `heartbeat` `loadConfig` `logError_` `newRequestId_` `oauthCfg_` `parseArchiveRow` `parsedHistoryMovements_` `publicCompany_` `readPacks_` `redirectUri_` `refreshDerivedSheetsSafely_` `refreshPending_` `requireQuota_` `rolePerms_` `setVerifiedAuth_` `totalesDelTablero_` `userDirectory_` `warehouseRoleLabel_` | `diagnoseApp_` `loadDataFromGoogle` |
+| `getLegacyMaterialId` | 3358 | 3 | `normalizeString` | — |
 | `getMasterFolder_` | 706 | 8 | `masterFolderName_` | `ensureUnderMaster_` `organizeDriveFolders_` |
-| `getMaterialId` | 3329 | 3 | `normalizeString` | `addMovementsBatch_` `buildStockFromDerivedSheets_` `buildStockSnapshot_` `calculateStock` `getCurrentStockForItem` `getOutstandingBySite` `loadConfig` `lockMaterial` `manageMaterialLocked_` `modifyMovementLocked_` `moverDependencias_` `processMovementInner_` `reassignMaterial` `refreshDerivedSheets_` `runDataQualityScan` `saveAvgCostUpdates_` `setMaterialPrice` `undoMoveBatch` |
-| `getMaterialLocks` | 10056 | 4 | `cacheGet_` `getMaterialLocksUncached_` `requireAuth_` | `candadosDespues_` `getInitialData` |
-| `getMaterialLocksUncached_` | 10061 | 27 | `normalizeString` | `getMaterialLocks` |
-| `getMaterialPacks` | 7266 | 4 | `readPacks_` `requireAuth_` | `processMovementInner_` |
-| `getMonitoredMaterials` | 19949 | 12 | `getUserRole` `requireQuota_` | `getInitialData` |
-| `getOrCreateFolder_` | 11309 | 38 | `ensureUnderMaster_` | `_findMostRecentBackup_` `listBackups_` `reportIssue` `runBackupNow_` `saveCompanyProfile` `saveSetupWizard` `uploadDocGroups_` `uploadFiles_` `uploadRackPhoto` |
-| `getOutstandingBySite` | 7044 | 75 | `getMaterialId` `getUserRole` `movementValues_` `normalizeString` `requireAuth_` `requireQuota_` `setVerifiedAuth_` `tipoDeMovimiento_` | `_fueraPedir` |
-| `getPmDirectory` | 9918 | 13 | `ensurePmDirectorySheet_` `requireAuth_` | `_initMultiMatSection` `_loadSettings` `_renderPmDirectoryTab` `processMovementInner_` `sendPmGroupedEmails_` |
+| `getMaterialId` | 3354 | 3 | `normalizeString` | `addMovementsBatch_` `buildStockFromDerivedSheets_` `buildStockSnapshot_` `calculateStock` `getCurrentStockForItem` `getOutstandingBySite` `loadConfig` `lockMaterial` `manageMaterialLocked_` `modifyMovementLocked_` `moverDependencias_` `processMovementInner_` `reassignMaterial` `refreshDerivedSheets_` `runDataQualityScan` `saveAvgCostUpdates_` `setMaterialPrice` `undoMoveBatch` |
+| `getMaterialLocks` | 10081 | 4 | `cacheGet_` `getMaterialLocksUncached_` `requireAuth_` | `candadosDespues_` `getInitialData` |
+| `getMaterialLocksUncached_` | 10086 | 27 | `normalizeString` | `getMaterialLocks` |
+| `getMaterialPacks` | 7291 | 4 | `readPacks_` `requireAuth_` | `processMovementInner_` |
+| `getMonitoredMaterials` | 19984 | 12 | `getUserRole` `requireQuota_` | `getInitialData` |
+| `getOrCreateFolder_` | 11334 | 38 | `ensureUnderMaster_` | `_findMostRecentBackup_` `listBackups_` `reportIssue` `runBackupNow_` `saveCompanyProfile` `saveSetupWizard` `uploadDocGroups_` `uploadFiles_` `uploadRackPhoto` |
+| `getOutstandingBySite` | 7069 | 75 | `getMaterialId` `getUserRole` `movementValues_` `normalizeString` `requireAuth_` `requireQuota_` `setVerifiedAuth_` `tipoDeMovimiento_` | `_fueraPedir` |
+| `getPmDirectory` | 9943 | 13 | `ensurePmDirectorySheet_` `requireAuth_` | `_initMultiMatSection` `_loadSettings` `_renderPmDirectoryTab` `processMovementInner_` `sendPmGroupedEmails_` |
 | `getPrivateFileData` | 1695 | 17 | `resolveOwnFile_` | `_privPump` |
 | `getPrivateFileThumbnail` | 1737 | 14 | `driveThumbnailAtSize_` `resolveOwnFile_` | `_privPump` |
-| `getRackPhotos` | 10798 | 4 | `cacheGet_` `getRackPhotosUncached_` `requireAuth_` | `getInitialData` |
-| `getRackPhotosUncached_` | 10803 | 20 | — | `getRackPhotos` |
-| `getSettings` | 16608 | 29 | `loadConfig` `publicCompany_` `requireAuth_` | `_loadSettings` `processMovementInner_` |
+| `getRackPhotos` | 10823 | 4 | `cacheGet_` `getRackPhotosUncached_` `requireAuth_` | `getInitialData` |
+| `getRackPhotosUncached_` | 10828 | 20 | — | `getRackPhotos` |
+| `getSettings` | 16633 | 29 | `loadConfig` `publicCompany_` `requireAuth_` | `_loadSettings` `processMovementInner_` |
 | `getSetupState` | 841 | 29 | `basicApagado_` `companySettings_` `requireQuota_` | `_offerSetupIfUnconfigured` `loadDataFromGoogle` |
-| `getSpaceUsage` | 8463 | 32 | `requireAuth_` `spaceEstimate_` | `_loadSpaceUsage` `processMovementInner_` |
-| `getSystemActivity_` | 13328 | 69 | `sysDismissedSet_` | `getInitialData` |
-| `getUserRole` | 2820 | 132 | `adoptarUsuarioDeConfig_` `basicApagado_` `basicIdentidad_` `verifySessionToken_` | `addIncoming` `deleteIncoming` `diagnoseApp_` `extractDocumentInfo` `getIncoming` `getInitialData` `getMonitoredMaterials` `getOutstandingBySite` `heartbeat` `processMovement` `pulse` `reportIssue` `resolveOwnFile_` `saveBasicIdentity` `updateIncoming` |
-| `getUsers` | 16278 | 24 | `requireAuth_` | `_loadUsersTable` `getInitialData` `processMovementInner_` |
+| `getSpaceUsage` | 8488 | 32 | `requireAuth_` `spaceEstimate_` | `_loadSpaceUsage` `processMovementInner_` |
+| `getSystemActivity_` | 13353 | 69 | `sysDismissedSet_` | `getInitialData` |
+| `getUserRole` | 2845 | 132 | `adoptarUsuarioDeConfig_` `basicApagado_` `basicIdentidad_` `verifySessionToken_` | `addIncoming` `deleteIncoming` `diagnoseApp_` `extractDocumentInfo` `getIncoming` `getInitialData` `getMonitoredMaterials` `getOutstandingBySite` `heartbeat` `processMovement` `pulse` `reportIssue` `resolveOwnFile_` `saveBasicIdentity` `updateIncoming` |
+| `getUsers` | 16303 | 24 | `requireAuth_` | `_loadUsersTable` `getInitialData` `processMovementInner_` |
 | `gruposDeFormato_` | 1081 | 17 | — | `aplicarFormatoEstandar_` |
-| `handleOAuthCallback_` | 2306 | 36 | `emailFromIdToken_` `escapeHtmlSrv_` `oauthCfg_` `redirectUri_` | `doGet` |
-| `hash32_` | 12195 | 7 | — | `resumenDeImportacion_` |
-| `heartbeat` | 16120 | 34 | `getUserRole` `throttle_` | `_pulseOnce` `getInitialData` `pulse` `toggleAccountMenu` |
-| `historyValues_` | 6103 | 7 | — | `movementValues_` `parsedHistoryMovements_` `refreshDerivedSheets_` |
+| `handleOAuthCallback_` | 2331 | 36 | `emailFromIdToken_` `escapeHtmlSrv_` `oauthCfg_` `redirectUri_` | `doGet` |
+| `hash32_` | 12220 | 7 | — | `resumenDeImportacion_` |
+| `heartbeat` | 16145 | 34 | `getUserRole` `throttle_` | `_pulseOnce` `getInitialData` `pulse` `toggleAccountMenu` |
+| `historyValues_` | 6128 | 7 | — | `movementValues_` `parsedHistoryMovements_` `refreshDerivedSheets_` |
 | `hojaVacia_` | 1149 | 3 | — | `aplicarFormatoEstandar_` |
-| `idDeDespliegue_` | 2258 | 4 | — | `menuCheckInstallation` `selfActivateWebApp_` |
-| `importacionConHuella_` | 12519 | 15 | `importacionesRecientes_` | `parseImportFile` |
-| `importacionesRecientes_` | 12476 | 36 | — | `importacionConHuella_` `listImports` |
-| `importDriveFileIntoFolder_` | 11035 | 34 | `callerCanReadDriveFile_` `logError_` `newRequestId_` `requireAuth_` | `uploadDocGroups_` |
-| `incomingCellDate_` | 18329 | 4 | — | `getIncoming` |
-| `incomingDateCell_` | 18336 | 3 | — | `addIncoming` `updateIncoming` |
-| `incomingDateMode_` | 18205 | 4 | — | `addIncoming` `getIncoming` `parseIncomingEmail` `updateIncoming` |
-| `incomingStatus_` | 18347 | 7 | — | `addIncoming` `updateIncoming` |
-| `informeDeArchivado_` | 15316 | 80 | — | `menuArchivarAhora` `menuProbarArchivado` |
-| `invitarUsuario_` | 16354 | 57 | `auditLog_` `basicApagado_` `companySettings_` `escHtml_` `logError_` `savedWebAppUrl_` | `addUser` |
+| `idDeDespliegue_` | 2283 | 4 | — | `menuCheckInstallation` `selfActivateWebApp_` |
+| `importacionConHuella_` | 12544 | 15 | `importacionesRecientes_` | `parseImportFile` |
+| `importacionesRecientes_` | 12501 | 36 | — | `importacionConHuella_` `listImports` |
+| `importDriveFileIntoFolder_` | 11060 | 34 | `callerCanReadDriveFile_` `logError_` `newRequestId_` `requireAuth_` | `uploadDocGroups_` |
+| `incomingCellDate_` | 18354 | 4 | — | `getIncoming` |
+| `incomingDateCell_` | 18361 | 3 | — | `addIncoming` `updateIncoming` |
+| `incomingDateMode_` | 18230 | 4 | — | `addIncoming` `getIncoming` `parseIncomingEmail` `updateIncoming` |
+| `incomingStatus_` | 18372 | 7 | — | `addIncoming` `updateIncoming` |
+| `informeDeArchivado_` | 15341 | 80 | — | `menuArchivarAhora` `menuProbarArchivado` |
+| `invitarUsuario_` | 16379 | 57 | `auditLog_` `basicApagado_` `companySettings_` `escHtml_` `logError_` `savedWebAppUrl_` | `addUser` |
 | `isFileWithinAppFolder_` | 1869 | 14 | `acceptedDocFolderIds_` `acceptedDocFolderNames_` | `resolveOwnFile_` `tirarALaPapeleraDeDrive_` |
-| `isGmailScanEnabled` | 2198 | 4 | — | `scanGmailForDeliveries` |
-| `leerFilasDelFichero_` | 11859 | 202 | `basicApagado_` `chooseImportSheet_` `erroresDeFilaImport_` `excelToSheets_` `numeroDeFichero_` | `commitImport` `parseImportFile` |
-| `limpiarUsuarioDeConfig_` | 11442 | 15 | — | `deleteUserRow` `removeUser_` |
-| `listBackups_` | 8680 | 14 | `backupFolderName_` `getOrCreateFolder_` | `getBackupStatus` |
-| `listImports` | 12535 | 4 | `importacionesRecientes_` `requireAuth_` | `_loadImportHistory` `processMovementInner_` |
-| `listMaterials` | 17489 | 16 | `requireAuth_` | `_loadMatList` `_loadSettings` `processMovementInner_` |
-| `loadConfig` | 3040 | 71 | `getMaterialId` `requireAuth_` | `addMovementsBatch_` `adminNotifyEmail_` `archiveOldMovements` `avisarFalloDeArchivo_` `checkNotifications_` `commitImport` `diagnoseApp_` `getInitialData` `getSettings` `loQueCrearia_` `modifyMovementLocked_` `parseIncomingEmail` `reassignMaterial` `reportIssue` `runBackupNow_` `runCheckin_` `setMaterialPrice` |
-| `loadOlderHistory` | 9384 | 39 | `canSeeCosts_` `ensureArchiveHistorySheet_` `parseArchiveRow` `requireAuth_` | `_loadOlderHistoryClicked` `_spotMovementRows` `processMovementInner_` |
-| `locationBlockReason_` | 17057 | 8 | — | `saveLocationLayout` |
-| `locationUsage_` | 17016 | 37 | — | `saveLocationLayout` |
-| `lockMaterial` | 10344 | 43 | `auditLog_` `ensureMaterialLocksSheet_` `getMaterialId` `normalizeString` `requireAuth_` `textCell_` | `processMovementInner_` `submitLockMaterial` |
-| `locsParaPantalla_` | 6259 | 10 | — | `addMovementsBatch_` |
-| `logClientError` | 13741 | 8 | `logError_` `newRequestId_` `requireAuth_` | `_reportClientError` `processMovementInner_` |
-| `logError_` | 13554 | 20 | `ensureErrorLogSheet_` `notifyAdminOfError_` `sanitizeErrorContext_` `textCell_` | `addMovementsBatch_` `archiveOldMovements` `avisarDeStockImposible_` `commitImport` `getInitialData` `importDriveFileIntoFolder_` `invitarUsuario_` `logClientError` `processMovement` `reassignMaterial` `resolveOwnFile_` `runBackupNow_` `tirarALaPapeleraDeDrive_` `undoMoveBatch` `writeConfigColumns_` |
-| `loQueCrearia_` | 12207 | 29 | `loadConfig` `normalizeString` | `parseImportFile` |
-| `makeSessionToken_` | 2264 | 6 | `serverSecret_` | `pollLogin` |
-| `manageMaterial` | 17730 | 12 | `manageMaterialLocked_` `requireAuth_` `requirePerm_` `withStockLock_` | `_doDeleteMovementRow` `_emptyTrash` `_emptyTrashSeguir` `_loadMoves` `_loadTrash` `_matCall` `_restoreMovement` `manageMaterialLocked_` `processMovementInner_` |
-| `manageMaterialLocked_` | 17743 | 439 | `alinearPapelera_` `auditLog_` `buildStockSnapshot_` `canSeeCosts_` `ensureArchiveHistorySheet_` `ensureArchiveWidth_` `ensureTrashSheet_` `findMovementById_` `findTrashedById_` `getMaterialId` `manageMaterial` `moverDependencias_` `normalizeString` `padRow_` `parseArchiveRow` `refreshOrDefer_` `requireAuth_` `rewriteArchiveColumn_` `stockAfterParaIds_` `textSafeRow_` | `applyDataQualityFixLocked_` `manageMaterial` |
-| `managePmDirectory` | 9933 | 47 | `auditLog_` `ensurePmDirectorySheet_` `requireAuth_` `textCell_` | `_pmDirAdd` `_pmDirDelete` `processMovementInner_` |
-| `mapaDeUbicaciones_` | 5062 | 9 | `normalizeString` | `addMovementsBatch_` |
+| `isGmailScanEnabled` | 2223 | 4 | — | `scanGmailForDeliveries` |
+| `leerFilasDelFichero_` | 11884 | 202 | `basicApagado_` `chooseImportSheet_` `erroresDeFilaImport_` `excelToSheets_` `numeroDeFichero_` | `commitImport` `parseImportFile` |
+| `limpiarUsuarioDeConfig_` | 11467 | 15 | — | `deleteUserRow` `removeUser_` |
+| `listBackups_` | 8705 | 14 | `backupFolderName_` `getOrCreateFolder_` | `getBackupStatus` |
+| `listImports` | 12560 | 4 | `importacionesRecientes_` `requireAuth_` | `_loadImportHistory` `processMovementInner_` |
+| `listMaterials` | 17514 | 16 | `requireAuth_` | `_loadMatList` `_loadSettings` `processMovementInner_` |
+| `loadConfig` | 3065 | 71 | `getMaterialId` `requireAuth_` | `addMovementsBatch_` `adminNotifyEmail_` `archiveOldMovements` `avisarFalloDeArchivo_` `checkNotifications_` `commitImport` `diagnoseApp_` `getInitialData` `getSettings` `loQueCrearia_` `modifyMovementLocked_` `parseIncomingEmail` `reassignMaterial` `reportIssue` `runBackupNow_` `runCheckin_` `setMaterialPrice` |
+| `loadOlderHistory` | 9409 | 39 | `canSeeCosts_` `ensureArchiveHistorySheet_` `parseArchiveRow` `requireAuth_` | `_loadOlderHistoryClicked` `_spotMovementRows` `processMovementInner_` |
+| `locationBlockReason_` | 17082 | 8 | — | `saveLocationLayout` |
+| `locationUsage_` | 17041 | 37 | — | `saveLocationLayout` |
+| `lockMaterial` | 10369 | 43 | `auditLog_` `ensureMaterialLocksSheet_` `getMaterialId` `normalizeString` `requireAuth_` `textCell_` | `processMovementInner_` `submitLockMaterial` |
+| `locsParaPantalla_` | 6284 | 10 | — | `addMovementsBatch_` |
+| `logClientError` | 13766 | 8 | `logError_` `newRequestId_` `requireAuth_` | `_reportClientError` `processMovementInner_` |
+| `logError_` | 13579 | 20 | `ensureErrorLogSheet_` `notifyAdminOfError_` `sanitizeErrorContext_` `textCell_` | `addMovementsBatch_` `archiveOldMovements` `avisarDeStockImposible_` `commitImport` `getInitialData` `importDriveFileIntoFolder_` `invitarUsuario_` `logClientError` `processMovement` `reassignMaterial` `resolveOwnFile_` `runBackupNow_` `tirarALaPapeleraDeDrive_` `undoMoveBatch` `writeConfigColumns_` |
+| `loQueCrearia_` | 12232 | 29 | `loadConfig` `normalizeString` | `parseImportFile` |
+| `makeSessionToken_` | 2289 | 6 | `serverSecret_` | `pollLogin` |
+| `manageMaterial` | 17755 | 12 | `manageMaterialLocked_` `requireAuth_` `requirePerm_` `withStockLock_` | `_doDeleteMovementRow` `_emptyTrash` `_emptyTrashSeguir` `_loadMoves` `_loadTrash` `_matCall` `_restoreMovement` `manageMaterialLocked_` `processMovementInner_` |
+| `manageMaterialLocked_` | 17768 | 439 | `alinearPapelera_` `auditLog_` `buildStockSnapshot_` `canSeeCosts_` `ensureArchiveHistorySheet_` `ensureArchiveWidth_` `ensureTrashSheet_` `findMovementById_` `findTrashedById_` `getMaterialId` `manageMaterial` `moverDependencias_` `normalizeString` `padRow_` `parseArchiveRow` `refreshOrDefer_` `requireAuth_` `rewriteArchiveColumn_` `stockAfterParaIds_` `textSafeRow_` | `applyDataQualityFixLocked_` `manageMaterial` |
+| `managePmDirectory` | 9958 | 47 | `auditLog_` `ensurePmDirectorySheet_` `requireAuth_` `textCell_` | `_pmDirAdd` `_pmDirDelete` `processMovementInner_` |
+| `mapaDeUbicaciones_` | 5087 | 9 | `normalizeString` | `addMovementsBatch_` |
 | `masterFolderName_` | 704 | 1 | `companySettings_` | `getMasterFolder_` `renamedAppFolders_` |
-| `menuActivateWebApp` | 14900 | 14 | `mostrarEnlaceDeLaApp_` `requireOwnerContext_` `selfActivateWebApp_` `setVerifiedAuth_` | `onOpen` |
-| `menuArchivarAhora` | 15415 | 67 | `archiveOldMovements` `informeDeArchivado_` `requireOwnerContext_` `setVerifiedAuth_` | `onOpen` |
-| `menuCheckInstallation` | 15483 | 296 | `aplicarFormatoEstandar_` `archiveOldMovementsTrigger` `dailyBackupTrigger` `dailyCheckinTrigger` `dailyReportRecipients_` `dailyReportSettings_` `detectFolderPrefixes_` `ensureArchiveTrigger_` `ensureBackupTrigger_` `ensureCheckinTrigger_` `ensureCoreSheets_` `ensureDailyReportTrigger_` `idDeDespliegue_` `renamedAppFolders_` `revisarConfigFila2_` `revisarUsuarios_` `serverSecret_` | `onOpen` |
-| `menuNormalizeStatus` | 16005 | 53 | `auditLog_` `requireOwnerContext_` `setVerifiedAuth_` `statusForMoveType_` `textCell_` | `onOpen` |
-| `menuOpenApp` | 16087 | 29 | `mostrarEnlaceDeLaApp_` | `onOpen` |
+| `menuActivateWebApp` | 14925 | 14 | `mostrarEnlaceDeLaApp_` `requireOwnerContext_` `selfActivateWebApp_` `setVerifiedAuth_` | `onOpen` |
+| `menuArchivarAhora` | 15440 | 67 | `archiveOldMovements` `informeDeArchivado_` `requireOwnerContext_` `setVerifiedAuth_` | `onOpen` |
+| `menuCheckInstallation` | 15508 | 296 | `aplicarFormatoEstandar_` `archiveOldMovementsTrigger` `dailyBackupTrigger` `dailyCheckinTrigger` `dailyReportRecipients_` `dailyReportSettings_` `detectFolderPrefixes_` `ensureArchiveTrigger_` `ensureBackupTrigger_` `ensureCheckinTrigger_` `ensureCoreSheets_` `ensureDailyReportTrigger_` `idDeDespliegue_` `renamedAppFolders_` `revisarConfigFila2_` `revisarUsuarios_` `serverSecret_` | `onOpen` |
+| `menuNormalizeStatus` | 16030 | 53 | `auditLog_` `requireOwnerContext_` `setVerifiedAuth_` `statusForMoveType_` `textCell_` | `onOpen` |
+| `menuOpenApp` | 16112 | 29 | `mostrarEnlaceDeLaApp_` | `onOpen` |
 | `menuOrganizeDrive` | 763 | 10 | `organizeDriveFolders_` | `onOpen` |
-| `menuPrepareMasterTemplate` | 15780 | 89 | `aplicarFormatoEstandar_` `createStartHereSheet_` `requireOwnerContext_` | `onOpen` |
-| `menuProbarArchivado` | 15277 | 25 | `archiveOldMovements` `informeDeArchivado_` `requireOwnerContext_` `setVerifiedAuth_` | `onOpen` |
-| `menuReconcile` | 16059 | 9 | `requireOwnerContext_` `runReconciliation_` `setVerifiedAuth_` | `onOpen` |
-| `menuRevokePublicSharing` | 15075 | 57 | `docsFolderName_` `requireOwnerContext_` `setVerifiedAuth_` | `onOpen` |
-| `menuRunBackupNow` | 15050 | 13 | `backupFolderName_` `ensureBackupTrigger_` `requireOwnerContext_` `runBackupNow_` `setVerifiedAuth_` | `onOpen` |
-| `menuVerifyMasterTemplate` | 15873 | 45 | `requireOwnerContext_` | `onOpen` |
-| `mergeConfigValues` | 17113 | 36 | `mergeConfigValuesLocked_` `requireAuth_` `withStockLock_` | `_catBarra` `_cfgPickBarra` `_wireSimilarGroups` `processMovementInner_` |
-| `mergeConfigValuesLocked_` | 17150 | 61 | `auditLog_` `ensureArchiveHistorySheet_` `refreshOrDefer_` `rewriteArchiveColumn_` `writeConfigColumn_` | `applyDataQualityFixLocked_` `mergeConfigValues` |
-| `mergeLocations` | 16659 | 9 | `mergeLocationsLocked_` `requireAuth_` `withStockLock_` | `_locBarra` `processMovementInner_` |
-| `mergeLocationsLocked_` | 16697 | 100 | `auditLog_` `ensureArchiveHistorySheet_` `reapuntarColumna_` `refreshOrDefer_` `rewriteArchiveColumn_` `writeConfigColumns_` | `applyDataQualityFixLocked_` `mergeLocations` |
-| `modifyMovement` | 19348 | 9 | `modifyMovementLocked_` `requireAuth_` `requirePerm_` `withStockLock_` | `_propagarALaEntrada` `modifyMovementLocked_` `processMovementInner_` `saveEditMov` |
-| `modifyMovementLocked_` | 19358 | 254 | `adjustDirection_` `adminNotifyEmail_` `auditLog_` `basicApagado_` `canSeeCosts_` `cleanDisplay_` `companySettings_` `cuentaComoAjuste_` `getMaterialId` `loadConfig` `modifyMovement` `normalizeString` `padRow_` `parseArchiveRow` `readWidth_` `refreshOrDefer_` `stockAfterParaIds_` `textSafeRow_` | `modifyMovement` |
-| `mostrarEnlaceDeLaApp_` | 14892 | 7 | `avisoDeEnlaceEnTexto_` `pintarEnlaceEnVentana_` | `menuActivateWebApp` `menuOpenApp` |
-| `moveLocationContents` | 6586 | 110 | `addMovementsBatch_` `auditLog_` `normalizeString` `requireAuth_` | `_vacSubmit` `processMovementInner_` |
-| `movementIdStatus_` | 11364 | 22 | — | `adminAction_` |
-| `movementValues_` | 6120 | 8 | `historyValues_` | `addMovementsBatch_` `getCurrentStockForItem` `getOutstandingBySite` `undoMoveBatch` |
-| `moverDependencias_` | 17604 | 125 | `getMaterialId` `normalizeString` `textSafeRow_` | `manageMaterialLocked_` |
-| `moverReservasDeTraslados_` | 10193 | 119 | `auditLog_` `ensureMaterialLocksSheet_` `normalizeString` `textCell_` | `addMovementsBatch_` `undoMoveBatch` |
-| `movimientosEditados_` | 12772 | 21 | — | `undoImport` |
+| `menuPrepareMasterTemplate` | 15805 | 89 | `aplicarFormatoEstandar_` `createStartHereSheet_` `requireOwnerContext_` | `onOpen` |
+| `menuProbarArchivado` | 15302 | 25 | `archiveOldMovements` `informeDeArchivado_` `requireOwnerContext_` `setVerifiedAuth_` | `onOpen` |
+| `menuReconcile` | 16084 | 9 | `requireOwnerContext_` `runReconciliation_` `setVerifiedAuth_` | `onOpen` |
+| `menuRevokePublicSharing` | 15100 | 57 | `docsFolderName_` `requireOwnerContext_` `setVerifiedAuth_` | `onOpen` |
+| `menuRunBackupNow` | 15075 | 13 | `backupFolderName_` `ensureBackupTrigger_` `requireOwnerContext_` `runBackupNow_` `setVerifiedAuth_` | `onOpen` |
+| `menuVerifyMasterTemplate` | 15898 | 45 | `requireOwnerContext_` | `onOpen` |
+| `mergeConfigValues` | 17138 | 36 | `mergeConfigValuesLocked_` `requireAuth_` `withStockLock_` | `_catBarra` `_cfgPickBarra` `_wireSimilarGroups` `processMovementInner_` |
+| `mergeConfigValuesLocked_` | 17175 | 61 | `auditLog_` `ensureArchiveHistorySheet_` `refreshOrDefer_` `rewriteArchiveColumn_` `writeConfigColumn_` | `applyDataQualityFixLocked_` `mergeConfigValues` |
+| `mergeLocations` | 16684 | 9 | `mergeLocationsLocked_` `requireAuth_` `withStockLock_` | `_locBarra` `processMovementInner_` |
+| `mergeLocationsLocked_` | 16722 | 100 | `auditLog_` `ensureArchiveHistorySheet_` `reapuntarColumna_` `refreshOrDefer_` `rewriteArchiveColumn_` `writeConfigColumns_` | `applyDataQualityFixLocked_` `mergeLocations` |
+| `modifyMovement` | 19383 | 9 | `modifyMovementLocked_` `requireAuth_` `requirePerm_` `withStockLock_` | `_propagarALaEntrada` `modifyMovementLocked_` `processMovementInner_` `saveEditMov` |
+| `modifyMovementLocked_` | 19393 | 254 | `adjustDirection_` `adminNotifyEmail_` `auditLog_` `basicApagado_` `canSeeCosts_` `cleanDisplay_` `companySettings_` `cuentaComoAjuste_` `getMaterialId` `loadConfig` `modifyMovement` `normalizeString` `padRow_` `parseArchiveRow` `readWidth_` `refreshOrDefer_` `stockAfterParaIds_` `textSafeRow_` | `modifyMovement` |
+| `mostrarEnlaceDeLaApp_` | 14917 | 7 | `avisoDeEnlaceEnTexto_` `pintarEnlaceEnVentana_` | `menuActivateWebApp` `menuOpenApp` |
+| `moveLocationContents` | 6611 | 110 | `addMovementsBatch_` `auditLog_` `normalizeString` `requireAuth_` | `_vacSubmit` `processMovementInner_` |
+| `movementIdStatus_` | 11389 | 22 | — | `adminAction_` |
+| `movementValues_` | 6145 | 8 | `historyValues_` | `addMovementsBatch_` `getCurrentStockForItem` `getOutstandingBySite` `undoMoveBatch` |
+| `moverDependencias_` | 17629 | 125 | `getMaterialId` `normalizeString` `textSafeRow_` | `manageMaterialLocked_` |
+| `moverReservasDeTraslados_` | 10218 | 119 | `auditLog_` `ensureMaterialLocksSheet_` `normalizeString` `textCell_` | `addMovementsBatch_` `undoMoveBatch` |
+| `movimientosEditados_` | 12797 | 21 | — | `undoImport` |
 | `newMovId_` | 587 | 5 | — | `uniqueMovId_` |
-| `newRequestId_` | 13502 | 3 | — | `addMovementsBatch_` `archiveOldMovements` `commitImport` `getInitialData` `importDriveFileIntoFolder_` `logClientError` `processMovement` `reassignMaterial` `resolveOwnFile_` `runBackupNow_` `tirarALaPapeleraDeDrive_` `undoMoveBatch` `writeConfigColumns_` |
-| `normalizeString` | 3179 | 16 | — | `addMovementsBatch_` `anotarRotulo_` `buildStockSnapshot_` `calculateStock` `checkDuplicateInValues_` `checkDuplicateMovement_` `dqFillGapLocked_` `getActiveLocksMap_` `getCurrentStockForItem` `getLegacyMaterialId` `getMaterialId` `getMaterialLocksUncached_` `getOutstandingBySite` `loQueCrearia_` `lockMaterial` `manageMaterialLocked_` `mapaDeUbicaciones_` `modifyMovementLocked_` `moveLocationContents` `moverDependencias_` `moverReservasDeTraslados_` `processMovementInner_` `reassignMaterial` `refreshDerivedSheets_` `reservedQtyFromRacks_` `resumenDeImportacion_` `runDataQualityScan` `squashKey_` `sugerirUbicacion_` `undoMoveBatch` |
+| `newRequestId_` | 13527 | 3 | — | `addMovementsBatch_` `archiveOldMovements` `commitImport` `getInitialData` `importDriveFileIntoFolder_` `logClientError` `processMovement` `reassignMaterial` `resolveOwnFile_` `runBackupNow_` `tirarALaPapeleraDeDrive_` `undoMoveBatch` `writeConfigColumns_` |
+| `normalizeString` | 3204 | 16 | — | `addMovementsBatch_` `anotarRotulo_` `buildStockSnapshot_` `calculateStock` `checkDuplicateInValues_` `checkDuplicateMovement_` `dqFillGapLocked_` `getActiveLocksMap_` `getCurrentStockForItem` `getLegacyMaterialId` `getMaterialId` `getMaterialLocksUncached_` `getOutstandingBySite` `loQueCrearia_` `lockMaterial` `manageMaterialLocked_` `mapaDeUbicaciones_` `modifyMovementLocked_` `moveLocationContents` `moverDependencias_` `moverReservasDeTraslados_` `processMovementInner_` `reassignMaterial` `refreshDerivedSheets_` `reservedQtyFromRacks_` `resumenDeImportacion_` `runDataQualityScan` `squashKey_` `sugerirUbicacion_` `undoMoveBatch` |
 | `notasPorHoja_` | 1120 | 9 | — | `aplicarFormatoEstandar_` |
-| `notifyAdminOfError_` | 13591 | 47 | `adminNotifyEmail_` `basicApagado_` `companySettings_` `escHtml_` | `logError_` |
-| `numeroDeFichero_` | 11796 | 12 | — | `leerFilasDelFichero_` |
+| `notifyAdminOfError_` | 13616 | 47 | `adminNotifyEmail_` `basicApagado_` `companySettings_` `escHtml_` | `logError_` |
+| `numeroDeFichero_` | 11821 | 12 | — | `leerFilasDelFichero_` |
 | `oauthCfg_` | 1913 | 4 | — | `getInitialData` `handleOAuthCallback_` |
-| `onEdit` | 14000 | 70 | `basicApagado_` | — |
-| `onOpen` | 13864 | 82 | `basicApagado_` `companySettings_` `createStartHereSheet_` `menuActivateWebApp` `menuArchivarAhora` `menuCheckInstallation` `menuNormalizeStatus` `menuOpenApp` `menuOrganizeDrive` `menuPrepareMasterTemplate` `menuProbarArchivado` `menuReconcile` `menuRevokePublicSharing` `menuRunBackupNow` `menuVerifyMasterTemplate` `showSetupWizardDialog` | — |
-| `onSelectionChange` | 13959 | 23 | `basicApagado_` `companySettings_` | — |
+| `onEdit` | 14025 | 70 | `basicApagado_` | — |
+| `onOpen` | 13889 | 82 | `basicApagado_` `companySettings_` `createStartHereSheet_` `menuActivateWebApp` `menuArchivarAhora` `menuCheckInstallation` `menuNormalizeStatus` `menuOpenApp` `menuOrganizeDrive` `menuPrepareMasterTemplate` `menuProbarArchivado` `menuReconcile` `menuRevokePublicSharing` `menuRunBackupNow` `menuVerifyMasterTemplate` `showSetupWizardDialog` | — |
+| `onSelectionChange` | 13984 | 23 | `basicApagado_` `companySettings_` | — |
 | `organizeDriveFolders_` | 731 | 31 | `backupFolderName_` `docsFolderName_` `feedbackFolderName_` `getMasterFolder_` | `menuOrganizeDrive` `saveSetupWizard` |
-| `packKey_` | 7232 | 3 | — | `readPacks_` |
-| `packMath_` | 7343 | 15 | `roundQty_` | — |
+| `packKey_` | 7257 | 3 | — | `readPacks_` |
+| `packMath_` | 7368 | 15 | `roundQty_` | — |
 | `padRow_` | 631 | 5 | — | `archiveOldMovements` `ensureTrashSheet_` `findMovementById_` `manageMaterialLocked_` `modifyMovementLocked_` |
-| `parseArchiveRow` | 3718 | 57 | `tipoDeMovimiento_` | `addMovementsBatch_` `dailyReportMovements_` `getInitialData` `loadOlderHistory` `manageMaterialLocked_` `modifyMovementLocked_` `parsedHistoryMovements_` `refreshDerivedSheets_` |
-| `parsedHistoryMovements_` | 6140 | 13 | `historyValues_` `parseArchiveRow` | `getInitialData` |
-| `parseEmailsBatch_` | 19746 | 90 | `geminiFetch_` | `scanGmailForDeliveries` |
-| `parseEmailTextAsIncoming_` | 19840 | 104 | `geminiModels_` | — |
-| `parseImportFile` | 12062 | 71 | `importacionConHuella_` `leerFilasDelFichero_` `loQueCrearia_` `requireAuth_` `resumenDeImportacion_` | `_parseImportSheet` `processMovementInner_` |
-| `parseIncomingEmail` | 19198 | 130 | `geminiErrorText_` `geminiFetch_` `incomingDateMode_` `loadConfig` `requireAuth_` `requireQuota_` | `processMovementInner_` `runEmailImport` |
-| `photosToDocPdf_` | 11181 | 111 | `basicNiega_` | `uploadDocGroups_` |
-| `pintarEnlaceEnVentana_` | 14835 | 48 | `escHtml_` | `mostrarEnlaceDeLaApp_` |
-| `pollLogin` | 2442 | 11 | `makeSessionToken_` `requireQuota_` | `_startGoogleLogin` |
-| `processMovement` | 4228 | 34 | `bumpDataStamp_` `classifyErrorSeverity_` `getUserRole` `logError_` `newRequestId_` `processMovementInner_` `requireQuota_` `setVerifiedAuth_` | `_acWrite` `_aiRemoveKey` `_aiSaveKey` `_backupNow` `_catBarra` `_cfgAddValue` `_cfgCall` `_cfgPickBarra` `_cierreDeTanda` `_clearErrorLog` `_commitImport` `_dismissSysCard` `_doDeleteIncomingItem` `_doDeleteMovementRow` `_doUnlockMany` `_eiSave` `_guardarPrecio` `_guardarUsuario_` `_handleRackPhotoFileChange` `_initMultiMatSection` `_loadAiStatus` `_loadBackupStatus` `_loadDailyReport` `_loadImportHistory` `_loadMatList` `_loadMovIdStatus` `_loadMoves` `_loadOlderHistoryClicked` `_loadSettings` `_loadSpaceUsage` `_loadTrash` `_loadUsersTable` `_locBarra` `_locMarkDirty` `_packSave` `_packsPanelAdd` `_packsPanelDelete` `_packsPanelEdit` `_parseImportSheet` `_pmDirAdd` `_pmDirDelete` `_propagarALaEntrada` `_quitarFotoDeEstante` `_rebuildStockNow` `_refrescarErrorLog` `_renderPmDirectoryTab` `_reportClientError` `_runDataCheck` `_saveArchiveCutoff` `_saveCompanyProfile` `_saveDailyReport` `_savePermSwitch` `_saveWarehouseRoleLabel` `_sendDailyReportNow` `_spotMovementRows` `_submitAttachmentYa` `_tandaPaso` `_toggleBackup` `_undoImport` `_wireSimilarGroups` `deleteUserPermanently` `finishColEdit` `resetColEdit` `runEmailImport` `saveIncomingItem` `saveMonitorSettings` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReassign` |
-| `processMovementInner_` | 4263 | 266 | `addIncoming` `addMovementsBatch_` `addMultiEntry` `addMultiExit` `addUser` `adminAction_` `applyDataQualityFix` `clearErrorLog` `commitImport` `deleteIncoming` `deleteMaterialPack` `deleteMovements` `deleteRackPhoto` `deleteUserRow` `dismissSystemCard` `getAiStatus` `getBackupStatus` `getDailyReportSettings` `getErrorLog` `getMaterialId` `getMaterialPacks` `getPmDirectory` `getSettings` `getSpaceUsage` `getUsers` `listImports` `listMaterials` `loadOlderHistory` `lockMaterial` `logClientError` `manageMaterial` `managePmDirectory` `mergeConfigValues` `mergeLocations` `modifyMovement` `moveLocationContents` `normalizeString` `parseImportFile` `parseIncomingEmail` `reassignMaterial` `refreshDerivedSheetsSafely_` `removeUser` `requireAuth_` `runBackupOnDemand` `runDataQualityScan` `saveColumnPrefs` `saveCompanyProfile` `saveDailyReportSettings` `saveLocationLayout` `saveMaterialPack` `sendDailyReportNow` `setAiKey` `setBackupEnabled` `setMaterialPrice` `setMonitoredMaterials` `setRolePerms` `setWarehouseRoleLabel` `undoImport` `undoMoveBatch` `unlockMaterial` `unlockMaterials` `updateConfig` `updateDocument_` `updateIncoming` `updateMinStockBulk` `updateUser` `uploadRackPhoto` | `processMovement` |
+| `parseArchiveRow` | 3743 | 57 | `tipoDeMovimiento_` | `addMovementsBatch_` `dailyReportMovements_` `getInitialData` `loadOlderHistory` `manageMaterialLocked_` `modifyMovementLocked_` `parsedHistoryMovements_` `refreshDerivedSheets_` |
+| `parsedHistoryMovements_` | 6165 | 13 | `historyValues_` `parseArchiveRow` | `getInitialData` |
+| `parseEmailsBatch_` | 19781 | 90 | `geminiFetch_` | `scanGmailForDeliveries` |
+| `parseEmailTextAsIncoming_` | 19875 | 104 | `geminiModels_` | — |
+| `parseImportFile` | 12087 | 71 | `importacionConHuella_` `leerFilasDelFichero_` `loQueCrearia_` `requireAuth_` `resumenDeImportacion_` | `_parseImportSheet` `processMovementInner_` |
+| `parseIncomingEmail` | 19223 | 140 | `geminiErrorText_` `geminiFetch_` `incomingDateMode_` `loadConfig` `requireAuth_` `requireQuota_` | `processMovementInner_` `runEmailImport` |
+| `photosToDocPdf_` | 11206 | 111 | `basicNiega_` | `uploadDocGroups_` |
+| `pintarEnlaceEnVentana_` | 14860 | 48 | `escHtml_` | `mostrarEnlaceDeLaApp_` |
+| `pollLogin` | 2467 | 11 | `makeSessionToken_` `requireQuota_` | `_startGoogleLogin` |
+| `processMovement` | 4253 | 34 | `bumpDataStamp_` `classifyErrorSeverity_` `getUserRole` `logError_` `newRequestId_` `processMovementInner_` `requireQuota_` `setVerifiedAuth_` | `_acWrite` `_aiRemoveKey` `_aiSaveKey` `_backupNow` `_catBarra` `_cfgAddValue` `_cfgCall` `_cfgPickBarra` `_cierreDeTanda` `_clearErrorLog` `_commitImport` `_dismissSysCard` `_doDeleteIncomingItem` `_doDeleteMovementRow` `_doUnlockMany` `_eiSave` `_guardarPrecio` `_guardarUsuario_` `_handleRackPhotoFileChange` `_initMultiMatSection` `_loadAiStatus` `_loadBackupStatus` `_loadDailyReport` `_loadImportHistory` `_loadMatList` `_loadMovIdStatus` `_loadMoves` `_loadOlderHistoryClicked` `_loadSettings` `_loadSpaceUsage` `_loadTrash` `_loadUsersTable` `_locBarra` `_locMarkDirty` `_packSave` `_packsPanelAdd` `_packsPanelDelete` `_packsPanelEdit` `_parseImportSheet` `_pmDirAdd` `_pmDirDelete` `_propagarALaEntrada` `_quitarFotoDeEstante` `_rebuildStockNow` `_refrescarErrorLog` `_renderPmDirectoryTab` `_reportClientError` `_runDataCheck` `_saveArchiveCutoff` `_saveCompanyProfile` `_saveDailyReport` `_savePermSwitch` `_saveWarehouseRoleLabel` `_sendDailyReportNow` `_spotMovementRows` `_submitAttachmentYa` `_tandaPaso` `_toggleBackup` `_undoImport` `_wireSimilarGroups` `deleteUserPermanently` `finishColEdit` `resetColEdit` `runEmailImport` `saveIncomingItem` `saveMonitorSettings` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReassign` |
+| `processMovementInner_` | 4288 | 266 | `addIncoming` `addMovementsBatch_` `addMultiEntry` `addMultiExit` `addUser` `adminAction_` `applyDataQualityFix` `clearErrorLog` `commitImport` `deleteIncoming` `deleteMaterialPack` `deleteMovements` `deleteRackPhoto` `deleteUserRow` `dismissSystemCard` `getAiStatus` `getBackupStatus` `getDailyReportSettings` `getErrorLog` `getMaterialId` `getMaterialPacks` `getPmDirectory` `getSettings` `getSpaceUsage` `getUsers` `listImports` `listMaterials` `loadOlderHistory` `lockMaterial` `logClientError` `manageMaterial` `managePmDirectory` `mergeConfigValues` `mergeLocations` `modifyMovement` `moveLocationContents` `normalizeString` `parseImportFile` `parseIncomingEmail` `reassignMaterial` `refreshDerivedSheetsSafely_` `removeUser` `requireAuth_` `runBackupOnDemand` `runDataQualityScan` `saveColumnPrefs` `saveCompanyProfile` `saveDailyReportSettings` `saveLocationLayout` `saveMaterialPack` `sendDailyReportNow` `setAiKey` `setBackupEnabled` `setMaterialPrice` `setMonitoredMaterials` `setRolePerms` `setWarehouseRoleLabel` `undoImport` `undoMoveBatch` `unlockMaterial` `unlockMaterials` `updateConfig` `updateDocument_` `updateIncoming` `updateMinStockBulk` `updateUser` `uploadRackPhoto` | `processMovement` |
 | `protegerConAviso_` | 1158 | 8 | — | `aplicarFormatoEstandar_` |
-| `pruneErrorLog_` | 13656 | 20 | — | `getErrorLog` |
-| `pruneOldBackups_` | 8380 | 9 | — | `runBackupNow_` |
+| `pruneErrorLog_` | 13681 | 20 | — | `getErrorLog` |
+| `pruneOldBackups_` | 8405 | 9 | — | `runBackupNow_` |
 | `publicCompany_` | 683 | 4 | `companySettings_` | `getInitialData` `getSettings` `saveCompanyProfile` |
-| `pulse` | 16178 | 24 | `dataStamp_` `getUserRole` `heartbeat` | `_pulseOnce` `_pulseSchedule` |
-| `readPacks_` | 7236 | 29 | `packKey_` `roundQty_` | `getInitialData` `getMaterialPacks` |
+| `pulse` | 16203 | 24 | `dataStamp_` `getUserRole` `heartbeat` | `_pulseOnce` `_pulseSchedule` |
+| `readPacks_` | 7261 | 29 | `packKey_` `roundQty_` | `getInitialData` `getMaterialPacks` |
 | `readWidth_` | 653 | 3 | — | `ensureArchiveHistorySheet_` `ensureTrashSheet_` `findMovementById_` `modifyMovementLocked_` |
-| `reapuntarColumna_` | 16684 | 12 | — | `mergeLocationsLocked_` |
-| `reassignMaterial` | 6697 | 189 | `_soltarCandadoPorReasignacion_` `addMovementsBatch_` `auditLog_` `cleanDisplay_` `getActiveLocksMap_` `getMaterialId` `loadConfig` `logError_` `newRequestId_` `normalizeString` `requireAuth_` | `processMovementInner_` `submitReassign` |
-| `recordTermsAcceptance_` | 14640 | 12 | — | `saveSetupWizard` |
-| `redirectUri_` | 2229 | 5 | `savedWebAppUrl_` | `getInitialData` `handleOAuthCallback_` |
-| `refreshDerivedSheets_` | 9427 | 429 | `anotarRotulo_` `aplicarAEstantes_` `auditLog_` `describeMatIdFixes_` `ensureArchiveHistorySheet_` `ensureWasteSheet_` `getMaterialId` `historyValues_` `normalizeString` `parseArchiveRow` `round2_` `textCell_` `textSafeRow_` | `addMovementsBatch_` `deleteMovements` `refreshDerivedSheetsSafely_` `refreshOrDefer_` `runReconciliation_` `saveSetupWizard` `undoImport` `undoMoveBatch` |
-| `refreshDerivedSheetsSafely_` | 4892 | 14 | `_clearRefreshPending_` `refreshDerivedSheets_` | `getInitialData` `processMovementInner_` |
-| `refreshOrDefer_` | 4791 | 17 | `_clearRefreshPending_` `refreshDerivedSheets_` | `dqFillGapLocked_` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `modifyMovementLocked_` `updateConfig` |
-| `refreshPending_` | 4908 | 5 | — | `getInitialData` |
-| `registrarAccesoDenegado_` | 2534 | 36 | `auditLog_` `throttle_` | `requireAuth_` |
-| `removedLocations_` | 16979 | 15 | — | `saveLocationLayout` |
-| `removeStartHereSheet_` | 14653 | 6 | — | `saveSetupWizard` |
-| `removeUser` | 16507 | 24 | `auditLog_` `basicNiega_` `requireAuth_` | `adminAction_` `processMovementInner_` `toggleSelectedUsers` |
-| `removeUser_` | 11458 | 4 | `limpiarUsuarioDeConfig_` | `adminAction_` |
-| `renameCategoryColumn_` | 17305 | 6 | `rewriteArchiveColumn_` | `updateConfig` |
+| `reapuntarColumna_` | 16709 | 12 | — | `mergeLocationsLocked_` |
+| `reassignMaterial` | 6722 | 189 | `_soltarCandadoPorReasignacion_` `addMovementsBatch_` `auditLog_` `cleanDisplay_` `getActiveLocksMap_` `getMaterialId` `loadConfig` `logError_` `newRequestId_` `normalizeString` `requireAuth_` | `processMovementInner_` `submitReassign` |
+| `recordTermsAcceptance_` | 14665 | 12 | — | `saveSetupWizard` |
+| `redirectUri_` | 2254 | 5 | `savedWebAppUrl_` | `getInitialData` `handleOAuthCallback_` |
+| `refreshDerivedSheets_` | 9452 | 429 | `anotarRotulo_` `aplicarAEstantes_` `auditLog_` `describeMatIdFixes_` `ensureArchiveHistorySheet_` `ensureWasteSheet_` `getMaterialId` `historyValues_` `normalizeString` `parseArchiveRow` `round2_` `textCell_` `textSafeRow_` | `addMovementsBatch_` `deleteMovements` `refreshDerivedSheetsSafely_` `refreshOrDefer_` `runReconciliation_` `saveSetupWizard` `undoImport` `undoMoveBatch` |
+| `refreshDerivedSheetsSafely_` | 4917 | 14 | `_clearRefreshPending_` `refreshDerivedSheets_` | `getInitialData` `processMovementInner_` |
+| `refreshOrDefer_` | 4816 | 17 | `_clearRefreshPending_` `refreshDerivedSheets_` | `dqFillGapLocked_` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `modifyMovementLocked_` `updateConfig` |
+| `refreshPending_` | 4933 | 5 | — | `getInitialData` |
+| `registrarAccesoDenegado_` | 2559 | 36 | `auditLog_` `throttle_` | `requireAuth_` |
+| `removedLocations_` | 17004 | 15 | — | `saveLocationLayout` |
+| `removeStartHereSheet_` | 14678 | 6 | — | `saveSetupWizard` |
+| `removeUser` | 16532 | 24 | `auditLog_` `basicNiega_` `requireAuth_` | `adminAction_` `processMovementInner_` `toggleSelectedUsers` |
+| `removeUser_` | 11483 | 4 | `limpiarUsuarioDeConfig_` | `adminAction_` |
+| `renameCategoryColumn_` | 17330 | 6 | `rewriteArchiveColumn_` | `updateConfig` |
 | `renamedAppFolders_` | 1890 | 15 | `backupFolderName_` `docsFolderName_` `feedbackFolderName_` `masterFolderName_` | `menuCheckInstallation` |
-| `renameIncomingCategory_` | 17286 | 18 | `textCell_` | `updateConfig` |
+| `renameIncomingCategory_` | 17311 | 18 | `textCell_` | `updateConfig` |
 | `renombrarCabeceras_` | 1312 | 14 | — | `ensureCoreSheets_` |
-| `reportIssue` | 13754 | 71 | `auditLog_` `companySettings_` `feedbackFolderName_` `getOrCreateFolder_` `getUserRole` `loadConfig` `requireQuota_` `savedWebAppUrl_` `setVerifiedAuth_` | `submitReportIssue` |
-| `requireAuth_` | 2607 | 48 | `basicApagado_` `registrarAccesoDenegado_` | `addMultiEntry` `addMultiExit` `addUser` `applyDataQualityFix` `clearErrorLog` `commitImport` `deleteMaterialPack` `deleteMovements` `deleteRackPhoto` `deleteUserRow` `dismissSystemCard` `getAiStatus` `getBackupStatus` `getDailyReportSettings` `getErrorLog` `getMaterialLocks` `getMaterialPacks` `getOutstandingBySite` `getPmDirectory` `getRackPhotos` `getSettings` `getSpaceUsage` `getUsers` `importDriveFileIntoFolder_` `listImports` `listMaterials` `loadConfig` `loadOlderHistory` `lockMaterial` `logClientError` `manageMaterial` `manageMaterialLocked_` `managePmDirectory` `mergeConfigValues` `mergeLocations` `modifyMovement` `moveLocationContents` `parseImportFile` `parseIncomingEmail` `processMovementInner_` `reassignMaterial` `removeUser` `runBackupOnDemand` `runDataQualityScan` `saveBasicIdentity` `saveColumnPrefs` `saveCompanyProfile` `saveDailyReportSettings` `saveLocationLayout` `saveMaterialPack` `saveSetupWizard` `scanGmailForDeliveries` `sendDailyReportNow` `setAiKey` `setBackupEnabled` `setMaterialPrice` `setMonitoredMaterials` `setRolePerms` `setWarehouseRoleLabel` `undoImport` `undoMoveBatch` `unlockMaterial` `unlockMaterials` `updateConfig` `updateMinStockBulk` `updateUser` `uploadRackPhoto` |
-| `requireOwnerContext_` | 2798 | 21 | `basicApagado_` | `archiveOldMovementsTrigger` `checkDeploymentReady` `dailyBackupTrigger` `dailyCheckinTrigger` `dailyReportTrigger` `diagnoseApp_` `menuActivateWebApp` `menuArchivarAhora` `menuNormalizeStatus` `menuPrepareMasterTemplate` `menuProbarArchivado` `menuReconcile` `menuRevokePublicSharing` `menuRunBackupNow` `menuVerifyMasterTemplate` `saveSetupWizard` `saveWebAppUrl` `showSetupWizardDialog` `testGemini_` |
-| `requirePerm_` | 2777 | 13 | `adminNotifyEmail_` `rolePerms_` | `deleteMaterialPack` `deleteMovements` `manageMaterial` `modifyMovement` `saveMaterialPack` `setMaterialPrice` `undoMoveBatch` `updateConfig` |
-| `requireQuota_` | 2423 | 16 | `throttle_` | `addIncoming` `deleteIncoming` `getIncoming` `getInitialData` `getMonitoredMaterials` `getOutstandingBySite` `getSetupState` `parseIncomingEmail` `pollLogin` `processMovement` `reportIssue` `resolveOwnFile_` `updateIncoming` |
-| `reservedQtyFromRacks_` | 3953 | 11 | `normalizeString` | `addMovementsBatch_` `applyReservationsAndFinalize_` `getCurrentStockForItem` |
+| `reportIssue` | 13779 | 71 | `auditLog_` `companySettings_` `feedbackFolderName_` `getOrCreateFolder_` `getUserRole` `loadConfig` `requireQuota_` `savedWebAppUrl_` `setVerifiedAuth_` | `submitReportIssue` |
+| `requireAuth_` | 2632 | 48 | `basicApagado_` `registrarAccesoDenegado_` | `addMultiEntry` `addMultiExit` `addUser` `applyDataQualityFix` `clearErrorLog` `commitImport` `deleteMaterialPack` `deleteMovements` `deleteRackPhoto` `deleteUserRow` `dismissSystemCard` `getAiStatus` `getBackupStatus` `getDailyReportSettings` `getErrorLog` `getMaterialLocks` `getMaterialPacks` `getOutstandingBySite` `getPmDirectory` `getRackPhotos` `getSettings` `getSpaceUsage` `getUsers` `importDriveFileIntoFolder_` `listImports` `listMaterials` `loadConfig` `loadOlderHistory` `lockMaterial` `logClientError` `manageMaterial` `manageMaterialLocked_` `managePmDirectory` `mergeConfigValues` `mergeLocations` `modifyMovement` `moveLocationContents` `parseImportFile` `parseIncomingEmail` `processMovementInner_` `reassignMaterial` `removeUser` `runBackupOnDemand` `runDataQualityScan` `saveBasicIdentity` `saveColumnPrefs` `saveCompanyProfile` `saveDailyReportSettings` `saveLocationLayout` `saveMaterialPack` `saveSetupWizard` `scanGmailForDeliveries` `sendDailyReportNow` `setAiKey` `setBackupEnabled` `setMaterialPrice` `setMonitoredMaterials` `setRolePerms` `setWarehouseRoleLabel` `undoImport` `undoMoveBatch` `unlockMaterial` `unlockMaterials` `updateConfig` `updateMinStockBulk` `updateUser` `uploadRackPhoto` |
+| `requireOwnerContext_` | 2823 | 21 | `basicApagado_` | `archiveOldMovementsTrigger` `checkDeploymentReady` `dailyBackupTrigger` `dailyCheckinTrigger` `dailyReportTrigger` `diagnoseApp_` `menuActivateWebApp` `menuArchivarAhora` `menuNormalizeStatus` `menuPrepareMasterTemplate` `menuProbarArchivado` `menuReconcile` `menuRevokePublicSharing` `menuRunBackupNow` `menuVerifyMasterTemplate` `saveSetupWizard` `saveWebAppUrl` `showSetupWizardDialog` `testGemini_` |
+| `requirePerm_` | 2802 | 13 | `adminNotifyEmail_` `rolePerms_` | `deleteMaterialPack` `deleteMovements` `manageMaterial` `modifyMovement` `saveMaterialPack` `setMaterialPrice` `undoMoveBatch` `updateConfig` |
+| `requireQuota_` | 2448 | 16 | `throttle_` | `addIncoming` `deleteIncoming` `getIncoming` `getInitialData` `getMonitoredMaterials` `getOutstandingBySite` `getSetupState` `parseIncomingEmail` `pollLogin` `processMovement` `reportIssue` `resolveOwnFile_` `updateIncoming` |
+| `reservedQtyFromRacks_` | 3978 | 11 | `normalizeString` | `addMovementsBatch_` `applyReservationsAndFinalize_` `getCurrentStockForItem` |
 | `resolveOwnFile_` | 1781 | 26 | `getUserRole` `isFileWithinAppFolder_` `logError_` `newRequestId_` `requireQuota_` `setVerifiedAuth_` | `getPrivateFileData` `getPrivateFileThumbnail` |
-| `resumenDeImportacion_` | 12170 | 19 | `hash32_` `normalizeString` | `commitImport` `parseImportFile` |
-| `revisarConfigFila2_` | 3152 | 26 | — | `menuCheckInstallation` |
-| `revisarUsuarios_` | 2973 | 38 | `adoptarUsuarioDeConfig_` `ensureUsersSheet_` | `menuCheckInstallation` |
-| `rewriteArchiveColumn_` | 17243 | 35 | `textCell_` | `dqFillGapLocked_` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `renameCategoryColumn_` |
-| `richTextForDocLinks_` | 10931 | 16 | — | `addMovementsBatch_` `updateDocument_` |
-| `rolePerms_` | 2709 | 10 | — | `canSeeCosts_` `getInitialData` `requirePerm_` |
-| `round2_` | 3293 | 3 | — | `addMovementsBatch_` `refreshDerivedSheets_` `setMaterialPrice` |
-| `round6_` | 3325 | 3 | — | `addMovementsBatch_` |
-| `roundQty_` | 7223 | 5 | — | `packMath_` `readPacks_` `saveMaterialPack` |
-| `runBackupNow_` | 8153 | 97 | `adminNotifyEmail_` `auditLog_` `backupFolderName_` `getOrCreateFolder_` `loadConfig` `logError_` `newRequestId_` `pruneOldBackups_` `writeConfigSnapshot_` | `dailyBackupTrigger` `menuRunBackupNow` `runBackupOnDemand` |
-| `runBackupOnDemand` | 8732 | 7 | `basicNiega_` `requireAuth_` `runBackupNow_` | `_backupNow` `processMovementInner_` |
-| `runCheckin_` | 8812 | 92 | `basicApagado_` `companySettings_` `escHtml_` `loadConfig` | `dailyCheckinTrigger` |
-| `runDailyReport_` | 9141 | 55 | `basicApagado_` `companySettings_` `dailyReportHtml_` `dailyReportMovements_` `dailyReportRecipients_` `dailyReportSettings_` `diaDelInforme_` `fechaUS_` `userDirectory_` | `dailyReportTrigger` `sendDailyReportNow` |
-| `runDataQualityScan` | 18610 | 400 | `auditLog_` `dqDigitsOf_` `dqEditDistance_` `dqId_` `dqReadRows_` `getMaterialId` `normalizeString` `requireAuth_` `squashKey_` `tipoDeMovimiento_` | `_runDataCheck` `processMovementInner_` |
-| `runReconciliation_` | 13027 | 4 | `refreshDerivedSheets_` | `adminAction_` `menuReconcile` |
-| `safeStr_` | 3283 | 5 | — | `getIncoming` |
-| `saldarEstantes_` | 4155 | 9 | — | `applyReservationsAndFinalize_` `buildStockSnapshot_` `getCurrentStockForItem` |
-| `sanitizeErrorContext_` | 13491 | 10 | — | `logError_` |
-| `saveAvgCostUpdates_` | 11526 | 32 | `getMaterialId` `textCell_` | `addMovementsBatch_` `setMaterialPrice` |
+| `resumenDeImportacion_` | 12195 | 19 | `hash32_` `normalizeString` | `commitImport` `parseImportFile` |
+| `revisarConfigFila2_` | 3177 | 26 | — | `menuCheckInstallation` |
+| `revisarUsuarios_` | 2998 | 38 | `adoptarUsuarioDeConfig_` `ensureUsersSheet_` | `menuCheckInstallation` |
+| `rewriteArchiveColumn_` | 17268 | 35 | `textCell_` | `dqFillGapLocked_` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `renameCategoryColumn_` |
+| `richTextForDocLinks_` | 10956 | 16 | — | `addMovementsBatch_` `updateDocument_` |
+| `rolePerms_` | 2734 | 10 | — | `canSeeCosts_` `getInitialData` `requirePerm_` |
+| `round2_` | 3318 | 3 | — | `addMovementsBatch_` `refreshDerivedSheets_` `setMaterialPrice` |
+| `round6_` | 3350 | 3 | — | `addMovementsBatch_` |
+| `roundQty_` | 7248 | 5 | — | `packMath_` `readPacks_` `saveMaterialPack` |
+| `runBackupNow_` | 8178 | 97 | `adminNotifyEmail_` `auditLog_` `backupFolderName_` `getOrCreateFolder_` `loadConfig` `logError_` `newRequestId_` `pruneOldBackups_` `writeConfigSnapshot_` | `dailyBackupTrigger` `menuRunBackupNow` `runBackupOnDemand` |
+| `runBackupOnDemand` | 8757 | 7 | `basicNiega_` `requireAuth_` `runBackupNow_` | `_backupNow` `processMovementInner_` |
+| `runCheckin_` | 8837 | 92 | `basicApagado_` `companySettings_` `escHtml_` `loadConfig` | `dailyCheckinTrigger` |
+| `runDailyReport_` | 9166 | 55 | `basicApagado_` `companySettings_` `dailyReportHtml_` `dailyReportMovements_` `dailyReportRecipients_` `dailyReportSettings_` `diaDelInforme_` `fechaUS_` `userDirectory_` | `dailyReportTrigger` `sendDailyReportNow` |
+| `runDataQualityScan` | 18635 | 400 | `auditLog_` `dqDigitsOf_` `dqEditDistance_` `dqId_` `dqReadRows_` `getMaterialId` `normalizeString` `requireAuth_` `squashKey_` `tipoDeMovimiento_` | `_runDataCheck` `processMovementInner_` |
+| `runReconciliation_` | 13052 | 4 | `refreshDerivedSheets_` | `adminAction_` `menuReconcile` |
+| `safeStr_` | 3308 | 5 | — | `getIncoming` |
+| `saldarEstantes_` | 4180 | 9 | — | `applyReservationsAndFinalize_` `buildStockSnapshot_` `getCurrentStockForItem` |
+| `sanitizeErrorContext_` | 13516 | 10 | — | `logError_` |
+| `saveAvgCostUpdates_` | 11551 | 32 | `getMaterialId` `textCell_` | `addMovementsBatch_` `setMaterialPrice` |
 | `saveBasicIdentity` | 300 | 24 | `basicApagado_` `getUserRole` `requireAuth_` `setVerifiedAuth_` | `_quienGuardar` |
-| `saveColumnPrefs` | 16820 | 23 | `auditLog_` `requireAuth_` | `finishColEdit` `processMovementInner_` `resetColEdit` |
-| `saveCompanyProfile` | 16851 | 40 | `auditLog_` `companySettings_` `docsFolderName_` `getOrCreateFolder_` `publicCompany_` `requireAuth_` `trashFileQuietly_` | `_saveCompanyProfile` `processMovementInner_` |
-| `saveDailyReportSettings` | 9317 | 24 | `auditLog_` `ensureDailyReportTrigger_` `getDailyReportSettings` `requireAuth_` | `_saveDailyReport` `processMovementInner_` |
-| `savedWebAppUrl_` | 2194 | 3 | — | `invitarUsuario_` `redirectUri_` `reportIssue` |
-| `saveLocationLayout` | 16922 | 53 | `auditLog_` `forgetRackPhotos_` `locationBlockReason_` `locationUsage_` `removedLocations_` `requireAuth_` `writeConfigColumns_` | `_locMarkDirty` `processMovementInner_` |
-| `saveMaterialPack` | 7274 | 38 | `auditLog_` `ensurePacksSheet_` `requireAuth_` `requirePerm_` `roundQty_` `textSafeRow_` | `_packSave` `_packsPanelAdd` `_packsPanelEdit` `processMovementInner_` |
+| `saveColumnPrefs` | 16845 | 23 | `auditLog_` `requireAuth_` | `finishColEdit` `processMovementInner_` `resetColEdit` |
+| `saveCompanyProfile` | 16876 | 40 | `auditLog_` `companySettings_` `docsFolderName_` `getOrCreateFolder_` `publicCompany_` `requireAuth_` `trashFileQuietly_` | `_saveCompanyProfile` `processMovementInner_` |
+| `saveDailyReportSettings` | 9342 | 24 | `auditLog_` `ensureDailyReportTrigger_` `getDailyReportSettings` `requireAuth_` | `_saveDailyReport` `processMovementInner_` |
+| `savedWebAppUrl_` | 2219 | 3 | — | `invitarUsuario_` `redirectUri_` `reportIssue` |
+| `saveLocationLayout` | 16947 | 53 | `auditLog_` `forgetRackPhotos_` `locationBlockReason_` `locationUsage_` `removedLocations_` `requireAuth_` `writeConfigColumns_` | `_locMarkDirty` `processMovementInner_` |
+| `saveMaterialPack` | 7299 | 38 | `auditLog_` `ensurePacksSheet_` `requireAuth_` `requirePerm_` `roundQty_` `textSafeRow_` | `_packSave` `_packsPanelAdd` `_packsPanelEdit` `processMovementInner_` |
 | `saveSetupWizard` | 1327 | 138 | `auditLog_` `companySettings_` `docsFolderName_` `ensureBackupTrigger_` `ensureCheckinTrigger_` `ensureCoreSheets_` `ensureUsersSheet_` `folderPrefixFor_` `getOrCreateFolder_` `organizeDriveFolders_` `recordTermsAcceptance_` `refreshDerivedSheets_` `removeStartHereSheet_` `requireAuth_` `requireOwnerContext_` `setVerifiedAuth_` `textCell_` `writeConfigColumn_` `writeConfigColumns_` | `wizFinish` |
-| `saveWebAppUrl` | 14745 | 23 | `requireOwnerContext_` | `selfActivateWebApp_` |
-| `scanGmailForDeliveries` | 19668 | 75 | `basicNiega_` `isGmailScanEnabled` `parseEmailsBatch_` `requireAuth_` | — |
-| `selfActivateWebApp_` | 14917 | 96 | `_findWebAppDeploymentId_` `_scriptApiRequest_` `auditLog_` `idDeDespliegue_` `saveWebAppUrl` | `menuActivateWebApp` |
-| `sendBatchNotifyEmail_` | 6326 | 50 | `basicApagado_` `companySettings_` | `addMovementsBatch_` |
-| `sendDailyReportNow` | 9344 | 11 | `dailyReportRecipients_` `dailyReportSettings_` `requireAuth_` `runDailyReport_` | `_sendDailyReportNow` `processMovementInner_` |
-| `sendPmGroupedEmails_` | 9986 | 41 | `basicApagado_` `companySettings_` `displayName` `getPmDirectory` | `addMultiEntry` |
-| `serverSecret_` | 2204 | 6 | — | `makeSessionToken_` `menuCheckInstallation` `verifySessionToken_` |
-| `setAiKey` | 2050 | 110 | `auditLog_` `basicNiega_` `geminiErrorText_` `geminiFetch_` `requireAuth_` | `_aiRemoveKey` `_aiSaveKey` `processMovementInner_` |
-| `setBackupEnabled` | 8707 | 20 | `auditLog_` `backupEnabled_` `basicNiega_` `dailyBackupTrigger` `ensureBackupTrigger_` `requireAuth_` | `_toggleBackup` `processMovementInner_` |
-| `setMaterialPrice` | 11602 | 41 | `auditLog_` `canSeeCosts_` `cleanDisplay_` `getMaterialId` `loadConfig` `requireAuth_` `requirePerm_` `round2_` `saveAvgCostUpdates_` | `_guardarPrecio` `processMovementInner_` |
-| `setMonitoredMaterials` | 20050 | 12 | `requireAuth_` | `processMovementInner_` `saveMonitorSettings` |
-| `setRolePerms` | 2720 | 11 | `auditLog_` `basicNiega_` `requireAuth_` | `_savePermSwitch` `processMovementInner_` |
-| `setVerifiedAuth_` | 2495 | 1 | — | `archiveOldMovementsTrigger` `dailyBackupTrigger` `dailyReportTrigger` `diagnoseApp_` `getInitialData` `getOutstandingBySite` `menuActivateWebApp` `menuArchivarAhora` `menuNormalizeStatus` `menuProbarArchivado` `menuReconcile` `menuRevokePublicSharing` `menuRunBackupNow` `processMovement` `reportIssue` `resolveOwnFile_` `saveBasicIdentity` `saveSetupWizard` |
-| `setWarehouseRoleLabel` | 2741 | 10 | `auditLog_` `requireAuth_` `warehouseRoleLabel_` | `_saveWarehouseRoleLabel` `processMovementInner_` |
-| `sheetLink_` | 14460 | 4 | — | `createStartHereSheet_` |
-| `shortStockTag_` | 4740 | 10 | — | `addMovementsBatch_` |
-| `showSetupWizardDialog` | 14666 | 21 | `explainDialogPermission_` `requireOwnerContext_` | `onOpen` |
-| `spaceEstimate_` | 8512 | 70 | — | `getSpaceUsage` |
-| `squashKey_` | 18584 | 3 | `normalizeString` | `runDataQualityScan` |
-| `statusForMoveType_` | 15927 | 11 | — | `addMovementsBatch_` `menuNormalizeStatus` |
-| `stockAfterParaIds_` | 4831 | 38 | `applyReservationsAndFinalize_` `buildStockFromDerivedSheets_` `getActiveLocksMap_` | `manageMaterialLocked_` `modifyMovementLocked_` |
-| `sugerirUbicacion_` | 5090 | 9 | `distanciaEdicion_` `normalizeString` | `addMovementsBatch_` |
-| `sysDismissedSet_` | 13287 | 9 | `sysDismissKey_` | `getSystemActivity_` |
-| `sysDismissKey_` | 13283 | 3 | — | `dismissSystemCard` `sysDismissedSet_` |
-| `testGemini_` | 19652 | 15 | `geminiModel_` `geminiUrl_` `requireOwnerContext_` | — |
-| `textCell_` | 3260 | 5 | — | `addUser` `addUser_` `auditLog_` `backfillMovementIds_` `lockMaterial` `logError_` `managePmDirectory` `menuNormalizeStatus` `moverReservasDeTraslados_` `refreshDerivedSheets_` `renameIncomingCategory_` `rewriteArchiveColumn_` `saveAvgCostUpdates_` `saveSetupWizard` `textSafeRow_` `updateConfig` `updateMinStockBulk` `updateMinStock_` `updateTruck_` `updateUser` `uploadRackPhoto` `writeConfigColumns_` `writeMovIdColumn_` |
-| `textSafeRow_` | 3276 | 3 | `textCell_` | `addIncoming` `addMovementsBatch_` `borrarFilasEnTanda_` `escribirHojaCompleta_` `manageMaterialLocked_` `modifyMovementLocked_` `moverDependencias_` `refreshDerivedSheets_` `saveMaterialPack` `updateIncoming` `writeConfigSnapshot_` |
-| `throttle_` | 2398 | 24 | — | `heartbeat` `registrarAccesoDenegado_` `requireQuota_` |
-| `tipoDeMovimiento_` | 7000 | 9 | — | `buildStockSnapshot_` `getCurrentStockForItem` `getOutstandingBySite` `parseArchiveRow` `runDataQualityScan` |
-| `tirarALaPapeleraDeDrive_` | 10632 | 30 | `basicApagado_` `isFileWithinAppFolder_` `logError_` `newRequestId_` | `deleteRackPhoto` `forgetRackPhotos_` `trashDroppedDocs_` `uploadRackPhoto` |
-| `totalEnEstantes_` | 4143 | 5 | — | `applyMovementToSnapshot_` `applyReservationsAndFinalize_` `buildStockSnapshot_` `getCurrentStockForItem` |
-| `totalesDelTablero_` | 9863 | 6 | — | `getInitialData` |
-| `trashDroppedDocs_` | 10667 | 27 | `docIdSigueEnUso_` `docLinkFileId_` `tirarALaPapeleraDeDrive_` | `updateDocument_` |
-| `trashFileQuietly_` | 16907 | 4 | — | `saveCompanyProfile` |
-| `ubicacionDeLlegada_` | 5073 | 7 | `cuentaComoAjuste_` | `addMovementsBatch_` |
-| `undoImport` | 12794 | 64 | `auditLog_` `borrarFilasEnTanda_` `esDeLaImportacion_` `movimientosEditados_` `refreshDerivedSheets_` `requireAuth_` `withStockLock_` | `_undoImport` `processMovementInner_` |
-| `undoMoveBatch` | 12944 | 82 | `auditLog_` `borrarFilasEnTanda_` `buildStockSnapshot_` `getActiveLocksMap_` `getMaterialId` `logError_` `movementValues_` `moverReservasDeTraslados_` `newRequestId_` `normalizeString` `refreshDerivedSheets_` `requireAuth_` `requirePerm_` `withStockLock_` | `_vacDeshacerAhora` `processMovementInner_` |
-| `uniqueMovId_` | 13085 | 8 | `newMovId_` | `addMovementsBatch_` `backfillMovementIds_` `dedupeMovementIds_` |
-| `unlockMaterial` | 10409 | 65 | `auditLog_` `candadosDespues_` `requireAuth_` | `_doUnlockMaterial` `processMovementInner_` |
-| `unlockMaterials` | 10491 | 43 | `auditLog_` `candadosDespues_` `requireAuth_` | `_doUnlockMany` `processMovementInner_` |
-| `updateConfig` | 17342 | 143 | `archiveOldMovements` `auditLog_` `ensureArchiveHistorySheet_` `ensureArchiveTrigger_` `refreshOrDefer_` `renameCategoryColumn_` `renameIncomingCategory_` `requireAuth_` `requirePerm_` `textCell_` `withStockLock_` | `_cfgAddValue` `_cfgCall` `_saveArchiveCutoff` `processMovementInner_` |
-| `updateDocument_` | 10696 | 83 | `richTextForDocLinks_` `trashDroppedDocs_` `uploadDocGroups_` `uploadFiles_` | `processMovementInner_` |
-| `updateIncoming` | 18465 | 51 | `cleanDisplay_` `ensureIncomingSheet_` `getUserRole` `incomingDateCell_` `incomingDateMode_` `incomingStatus_` `requireQuota_` `textSafeRow_` `uploadIncomingDoc_` `withStockLock_` | `_alsoArrivedSave` `processMovementInner_` `saveIncomingItem` |
-| `updateMinStock_` | 11463 | 12 | `textCell_` | `adminAction_` |
-| `updateMinStockBulk` | 11481 | 32 | `auditLog_` `requireAuth_` `textCell_` | `processMovementInner_` `saveMonitorSettings` |
-| `updateTruck_` | 11387 | 13 | `textCell_` | `adminAction_` |
-| `updateUser` | 16443 | 63 | `auditLog_` `basicNiega_` `requireAuth_` `textCell_` | `_guardarUsuario_` `processMovementInner_` `toggleSelectedUsers` |
-| `uploadDocGroups_` | 11112 | 66 | `docsFolderName_` `getOrCreateFolder_` `importDriveFileIntoFolder_` `photosToDocPdf_` | `addMovementsBatch_` `updateDocument_` |
-| `uploadFiles_` | 10948 | 19 | `docsFolderName_` `getOrCreateFolder_` | `addMovementsBatch_` `updateDocument_` `uploadIncomingDoc_` |
-| `uploadIncomingDoc_` | 18455 | 9 | `uploadFiles_` | `addIncoming` `updateIncoming` |
-| `uploadRackPhoto` | 10826 | 55 | `auditLog_` `basicNiega_` `docLinkFileId_` `docsFolderName_` `ensureRackPhotosSheet_` `getOrCreateFolder_` `requireAuth_` `textCell_` `tirarALaPapeleraDeDrive_` | `_handleRackPhotoFileChange` `processMovementInner_` |
-| `userDirectory_` | 16258 | 19 | — | `getInitialData` `runDailyReport_` |
-| `verifySessionToken_` | 2271 | 12 | `serverSecret_` | `getUserRole` |
-| `warehouseRoleLabel_` | 2736 | 4 | — | `getInitialData` `setWarehouseRoleLabel` |
-| `withStockLock_` | 4656 | 8 | — | `addIncoming` `applyDataQualityFix` `backfillMovementIds_` `deleteIncoming` `deleteMovements` `manageMaterial` `mergeConfigValues` `mergeLocations` `modifyMovement` `undoImport` `undoMoveBatch` `updateConfig` `updateIncoming` |
+| `saveWebAppUrl` | 14770 | 23 | `requireOwnerContext_` | `selfActivateWebApp_` |
+| `scanGmailForDeliveries` | 19703 | 75 | `basicNiega_` `isGmailScanEnabled` `parseEmailsBatch_` `requireAuth_` | — |
+| `selfActivateWebApp_` | 14942 | 96 | `_findWebAppDeploymentId_` `_scriptApiRequest_` `auditLog_` `idDeDespliegue_` `saveWebAppUrl` | `menuActivateWebApp` |
+| `sendBatchNotifyEmail_` | 6351 | 50 | `basicApagado_` `companySettings_` | `addMovementsBatch_` |
+| `sendDailyReportNow` | 9369 | 11 | `dailyReportRecipients_` `dailyReportSettings_` `requireAuth_` `runDailyReport_` | `_sendDailyReportNow` `processMovementInner_` |
+| `sendPmGroupedEmails_` | 10011 | 41 | `basicApagado_` `companySettings_` `displayName` `getPmDirectory` | `addMultiEntry` |
+| `serverSecret_` | 2229 | 6 | — | `makeSessionToken_` `menuCheckInstallation` `verifySessionToken_` |
+| `setAiKey` | 2075 | 110 | `auditLog_` `basicNiega_` `geminiErrorText_` `geminiFetch_` `requireAuth_` | `_aiRemoveKey` `_aiSaveKey` `processMovementInner_` |
+| `setBackupEnabled` | 8732 | 20 | `auditLog_` `backupEnabled_` `basicNiega_` `dailyBackupTrigger` `ensureBackupTrigger_` `requireAuth_` | `_toggleBackup` `processMovementInner_` |
+| `setMaterialPrice` | 11627 | 41 | `auditLog_` `canSeeCosts_` `cleanDisplay_` `getMaterialId` `loadConfig` `requireAuth_` `requirePerm_` `round2_` `saveAvgCostUpdates_` | `_guardarPrecio` `processMovementInner_` |
+| `setMonitoredMaterials` | 20085 | 12 | `requireAuth_` | `processMovementInner_` `saveMonitorSettings` |
+| `setRolePerms` | 2745 | 11 | `auditLog_` `basicNiega_` `requireAuth_` | `_savePermSwitch` `processMovementInner_` |
+| `setVerifiedAuth_` | 2520 | 1 | — | `archiveOldMovementsTrigger` `dailyBackupTrigger` `dailyReportTrigger` `diagnoseApp_` `getInitialData` `getOutstandingBySite` `menuActivateWebApp` `menuArchivarAhora` `menuNormalizeStatus` `menuProbarArchivado` `menuReconcile` `menuRevokePublicSharing` `menuRunBackupNow` `processMovement` `reportIssue` `resolveOwnFile_` `saveBasicIdentity` `saveSetupWizard` |
+| `setWarehouseRoleLabel` | 2766 | 10 | `auditLog_` `requireAuth_` `warehouseRoleLabel_` | `_saveWarehouseRoleLabel` `processMovementInner_` |
+| `sheetLink_` | 14485 | 4 | — | `createStartHereSheet_` |
+| `shortStockTag_` | 4765 | 10 | — | `addMovementsBatch_` |
+| `showSetupWizardDialog` | 14691 | 21 | `explainDialogPermission_` `requireOwnerContext_` | `onOpen` |
+| `spaceEstimate_` | 8537 | 70 | — | `getSpaceUsage` |
+| `squashKey_` | 18609 | 3 | `normalizeString` | `runDataQualityScan` |
+| `statusForMoveType_` | 15952 | 11 | — | `addMovementsBatch_` `menuNormalizeStatus` |
+| `stockAfterParaIds_` | 4856 | 38 | `applyReservationsAndFinalize_` `buildStockFromDerivedSheets_` `getActiveLocksMap_` | `manageMaterialLocked_` `modifyMovementLocked_` |
+| `sugerirUbicacion_` | 5115 | 9 | `distanciaEdicion_` `normalizeString` | `addMovementsBatch_` |
+| `sysDismissedSet_` | 13312 | 9 | `sysDismissKey_` | `getSystemActivity_` |
+| `sysDismissKey_` | 13308 | 3 | — | `dismissSystemCard` `sysDismissedSet_` |
+| `testGemini_` | 19687 | 15 | `geminiModel_` `geminiUrl_` `requireOwnerContext_` | — |
+| `textCell_` | 3285 | 5 | — | `addUser` `addUser_` `auditLog_` `backfillMovementIds_` `lockMaterial` `logError_` `managePmDirectory` `menuNormalizeStatus` `moverReservasDeTraslados_` `refreshDerivedSheets_` `renameIncomingCategory_` `rewriteArchiveColumn_` `saveAvgCostUpdates_` `saveSetupWizard` `textSafeRow_` `updateConfig` `updateMinStockBulk` `updateMinStock_` `updateTruck_` `updateUser` `uploadRackPhoto` `writeConfigColumns_` `writeMovIdColumn_` |
+| `textSafeRow_` | 3301 | 3 | `textCell_` | `addIncoming` `addMovementsBatch_` `borrarFilasEnTanda_` `escribirHojaCompleta_` `manageMaterialLocked_` `modifyMovementLocked_` `moverDependencias_` `refreshDerivedSheets_` `saveMaterialPack` `updateIncoming` `writeConfigSnapshot_` |
+| `throttle_` | 2423 | 24 | — | `heartbeat` `registrarAccesoDenegado_` `requireQuota_` |
+| `tipoDeMovimiento_` | 7025 | 9 | — | `buildStockSnapshot_` `getCurrentStockForItem` `getOutstandingBySite` `parseArchiveRow` `runDataQualityScan` |
+| `tirarALaPapeleraDeDrive_` | 10657 | 30 | `basicApagado_` `isFileWithinAppFolder_` `logError_` `newRequestId_` | `deleteRackPhoto` `forgetRackPhotos_` `trashDroppedDocs_` `uploadRackPhoto` |
+| `totalEnEstantes_` | 4168 | 5 | — | `applyMovementToSnapshot_` `applyReservationsAndFinalize_` `buildStockSnapshot_` `getCurrentStockForItem` |
+| `totalesDelTablero_` | 9888 | 6 | — | `getInitialData` |
+| `trashDroppedDocs_` | 10692 | 27 | `docIdSigueEnUso_` `docLinkFileId_` `tirarALaPapeleraDeDrive_` | `updateDocument_` |
+| `trashFileQuietly_` | 16932 | 4 | — | `saveCompanyProfile` |
+| `ubicacionDeLlegada_` | 5098 | 7 | `cuentaComoAjuste_` | `addMovementsBatch_` |
+| `undoImport` | 12819 | 64 | `auditLog_` `borrarFilasEnTanda_` `esDeLaImportacion_` `movimientosEditados_` `refreshDerivedSheets_` `requireAuth_` `withStockLock_` | `_undoImport` `processMovementInner_` |
+| `undoMoveBatch` | 12969 | 82 | `auditLog_` `borrarFilasEnTanda_` `buildStockSnapshot_` `getActiveLocksMap_` `getMaterialId` `logError_` `movementValues_` `moverReservasDeTraslados_` `newRequestId_` `normalizeString` `refreshDerivedSheets_` `requireAuth_` `requirePerm_` `withStockLock_` | `_vacDeshacerAhora` `processMovementInner_` |
+| `uniqueMovId_` | 13110 | 8 | `newMovId_` | `addMovementsBatch_` `backfillMovementIds_` `dedupeMovementIds_` |
+| `unlockMaterial` | 10434 | 65 | `auditLog_` `candadosDespues_` `requireAuth_` | `_doUnlockMaterial` `processMovementInner_` |
+| `unlockMaterials` | 10516 | 43 | `auditLog_` `candadosDespues_` `requireAuth_` | `_doUnlockMany` `processMovementInner_` |
+| `updateConfig` | 17367 | 143 | `archiveOldMovements` `auditLog_` `ensureArchiveHistorySheet_` `ensureArchiveTrigger_` `refreshOrDefer_` `renameCategoryColumn_` `renameIncomingCategory_` `requireAuth_` `requirePerm_` `textCell_` `withStockLock_` | `_cfgAddValue` `_cfgCall` `_saveArchiveCutoff` `processMovementInner_` |
+| `updateDocument_` | 10721 | 83 | `richTextForDocLinks_` `trashDroppedDocs_` `uploadDocGroups_` `uploadFiles_` | `processMovementInner_` |
+| `updateIncoming` | 18490 | 51 | `cleanDisplay_` `ensureIncomingSheet_` `getUserRole` `incomingDateCell_` `incomingDateMode_` `incomingStatus_` `requireQuota_` `textSafeRow_` `uploadIncomingDoc_` `withStockLock_` | `_alsoArrivedSave` `processMovementInner_` `saveIncomingItem` |
+| `updateMinStock_` | 11488 | 12 | `textCell_` | `adminAction_` |
+| `updateMinStockBulk` | 11506 | 32 | `auditLog_` `requireAuth_` `textCell_` | `processMovementInner_` `saveMonitorSettings` |
+| `updateTruck_` | 11412 | 13 | `textCell_` | `adminAction_` |
+| `updateUser` | 16468 | 63 | `auditLog_` `basicNiega_` `requireAuth_` `textCell_` | `_guardarUsuario_` `processMovementInner_` `toggleSelectedUsers` |
+| `uploadDocGroups_` | 11137 | 66 | `docsFolderName_` `getOrCreateFolder_` `importDriveFileIntoFolder_` `photosToDocPdf_` | `addMovementsBatch_` `updateDocument_` |
+| `uploadFiles_` | 10973 | 19 | `docsFolderName_` `getOrCreateFolder_` | `addMovementsBatch_` `updateDocument_` `uploadIncomingDoc_` |
+| `uploadIncomingDoc_` | 18480 | 9 | `uploadFiles_` | `addIncoming` `updateIncoming` |
+| `uploadRackPhoto` | 10851 | 55 | `auditLog_` `basicNiega_` `docLinkFileId_` `docsFolderName_` `ensureRackPhotosSheet_` `getOrCreateFolder_` `requireAuth_` `textCell_` `tirarALaPapeleraDeDrive_` | `_handleRackPhotoFileChange` `processMovementInner_` |
+| `userDirectory_` | 16283 | 19 | — | `getInitialData` `runDailyReport_` |
+| `verifySessionToken_` | 2296 | 12 | `serverSecret_` | `getUserRole` |
+| `warehouseRoleLabel_` | 2761 | 4 | — | `getInitialData` `setWarehouseRoleLabel` |
+| `withStockLock_` | 4681 | 8 | — | `addIncoming` `applyDataQualityFix` `backfillMovementIds_` `deleteIncoming` `deleteMovements` `manageMaterial` `mergeConfigValues` `mergeLocations` `modifyMovement` `undoImport` `undoMoveBatch` `updateConfig` `updateIncoming` |
 | `writeConfigColumn_` | 1469 | 3 | `writeConfigColumns_` | `commitImport` `mergeConfigValuesLocked_` `saveSetupWizard` |
 | `writeConfigColumns_` | 1519 | 99 | `logError_` `newRequestId_` `textCell_` | `commitImport` `mergeLocationsLocked_` `saveLocationLayout` `saveSetupWizard` `writeConfigColumn_` |
-| `writeConfigSnapshot_` | 8317 | 62 | `textSafeRow_` | `runBackupNow_` |
-| `writeMovIdColumn_` | 13097 | 12 | `ensureArchiveWidth_` `textCell_` | `addMovementsBatch_` `archiveOldMovements` |
+| `writeConfigSnapshot_` | 8342 | 62 | `textSafeRow_` | `runBackupNow_` |
+| `writeMovIdColumn_` | 13122 | 12 | `ensureArchiveWidth_` `textCell_` | `addMovementsBatch_` `archiveOldMovements` |
 
 ## Navegador — `Index_v3_fixed.html`
 
 | función | línea | líneas | llama a | la llaman |
 |---|---:|---:|---|---|
-| `_abrirCamposMas` | 13684 | 4 | `_plegarCamposSinUso` | — |
-| `_accountSwitcherHtml` | 34511 | 12 | — | `_showAccessDeniedScreen` `_showGoogleSignIn` |
-| `_activeTab` | 9869 | 7 | — | `renderAll` `submitReportIssue` |
-| `_acWrite` | 14848 | 59 | `_btnBusy` `_btnReset` `_busyDelay` `_humanErr` `_isBusyError` `_marcarAplazable` `_progStep` `_wqPump` `processMovement` `showToast` | `_alsoArrivedSave` `_doUnlockMaterial` `_dqApply` `_emptyTrash` `_emptyTrashSeguir` `_fillMovIds` `_matCall` `_restoreMovement` `_vacDeshacerAhora` `_vacSubmit` `saveEditMov` `toggleSelectedUsers` |
-| `_addRejectedFileChip` | 25302 | 13 | `_updateDocPhotoCount` | `_handlePhotoFiles` |
-| `_aiRemoveKey` | 20019 | 13 | `_h` `_loadAiStatus` `_showConfirm` `processMovement` `setAiKey` `showToast` | `_drawAiBox` |
-| `_aiSaveKey` | 19973 | 36 | `_btnBusy` `_btnDone` `_h` `_loadAiStatus` `processMovement` `setAiKey` `showToast` | `_aiShowForm` |
-| `_aiSetupFromEmail` | 20013 | 5 | `closeModal` `openSettingsModal` | `runEmailImport` |
-| `_aiShowForm` | 19952 | 20 | `_aiSaveKey` `_loadAiStatus` | `_drawAiBox` |
-| `_ajustesAbiertos` | 18040 | 4 | — | `_refrescarAjustesAbiertos` |
-| `_alertasDeStock` | 9951 | 51 | — | `_monPintarResumen` `renderStats` |
-| `_alsoArrivedCandidates` | 33509 | 17 | `_incMatchesMove` `_incStillPending` | `_offerAlsoArrived` |
-| `_alsoArrivedClose` | 33561 | 5 | — | `_alsoArrivedSave` |
-| `_alsoArrivedSave` | 33567 | 47 | `_acWrite` `_alsoArrivedClose` `_h` `_progFinLlegadas` `_progStart` `_reloadWhenIdle` `renderAll` `updateIncoming` | — |
-| `_anchoDeclarado` | 8201 | 6 | — | `_fijarMinTabla` |
-| `_anclaDeAviso` | 26867 | 4 | `_anclaDeCampo` | `_ranuraDeUbicacion` |
-| `_anclaDeCampo` | 25805 | 4 | — | `_anclaDeAviso` `_cfgHintFor` `_maybeOfferCfgAdd` |
-| `_announceSystemActivity` | 35353 | 20 | `_renderSysDeck` `_renderTodoDeck` `_sysRutina` | `loadDataFromGoogle` |
-| `_aplicarCandados` | 27670 | 10 | `_rebuildLocksIndex` | `_doUnlockMany` `_doUnlockMaterial` |
-| `_aplicarStockDelServidor` | 9575 | 26 | `renderAll` | `_doDeleteMovementRow` `_propagarALaEntrada` `_vacSubmit` `saveEditMov` `submitMultiEntry` `submitMultiExit` `submitReassign` |
-| `_applyAiResultToEntryModal` | 33845 | 35 | `checkStock` `updateLocTotal` `updateMatList` `updateNotifyPreview` | `aiExtractFromModal` |
-| `_applyAiResultToIncomingModal` | 33910 | 21 | — | `aiExtractFromIncoming` |
-| `_applyCfgChangeLocally` | 23212 | 59 | `_renderSettingsTab` `loadDataFromGoogle` `refreshCategoryDropdowns` `refreshDropdowns` | `_cfgCall` |
-| `_applyColumnPrefs` | 8103 | 1 | `renderColHead` | `_applyData` |
-| `_applyData` | 35060 | 37 | `_applyColumnPrefs` `_applyWarehouseRoleLabel` `_ordenarCatalogos` `_quienPreguntar` `_rebuildLocksIndex` `_refreshOpenRackDrawer` | `loadDataFromGoogle` |
-| `_applyExitMatSuggest` | 17330 | 11 | `autoFillExitMatRows` `syncExitRackAvail` | — |
-| `_applyIncomingSuggest` | 16131 | 34 | `_checkPriceChange` `_fillSharedFromData` `_fillSharedFromHistory` `syncMatLineQty` | `_clickIncomingSuggest` |
-| `_applyMatChangeLocally` | 24076 | 31 | `_filterMatList` | `_matCall` |
-| `_applyMergeLocally` | 22674 | 30 | `refreshDropdowns` | `_catBarra` `_cfgPickBarra` `_wireSimilarGroups` |
-| `_applyMorningGreeting` | 33685 | 6 | `_timeOfDayGreeting` | `showMorningPopup` |
-| `_applyMoveMaterial` | 29212 | 66 | `_soleRackFor` `_syncAdjustCount` `_syncMoveMatTotal` `_updateMoveSubmitState` `checkStock` `renderTransferLocPicker` `syncExitMatTotal` `syncExitRackAvail` `syncMatLineQty` `updateExitMatNameList` `updateMatLineNameList` `updateMultiExitTotal` `updateMultiMatTotal` `validateTransferRows` | `_moveTypeBarClick` |
-| `_applyRowMode` | 7562 | 15 | `_rowModeHint` | `_clearRowModes` `_mountRowMode` `setRowMode` |
-| `_applyStockSuggest` | 16911 | 15 | `_ayudaDeNombres` `_fillSharedFromHistory` | — |
-| `_applySysActSpot` | 18562 | 10 | — | `_renderSystemTab` |
-| `_applyWarehouseRoleLabel` | 35152 | 4 | — | `_applyData` `_saveWarehouseRoleLabel` |
-| `_arrastrarParaOrdenar` | 25230 | 46 | — | `addDocGroup` |
-| `_attachMatLocQtyListener` | 15862 | 4 | `syncMatLineQty` | `addLocRowMat` |
-| `_avatarColor` | 38331 | 5 | — | `_setAccountIdentity` |
-| `_avisarUbicacion` | 26906 | 73 | `_btnBusy` `_btnLabel` `_cfgAddValue` `_he` `_quitarAvisoUbic` `_ranuraDeUbicacion` `_ubicacionesConocidas` `showToast` | `_avisarUbicacionAlParar` |
-| `_avisarUbicacionAlParar` | 26997 | 10 | `_avisarUbicacion` `_quitarAvisoUbic` | — |
-| `_ayudaDeNombres` | 16872 | 4 | `_sugAbrir` `_sugCerrar` | `_applyStockSuggest` `_checkStockSuggest` `_fueraAplicar` `_fueraOrigenAuto` `_fueraSugerir` `setModalType` |
-| `_backupNow` | 20348 | 14 | `_btnBusy` `_btnDone` `_btnReset` `_h` `_loadBackupStatus` `processMovement` `runBackupOnDemand` `showToast` | `_drawBackupBox` |
-| `_barraArriba` | 35167 | 38 | `_medirBarras` | `_checkVersionMatch` `_connDatosAlDia` `setConnStatus` |
-| `_barraMarcados` | 21433 | 141 | `_escAttr` `_he` `_vigilarGuardar` | `_catBarra` `_cfgPickBarra` `_locBarra` `_matBarra` `_pmDirBarra` |
-| `_basicApagarAjuste` | 37493 | 7 | `_basicApagarZona` `_basicEncenderZona` | `_renderSettingsTab` |
-| `_basicApagarSecciones` | 36905 | 6 | `_basicApagarZona` | `_renderSystemTab` |
-| `_basicApagarZona` | 36837 | 20 | `_proPitch` | `_basicApagarAjuste` `_basicApagarSecciones` `_basicPintar` |
-| `_basicCandado` | 37381 | 16 | `_proPitch` | `_basicPintar` |
-| `_basicEncenderZona` | 36913 | 5 | — | `_basicApagarAjuste` |
-| `_basicPestanaFuera` | 37512 | 5 | `_proPitch` | `showTab` |
-| `_basicPintar` | 37405 | 61 | `_basicApagarZona` `_basicCandado` `_filterSettingsSidebar` | `applyRoleUI` |
-| `_boneyardDe` | 13235 | 5 | `_normKey` | `_boneyardSync` |
-| `_boneyardMarca` | 13202 | 15 | `_escAttr` `_he` | `renderStock` |
-| `_boneyardSync` | 13243 | 19 | `_boneyardDe` `_he` `_origProjMostrar` | `setModalType` |
-| `_borrarEnTanda` | 12187 | 15 | `_progFinBorrado` `_progPararOfrecer` `_progStart` `_tandaPaso` | `deleteSelectedMovements` |
-| `_btnBusy` | 35819 | 45 | `_btnHideSiblings` `_he` | `_acWrite` `_aiSaveKey` `_avisarUbicacion` `_backupNow` `_busyRetry` `_catBarra` `_cfgAddInline` `_cfgCardAction` `_cfgPickBarra` `_commitImport` `_doDeleteIncomingItem` `_dqApply` `_eiSave` `_emailSaveAll` `_emptyTrash` `_fillMovIds` `_guardarPrecio` `_guardarUsuario_` `_loadOlderHistoryClicked` `_locBarra` `_locMarkDirty` `_matBarra` `_packsPanelAdd` `_packsPanelDelete` `_rebuildStockNow` `_restoreMovement` `_runDataCheck` `_saveCompanyProfile` `_saveDailyReport` `_saveWarehouseRoleLabel` `_sendDailyReportNow` `_spotMovementRows` `_submitAttachmentYa` `_undoImport` `_vacSubmit` `_wireSimilarGroups` `deleteUserPermanently` `runEmailImport` `saveEditMov` `saveIncomingItem` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReassign` `submitReportIssue` `wizFinish` |
-| `_btnDone` | 36000 | 7 | `_btnReset` | `_aiSaveKey` `_backupNow` `_dqApply` `_guardarPrecio` `_guardarUsuario_` `_incomingDeleted` `_packsPanelDelete` `_saveDailyReport` `_saveWarehouseRoleLabel` `_sendDailyReportNow` `_submitAttachmentYa` `_vacSubmit` `deleteUserPermanently` `saveIncomingItem` `submitReassign` |
-| `_btnHideSiblings` | 35616 | 14 | — | `_btnBusy` |
-| `_btnLabel` | 35993 | 6 | `_btnReset` | `_avisarUbicacion` `_cfgAddInline` `_cfgCardAction` `_commitImport` `_eiSave` `_emailSaveAll` `_locMarkDirty` `_mergeFailed` `_rebuildStockNow` `_rotuloHistorico` `_saveCompanyProfile` `runEmailImport` `saveEditMov` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReportIssue` `wizFinish` |
-| `_btnReset` | 35959 | 10 | `_btnShowSiblings` | `_acWrite` `_backupNow` `_btnDone` `_btnLabel` `_busyRetry` `_doDeleteIncomingItem` `_emptyTrash` `_emptyTrashSeguir` `_fillMovIds` `_guardarUsuario_` `_packsPanelAdd` `_restoreMovement` `_runDataCheck` `_submitAttachmentYa` `_undoImport` `_vigilarVentanasQueSeAbren` `closeModal` `saveIncomingItem` `submitReassign` |
-| `_btnShowSiblings` | 35631 | 11 | — | `_btnReset` |
-| `_buildRackMap` | 27251 | 16 | `nt` | `_refreshOpenRackDrawer` `openMoveContents` `openRackDrawer` `renderWarehouseMap` |
-| `_buildStockDetailPanel` | 29959 | 33 | `_he` | `renderStats` |
-| `_buscarGemelo` | 14198 | 22 | `_normKey` `_plegarConfundibles` | `_primerGemelo` |
-| `_buscarTambienEnElArchivo` | 11772 | 3 | `_loadOlderHistoryClicked` | `renderMovements` |
-| `_busyDelay` | 14654 | 4 | — | `_acWrite` `_busyRetry` `_doDeleteMovementRow` `_tandaPaso` |
-| `_busyRetry` | 14926 | 21 | `_btnBusy` `_btnReset` `_busyDelay` `_isBusyError` `_setModalBusy` `showToast` | `_doDeleteIncomingItem` `saveIncomingItem` `submitMultiEntry` `submitMultiExit` |
-| `_busyText` | 14000 | 5 | — | — |
-| `_camaraOtraVez` | 25200 | 6 | — | `addDocGroup` |
-| `_camposMas` | 13626 | 1 | — | `_plegarCamposSinUso` |
-| `_camposSinUso` | 13630 | 15 | — | `_plegarCamposSinUso` |
-| `_canSeeCosts` | 6967 | 3 | — | `_matLineTpl` `_renderPricesTab` `renderProjectView` `renderStats` |
-| `_cargarCharts` | 35011 | 28 | — | `drawInventoryCharts` |
-| `_catBarra` | 21622 | 67 | `_applyMergeLocally` `_barraMarcados` `_btnBusy` `_catMarcadas` `_cfgCall` `_h` `_mergeFailed` `_showConfirm` `loadDataFromGoogle` `mergeConfigValues` `processMovement` | `_renderCategoriesTab` |
-| `_categoriaDesconocida` | 14382 | 20 | `_showConfirm` | `_errorConocido` |
-| `_catHelperHtml` | 7283 | 4 | `openCategorySettings` | `_matLineTpl` `addExitMatLine` |
-| `_catLabelFor` | 10505 | 13 | `nt` | `renderStock` |
-| `_catMarcadas` | 21616 | 5 | — | `_catBarra` |
-| `_catOptions` | 7267 | 5 | `_he` | `addExitMatLine` `openReassignModal` `refreshCategoryDropdowns` |
-| `_celdaDeTarjeta` | 8088 | 8 | `_colLabel` `_escAttr` | `renderMovements` `renderStock` |
-| `_cerrarEditorDeColumnas` | 8268 | 8 | `_colCfg` `_setColBarMode` | `_wireTarjetas` |
-| `_cerrarYSeguir` | 24954 | 5 | `_marcarGuardando` `closeModal` | `submitMultiEntry` |
-| `_cfgAdd` | 23133 | 11 | `_cfgCall` | `_renderCategoriesTab` `_renderSettingsTab` |
-| `_cfgAddAll` | 26248 | 28 | `_cfgAddValue` `_progFinListas` `_progStart` `_progStep` `_recomputeCfgDeck` `_showConfirm` | `_paintDeck` |
-| `_cfgAddInline` | 26695 | 16 | `_btnBusy` `_btnLabel` `_cfgAddValue` `_unqueueCfgAdd` `showToast` | `_maybeOfferCfgAdd` |
-| `_cfgAddValue` | 26670 | 24 | `_h` `processMovement` `refreshDropdowns` `updateConfig` | `_avisarUbicacion` `_cfgAddAll` `_cfgAddInline` `_cfgCardAction` `_crearUbicacionYSeguir` |
-| `_cfgCall` | 23175 | 36 | `_applyCfgChangeLocally` `_cfgSetBusy` `_h` `_humanErr` `_isBusyError` `_itemsBy` `_rowLeaveAll` `_settingMsg` `processMovement` `updateConfig` | `_catBarra` `_cfgAdd` `_cfgPickBarra` |
-| `_cfgCardAction` | 26310 | 60 | `_btnBusy` `_btnLabel` `_cfgAddValue` `_cfgHayVuelo` `_cfgKey` `_deckCardLeave` `_dismissCfgAdd` `_progFinListas` `_progStart` `_progStep` `_recomputeCfgDeck` `showToast` | `_paintDeck` `_syncCfgBell` |
-| `_cfgHayVuelo` | 26307 | 1 | — | `_cfgCardAction` |
-| `_cfgHintFor` | 25810 | 4 | `_anclaDeCampo` | `_clearCfgHint` |
-| `_cfgKey` | 25899 | 1 | — | `_cfgCardAction` `_clearTypedCfgValue` `_dismissCfgAdd` `_noteTypedCfgValue` `_recomputeCfgDeck` `_renderCfgDeck` `_syncCfgBell` `_unqueueCfgAdd` |
-| `_cfgKnownValues` | 25731 | 11 | — | `_maybeOfferCfgAdd` `_recomputeCfgDeck` `_renderCfgDeck` |
-| `_cfgMarcados` | 21288 | 5 | — | `_cfgPickBarra` |
-| `_cfgNorm` | 22478 | 3 | — | `_cfgSimilar` `_simGroupKey` |
-| `_cfgPickBarra` | 21301 | 71 | `_applyMergeLocally` `_barraMarcados` `_btnBusy` `_cfgCall` `_cfgMarcados` `_h` `_itemsBy` `_mergeFailed` `_rowLeaveAll` `_showConfirm` `loadDataFromGoogle` `mergeConfigValues` `processMovement` | `_cfgPickWire` |
-| `_cfgPickWire` | 21294 | 6 | `_cfgPickBarra` | `_renderSettingsTab` |
-| `_cfgScheduleDim` | 26490 | 6 | — | `_deckApply` `_renderCfgDeck` `_renderSysDeck` `_renderTodoDeck` |
-| `_cfgSetBusy` | 23164 | 11 | — | `_cfgCall` |
-| `_cfgSimilar` | 22486 | 29 | `_cfgNorm` | `_renderSimilarGroups` |
-| `_cfgWake` | 26497 | 5 | — | `_deckApply` `_renderCfgDeck` `_renderSysDeck` `_renderTodoDeck` |
-| `_checkExitMatSuggest` | 17301 | 28 | `_he` `_positionSuggestBox` `nt` | `addExitMatLine` |
-| `_checkIncomingSuggest` | 16047 | 56 | `_clickIncomingSuggest` `_clickStockMatchSuggest` `_escAttr` `_incQtyText` `_incStillPending` `_isoDate` `_positionSuggestBox` `_stockMatchesFor` `nt` | `_matLineTpl` |
-| `_checkPriceChange` | 16021 | 25 | `_normKey` | `_applyIncomingSuggest` `_clickStockMatchSuggest` `_matLineTpl` |
-| `_checkStockSuggest` | 16877 | 33 | `_ayudaDeNombres` `_fueraSugerir` `_he` `_positionSuggestBox` `nt` | — |
-| `_checkVersionMatch` | 35215 | 25 | `_barraArriba` | `loadDataFromGoogle` |
-| `_cierreDeTanda` | 14802 | 11 | `_h` `_reloadWhenIdle` `processMovement` | `_delPump` `_wqPump` |
-| `_cifraPorUnidad` | 10033 | 22 | — | `renderStats` |
-| `_classifyLocation` | 27281 | 10 | — | `renderWarehouseMap` |
-| `_clearCfgHint` | 25815 | 4 | `_cfgHintFor` | `_maybeOfferCfgAdd` |
-| `_clearEditGapMarks` | 38608 | 8 | — | `_fillEditGapsFromHistory` |
-| `_clearErrorLog` | 22916 | 37 | `_drawErrorLog` `_h` `_showConfirm` `clearErrorLog` `processMovement` `showToast` | `_drawErrorLog` |
-| `_clearMovSelection` | 11938 | 8 | `_syncMovSelectAll` `_updateMovActionBar` | `saveEditMov` `showTab` |
-| `_clearRowModes` | 21191 | 9 | `_applyRowMode` | `closeModal` `openSettingsModal` `showTab` `switchSettingsTab` |
-| `_clearTypedCfgValue` | 25874 | 8 | `_cfgKey` `_recomputeCfgDeck` | `_maybeOfferCfgAdd` |
-| `_clickIncomingSuggest` | 16125 | 5 | `_applyIncomingSuggest` | `_checkIncomingSuggest` |
-| `_clickStockMatchSuggest` | 16112 | 11 | `_checkPriceChange` `_fillSharedFromHistory` | `_checkIncomingSuggest` |
-| `_coClearLogo` | 18484 | 1 | `_renderCompanyTab` | `_renderCompanyTab` |
-| `_coCurrentLogoUrl` | 18260 | 5 | — | `_coLogoBoxHtml` `_renderCompanyTab` |
-| `_colBarEl` | 8236 | 1 | — | `_setColBarMode` |
-| `_colCfg` | 7870 | 1 | — | `_cerrarEditorDeColumnas` `_colDef` `_colHeadRowHtml` `_colHidden` `_colOrder` `_defaultColOrder` `_fijarMinTabla` `_migratedHidden` `_saveColView` `_wireColEdit` `finishColEdit` `renderColHead` `resetColEdit` `toggleColEdit` |
-| `_colDef` | 8060 | 5 | `_colCfg` | `_colHeadRowHtml` `_colLabel` `_colOrder` `finishColEdit` |
-| `_colHeadRowHtml` | 8107 | 67 | `_colCfg` `_colDef` `_colHidden` `_colLabel` `_colOrder` `_colSuppressed` `_escAttr` `_he` | `renderColHead` `renderMovements` |
-| `_colHidden` | 7972 | 8 | `_colCfg` `_mergedHidden` `_migratedHidden` | `_colHeadRowHtml` `_visibleColCount` `_wireColEdit` `renderMovements` `renderStock` |
-| `_colLabel` | 8097 | 5 | `_colDef` `_labelKey` | `_celdaDeTarjeta` `_colHeadRowHtml` |
-| `_collectDocGroups` | 25518 | 21 | — | `submitAttachment` `submitMultiEntry` |
-| `_coLogoBoxHtml` | 18266 | 10 | `_coCurrentLogoUrl` `_escAttr` | `_renderCompanyTab` |
-| `_coLogoPick` | 18474 | 9 | `_renderCompanyTab` `_resizeLogoFile` | `_renderCompanyTab` |
-| `_colOrder` | 7895 | 48 | `_colCfg` `_colDef` `_defaultColOrder` | `_colHeadRowHtml` `_visibleColCount` `_wireColEdit` `renderMovements` `renderStock` |
-| `_colSuppressed` | 7966 | 5 | — | `_colHeadRowHtml` `_visibleColCount` `renderStock` |
-| `_commitImport` | 20928 | 64 | `_btnBusy` `_btnLabel` `_drawImportHistory` `_h` `_impEstado` `_numMiles` `_progEnd` `_progStart` `commitImport` `loadDataFromGoogle` `processMovement` `showToast` | `_impPintarTabla` |
-| `_compressImage` | 25446 | 70 | — | `_handlePhotoFiles` `_handleRackPhotoFileChange` |
-| `_confirmCancel` | 38509 | 5 | — | — |
-| `_confirmOk` | 38504 | 5 | — | — |
-| `_connDatosAlDia` | 37703 | 8 | `_barraArriba` | `loadDataFromGoogle` |
-| `_costLabelFor` | 15494 | 4 | — | `_matLineTpl` `_syncCostLabel` |
-| `_coUndoLogo` | 18485 | 1 | `_renderCompanyTab` | `_renderCompanyTab` |
-| `_countMoveMaterialLines` | 10485 | 16 | — | `_moveTypeBarClick` |
-| `_crearUbicacionYSeguir` | 14139 | 15 | `_cfgAddValue` `showToast` | `_ubicacionDesconocida` |
-| `_csvCell` | 27203 | 5 | — | `exportMovementsCSV` `exportProjectCSV` |
-| `_dataUrlToBlob` | 29433 | 9 | — | `openMediaPreview` |
-| `_dayLabel` | 31795 | 5 | — | `renderIncomingWeekGrid` |
-| `_debounce` | 36506 | 4 | — | — |
-| `_deckAnclarFondo` | 26570 | 14 | `_deckSoltarFondo` `_deckTopado` | `_deckApply` |
-| `_deckApply` | 26585 | 18 | `_cfgScheduleDim` `_cfgWake` `_deckAnclarFondo` `_deckSoltarFondo` | `_deckEnter` `_deckLeave` `_deckTogglePin` |
-| `_deckCardLeave` | 26035 | 6 | `_deckSalidaMs` | `_cfgCardAction` `_dismissSysCard` `_unqueueCfgAdd` |
-| `_deckEnter` | 26604 | 5 | `_deckApply` | — |
-| `_deckLeave` | 26610 | 4 | `_deckApply` | — |
-| `_deckSalidaMs` | 26010 | 9 | — | `_deckCardLeave` |
-| `_deckSoltarFondo` | 26565 | 4 | — | `_deckAnclarFondo` `_deckApply` |
-| `_deckTogglePin` | 26615 | 4 | `_deckApply` | — |
-| `_deckTopado` | 26560 | 4 | — | `_deckAnclarFondo` |
-| `_defaultColOrder` | 7872 | 1 | `_colCfg` | `_colOrder` `resetColEdit` |
-| `_delEnqueue` | 12385 | 1 | `_delPump` | `_doDeleteMovementRow` |
-| `_delPump` | 12387 | 9 | `_cierreDeTanda` | `_delEnqueue` |
-| `_dismissCfgAdd` | 25907 | 5 | `_cfgKey` `_loadDismissed` | `_cfgCardAction` |
-| `_dismissNudge` | 9192 | 7 | `_nudgeQuietFor` | `_showSetupNudge` |
-| `_dismissSimGroup` | 22528 | 5 | `_loadSimDismissed` `_simGroupKey` | `_wireSimilarGroups` |
-| `_dismissSysCard` | 35318 | 22 | `_deckCardLeave` `_h` `_renderSysDeck` `dismissSystemCard` `processMovement` | `_paintDeck` `_syncCfgBell` |
-| `_displayRole` | 6963 | 1 | — | `_roleBadge` `_setAccountIdentity` `renderActiveUsers` |
-| `_distanciaTexto` | 34208 | 16 | — | `_dominioParecido` |
-| `_docsAbrir` | 25552 | 7 | — | `_docsPlegar` |
-| `_docsConContenido` | 25563 | 10 | — | `_docsPlegar` |
-| `_docsPlegar` | 25574 | 8 | `_docsAbrir` `_docsConContenido` | `resetDocBuilder` |
-| `_doDeleteIncomingItem` | 31474 | 34 | `_btnBusy` `_btnReset` `_busyRetry` `_h` `_incomingDeleted` `_stripTags` `deleteIncoming` `processMovement` `showToast` | `deleteIncomingItem` |
-| `_doDeleteMovementRow` | 12401 | 142 | `_aplicarStockDelServidor` `_busyDelay` `_delEnqueue` `_h` `_hayMasEscrituras` `_isBusyError` `_isGoneError` `_marcarAplazable` `_movByRowIdx` `_movRowEl` `_progStep` `_reloadWhenIdle` `_rowLeave` `_stripTags` `_sysCacheDrop` `manageMaterial` `processMovement` `renderAll` `showToast` | `deleteMovementRow` `deleteSelectedMovements` |
-| `_dominioParecido` | 34225 | 19 | `_distanciaTexto` | `saveUser` |
-| `_doUnlockMany` | 27681 | 44 | `_aplicarCandados` `_h` `_repintarCajonSiProcede` `_stripTags` `processMovement` `renderStock` `renderWarehouseMap` `showToast` `unlockMaterials` | `releaseEmptyReservationsConfirm` |
-| `_doUnlockMaterial` | 29845 | 67 | `_acWrite` `_aplicarCandados` `_h` `_humanErr` `_lockById` `_rebuildLocksIndex` `_repintarTrasReserva` `_stripTags` `showToast` `unlockMaterial` | `unlockMaterialConfirm` |
-| `_downloadImportTemplate` | 20456 | 9 | — | `_renderImportTab` |
-| `_dqApply` | 19872 | 48 | `_acWrite` `_btnBusy` `_btnDone` `_h` `_reloadWhenIdle` `applyDataQualityFix` | `_dqCard` |
-| `_dqCard` | 19740 | 103 | `_dqApply` `_escAttr` `_he` | `_drawDataCheck` |
-| `_drawAiBox` | 19936 | 15 | `_aiRemoveKey` `_aiShowForm` `_he` | `_loadAiStatus` |
-| `_drawBackupBox` | 20214 | 113 | `_backupNow` `_fmtWhen` `_he` `_toggleBackup` | `_loadBackupStatus` `_toggleBackup` |
-| `_drawDailyReport` | 19597 | 55 | `_he` `_hourLabel` `_saveDailyReport` `_sendDailyReportNow` `_vigilarGuardar` | `_loadDailyReport` `_saveDailyReport` |
-| `_drawDataCheck` | 19844 | 27 | `_dqCard` `_runDataCheck` | `_renderSystemTab` `_runDataCheck` |
-| `_drawErrorLog` | 22854 | 58 | `_clearErrorLog` `_errLogFilaHtml` `_errLogPintarContador` `_he` `_refrescarErrorLog` | `_clearErrorLog` `_errorLogMeterArriba` `_loadSettings` `_refrescarErrorLog` `_renderErrorLogTab` |
-| `_drawImportHistory` | 21013 | 27 | `_escAttr` `_fmtWhen` `_he` `_loadImportHistory` `_undoImport` | `_commitImport` `_loadImportHistory` `_renderImportTab` `_undoImport` |
-| `_drawPmDirectory` | 22991 | 26 | `_he` `_pmDirAdd` `_pmDirBarra` | `_loadSettings` `_renderPmDirectoryTab` |
-| `_drawSpaceBox` | 20059 | 57 | `_fmtInt` `_fmtYears` `_he` | `_loadSpaceUsage` |
-| `_eiPayload` | 31634 | 19 | — | `_eiSave` |
-| `_eiSave` | 31659 | 24 | `_btnBusy` `_btnLabel` `_eiPayload` `_h` `addIncoming` `processMovement` `showToast` | `_emailSaveAll` `_renderEmailDrafts` |
-| `_eiSkip` | 31654 | 4 | — | `_renderEmailDrafts` |
-| `_eiSyncMode` | 31623 | 10 | — | `_renderEmailDrafts` |
-| `_emailImportBack` | 31532 | 5 | — | — |
-| `_emailSaveAll` | 31686 | 16 | `_btnBusy` `_btnLabel` `_eiSave` `closeModal` `loadDataFromGoogle` `showToast` | — |
-| `_emptyTrash` | 19305 | 54 | `_acWrite` `_btnBusy` `_btnReset` `_emptyTrashSeguir` `_h` `_humanErr` `_loadTrash` `_progEnd` `_progStart` `_rowLeaveAll` `_showConfirm` `_sysCacheDrop` `manageMaterial` `showToast` | `_paintTrash` |
-| `_emptyTrashSeguir` | 19280 | 24 | `_acWrite` `_btnReset` `_h` `_humanErr` `_loadTrash` `_progEnd` `_sysCacheDrop` `manageMaterial` `showToast` | `_emptyTrash` |
-| `_enModoTarjeta` | 11148 | 3 | — | `_sincronizarTarjetas` `_sugColocar` `_wireTarjetas` |
-| `_enterGatedScreen` | 34487 | 10 | — | `_showAccessDeniedScreen` `_showGoogleSignIn` |
-| `_entradasDeLaEntrega` | 30527 | 8 | — | `_incRowHtml` `_ofrecerCorregirLaEntrada` `_verLaEntradaDeLaEntrega` |
-| `_entryFromIncoming` | 30753 | 66 | `_updateMoveSubmitState` `nt` `openMoveModal` `showToast` `syncMatLineQty` `updateMatLineNameList` `updateMultiMatTotal` | `_todoDo` `saveIncomingItem` |
-| `_entryTodoResolve` | 35471 | 7 | `_todoDrop` | `submitMultiEntry` `submitMultiExit` |
-| `_entryUnitCost` | 15745 | 11 | `_packFactor` | `submitMultiEntry` |
-| `_equisAncho` | 25781 | 10 | — | `_equisMedir` `_ponerEquis` |
-| `_equisMedir` | 25798 | 6 | `_equisAncho` | `_vigilarVentanasQueSeAbren` `openMoveModal` `showTab` |
-| `_equisTrasPintar` | 37474 | 3 | `_ponerEquis` | `_renderSettingsTab` |
-| `_eraDeLaMisma` | 8019 | 6 | — | `_mergedHidden` |
-| `_errLogClave` | 22797 | 4 | — | `_errorLogFilasNuevas` |
-| `_errLogFilaHtml` | 22843 | 10 | `_he` | `_drawErrorLog` `_errorLogMeterArriba` |
-| `_errLogFiltroActual` | 22783 | 4 | — | `_errorLogMeterArriba` `_loadSettings` `_refrescarErrorLog` |
-| `_errLogPintarContador` | 22830 | 6 | — | `_drawErrorLog` `_errorLogMeterArriba` |
-| `_errorConocido` | 14488 | 8 | `_categoriaDesconocida` `_gemeloConfundible` `_reservaImpide` `_shortStockFix` `_ubicacionDesconocida` | `_vacSubmit` `submitMultiEntry` `submitMultiExit` `submitReassign` |
-| `_errorLogFilasNuevas` | 22792 | 5 | `_errLogClave` | `_refrescarErrorLog` |
-| `_errorLogMeterArriba` | 22805 | 22 | `_drawErrorLog` `_errLogFilaHtml` `_errLogFiltroActual` `_errLogPintarContador` | `_refrescarErrorLog` |
-| `_escAbrir` | 32942 | 60 | `_escLatido` `_escMensajeNo` `_escPintar` `_escReset` `_escSePuede` `_showConfirm` | — |
-| `_escAcciones` | 32788 | 21 | — | `_escPintar` |
-| `_esCampoDeUbicacion` | 26821 | 11 | `_esSitioDeFuera` `_sugListaDe` | `_ponerUbicacion` `_prepararRanurasDeUbicacion` `_primeraUbicacionMala` `_sugArrancar` |
-| `_escAttr` | 24133 | 4 | — | `_barraMarcados` `_boneyardMarca` `_celdaDeTarjeta` `_checkIncomingSuggest` `_coLogoBoxHtml` `_colHeadRowHtml` `_dqCard` `_drawImportHistory` `_impPintarTabla` `_incItemHtml` `_infoIc` `_levelsCell` `_locBloqueHuerfanas` `_monItemHtml` `_monToggleItem` `_offerAlsoArrived` `_onIncFileChange` `_packAsk` `_packsPanelAdd` `_paintTrash` `_personShow` `_preciosFiltrar` `_rdwBoton` `_renderCategoriesTab` `_renderCompanyTab` `_renderEmailDrafts` `_renderLocGroup` `_renderMonitor` `_renderPermissionsTab` `_renderPricesTab` `_renderReportIssuePreview` `_renderUsersTable` `_reservasTiraHtml` `_syncTransferSrcRacks` `_trashDrop` `_userCellHtml` `_userInlineHtml` `_wizDibuja` `_wizDrawUsers` `addExitLocRowMat` `openMoveContents` `renderDocLinks` `renderMovements` `renderStock` `renderTransferLocPicker` `wizRender` |
-| `_escCerrar` | 33126 | 12 | — | `_escHacer` |
-| `_escDeLaImagen` | 33089 | 22 | `_escPintar` `_escPitar` `_escRecibir` | `_escFoto` |
-| `_escFoto` | 33047 | 24 | `_escDeLaImagen` `_escPintar` | — |
-| `_escHacer` | 32812 | 28 | `_escCerrar` `_prefillMoveModalMaterial` `openMoveModal` `openRackDrawer` | `_escPintar` |
-| `_escLatido` | 33007 | 19 | `_escPintar` `_escPitar` `_escRecibir` | `_escAbrir` |
-| `_escLeer` | 32729 | 20 | — | `_escRecibir` |
-| `_escMensajeNo` | 32887 | 25 | — | `_escAbrir` |
-| `_escPintar` | 33142 | 28 | `_escAcciones` `_escHacer` `_he` | `_escAbrir` `_escDeLaImagen` `_escFoto` `_escLatido` |
-| `_escPintarBoton` | 32926 | 15 | `_escSePuede` | `applyRoleUI` |
-| `_escPitar` | 33114 | 11 | — | `_escDeLaImagen` `_escLatido` |
-| `_escRecibir` | 32760 | 19 | `_escLeer` | `_escDeLaImagen` `_escLatido` |
-| `_escReset` | 32755 | 3 | — | `_escAbrir` |
-| `_escSePuede` | 32848 | 38 | — | `_escAbrir` `_escPintarBoton` |
-| `_esSitioDeFuera` | 26796 | 3 | — | `_esCampoDeUbicacion` |
-| `_exitBloqueado` | 10349 | 16 | `_findLock` | `exitSelectedStock` |
-| `_exitLiveNotice` | 16408 | 44 | `_he` `_normKey` `_qty` `_qtyText` `nt` | `_refreshOpenExitForm` |
-| `_falloDeEntorno` | 24843 | 4 | — | `submitMultiEntry` |
-| `_fetchPrivateFile` | 10966 | 13 | `_privLater` `_privPump` `extractDriveId` | `_privImgTag` `_privPump` `applyCompanyBranding` `openMediaPreview` |
-| `_fijarMinTabla` | 8214 | 12 | `_anchoDeclarado` `_colCfg` | `renderColHead` `renderMovements` |
-| `_filaFantasma` | 24908 | 12 | `_he` | `_marcarGuardando` |
-| `_fillEditGapsFromHistory` | 38617 | 44 | `_clearEditGapMarks` `nt` | `openEditMovModal` |
-| `_fillExitLinesFrom` | 10441 | 15 | `addExitMatLine` `autoFillExitMatRows` `nt` `updateMultiExitTotal` | `_moveTypeBarClick` `exitSelectedStock` |
-| `_fillMovIds` | 19542 | 25 | `_acWrite` `_btnBusy` `_btnReset` `_h` `_loadMovIdStatus` `_showConfirm` `_sysCacheDrop` `showToast` | `_paintMovIdStatus` |
-| `_fillQtyFromAvail` | 13850 | 6 | — | `checkStock` |
-| `_fillSharedFromData` | 16180 | 24 | — | `_applyIncomingSuggest` `_fillSharedFromHistory` |
-| `_fillSharedFromHistory` | 16206 | 14 | `_fillSharedFromData` `nt` | `_applyIncomingSuggest` `_applyStockSuggest` `_clickStockMatchSuggest` `addMatLine` |
-| `_filterMatList` | 23861 | 31 | `_he` `_matBarra` `catBadge` | `_applyMatChangeLocally` `_loadMatList` `_loadSettings` `_renderMaterialsTab` |
-| `_filterSettingsSidebar` | 17925 | 25 | `_settingsTabVisible` | `_basicPintar` `openSettingsModal` |
-| `_filtrarAlEscribir` | 36531 | 13 | — | — |
-| `_findLock` | 7099 | 1 | `_normKey` | `_exitBloqueado` `_rdwMoveFromDrawer` `_rdwReassignFromDrawer` `_stockLocks` `openMoveContents` `openRackDrawer` `openReassignModal` `syncExitRackAvail` `validateTransferRows` |
-| `_findSimilarMaterial` | 25608 | 29 | `nt` | `triggerSimilarCheck` |
-| `_firmaDeAjustes` | 18045 | 4 | — | `_refrescarAjustesAbiertos` `_renderSettingsTab` |
-| `_fitAppLogo` | 9211 | 16 | `_syncBrandWidth` | `applyCompanyBranding` |
-| `_flashModalHeader` | 24798 | 5 | — | `_reabrirConLoEscrito` `closeIfOutside` |
-| `_floatPlace` | 24214 | 18 | — | `_personFollow` `_personShow` `_tipPlace` |
-| `_fmtInt` | 20048 | 1 | — | `_drawSpaceBox` |
-| `_fmtMB` | 25296 | 1 | — | `_handlePhotoFiles` |
-| `_fmtWhen` | 35260 | 9 | — | `_drawBackupBox` `_drawImportHistory` `_impCabecera` `_paintTrash` `_renderSysDeck` `_renderSystemTab` `_renderTodoDeck` `_syncCfgBell` |
-| `_fmtYears` | 20052 | 6 | — | `_drawSpaceBox` |
-| `_focusMoveName` | 29301 | 13 | `_moveNameEl` | `_moveTypeBarClick` `openMoveModal` |
-| `_fueraAplicar` | 17216 | 61 | `_ayudaDeNombres` `_syncMoveMatTotal` `nt` | — |
-| `_fueraCat` | 16970 | 1 | — | `_fueraOrigenAuto` `_fueraSugerir` |
-| `_fueraDelMaterial` | 17141 | 7 | `nt` | `_fueraOrigenAuto` |
-| `_fueraNum` | 16976 | 3 | — | `_fueraSugerir` |
-| `_fueraOlvidar` | 16962 | 4 | — | `setModalType` |
-| `_fueraOrigenAuto` | 17154 | 46 | `_ayudaDeNombres` `_fueraCat` `_fueraDelMaterial` `_fueraSugerir` `_syncMoveMatTotal` `nt` | — |
-| `_fueraPedir` | 16980 | 26 | `getOutstandingBySite` | `_fueraSugerir` |
-| `_fueraSobrante` | 17093 | 20 | `nt` | — |
-| `_fueraSugerir` | 17007 | 71 | `_ayudaDeNombres` `_fueraCat` `_fueraNum` `_fueraPedir` `_he` `_positionSuggestBox` `nt` | `_checkStockSuggest` `_fueraOrigenAuto` |
-| `_gemeloConfundible` | 14240 | 55 | `_showConfirm` | `_errorConocido` |
-| `_guardarPrecio` | 23487 | 48 | `_btnBusy` `_btnDone` `_h` `_preciosFiltrar` `_preciosPintarCuerpo` `_stripTags` `processMovement` `setMaterialPrice` `showToast` | `_preciosFiltrar` |
-| `_guardarUsuario_` | 34401 | 67 | `_btnBusy` `_btnDone` `_btnReset` `_h` `_isoDate` `_renderUsersTable` `_sysCachePut` `_userFormMsg` `addUser` `closeModal` `processMovement` `resetUserForm` `showToast` `updateUser` | `saveUser` |
-| `_h` | 6985 | 1 | — | `_aiRemoveKey` `_aiSaveKey` `_alsoArrivedSave` `_backupNow` `_catBarra` `_cfgAddValue` `_cfgCall` `_cfgPickBarra` `_cierreDeTanda` `_clearErrorLog` `_commitImport` `_dismissSysCard` `_doDeleteIncomingItem` `_doDeleteMovementRow` `_doUnlockMany` `_doUnlockMaterial` `_dqApply` `_eiSave` `_emptyTrash` `_emptyTrashSeguir` `_fillMovIds` `_guardarPrecio` `_guardarUsuario_` `_handleRackPhotoFileChange` `_initMultiMatSection` `_loadAiStatus` `_loadBackupStatus` `_loadDailyReport` `_loadImportHistory` `_loadMatList` `_loadMovIdStatus` `_loadMoves` `_loadOlderHistoryClicked` `_loadSettings` `_loadSpaceUsage` `_loadTrash` `_loadUsersTable` `_locBarra` `_locMarkDirty` `_matCall` `_packSave` `_packsPanelAdd` `_packsPanelDelete` `_packsPanelEdit` `_parseImportSheet` `_pmDirAdd` `_pmDirDelete` `_propagarALaEntrada` `_quitarFotoDeEstante` `_rebuildStockNow` `_refrescarErrorLog` `_renderPmDirectoryTab` `_reportClientError` `_restoreMovement` `_runDataCheck` `_saveArchiveCutoff` `_saveCompanyProfile` `_saveDailyReport` `_savePermSwitch` `_saveWarehouseRoleLabel` `_sendDailyReportNow` `_spotMovementRows` `_submitAttachmentYa` `_tandaPaso` `_toggleBackup` `_undoImport` `_vacDeshacerAhora` `_vacSubmit` `_wireSimilarGroups` `deleteUserPermanently` `finishColEdit` `resetColEdit` `runEmailImport` `saveEditMov` `saveIncomingItem` `saveMonitorSettings` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReassign` `submitReportIssue` `toggleSelectedUsers` |
-| `_handleNeedsSetup` | 8598 | 18 | `_he` `wizStart` | `loadDataFromGoogle` |
-| `_handlePhotoFiles` | 25334 | 34 | `_addRejectedFileChip` `_compressImage` `_fmtMB` `_he` `_updateDocPhotoCount` `showToast` | `addDocGroup` |
-| `_handleRackPhotoFileChange` | 29597 | 41 | `_compressImage` `_h` `_progEnd` `_progStart` `_stripTags` `processMovement` `renderStock` `renderWarehouseMap` `showToast` `uploadRackPhoto` | — |
-| `_hasRejectedFiles` | 25320 | 4 | — | `_syncSaveDisabledForBadFiles` |
-| `_hayEntregasAtadas` | 30541 | 7 | — | `_incRowHtml` |
-| `_hayMasEscrituras` | 14792 | 3 | — | `_doDeleteMovementRow` `_marcarAplazable` `_refrescarAjustesAbiertos` |
-| `_he` | 24128 | 4 | — | `_avisarUbicacion` `_barraMarcados` `_boneyardMarca` `_boneyardSync` `_btnBusy` `_buildStockDetailPanel` `_catOptions` `_checkExitMatSuggest` `_checkStockSuggest` `_colHeadRowHtml` `_dqCard` `_drawAiBox` `_drawBackupBox` `_drawDailyReport` `_drawErrorLog` `_drawImportHistory` `_drawPmDirectory` `_drawSpaceBox` `_errLogFilaHtml` `_escPintar` `_exitLiveNotice` `_filaFantasma` `_filterMatList` `_fueraSugerir` `_handleNeedsSetup` `_handlePhotoFiles` `_impCabecera` `_impPintarTabla` `_importSheetPickerHtml` `_incDupPreguntar` `_incItemHtml` `_incRowHtml` `_labelHtml` `_llenarFiltroDeEstado` `_loadMatList` `_loadUsersTable` `_locBloqueHuerfanas` `_locLabelHtml` `_monItemHtml` `_monToggleItem` `_offerAlsoArrived` `_onIncFileChange` `_openLabels` `_packAsk` `_packsPanelAdd` `_paintMoves` `_paintTrash` `_parseImportSheet` `_personShow` `_preciosFiltrar` `_preciosPintarCuerpo` `_privImgTag` `_proToast` `_refrescarErrorLog` `_refreshPmDatalist` `_renderAttachExistingDocs` `_renderCategoriesTab` `_renderCfgDeck` `_renderEmailDrafts` `_renderLocGroup` `_renderMonitor` `_renderPacksPanel` `_renderPermissionsTab` `_renderPmDirectoryTab` `_renderPricesTab` `_renderSettingsTab` `_renderSimilarGroups` `_renderSysDeck` `_renderSystemTab` `_renderTodoDeck` `_renderUsersTable` `_reservasTiraHtml` `_roleBadge` `_rowModeBarHtml` `_setAccountIdentity` `_showAccessDeniedScreen` `_showGoogleSignIn` `_showPrompt` `_showSetupNudge` `_sugAbrir` `_syncCfgBell` `_syncCostLabel` `_syncPackNote` `_syncTransferSrcRacks` `_sysActRefHtml` `_sysCajaInicial` `_sysLoad` `_userCellHtml` `_userInlineHtml` `addDocGroup` `catBadge` `checkStock` `loadDataFromGoogle` `openIncomingModal` `openMediaPreview` `openMoveContents` `openRackDrawer` `openReassignModal` `renderActiveUsers` `renderDocLinks` `renderIncomingTable` `renderMovements` `renderProjectView` `renderStock` `renderTransferLocPicker` `renderWarehouseMap` `showToast` `stockBadge` `wizFinish` `wizRender` |
-| `_hideSplash` | 36482 | 12 | — | `loadDataFromGoogle` `setConnStatus` |
-| `_hourLabel` | 19585 | 5 | — | `_drawDailyReport` |
-| `_humanErr` | 14678 | 14 | `_stripTags` | `_acWrite` `_cfgCall` `_doUnlockMaterial` `_emptyTrash` `_emptyTrashSeguir` `_matCall` `_mergeFailed` `_restoreMovement` `_runDataCheck` `_vacDeshacerAhora` `_vacSubmit` `saveEditMov` |
-| `_idDeDespliegue` | 34582 | 4 | — | `_startGoogleLogin` |
-| `_impCabecera` | 20669 | 50 | `_fmtWhen` `_he` `_importSheetPickerHtml` | `_renderImportPreview` |
-| `_impErroresDeFila` | 20605 | 11 | — | `_impFilaCon` |
-| `_impEstado` | 20746 | 16 | `_impFilaCon` | `_commitImport` `_impPintarTabla` |
-| `_impFilaCon` | 20619 | 18 | `_impErroresDeFila` `_qty` | `_impEstado` `_impPintarTabla` |
-| `_importSheetPickerHtml` | 20547 | 12 | `_he` | `_impCabecera` `_parseImportSheet` |
-| `_impPintarTabla` | 20763 | 143 | `_commitImport` `_escAttr` `_he` `_impEstado` `_impFilaCon` `_numMiles` | `_renderImportPreview` |
-| `_incAplicarLocal` | 30865 | 48 | `_limpiarNombre` | `saveIncomingItem` |
-| `_incCamposBuscables` | 30421 | 3 | — | `renderIncomingTable` |
-| `_incDateLabel` | 30692 | 7 | — | `_incDupFilas` `_incItemHtml` `_incRowHtml` `_offerAlsoArrived` |
-| `_incDiasEntre` | 30949 | 6 | — | `_incFechasCerca` |
-| `_incDupCrearIgual` | 31092 | 7 | `closeModal` | — |
-| `_incDupEditarLaQueExiste` | 31079 | 10 | `closeModal` `openIncomingModal` `showToast` | — |
-| `_incDupFilas` | 31002 | 16 | `_incDateLabel` `_qtyText` | `_incDupPreguntar` |
-| `_incDuplicados` | 30969 | 26 | `_incFechasCerca` `nt` | `saveIncomingItem` |
-| `_incDupPreguntar` | 31019 | 57 | `_he` `_incDupFilas` `nt` | `saveIncomingItem` |
-| `_incEntryWhere` | 32007 | 18 | `_incMatchesMove` | `showMorningPopup` |
-| `_incFechasCerca` | 30962 | 4 | `_incDiasEntre` | `_incDuplicados` |
-| `_incFirstDocUrl` | 31442 | 1 | — | `_incItemHtml` `_incRowHtml` `openIncomingModal` |
-| `_incInWeek` | 31886 | 7 | `_weekBounds` | `_weekArrivals` |
-| `_incIsOverdue` | 30713 | 4 | — | `_incRowHtml` `renderIncomingTable` |
-| `_incItemHtml` | 31334 | 55 | `_escAttr` `_he` `_incDateLabel` `_incFirstDocUrl` `_incQtyText` `catBadge` | `renderIncomingWeekGrid` `showMorningPopup` |
-| `_incMatchesMove` | 31992 | 14 | `_incOnDay` `nt` | `_alsoArrivedCandidates` `_incEntryWhere` |
-| `_incomingDeleted` | 31508 | 8 | `_btnDone` `closeModal` `loadDataFromGoogle` `showToast` | `_doDeleteIncomingItem` |
-| `_incOnDay` | 30706 | 6 | — | `_incMatchesMove` `_weekArrivals` `checkMorningPopup` `renderIncomingWeekGrid` `showMorningPopup` |
-| `_incQtyText` | 31436 | 4 | — | `_checkIncomingSuggest` `_incItemHtml` |
-| `_incRowHtml` | 30551 | 41 | `_entradasDeLaEntrega` `_hayEntregasAtadas` `_he` `_incDateLabel` `_incFirstDocUrl` `_incIsOverdue` `_isoDate` `_privImgTag` `catBadge` | `renderIncomingTable` |
-| `_incSetCategory` | 31410 | 18 | — | `openIncomingModal` |
-| `_incStillPending` | 31845 | 16 | — | `_alsoArrivedCandidates` `_checkIncomingSuggest` `_overdueThisWeek` `_thisWeeksDeliveries` `checkMorningPopup` |
-| `_incSyncDateMode` | 30676 | 13 | — | `openIncomingModal` |
-| `_infoIc` | 24141 | 3 | `_escAttr` | `_renderCompanyTab` `_renderPermissionsTab` `_renderSystemTab` `_statLabel` `_syncPackCostMath` |
-| `_initialsFor` | 38318 | 8 | — | `_setAccountIdentity` |
-| `_initModalShield` | 24752 | 8 | `_onShieldKeydown` `_shieldObserve` `_syncModalShield` | — |
-| `_initMultiExitSection` | 16239 | 9 | `addExitMatLine` `toggleExitSameDestination` | `setModalType` |
-| `_initMultiMatSection` | 15980 | 17 | `_h` `_pmDirPoner` `_refreshPmDatalist` `addMatLine` `getPmDirectory` `processMovement` `toggleEntrySameInfo` | `setModalType` |
-| `_initMultiTransferSection` | 13038 | 10 | `addTransferRow` | `openMoveModal` `setModalType` |
-| `_isBusyError` | 13981 | 4 | — | `_acWrite` `_busyRetry` `_cfgCall` `_doDeleteMovementRow` `_mergeFailed` `_tandaPaso` |
-| `_isForeignError` | 7002 | 5 | — | `_reportClientError` |
-| `_isGoneError` | 13994 | 4 | — | `_doDeleteMovementRow` |
-| `_isoDate` | 31726 | 7 | — | `_checkIncomingSuggest` `_guardarUsuario_` `_incRowHtml` `_refreshMorningPopup` `_thisWeeksDeliveries` `_todayIso` `_weekBounds` `checkMorningPopup` `closeMorningPopup` `openIncomingModal` `openWeekSchedule` `renderIncomingTable` `renderIncomingWeekGrid` `submitReassign` |
-| `_isPackUnit` | 15505 | 1 | — | `_packFactor` `_syncPackNote` |
-| `_itemsBy` | 35711 | 11 | — | `_cfgCall` `_cfgPickBarra` `_locBarra` `_pmDirDelete` |
-| `_labelHtml` | 32572 | 41 | `_he` `_labelQr` `_labelValClass` `_qtyText` | `_labelsPrint` `_labelsRedraw` |
-| `_labelKey` | 8069 | 1 | — | `_colLabel` `finishColEdit` |
-| `_labelQr` | 32553 | 8 | `_labelQrTexto` `qrSvg` | `_labelHtml` |
-| `_labelQrTexto` | 32540 | 8 | — | `_labelQr` |
-| `_labelsAll` | 33423 | 6 | `_labelsRedraw` | — |
-| `_labelsChosen` | 33299 | 43 | — | `_labelsPrint` `_labelsRedraw` |
-| `_labelsClose` | 33462 | 6 | `_labelsDone` | `_labelsPrint` |
-| `_labelsDone` | 33471 | 6 | — | `_labelsClose` `_openLabels` |
-| `_labelsFromEntry` | 32064 | 49 | — | `submitMultiEntry` |
-| `_labelsFromMovements` | 12039 | 22 | — | `printSelectedLabels` `submitMultiEntry` `submitReassign` |
-| `_labelsPintarPapel` | 33435 | 10 | — | `_openLabels` |
-| `_labelsPrint` | 33446 | 15 | `_labelHtml` `_labelsChosen` `_labelsClose` `showToast` | — |
-| `_labelsRedraw` | 33343 | 79 | `_labelHtml` `_labelsChosen` | `_labelsAll` `_openLabels` |
-| `_labelValClass` | 32562 | 7 | — | `_labelHtml` |
-| `_leerBase64Crudo` | 8503 | 8 | — | `getBase64` |
-| `_letterSort` | 27271 | 7 | — | `renderWarehouseMap` |
-| `_levelsCell` | 10587 | 28 | `_escAttr` `_levelsOf` `_lvReasons` | `renderStock` |
-| `_levelsOf` | 10556 | 7 | — | `_levelsCell` |
-| `_limpiarAvisoAjustes` | 21162 | 4 | — | `switchSettingsTab` |
-| `_limpiarFicheroImport` | 20475 | 11 | — | `_onImportFileChange` `_renderImportTab` |
-| `_limpiarGuardando` | 24944 | 6 | `dismissToast` | `_marcarGuardando` `_vacDeshacerAhora` `_vacSubmit` `submitMultiEntry` |
-| `_limpiarNombre` | 7202 | 4 | — | `_incAplicarLocal` `saveIncomingItem` |
-| `_lineaVersion` | 38416 | 5 | — | `_pintarVersionAjustes` `_setAccountIdentity` |
-| `_liveStockSelection` | 10459 | 3 | `_selectedStockRows` | `_moveTypeBarClick` |
-| `_llenarFiltroDeEstado` | 9787 | 10 | `_he` | — |
-| `_loadAiStatus` | 19930 | 5 | `_drawAiBox` `_h` `_sysLoad` `getAiStatus` `processMovement` | `_aiRemoveKey` `_aiSaveKey` `_aiShowForm` `_renderSystemTab` |
-| `_loadBackupStatus` | 20208 | 5 | `_drawBackupBox` `_h` `_sysLoad` `getBackupStatus` `processMovement` | `_backupNow` `_renderSystemTab` `_toggleBackup` |
-| `_loadCache` | 35050 | 9 | — | `loadDataFromGoogle` |
-| `_loadDailyReport` | 19591 | 5 | `_drawDailyReport` `_h` `_sysLoad` `getDailyReportSettings` `processMovement` | `_renderSystemTab` `_saveDailyReport` |
-| `_loadDismissed` | 25903 | 4 | — | `_dismissCfgAdd` `_recomputeCfgDeck` |
-| `_loadImportHistory` | 21005 | 7 | `_drawImportHistory` `_h` `listImports` `processMovement` | `_drawImportHistory` |
-| `_loadMatList` | 23832 | 17 | `_filterMatList` `_h` `_he` `listMaterials` `processMovement` | `_refrescarAjustesAbiertos` `_renderMaterialsTab` |
-| `_loadMoreMovements` | 11876 | 6 | `_repintarSinSaltar` `renderMovements` | `renderMovements` |
-| `_loadMoves` | 19150 | 6 | `_h` `_paintMoves` `_sysLoad` `manageMaterial` `processMovement` | `_renderSystemTab` |
-| `_loadMovIdStatus` | 19510 | 16 | `_h` `_paintMovIdStatus` `_sysCacheGet` `_sysCachePut` `processMovement` | `_fillMovIds` `_renderSystemTab` |
-| `_loadOlderHistoryClicked` | 11776 | 35 | `_btnBusy` `_h` `_repintarSinSaltar` `_rotuloHistorico` `_stripTags` `loadOlderHistory` `processMovement` `renderMovements` `showToast` | `_buscarTambienEnElArchivo` |
-| `_loadSettings` | 18131 | 79 | `_drawErrorLog` `_drawPmDirectory` `_errLogFiltroActual` `_filterMatList` `_h` `_pmDirPoner` `_redrawSettingsWhenFree` `_refreshPmDatalist` `_renderSettingsTab` `_settingMsg` `getErrorLog` `getPmDirectory` `getSettings` `listMaterials` `processMovement` | `_locMarkDirty` `_refrescarAjustesAbiertos` `openSettingsModal` |
-| `_loadSimDismissed` | 22524 | 4 | — | `_dismissSimGroup` `_renderSimilarGroups` |
-| `_loadSpaceUsage` | 20039 | 8 | `_drawSpaceBox` `_h` `_sysLoad` `getSpaceUsage` `processMovement` | `_renderSystemTab` |
-| `_loadTrash` | 19113 | 19 | `_h` `_paintTrash` `_sysCacheGet` `_sysCachePut` `manageMaterial` `processMovement` | `_emptyTrash` `_emptyTrashSeguir` `_renderSystemTab` `_restoreMovement` `_trashDrop` |
-| `_loadUsersTable` | 33942 | 20 | `_h` `_he` `_renderUsersTable` `_sysCacheGet` `_sysCachePut` `getUsers` `processMovement` | `openUsersModal` |
-| `_locacionesHuerfanas` | 21818 | 21 | `_normKey` | `_locAdoptarTodas` `_locBloqueHuerfanas` `renderWarehouseMap` |
-| `_locAdoptar` | 22035 | 1 | `_locAdoptarVarias` | `_locBloqueHuerfanas` |
-| `_locAdoptarTodas` | 22036 | 1 | `_locAdoptarVarias` `_locacionesHuerfanas` | `_locBloqueHuerfanas` |
-| `_locAdoptarVarias` | 22038 | 20 | `_locBloqueHuerfanas` `_locCreate` | `_locAdoptar` `_locAdoptarTodas` |
-| `_locBarra` | 22221 | 112 | `_barraMarcados` `_btnBusy` `_h` `_itemsBy` `_locDelete` `_locEntrada` `_locLabelsPrint` `_locMarcadas` `_locMoverA` `_locUsage` `_locWhyKept` `_mergeFailed` `_redrawLocGroups` `_rowLeaveAll` `_showConfirm` `_trasMoverLoc` `loadDataFromGoogle` `mergeLocations` `processMovement` `refreshDropdowns` | `_wireLocMerge` |
-| `_locBloqueHuerfanas` | 21991 | 38 | `_escAttr` `_he` `_locAdoptar` `_locAdoptarTodas` `_locacionesHuerfanas` `_normKey` | `_locAdoptarVarias` `_renderLocationsTab` |
-| `_locCreate` | 22059 | 57 | `_locMarkDirty` `_locTypesInOrder` `_redrawLocGroups` `showToast` | `_locAdoptarVarias` `_renderLocationsTab` |
-| `_locDelete` | 21951 | 17 | `_locEntrada` `_locUsage` `_locWhyKept` `showToast` | `_locBarra` |
-| `_locDeleteGroup` | 22134 | 20 | `_locMarkDirty` `_redrawLocGroups` `_showConfirm` | `_renderLocGroup` |
-| `_locEntrada` | 22196 | 5 | — | `_locBarra` `_locDelete` `_locMoverA` |
-| `_lockById` | 29753 | 5 | — | `_doUnlockMaterial` `unlockMaterialConfirm` |
-| `_lockLines` | 9821 | 10 | — | `renderStock` |
-| `_locLabelHtml` | 32671 | 10 | `_he` `_locLabelQrTexto` `qrSvg` | `_locSheetHtml` |
-| `_locLabelQrTexto` | 32663 | 7 | — | `_locLabelHtml` |
-| `_locLabelsPrint` | 33174 | 33 | `_locSheetHtml` `_showConfirm` `showToast` | `_locBarra` |
-| `_locMarcadas` | 22191 | 4 | — | `_locBarra` |
-| `_locMarkDirty` | 22406 | 60 | `_btnBusy` `_btnLabel` `_h` `_loadSettings` `processMovement` `refreshDropdowns` `renderAll` `saveLocationLayout` `showToast` | `_locCreate` `_locDeleteGroup` `_locRenameGroup` `_locSortGroup` `_trasMoverLoc` `_wireLocDnD` |
-| `_locMoverA` | 22337 | 6 | `_locEntrada` | `_locBarra` |
-| `_locRenameGroup` | 22117 | 16 | `_locMarkDirty` `_locTypesInOrder` `_redrawLocGroups` `_showPrompt` | `_renderLocGroup` |
-| `_locSheetHtml` | 32688 | 10 | `_locLabelHtml` | `_locLabelsPrint` |
-| `_locShowNew` | 21969 | 12 | — | `_renderLocationsTab` |
-| `_locSortGroup` | 22155 | 14 | `_locMarkDirty` `_locTypesInOrder` `_redrawLocGroups` | `_renderLocGroup` |
-| `_locTypesInOrder` | 21716 | 12 | — | `_locCreate` `_locRenameGroup` `_locSortGroup` `_redrawLocGroups` |
-| `_locUsage` | 21840 | 27 | — | `_locBarra` `_locDelete` `_redrawLocGroups` |
-| `_locWhyKept` | 21871 | 8 | — | `_locBarra` `_locDelete` `_renderLocGroup` |
-| `_lvReasons` | 10574 | 12 | `nt` | `_levelsCell` |
-| `_marcarAplazable` | 14821 | 10 | `_hayMasEscrituras` | `_acWrite` `_doDeleteMovementRow` |
-| `_marcarGuardando` | 24930 | 10 | `_filaFantasma` `_limpiarGuardando` `showToast` | `_cerrarYSeguir` `_vacDeshacerAhora` `_vacSubmit` |
-| `_marcarSitioDeFuera` | 26806 | 14 | `_quitarAvisoUbic` `_sugApuntarA` | `setModalType` |
-| `_markArrivedFromPopup` | 33755 | 26 | `_syncEntryOffer` `openIncomingModal` `showTab` `showToast` | — |
-| `_matBarra` | 23906 | 61 | `_barraMarcados` `_btnBusy` `_matCall` `_matCatDe` `_matMarcados` `_showConfirm` `_showPrompt` `showToast` | `_filterMatList` |
-| `_matCall` | 23995 | 24 | `_acWrite` `_applyMatChangeLocally` `_h` `_humanErr` `_matItemEls` `_matSetBusy` `_rowLeaveAll` `_settingMsg` `loadDataFromGoogle` `manageMaterial` | `_matBarra` |
-| `_matCatDe` | 23901 | 4 | — | `_matBarra` |
-| `_matItemEls` | 24063 | 12 | — | `_matCall` |
-| `_matLineTpl` | 15757 | 104 | `_canSeeCosts` `_catHelperHtml` `_checkIncomingSuggest` `_checkPriceChange` `_costLabelFor` `_matLineUnitOpts` `_syncCostLabel` `_syncCostZeroHint` `_syncPackCostMath` `addLocRowMat` `removeMatLine` `updateMatLineNameList` | `addMatLine` |
-| `_matLineUnitOpts` | 15475 | 10 | — | `_matLineTpl` |
-| `_matMarcados` | 23893 | 5 | — | `_matBarra` |
-| `_matSetBusy` | 24034 | 22 | `_settingMsg` | `_matCall` |
-| `_maybeOfferCfgAdd` | 25820 | 26 | `_anclaDeCampo` `_cfgAddInline` `_cfgKnownValues` `_clearCfgHint` `_clearTypedCfgValue` `_noteTypedCfgValue` | — |
-| `_mdyToIso` | 31747 | 4 | — | `buildDocMap` |
-| `_mediaPreviewDownload` | 29569 | 9 | — | — |
-| `_mediaPreviewOpenTab` | 29565 | 3 | — | — |
-| `_medirBarras` | 35209 | 5 | — | `_barraArriba` |
-| `_mergedHidden` | 7993 | 22 | `_eraDeLaMisma` | `_colHidden` |
-| `_mergeFailed` | 14643 | 9 | `_btnLabel` `_humanErr` `_isBusyError` `showToast` | `_catBarra` `_cfgPickBarra` `_locBarra` `_wireSimilarGroups` |
-| `_migratedHidden` | 8029 | 12 | `_colCfg` | `_colHidden` |
-| `_mismoValor` | 18633 | 5 | — | `_ofrecerCorregirLaEntrada` |
-| `_monItemHtml` | 30052 | 20 | `_escAttr` `_he` | `_monSectionHtml` `_renderMonitor` |
-| `_monMarcarEstados` | 30309 | 18 | — | `_monPintarResumen` |
-| `_monPintarResumen` | 30248 | 38 | `_alertasDeStock` `_monMarcarEstados` `_qty` | `_monToggleItem` `_renderMonitor` |
-| `_monSectionHtml` | 30073 | 5 | `_monItemHtml` `catBadge` | `_renderMonitor` |
-| `_monToggleCat` | 30119 | 5 | `_renderMonitor` | — |
-| `_monToggleItem` | 30127 | 30 | `_escAttr` `_he` `_monPintarResumen` `nt` | — |
-| `_mostrarInvitar` | 34355 | 4 | — | `editUser` `resetUserForm` |
-| `_mountRowMode` | 7580 | 1 | `_applyRowMode` | — |
-| `_movByRowIdx` | 12318 | 6 | — | `_doDeleteMovementRow` `deleteMovementRow` |
-| `_movCanAct` | 11922 | 4 | — | `_updateMovActionBar` `renderMovements` |
-| `_moveFormProblem` | 7339 | 121 | `_moveSectionVisible` `_qty` `_readAdjust` | `_updateMoveSubmitState` |
-| `_moveModalHasData` | 25009 | 12 | — | `closeMoveModalGuarded` |
-| `_moveNameEl` | 29284 | 17 | — | `_focusMoveName` |
-| `_moveSectionVisible` | 7334 | 4 | — | `_moveFormProblem` |
-| `_moveTypeBarClick` | 29315 | 33 | `_applyMoveMaterial` `_countMoveMaterialLines` `_fillExitLinesFrom` `_focusMoveName` `_liveStockSelection` `_prefillMoveModalMaterial` `_readMoveMaterial` `setModalType` `showToast` | — |
-| `_movRowEl` | 35724 | 10 | — | `_doDeleteMovementRow` |
-| `_movRowIndexAt` | 18886 | 1 | — | `_spotMovementRows` |
-| `_movsMasNuevoPrimero` | 11074 | 23 | — | `renderMovements` |
-| `_normKey` | 7211 | 11 | — | `_boneyardDe` `_buscarGemelo` `_checkPriceChange` `_exitLiveNotice` `_findLock` `_locBloqueHuerfanas` `_locacionesHuerfanas` `_preciosDeLaCategoria` `_readAdjust` `_rebuildLocksIndex` `_refreshOpenRackDrawer` `_renderPricesTab` `_reservaImpide` `_reservasActivas` `_reservasDeEstante` `_shortStockFix` `_soleRackFor` `_vacClave` `_vacDestinos` `_vacSubmit` `autoFillExitMatRows` `autoFillExitRows` `checkStock` `openReassignModal` `renderStats` `renderTransferLocPicker` `renderWarehouseMap` `submitMultiExit` `syncExitRackAvail` `validateExitRows` `validateTransferRows` |
-| `_noteTypedCfgValue` | 25857 | 13 | `_cfgKey` `_recomputeCfgDeck` | `_maybeOfferCfgAdd` |
-| `_nudgeMissing` | 9122 | 7 | — | `_nudgeSetUpNow` `_nudgeSettingsClosed` `_showSetupNudge` |
-| `_nudgeQuietFor` | 9133 | 7 | — | `_dismissNudge` `_nudgeSettingsClosed` |
-| `_nudgeSettingsClosed` | 9175 | 16 | `_nudgeMissing` `_nudgeQuietFor` `_nudgeStep` `_showSetupNudge` | `closeModal` |
-| `_nudgeSetUpNow` | 9168 | 6 | `_nudgeMissing` `openSettingsModal` | `_showSetupNudge` |
-| `_nudgeStep` | 9130 | 3 | — | `_nudgeSettingsClosed` |
-| `_numMiles` | 20910 | 3 | — | `_commitImport` `_impPintarTabla` |
-| `_nvAlArrancar` | 38245 | 13 | `_nvGuardar` `_nvPintarPunto` `_nvVista` `abrirNovedades` | `loadDataFromGoogle` |
-| `_nvEnlace` | 38063 | 3 | — | `_nvPintar` |
-| `_nvEsDeFabrica` | 38080 | 4 | — | `_nvPintar` |
-| `_nvFila` | 38085 | 12 | — | `_nvPintar` |
-| `_nvGuardar` | 38038 | 3 | — | `_nvAlArrancar` `abrirNovedades` |
-| `_nvHayNovedad` | 38045 | 4 | `_nvVista` | `_nvPintarPunto` |
-| `_nvPintar` | 38098 | 116 | `_nvEnlace` `_nvEsDeFabrica` `_nvFila` `cerrarNovedades` | `abrirNovedades` |
-| `_nvPintarPunto` | 38050 | 7 | `_nvHayNovedad` | `_nvAlArrancar` `abrirNovedades` `cerrarNovedades` |
-| `_nvVista` | 38035 | 3 | — | `_nvAlArrancar` `_nvHayNovedad` |
-| `_offerAlsoArrived` | 33527 | 33 | `_alsoArrivedCandidates` `_escAttr` `_he` `_incDateLabel` `_qtyText` | `submitMultiEntry` |
-| `_offerSetupIfUnconfigured` | 8583 | 11 | `getSetupState` `wizStart` | `loadDataFromGoogle` |
-| `_ofrecerCorregirLaEntrada` | 18662 | 69 | `_entradasDeLaEntrega` `_mismoValor` `_propagarALaEntrada` `_showConfirm` `_valorLegible` `showToast` | `saveIncomingItem` |
-| `_onImportFileChange` | 20487 | 30 | `_limpiarFicheroImport` `_parseImportSheet` `_proPitch` `_readFileAsBase64` | `_renderImportTab` |
-| `_onIncFileChange` | 31443 | 14 | `_escAttr` `_he` | — |
-| `_onReportIssuePhotos` | 9477 | 12 | `_renderReportIssuePreview` `getBase64` `showToast` | — |
-| `_onShieldKeydown` | 24741 | 10 | `_topOpenOverlay` | `_initModalShield` |
-| `_openLabels` | 33208 | 88 | `_he` `_labelsDone` `_labelsPintarPapel` `_labelsRedraw` `_qtyText` | `printSelectedLabels` `submitMultiEntry` `submitReassign` |
-| `_openSystemActivity` | 18551 | 9 | `openSettingsModal` `showToast` | `_paintDeck` |
-| `_ordenarCatalogos` | 7256 | 10 | — | `_applyData` |
-| `_origProjDeducido` | 14972 | 16 | — | — |
-| `_origProjMostrar` | 13269 | 23 | `_sugApuntarA` | `_boneyardSync` `setModalType` |
-| `_overdueThisWeek` | 31934 | 9 | `_incStillPending` `_weekBounds` | `openWeekSchedule` `showMorningPopup` |
-| `_ownsLabelKey` | 8070 | 3 | — | `finishColEdit` `resetColEdit` |
-| `_packAsk` | 15598 | 63 | `_escAttr` `_he` `_packSave` | `_syncPackNote` |
-| `_packFactor` | 15513 | 13 | `_isPackUnit` `_packKeyJs` | `_entryUnitCost` `_packsPanelAdd` `_syncCostLabel` `_syncPackCostMath` `_syncPackNote` |
-| `_packKeyJs` | 15507 | 3 | — | `_packFactor` `_packSave` `_packsPanelAdd` `_packsPanelDelete` `_packsPanelEdit` |
-| `_packSave` | 15662 | 32 | `_h` `_packKeyJs` `_syncCostLabel` `processMovement` `saveMaterialPack` | `_packAsk` |
-| `_packsPanelAdd` | 23672 | 95 | `_btnBusy` `_btnReset` `_escAttr` `_h` `_he` `_packFactor` `_packKeyJs` `_renderPacksPanel` `processMovement` `saveMaterialPack` | `_renderPacksPanel` |
-| `_packsPanelDelete` | 23798 | 26 | `_btnBusy` `_btnDone` `_h` `_packKeyJs` `_renderPacksPanel` `_showConfirm` `deleteMaterialPack` `processMovement` | `_renderPacksPanel` |
-| `_packsPanelEdit` | 23768 | 29 | `_h` `_packKeyJs` `_renderPacksPanel` `_showPrompt` `processMovement` `saveMaterialPack` | `_renderPacksPanel` |
-| `_packsPanelRows` | 23567 | 19 | — | `_renderPacksPanel` |
-| `_paintDeck` | 26042 | 143 | `_cfgAddAll` `_cfgCardAction` `_dismissSysCard` `_openSystemActivity` `_todoDo` `_todoDrop` | `_renderCfgDeck` `_renderSysDeck` `_renderTodoDeck` |
-| `_paintMoves` | 19157 | 23 | `_he` `_vacDeshacer` | `_loadMoves` `_vacDeshacerAhora` |
-| `_paintMovIdStatus` | 19527 | 14 | `_fillMovIds` | `_loadMovIdStatus` |
-| `_paintTrash` | 19181 | 95 | `_emptyTrash` `_escAttr` `_fmtWhen` `_he` `_restoreMovement` `_userInlineHtml` | `_loadTrash` `_trashDrop` |
-| `_parseDocLinksList` | 25027 | 12 | — | `openAttachModal` |
-| `_parseImportSheet` | 20518 | 25 | `_h` `_he` `_importSheetPickerHtml` `_renderImportPreview` `_wireImportSheetPicker` `parseImportFile` `processMovement` | `_onImportFileChange` `_wireImportSheetPicker` |
-| `_personFollow` | 24420 | 8 | `_floatPlace` `_personHide` | — |
-| `_personHide` | 24403 | 5 | — | `_personFollow` `_personSoftHide` |
-| `_personLabel` | 8408 | 3 | `_personName` | `renderProjectView` |
-| `_personName` | 8400 | 5 | — | `_personLabel` `_personShow` `_userCellHtml` `_userInlineHtml` |
-| `_personNode` | 24336 | 12 | `_personSoftHide` | `_personShow` |
-| `_personShow` | 24349 | 46 | `_escAttr` `_floatPlace` `_he` `_personName` `_personNode` | — |
-| `_personSoftHide` | 24398 | 4 | `_personHide` | `_personNode` |
-| `_pickFileForAI` | 33804 | 14 | — | `aiExtractFromIncoming` `aiExtractFromModal` |
-| `_pintarGuardado` | 9637 | 17 | `renderMovements` | `submitMultiEntry` `submitMultiExit` `submitReassign` |
-| `_pintarSiCambia` | 11862 | 6 | — | `openRackDrawer` `renderMovements` `renderWarehouseMap` |
-| `_pintarVersionAjustes` | 38422 | 4 | `_lineaVersion` | `_setAccountIdentity` `openSettingsModal` |
-| `_plegarCamposSinUso` | 13646 | 37 | `_camposMas` `_camposSinUso` | `_abrirCamposMas` `setModalType` |
-| `_plegarConfundibles` | 14190 | 5 | — | `_buscarGemelo` |
-| `_pmDirAdd` | 23044 | 13 | `_h` `_renderPmDirectoryTab` `_stripTags` `managePmDirectory` `processMovement` `showToast` | `_drawPmDirectory` |
-| `_pmDirBarra` | 23024 | 19 | `_barraMarcados` `_pmDirDelete` `_pmDirMarcados` | `_drawPmDirectory` |
-| `_pmDirDelete` | 23065 | 41 | `_h` `_itemsBy` `_renderPmDirectoryTab` `_rowLeaveAll` `_showConfirm` `_stripTags` `managePmDirectory` `processMovement` `showToast` | `_pmDirBarra` |
-| `_pmDirMarcados` | 23018 | 5 | — | `_pmDirBarra` |
-| `_pmDirPoner` | 22966 | 3 | — | `_initMultiMatSection` `_loadSettings` `_renderPmDirectoryTab` |
-| `_ponerEquis` | 37279 | 49 | `_equisAncho` | `_equisTrasPintar` `applyRoleUI` |
-| `_ponerUbicacion` | 14425 | 22 | `_esCampoDeUbicacion` `showToast` | `_ubicacionDesconocida` |
-| `_porUnidadDeMedida` | 10009 | 11 | — | `renderStats` |
-| `_positionSuggestBox` | 17286 | 14 | — | `_checkExitMatSuggest` `_checkIncomingSuggest` `_checkStockSuggest` `_fueraSugerir` |
-| `_precioCambio` | 23475 | 11 | — | `_preciosFiltrar` |
-| `_preciosCambiarCat` | 23342 | 4 | `_preciosPintarCuerpo` | `_renderPricesTab` |
-| `_preciosDeLaCategoria` | 23350 | 28 | `_normKey` | `_preciosFiltrar` `_preciosPintarCuerpo` |
-| `_preciosFiltrar` | 23421 | 48 | `_escAttr` `_guardarPrecio` `_he` `_precioCambio` `_preciosDeLaCategoria` | `_guardarPrecio` `_preciosPintarCuerpo` |
-| `_preciosPintarCuerpo` | 23379 | 41 | `_he` `_preciosDeLaCategoria` `_preciosFiltrar` | `_guardarPrecio` `_preciosCambiarCat` `_renderPricesTab` |
-| `_prefillMoveModalMaterial` | 29349 | 53 | `_syncAdjustCount` `addTransferRow` `checkStock` `renderTransferLocPicker` `syncExitMatTotal` `syncExitRackAvail` `updateExitMatNameList` `validateTransferRows` | `_escHacer` `_moveTypeBarClick` `_rdwMoveFromDrawer` |
-| `_prepararRanurasDeUbicacion` | 26890 | 10 | `_esCampoDeUbicacion` `_ranuraDeUbicacion` | `_sugArrancar` |
-| `_primeraUbicacionMala` | 14119 | 11 | `_esCampoDeUbicacion` `_ubicacionNoExiste` | `submitMultiEntry` |
-| `_primerGemelo` | 14223 | 16 | `_buscarGemelo` | `submitMultiEntry` |
-| `_privDeliver` | 10956 | 9 | `_privLater` | `_privPump` |
-| `_privImgTag` | 10991 | 13 | `_fetchPrivateFile` `_he` | `_incRowHtml` `_renderAttachExistingDocs` `openIncomingModal` `renderDocLinks` `renderStock` |
-| `_privLater` | 10905 | 1 | — | `_fetchPrivateFile` `_privDeliver` |
-| `_privPump` | 10907 | 48 | `_fetchPrivateFile` `_privDeliver` `getPrivateFileData` `getPrivateFileThumbnail` | `_fetchPrivateFile` |
-| `_progEnd` | 36105 | 8 | `_progFinish` | `_commitImport` `_emptyTrash` `_emptyTrashSeguir` `_handleRackPhotoFileChange` `_quitarFotoDeEstante` `_tandaPaso` `_undoImport` |
-| `_progFinBorrado` | 36028 | 6 | — | `_borrarEnTanda` `_progStart` |
-| `_progFinDesactivados` | 36048 | 6 | — | `toggleSelectedUsers` |
-| `_progFinish` | 36202 | 27 | `_progPararQuitar` | `_progEnd` `_progStep` `_tandaPaso` |
-| `_progFinListas` | 36042 | 5 | — | `_cfgAddAll` `_cfgCardAction` |
-| `_progFinLlegadas` | 36062 | 6 | — | `_alsoArrivedSave` |
-| `_progFinReactivados` | 36055 | 6 | — | `toggleSelectedUsers` |
-| `_progFinRestaurado` | 36035 | 6 | — | `_restoreMovement` |
-| `_progHide` | 36116 | 11 | `_progPararQuitar` | — |
-| `_progPaint` | 36188 | 13 | — | `_progStart` `_progStep` `_progStepN` |
-| `_progPararOfrecer` | 36164 | 15 | — | `_borrarEnTanda` |
-| `_progPararQuitar` | 36180 | 7 | — | `_progFinish` `_progHide` `_tandaPaso` |
-| `_progStart` | 36077 | 16 | `_progFinBorrado` `_progPaint` | `_alsoArrivedSave` `_borrarEnTanda` `_cfgAddAll` `_cfgCardAction` `_commitImport` `_emptyTrash` `_handleRackPhotoFileChange` `_quitarFotoDeEstante` `_restoreMovement` `_undoImport` `deleteMovementRow` `deleteSelectedMovements` `toggleSelectedUsers` |
-| `_progStep` | 36128 | 6 | `_progFinish` `_progPaint` | `_acWrite` `_cfgAddAll` `_cfgCardAction` `_doDeleteMovementRow` |
-| `_progStepN` | 36141 | 5 | `_progPaint` | `_tandaPaso` |
-| `_promptCancel` | 38561 | 4 | — | `_promptOk` |
-| `_promptOk` | 38552 | 8 | `_promptCancel` | — |
-| `_propagarALaEntrada` | 18743 | 30 | `_aplicarStockDelServidor` `_h` `_stripTags` `_terminarPropagacion` `modifyMovement` `processMovement` `showToast` | `_ofrecerCorregirLaEntrada` |
-| `_proPitch` | 37078 | 26 | `_proToast` `_proUrl` | `_basicApagarZona` `_basicCandado` `_basicPestanaFuera` `_onImportFileChange` `openLockModal` |
-| `_proToast` | 37204 | 50 | `_he` `_proToastContar` `_proToastIrse` `_proUrl` | `_proPitch` |
-| `_proToastContar` | 37199 | 4 | `_proToastIrse` | `_proToast` |
-| `_proToastIrse` | 37192 | 6 | — | `_proToast` `_proToastContar` |
-| `_proUrl` | 37129 | 3 | — | `_proPitch` `_proToast` |
-| `_pulseFail` | 38980 | 3 | `setConnStatus` | `_pulseOnce` |
-| `_pulseInterval` | 38894 | 4 | — | `_pulseSchedule` |
-| `_pulseOk` | 38937 | 39 | `loadDataFromGoogle` `renderActiveUsers` `setConnStatus` | `_pulseOnce` |
-| `_pulseOnce` | 38899 | 35 | `_pulseFail` `_pulseOk` `heartbeat` `pulse` | `_pulseSchedule` |
-| `_pulseSchedule` | 38999 | 8 | `_pulseInterval` `_pulseOnce` `pulse` | — |
-| `_qty` | 31778 | 4 | — | `_exitLiveNotice` `_impFilaCon` `_monPintarResumen` `_moveFormProblem` `_shortStockFix` `_vacElegidas` `addTransferRowFromChip` `saveMonitorSettings` `submitMultiEntry` `submitMultiExit` `syncExitMatTotal` `syncExitRackAvail` `syncMatLineQty` `updateExitTotal` `updateLocTotal` `updateMultiExitTotal` `updateMultiMatTotal` `updateNotifyPreview` `validateExitRows` `validateTransferRows` |
-| `_qtyText` | 31788 | 4 | — | `_exitLiveNotice` `_incDupFilas` `_labelHtml` `_offerAlsoArrived` `_openLabels` `_renderTodoDeck` `_reservasTiraHtml` `_syncCfgBell` `syncExitMatTotal` `syncMatLineQty` `updateExitTotal` `updateLocTotal` `updateMultiExitTotal` `updateMultiMatTotal` `updateNotifyPreview` |
-| `_quienGuardar` | 37346 | 25 | `_setAccountIdentity` `closeModal` `saveBasicIdentity` `showToast` | — |
-| `_quienPreguntar` | 37337 | 4 | — | `_applyData` |
-| `_quienSaltar` | 37342 | 3 | `closeModal` | — |
-| `_quitarAvisoUbic` | 26901 | 4 | `_ranuraDeUbicacion` | `_avisarUbicacion` `_avisarUbicacionAlParar` `_marcarSitioDeFuera` |
-| `_quitarFotoDeEstante` | 29650 | 34 | `_h` `_progEnd` `_progStart` `_showConfirm` `_stripTags` `deleteRackPhoto` `processMovement` `renderStock` `renderWarehouseMap` `showToast` | — |
-| `_quitarMovimientosPorId` | 12308 | 9 | `renderAll` | `_tandaPaso` |
-| `_ranuraDeUbicacion` | 26872 | 13 | `_anclaDeAviso` | `_avisarUbicacion` `_prepararRanurasDeUbicacion` `_quitarAvisoUbic` `_sugArrancar` |
-| `_raSyncDesde` | 28969 | 29 | — | `openReassignModal` |
-| `_rdwBoton` | 27745 | 12 | `_escAttr` | `openRackDrawer` |
-| `_rdwMoveFromDrawer` | 29094 | 23 | `_findLock` `_prefillMoveModalMaterial` `_resvImpideDialogo` `_syncMoveTypeBarForRdw` `closeRackDrawer` `openMoveModal` | — |
-| `_rdwReassignFromDrawer` | 27998 | 13 | `_findLock` `_resvImpideDialogo` `closeRackDrawer` `openReassignModal` | — |
-| `_rdwTitle` | 27942 | 8 | — | `_rdwTitleRack` `_toggleRdwActions` `openRackDrawer` |
-| `_rdwTitleRack` | 27951 | 3 | `_rdwTitle` | `_toggleRdwActions` |
-| `_reabrirConLoEscrito` | 24962 | 7 | `_flashModalHeader` `_setModalBusy` | `submitMultiEntry` |
-| `_readAdjust` | 13737 | 34 | `_normKey` | `_moveFormProblem` `_syncAdjustCount` `_syncMoveMatTotal` |
-| `_readFileAsBase64` | 33793 | 10 | — | `_onImportFileChange` `aiExtractFromIncoming` `aiExtractFromModal` `saveIncomingItem` |
-| `_readMoveMaterial` | 29165 | 34 | — | `_moveTypeBarClick` |
-| `_rebuildLocksIndex` | 7093 | 6 | `_normKey` | `_aplicarCandados` `_applyData` `_doUnlockMaterial` `submitLockMaterial` |
-| `_rebuildStockNow` | 18229 | 17 | `_btnBusy` `_btnLabel` `_h` `_stripTags` `loadDataFromGoogle` `processMovement` `showToast` | `_renderSystemTab` |
-| `_recomputeCfgDeck` | 25913 | 47 | `_cfgKey` `_cfgKnownValues` `_loadDismissed` `_renderCfgDeck` | `_cfgAddAll` `_cfgCardAction` `_clearTypedCfgValue` `_noteTypedCfgValue` `refreshDropdowns` |
-| `_redrawLocGroups` | 22170 | 10 | `_locTypesInOrder` `_locUsage` `_renderLocGroup` `_wireLocDnD` `_wireLocMerge` | `_locBarra` `_locCreate` `_locDeleteGroup` `_locRenameGroup` `_locSortGroup` `_renderLocationsTab` `_trasMoverLoc` `_wireLocDnD` |
-| `_redrawSettingsWhenFree` | 17967 | 12 | `_repintarAjustesSinSaltar` `_settingsFocusInPanel` | `_loadSettings` `_refrescarAjustesAbiertos` |
-| `_refrescarAjustesAbiertos` | 18069 | 61 | `_ajustesAbiertos` `_firmaDeAjustes` `_hayMasEscrituras` `_loadMatList` `_loadSettings` `_redrawSettingsWhenFree` | `renderAll` |
-| `_refrescarErrorLog` | 22759 | 20 | `_drawErrorLog` `_errLogFiltroActual` `_errorLogFilasNuevas` `_errorLogMeterArriba` `_h` `_he` `getErrorLog` `processMovement` | `_drawErrorLog` `_renderErrorLogTab` |
-| `_refreshCatHelpers` | 7323 | 6 | — | `closeModal` `refreshCategoryDropdowns` |
-| `_refreshMorningPopup` | 33632 | 35 | `_isoDate` `_thisWeeksDeliveries` `showMorningPopup` | `renderAll` |
-| `_refreshOpenExitForm` | 16454 | 10 | `_exitLiveNotice` `syncExitMatTotal` `syncExitRackAvail` | `loadDataFromGoogle` |
-| `_refreshOpenRackDrawer` | 35110 | 23 | `_buildRackMap` `_normKey` `closeRackDrawer` `openRackDrawer` `showToast` | `_applyData` |
-| `_refreshPmDatalist` | 18214 | 5 | `_he` | `_initMultiMatSection` `_loadSettings` |
-| `_refreshSimHeader` | 22602 | 9 | — | `_wireSimilarGroups` |
-| `_releaseMediaPreviewBlob` | 29579 | 3 | — | `closeMediaPreview` `openMediaPreview` |
-| `_reloadWhenIdle` | 14736 | 15 | `loadDataFromGoogle` | `_alsoArrivedSave` `_cierreDeTanda` `_doDeleteMovementRow` `_dqApply` `_restoreMovement` `_submitAttachmentYa` `_terminarPropagacion` `saveIncomingItem` `submitMultiEntry` `submitMultiExit` `submitReassign` |
-| `_removeReportIssuePhoto` | 9501 | 4 | `_renderReportIssuePreview` | `_renderReportIssuePreview` |
-| `_renderAttachExistingDocs` | 25040 | 28 | `_he` `_privImgTag` `_toggleAttachRemove` `extractDriveId` | `_toggleAttachRemove` `openAttachModal` |
-| `_renderCategoriesTab` | 21577 | 37 | `_catBarra` `_cfgAdd` `_escAttr` `_he` `nt` | `_renderSettingsTab` |
-| `_renderCfgDeck` | 26186 | 55 | `_cfgKey` `_cfgKnownValues` `_cfgScheduleDim` `_cfgWake` `_he` `_paintDeck` `_syncCfgBell` | `_recomputeCfgDeck` `_unqueueCfgAdd` |
-| `_renderCompanyTab` | 18412 | 61 | `_coClearLogo` `_coCurrentLogoUrl` `_coLogoBoxHtml` `_coLogoPick` `_coUndoLogo` `_escAttr` `_infoIc` `_saveCompanyProfile` `_vigilarGuardar` | `_coClearLogo` `_coLogoPick` `_coUndoLogo` `_renderSettingsTab` `_saveCompanyProfile` |
-| `_renderEmailDrafts` | 31591 | 30 | `_eiSave` `_eiSkip` `_eiSyncMode` `_escAttr` `_he` | `runEmailImport` |
-| `_renderErrorLogTab` | 22742 | 12 | `_drawErrorLog` `_refrescarErrorLog` | `_renderSettingsTab` |
-| `_renderImportPreview` | 20638 | 27 | `_impCabecera` `_impPintarTabla` `_wireImportSheetPicker` | `_parseImportSheet` |
-| `_renderImportTab` | 20377 | 78 | `_downloadImportTemplate` `_drawImportHistory` `_limpiarFicheroImport` `_onImportFileChange` | `_renderSettingsTab` |
-| `_renderLocationsTab` | 21729 | 51 | `_locBloqueHuerfanas` `_locCreate` `_locShowNew` `_redrawLocGroups` | `_renderSettingsTab` |
-| `_renderLocGroup` | 21880 | 59 | `_escAttr` `_he` `_locDeleteGroup` `_locRenameGroup` `_locSortGroup` `_locWhyKept` `_reservasDeEstante` | `_redrawLocGroups` |
-| `_renderMaterialsTab` | 23536 | 16 | `_filterMatList` `_loadMatList` `_renderPacksPanel` | `_renderSettingsTab` |
-| `_renderMonitor` | 30079 | 39 | `_escAttr` `_he` `_monItemHtml` `_monPintarResumen` `_monSectionHtml` `_shrinkMonitorNames` `nt` | `_monToggleCat` `monitorSelectAll` `openMonitorModal` |
-| `_renderPacksPanel` | 23587 | 64 | `_he` `_packsPanelAdd` `_packsPanelDelete` `_packsPanelEdit` `_packsPanelRows` `catBadge` | `_packsPanelAdd` `_packsPanelDelete` `_packsPanelEdit` `_renderMaterialsTab` |
-| `_renderPermissionsTab` | 18292 | 70 | `_escAttr` `_he` `_infoIc` `_savePermSwitch` `_saveWarehouseRoleLabel` `_vigilarGuardar` | `_renderSettingsTab` `_saveWarehouseRoleLabel` |
-| `_renderPmDirectoryTab` | 22970 | 9 | `_drawPmDirectory` `_h` `_he` `_pmDirPoner` `getPmDirectory` `processMovement` | `_pmDirAdd` `_pmDirDelete` `_renderSettingsTab` |
-| `_renderPricesTab` | 23310 | 31 | `_canSeeCosts` `_escAttr` `_he` `_normKey` `_preciosCambiarCat` `_preciosPintarCuerpo` | `_renderSettingsTab` |
-| `_renderReportIssuePreview` | 9490 | 10 | `_escAttr` `_removeReportIssuePhoto` | `_onReportIssuePhotos` `_removeReportIssuePhoto` `openReportIssueModal` |
-| `_renderSettingsTab` | 21201 | 85 | `_basicApagarAjuste` `_cfgAdd` `_cfgPickWire` `_equisTrasPintar` `_firmaDeAjustes` `_he` `_renderCategoriesTab` `_renderCompanyTab` `_renderErrorLogTab` `_renderImportTab` `_renderLocationsTab` `_renderMaterialsTab` `_renderPermissionsTab` `_renderPmDirectoryTab` `_renderPricesTab` `_renderSimilarGroups` `_renderSystemTab` `_syncSettingsTabButtons` `_wireSimilarGroups` | `_applyCfgChangeLocally` `_loadSettings` `_repintarAjustesSinSaltar` `openSettingsModal` `switchSettingsTab` |
-| `_renderSimilarGroups` | 22535 | 62 | `_cfgSimilar` `_he` `_loadSimDismissed` `_simGroupKey` | `_renderSettingsTab` |
-| `_renderSysDeck` | 35532 | 42 | `_cfgScheduleDim` `_cfgWake` `_fmtWhen` `_he` `_paintDeck` `_syncCfgBell` | `_announceSystemActivity` `_dismissSysCard` |
-| `_renderSystemTab` | 18888 | 220 | `_applySysActSpot` `_basicApagarSecciones` `_drawDataCheck` `_fmtWhen` `_he` `_infoIc` `_loadAiStatus` `_loadBackupStatus` `_loadDailyReport` `_loadMovIdStatus` `_loadMoves` `_loadSpaceUsage` `_loadTrash` `_rebuildStockNow` `_runDataCheck` `_saveArchiveCutoff` `_sysActId` `_sysActRefHtml` `_sysCajaInicial` `_sysCargarSiAbierta` | `_renderSettingsTab` |
-| `_renderTodoDeck` | 35502 | 29 | `_cfgScheduleDim` `_cfgWake` `_fmtWhen` `_he` `_paintDeck` `_qtyText` `_syncCfgBell` `_todoLoad` | `_announceSystemActivity` `_todoAdd` `_todoDo` `_todoDrop` |
-| `_renderUsersTable` | 34078 | 50 | `_escAttr` `_he` `_roleBadge` `_syncUsrSelectAll` `_updateUsrActionBar` `toggleUsrSelect` | `_guardarUsuario_` `_loadUsersTable` `deleteUserPermanently` `toggleSelectedUsers` |
-| `_repintarAjustesSinSaltar` | 18057 | 11 | `_renderSettingsTab` | `_redrawSettingsWhenFree` |
-| `_repintarCajonSiProcede` | 27799 | 6 | `openRackDrawer` | `_doUnlockMany` `_repintarTrasReserva` `submitLockMaterial` |
-| `_repintarSinSaltar` | 11869 | 6 | — | `_loadMoreMovements` `_loadOlderHistoryClicked` |
-| `_repintarTrasReserva` | 29801 | 11 | `_repintarCajonSiProcede` `openMoveContents` `renderStock` `renderWarehouseMap` | `_doUnlockMaterial` |
-| `_reportClientError` | 7010 | 10 | `_h` `_isForeignError` `logClientError` `processMovement` | — |
-| `_reservaImpide` | 14517 | 22 | `_normKey` `_resvImpideDialogo` `_stripTags` `showToast` | `_errorConocido` |
-| `_reservasActivas` | 7120 | 49 | `_normKey` | `_reservasDeEstante` `_reservasResumen` `releaseEmptyReservationsConfirm` |
-| `_reservasDeEstante` | 7185 | 4 | `_normKey` `_reservasActivas` | `_renderLocGroup` |
-| `_reservasResumen` | 7172 | 10 | `_reservasActivas` | `_reservasTiraHtml` `renderStats` |
-| `_reservasTiraHtml` | 27521 | 96 | `_escAttr` `_he` `_qtyText` `_reservasResumen` `_resvFit` | `renderWarehouseMap` |
-| `_resizeLogoFile` | 8790 | 23 | `showToast` | `_coLogoPick` `_wizLogoPick` |
-| `_restoreMovement` | 19376 | 64 | `_acWrite` `_btnBusy` `_btnReset` `_h` `_humanErr` `_loadTrash` `_progFinRestaurado` `_progStart` `_reloadWhenIdle` `_sysCacheDrop` `_trashDrop` `manageMaterial` `renderAll` `showToast` | `_paintTrash` |
-| `_restoreTab` | 9911 | 11 | `showTab` | `loadDataFromGoogle` |
-| `_resvFit` | 27510 | 8 | — | `_reservasTiraHtml` |
-| `_resvImpideDialogo` | 27763 | 23 | `_showConfirm` `unlockMaterialConfirm` | `_rdwMoveFromDrawer` `_rdwReassignFromDrawer` `_reservaImpide` |
-| `_roleBadge` | 33963 | 4 | `_displayRole` `_he` | `_renderUsersTable` |
-| `_rotuloHistorico` | 11760 | 8 | `_btnLabel` | `_loadOlderHistoryClicked` `_spotMovementRows` |
-| `_rotulosDeBarra` | 12650 | 27 | — | `drawInventoryCharts` |
-| `_rowLeave` | 35664 | 20 | — | `_doDeleteMovementRow` `_rowLeaveAll` `_trashDrop` `_wireSimilarGroups` |
-| `_rowLeaveAll` | 35692 | 8 | `_rowLeave` | `_cfgCall` `_cfgPickBarra` `_emptyTrash` `_locBarra` `_matCall` `_pmDirDelete` |
-| `_rowModeBarHtml` | 7534 | 12 | `_he` `_rowModeHint` `setRowMode` | — |
-| `_rowModeHint` | 7547 | 5 | — | `_applyRowMode` `_rowModeBarHtml` |
-| `_runDataCheck` | 19719 | 17 | `_btnBusy` `_btnReset` `_drawDataCheck` `_h` `_humanErr` `processMovement` `runDataQualityScan` `showToast` | `_drawDataCheck` `_renderSystemTab` |
-| `_safeOn` | 36547 | 9 | — | — |
-| `_saveArchiveCutoff` | 18220 | 8 | `_h` `_stripTags` `processMovement` `showToast` `updateConfig` | `_renderSystemTab` |
-| `_saveCache` | 35044 | 5 | — | `loadDataFromGoogle` |
-| `_saveColView` | 8042 | 7 | `_colCfg` | `_wireColEdit` `resetColEdit` |
-| `_saveCompanyProfile` | 18487 | 40 | `_btnBusy` `_btnLabel` `_h` `_renderCompanyTab` `_settingMsg` `applyCompanyBranding` `processMovement` `saveCompanyProfile` | `_renderCompanyTab` |
-| `_saveDailyReport` | 19653 | 32 | `_btnBusy` `_btnDone` `_drawDailyReport` `_h` `_loadDailyReport` `_sysRemember` `processMovement` `saveDailyReportSettings` `showToast` | `_drawDailyReport` |
-| `_savePermSwitch` | 18391 | 20 | `_h` `processMovement` `setRolePerms` `showToast` | `_renderPermissionsTab` |
-| `_saveWarehouseRoleLabel` | 18363 | 27 | `_applyWarehouseRoleLabel` `_btnBusy` `_btnDone` `_h` `_renderPermissionsTab` `_setAccountIdentity` `processMovement` `setWarehouseRoleLabel` `showToast` | `_renderPermissionsTab` |
-| `_selectedMovements` | 11988 | 5 | — | `_updateMovActionBar` `deleteSelectedMovements` `editSelectedMovement` `printSelectedLabels` |
-| `_selectedStockRows` | 10311 | 9 | — | `_liveStockSelection` `_updateStockSelectBar` `exitSelectedStock` |
-| `_selectedUsers` | 33979 | 5 | `_usrPickable` | `_updateUsrActionBar` `deleteSelectedUser` `editSelectedUser` `toggleSelectedUsers` |
-| `_sendDailyReportNow` | 19686 | 16 | `_btnBusy` `_btnDone` `_h` `processMovement` `sendDailyReportNow` `showToast` | `_drawDailyReport` |
-| `_setAccountIdentity` | 38345 | 59 | `_avatarColor` `_displayRole` `_he` `_initialsFor` `_lineaVersion` `_pintarVersionAjustes` | `_quienGuardar` `_saveWarehouseRoleLabel` `applyRoleUI` `loadDataFromGoogle` |
-| `_setColBarMode` | 8238 | 19 | `_colBarEl` | `_cerrarEditorDeColumnas` `finishColEdit` `toggleColEdit` |
-| `_setDarkUI` | 36383 | 6 | — | `toggleDarkMode` |
-| `_setFavicon` | 9321 | 4 | — | `applyCompanyBranding` |
-| `_setModalBusy` | 7029 | 28 | — | `_busyRetry` `_reabrirConLoEscrito` `_submitAttachmentYa` `saveEditMov` `submitMultiEntry` `submitMultiExit` `submitReassign` |
-| `_settingMsg` | 24514 | 11 | — | `_cfgCall` `_loadSettings` `_matCall` `_matSetBusy` `_saveCompanyProfile` |
-| `_settingsFocusInPanel` | 17960 | 6 | — | `_redrawSettingsWhenFree` |
-| `_settingsTabVisible` | 17919 | 5 | — | `_filterSettingsSidebar` |
-| `_shieldObserve` | 24687 | 6 | `_shieldOverlays` | `_initModalShield` `_syncModalShield` |
-| `_shieldOverlays` | 24649 | 3 | — | `_shieldObserve` `_topOpenOverlay` |
-| `_shortStockFix` | 14540 | 92 | `_normKey` `_qty` `_shortStockInfo` `renderAll` `showToast` `syncExitMatTotal` `syncExitRackAvail` | `_errorConocido` |
-| `_shortStockInfo` | 14031 | 7 | — | `_shortStockFix` |
-| `_showAccessDeniedScreen` | 34703 | 37 | `_accountSwitcherHtml` `_enterGatedScreen` `_he` | `loadDataFromGoogle` |
-| `_showConfirm` | 38458 | 46 | — | `_aiRemoveKey` `_catBarra` `_categoriaDesconocida` `_cfgAddAll` `_cfgPickBarra` `_clearErrorLog` `_emptyTrash` `_escAbrir` `_fillMovIds` `_gemeloConfundible` `_locBarra` `_locDeleteGroup` `_locLabelsPrint` `_matBarra` `_ofrecerCorregirLaEntrada` `_packsPanelDelete` `_pmDirDelete` `_quitarFotoDeEstante` `_resvImpideDialogo` `_ubicacionDesconocida` `_undoImport` `_vacDeshacer` `_wireSimilarGroups` `closeMoveModalGuarded` `deleteIncomingItem` `deleteMovementRow` `deleteSelectedMovements` `deleteUserPermanently` `exitSelectedStock` `releaseEmptyReservationsConfirm` `resetColEdit` `saveUser` `submitAttachment` `submitMultiEntry` `submitMultiExit` `toggleSelectedUsers` `unlockMaterialConfirm` |
-| `_showGoogleSignIn` | 34524 | 50 | `_accountSwitcherHtml` `_enterGatedScreen` `_he` `_startGoogleLogin` | `loadDataFromGoogle` |
-| `_showMovementRows` | 18799 | 11 | `_spotMovementRows` `closeModal` `renderMovements` `showTab` | `_sysActRefHtml` `_verLaEntradaDeLaEntrega` |
-| `_showPrompt` | 38520 | 31 | `_he` | `_locRenameGroup` `_matBarra` `_packsPanelEdit` |
-| `_showSetupNudge` | 9141 | 24 | `_dismissNudge` `_he` `_nudgeMissing` `_nudgeSetUpNow` | `_nudgeSettingsClosed` `loadDataFromGoogle` |
-| `_showSplashReload` | 36468 | 13 | — | — |
-| `_shrinkMonitorNames` | 30186 | 12 | — | `_renderMonitor` `openMonitorModal` |
-| `_signOut` | 34694 | 8 | `loadDataFromGoogle` | — |
-| `_simGroupKey` | 22521 | 3 | `_cfgNorm` | `_dismissSimGroup` `_renderSimilarGroups` |
-| `_sincronizarBotonFiltros` | 11115 | 23 | — | `renderMovements` |
-| `_sincronizarTarjetas` | 11163 | 7 | `_enModoTarjeta` | `_sincronizarTarjetasMov` `_wireTarjetas` `renderStock` |
-| `_sincronizarTarjetasMov` | 11159 | 3 | `_sincronizarTarjetas` | `renderMovements` |
-| `_soleRackFor` | 29204 | 7 | `_normKey` `nt` | `_applyMoveMaterial` |
-| `_spotMovementRows` | 18823 | 59 | `_btnBusy` `_h` `_movRowIndexAt` `_rotuloHistorico` `_spotMs` `loadOlderHistory` `processMovement` `renderMovements` `showToast` | `_showMovementRows` |
-| `_spotMs` | 18819 | 3 | — | `_spotMovementRows` |
-| `_startGoogleLogin` | 34587 | 106 | `_idDeDespliegue` `pollLogin` | `_showGoogleSignIn` |
-| `_statLabel` | 24149 | 3 | `_infoIc` | `renderProjectView` `renderStats` |
-| `_stockLocks` | 9805 | 10 | `_findLock` | `renderStock` |
-| `_stockMatchesFor` | 16002 | 10 | `nt` | `_checkIncomingSuggest` |
-| `_stockState` | 9772 | 7 | — | `renderStock` `stockBadge` |
-| `_stripTags` | 14040 | 9 | — | `_doDeleteIncomingItem` `_doDeleteMovementRow` `_doUnlockMany` `_doUnlockMaterial` `_guardarPrecio` `_handleRackPhotoFileChange` `_humanErr` `_loadOlderHistoryClicked` `_pmDirAdd` `_pmDirDelete` `_propagarALaEntrada` `_quitarFotoDeEstante` `_rebuildStockNow` `_reservaImpide` `_saveArchiveCutoff` `_tandaPaso` `_vacPorque` `_vacSubmit` `saveIncomingItem` `saveMonitorSettings` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReassign` |
-| `_submitAttachmentYa` | 24567 | 53 | `_btnBusy` `_btnDone` `_btnReset` `_h` `_reloadWhenIdle` `_setModalBusy` `closeModal` `processMovement` `renderAll` `showToast` | `submitAttachment` |
-| `_sugAbrir` | 16622 | 31 | `_he` `_sugCaja` `_sugCerrar` `_sugColocar` `_sugFiltrar` `_sugOpciones` `_sugTieneCajaRica` `_sugTitulo` | `_ayudaDeNombres` `_sugArrancar` |
-| `_sugApuntarA` | 16766 | 6 | — | `_marcarSitioDeFuera` `_origProjMostrar` `_syncTransferSrcRacks` |
-| `_sugArrancar` | 16791 | 72 | `_esCampoDeUbicacion` `_prepararRanurasDeUbicacion` `_ranuraDeUbicacion` `_sugAbrir` `_sugCaja` `_sugCerrar` `_sugColocar` `_sugDesengancharLista` `_sugDesengancharTodas` `_sugElegir` `_sugMarcar` | — |
-| `_sugCaja` | 16566 | 15 | — | `_sugAbrir` `_sugArrancar` |
-| `_sugCerrar` | 16616 | 5 | — | `_ayudaDeNombres` `_sugAbrir` `_sugArrancar` `_sugElegir` |
-| `_sugColocar` | 16692 | 20 | `_enModoTarjeta` | `_sugAbrir` `_sugArrancar` |
-| `_sugDesengancharLista` | 16749 | 6 | — | `_sugArrancar` `_sugDesengancharTodas` |
-| `_sugDesengancharTodas` | 16783 | 7 | `_sugDesengancharLista` | `_sugArrancar` |
-| `_sugElegir` | 16713 | 12 | `_sugCerrar` | `_sugArrancar` |
-| `_sugFiltrar` | 16595 | 11 | — | `_sugAbrir` |
-| `_suggestedDocName` | 25091 | 10 | — | `addDocGroup` |
-| `_sugListaDe` | 16778 | 4 | — | `_esCampoDeUbicacion` |
-| `_sugMarcar` | 16726 | 9 | — | `_sugArrancar` |
-| `_sugOpciones` | 16583 | 8 | — | `_sugAbrir` |
-| `_sugTieneCajaRica` | 16609 | 6 | — | `_sugAbrir` |
-| `_sugTitulo` | 16664 | 11 | — | `_sugAbrir` |
-| `_syncAdjustCount` | 13772 | 35 | `_readAdjust` `_syncMoveMatTotal` | `_applyMoveMaterial` `_prefillMoveModalMaterial` `setModalType` |
-| `_syncBrandWidth` | 9429 | 28 | — | `_fitAppLogo` `applyCompanyBranding` |
-| `_syncCabecera` | 9407 | 11 | — | — |
-| `_syncCfgBell` | 26375 | 103 | `_cfgCardAction` `_cfgKey` `_dismissSysCard` `_fmtWhen` `_he` `_qtyText` `_todoDo` `_todoDrop` `_todoLoad` | `_renderCfgDeck` `_renderSysDeck` `_renderTodoDeck` |
-| `_syncCostLabel` | 15541 | 12 | `_costLabelFor` `_he` `_packFactor` `_syncPackCostMath` `_syncPackNote` | `_matLineTpl` `_packSave` |
-| `_syncCostZeroHint` | 15732 | 11 | — | `_matLineTpl` |
-| `_syncEntryOffer` | 30740 | 11 | — | `_markArrivedFromPopup` `openIncomingModal` |
-| `_syncModalShield` | 24694 | 31 | `_shieldObserve` `_topOpenOverlay` | `_initModalShield` |
-| `_syncMoveMatTotal` | 13698 | 29 | `_readAdjust` | `_applyMoveMaterial` `_fueraAplicar` `_fueraOrigenAuto` `_syncAdjustCount` `setModalType` `validateTransferRows` |
-| `_syncMoveTypeBarForRdw` | 29124 | 13 | — | `_rdwMoveFromDrawer` `openMoveModal` |
-| `_syncMovSelectAll` | 11972 | 12 | — | `_clearMovSelection` `renderMovements` `toggleMovSelect` |
-| `_syncPackCostMath` | 15698 | 21 | `_infoIc` `_packFactor` | `_matLineTpl` `_syncCostLabel` |
-| `_syncPackNote` | 15570 | 27 | `_he` `_isPackUnit` `_packAsk` `_packFactor` | `_syncCostLabel` |
-| `_syncProductLinks` | 9351 | 23 | — | `applyCompanyBranding` |
-| `_syncSaveDisabledForBadFiles` | 25326 | 7 | `_hasRejectedFiles` | `_updateDocPhotoCount` |
-| `_syncSettingsTabButtons` | 21142 | 5 | — | `_renderSettingsTab` |
-| `_syncTransferSrcRacks` | 12860 | 14 | `_escAttr` `_he` `_sugApuntarA` | `renderTransferLocPicker` |
-| `_syncUsrSelectAll` | 34004 | 12 | — | `_renderUsersTable` `toggleUsrSelect` |
-| `_sysActId` | 18530 | 1 | — | `_renderSystemTab` |
-| `_sysActRefHtml` | 18576 | 13 | `_he` `_showMovementRows` | `_renderSystemTab` |
-| `_sysCacheDrop` | 19508 | 1 | — | `_doDeleteMovementRow` `_emptyTrash` `_emptyTrashSeguir` `_fillMovIds` `_restoreMovement` `_tandaPaso` `_trashDrop` `_undoImport` `_vacDeshacerAhora` |
-| `_sysCacheGet` | 19491 | 14 | — | `_loadMovIdStatus` `_loadTrash` `_loadUsersTable` `_trashDrop` |
-| `_sysCachePut` | 19505 | 3 | — | `_guardarUsuario_` `_loadMovIdStatus` `_loadTrash` `_loadUsersTable` `_trashDrop` `deleteUserPermanently` `toggleSelectedUsers` |
-| `_sysCajaInicial` | 36899 | 5 | `_he` `_sysSeccionBloqueada` | `_renderSystemTab` |
-| `_sysCargarSiAbierta` | 36873 | 4 | `_sysSeccionBloqueada` | `_renderSystemTab` |
-| `_sysLoad` | 20147 | 60 | `_he` `_sysRemember` | `_loadAiStatus` `_loadBackupStatus` `_loadDailyReport` `_loadMoves` `_loadSpaceUsage` |
-| `_sysRemember` | 20138 | 5 | — | `_saveDailyReport` `_sysLoad` `_vacDeshacerAhora` |
-| `_sysRutina` | 35304 | 1 | — | `_announceSystemActivity` |
-| `_sysSeccionBloqueada` | 36868 | 3 | — | `_sysCajaInicial` `_sysCargarSiAbierta` |
-| `_tandaPaso` | 12203 | 101 | `_busyDelay` `_h` `_isBusyError` `_progEnd` `_progFinish` `_progPararQuitar` `_progStepN` `_quitarMovimientosPorId` `_stripTags` `_sysCacheDrop` `deleteMovements` `loadDataFromGoogle` `processMovement` `showToast` | `_borrarEnTanda` |
-| `_terminarPropagacion` | 18774 | 15 | `_reloadWhenIdle` `_verLaEntradaDeLaEntrega` `renderAll` `showToast` | `_propagarALaEntrada` |
-| `_textoDeshecho` | 21053 | 14 | — | `_undoImport` |
-| `_thisWeeksDeliveries` | 32026 | 15 | `_incStillPending` `_isoDate` | `_refreshMorningPopup` `checkMorningPopup` `openWeekSchedule` |
-| `_timeOfDayGreeting` | 33678 | 6 | — | `_applyMorningGreeting` |
-| `_tipEnter` | 24256 | 9 | `_tipShow` | — |
-| `_tipFollow` | 24296 | 8 | `_tipHide` `_tipPlace` | — |
-| `_tipHide` | 24250 | 5 | — | `_tipFollow` |
-| `_tipNode` | 24193 | 9 | — | `_tipPlace` `_tipShow` |
-| `_tipPlace` | 24233 | 1 | `_floatPlace` `_tipNode` | `_tipFollow` `_tipShow` |
-| `_tipShow` | 24235 | 14 | `_tipNode` `_tipPlace` | `_tipEnter` |
-| `_toastIgual` | 36279 | 13 | — | `showToast` |
-| `_todayIso` | 31737 | 3 | `_isoDate` | `exportMovementsCSV` `exportProjectCSV` `openMoveModal` |
-| `_todoAdd` | 35442 | 22 | `_renderTodoDeck` `_todoLoad` `_todoSave` `showToast` | `saveIncomingItem` |
-| `_todoDo` | 35486 | 15 | `_entryFromIncoming` `_renderTodoDeck` `_todoLoad` | `_paintDeck` `_syncCfgBell` |
-| `_todoDrop` | 35479 | 6 | `_renderTodoDeck` `_todoLoad` `_todoSave` | `_entryTodoResolve` `_paintDeck` `_syncCfgBell` |
-| `_todoLoad` | 35422 | 12 | — | `_renderTodoDeck` `_syncCfgBell` `_todoAdd` `_todoDo` `_todoDrop` |
-| `_todoSave` | 35435 | 4 | — | `_todoAdd` `_todoDrop` |
-| `_toggleAttachRemove` | 25069 | 4 | `_renderAttachExistingDocs` | `_renderAttachExistingDocs` |
-| `_toggleBackup` | 20328 | 19 | `_drawBackupBox` `_h` `_loadBackupStatus` `processMovement` `setBackupEnabled` `showToast` | `_drawBackupBox` |
-| `_toggleMovFiltros` | 11110 | 4 | — | — |
-| `_toggleRdwActions` | 27955 | 21 | `_rdwTitle` `_rdwTitleRack` | — |
-| `_topOpenOverlay` | 24656 | 10 | `_shieldOverlays` | `_onShieldKeydown` `_syncModalShield` |
-| `_trashDrop` | 19443 | 15 | `_escAttr` `_loadTrash` `_paintTrash` `_rowLeave` `_sysCacheDrop` `_sysCacheGet` `_sysCachePut` | `_restoreMovement` |
-| `_trasMoverLoc` | 22344 | 5 | `_locMarkDirty` `_redrawLocGroups` | `_locBarra` |
-| `_triggerRackPhotoUpload` | 29592 | 4 | — | — |
-| `_ubicacionDesconocida` | 14296 | 74 | `_crearUbicacionYSeguir` `_ponerUbicacion` `_showConfirm` | `_errorConocido` |
-| `_ubicacionesConocidas` | 26738 | 8 | — | `_avisarUbicacion` |
-| `_ubicacionNoExiste` | 14094 | 17 | — | `_primeraUbicacionMala` |
-| `_undoImport` | 21068 | 68 | `_btnBusy` `_btnReset` `_drawImportHistory` `_h` `_progEnd` `_progStart` `_showConfirm` `_sysCacheDrop` `_textoDeshecho` `loadDataFromGoogle` `processMovement` `showToast` `undoImport` | `_drawImportHistory` |
-| `_unqueueCfgAdd` | 25961 | 9 | `_cfgKey` `_deckCardLeave` `_renderCfgDeck` | `_cfgAddInline` |
-| `_updateDocPhotoCount` | 25419 | 25 | `_syncSaveDisabledForBadFiles` | `_addRejectedFileChip` `_handlePhotoFiles` `addDocGroup` `addDriveRef` |
-| `_updateMovActionBar` | 11994 | 35 | `_movCanAct` `_selectedMovements` | `_clearMovSelection` `deleteSelectedMovements` `renderMovements` `toggleMovSelect` `toggleMovSelectAll` |
-| `_updateMoveSubmitState` | 7461 | 13 | `_moveFormProblem` | `_applyMoveMaterial` `_entryFromIncoming` `closeModal` `openMoveModal` |
-| `_updateStockSelectBar` | 10321 | 13 | `_selectedStockRows` | `clearStockSelection` `renderStock` `toggleStockSelect` |
-| `_updateUsrActionBar` | 34028 | 49 | `_selectedUsers` | `_renderUsersTable` `toggleUsrSelect` `toggleUsrSelectAll` |
-| `_userCellHtml` | 8419 | 11 | `_escAttr` `_he` `_personName` | `renderMovements` |
-| `_userFormMsg` | 34360 | 8 | — | `_guardarUsuario_` `deleteUserPermanently` `resetUserForm` `saveUser` |
-| `_userInlineHtml` | 8454 | 7 | `_escAttr` `_he` `_personName` | `_paintTrash` |
-| `_usrPickable` | 33977 | 1 | — | `_selectedUsers` |
-| `_vacAbrirDesdeEstante` | 28097 | 4 | `closeRackDrawer` `openMoveContents` | `openRackDrawer` |
-| `_vacAll` | 28416 | 4 | `_vacRedibujar` | — |
-| `_vacAviso` | 28421 | 6 | — | `_vacRedibujar` `_vacSubmit` `openMoveContents` |
-| `_vacClave` | 28093 | 3 | `_normKey` | `_vacElegidas` `_vacRedibujar` `_vacSubmit` `openMoveContents` |
-| `_vacCorto` | 28084 | 5 | — | `_vacSubmit` |
-| `_vacDeshacer` | 28469 | 15 | `_showConfirm` `_vacDeshacerAhora` | `_paintMoves` `_vacSubmit` |
-| `_vacDeshacerAhora` | 28485 | 55 | `_acWrite` `_h` `_humanErr` `_limpiarGuardando` `_marcarGuardando` `_paintMoves` `_sysCacheDrop` `_sysRemember` `loadDataFromGoogle` `showToast` `undoMoveBatch` | `_vacDeshacer` |
-| `_vacDestAllChanged` | 28384 | 14 | `_vacEstaMixto` `_vacRedibujar` | — |
-| `_vacDestinos` | 28313 | 7 | `_normKey` | `openMoveContents` |
-| `_vacElegidas` | 28430 | 23 | `_qty` `_vacClave` | `_vacRedibujar` `_vacSubmit` |
-| `_vacEstaMixto` | 28378 | 5 | — | `_vacDestAllChanged` |
-| `_vacInfo` | 28331 | 8 | — | — |
-| `_vacLotes` | 28681 | 8 | — | `_vacRedibujar` `_vacSubmit` |
-| `_vacOpcionMixta` | 28374 | 4 | — | `_vacSincroDestino` |
-| `_vacPorque` | 28696 | 8 | `_stripTags` | `_vacSubmit` |
-| `_vacRedibujar` | 28541 | 99 | `_vacAviso` `_vacClave` `_vacElegidas` `_vacLotes` `_vacSincroDestino` | `_vacAll` `_vacDestAllChanged` `_vacSubmit` `openMoveContents` |
-| `_vacSincroDestino` | 28400 | 12 | `_vacOpcionMixta` | `_vacRedibujar` |
-| `_vacSubmit` | 28705 | 200 | `_acWrite` `_aplicarStockDelServidor` `_btnBusy` `_btnDone` `_errorConocido` `_h` `_humanErr` `_limpiarGuardando` `_marcarGuardando` `_normKey` `_stripTags` `_vacAviso` `_vacClave` `_vacCorto` `_vacDeshacer` `_vacElegidas` `_vacLotes` `_vacPorque` `_vacRedibujar` `closeModal` `loadDataFromGoogle` `moveLocationContents` `openMoveContents` `renderAll` `showToast` | — |
-| `_valorLegible` | 18638 | 5 | — | `_ofrecerCorregirLaEntrada` |
-| `_verLaEntradaDeLaEntrega` | 18790 | 8 | `_entradasDeLaEntrega` `_showMovementRows` `showToast` | `_terminarPropagacion` |
-| `_vigilarGuardar` | 35769 | 49 | — | `_barraMarcados` `_drawDailyReport` `_renderCompanyTab` `_renderPermissionsTab` |
-| `_vigilarVentanasQueSeAbren` | 35893 | 65 | `_btnReset` `_equisMedir` | — |
-| `_visibleColCount` | 8050 | 9 | `_colHidden` `_colOrder` `_colSuppressed` | `renderMovements` `renderStock` |
-| `_weekArrivals` | 31910 | 11 | `_incInWeek` `_incOnDay` | `openWeekSchedule` `showMorningPopup` |
-| `_weekBounds` | 31877 | 6 | `_isoDate` | `_incInWeek` `_overdueThisWeek` |
-| `_wireColEdit` | 8335 | 50 | `_colCfg` `_colHidden` `_colOrder` `_saveColView` | `renderColHead` `renderMovements` |
-| `_wireImportSheetPicker` | 20559 | 4 | `_parseImportSheet` | `_parseImportSheet` `_renderImportPreview` |
-| `_wireLocDnD` | 22350 | 52 | `_locMarkDirty` `_redrawLocGroups` | `_redrawLocGroups` |
-| `_wireLocMerge` | 22184 | 6 | `_locBarra` | `_redrawLocGroups` |
-| `_wireSimilarGroups` | 22612 | 59 | `_applyMergeLocally` `_btnBusy` `_dismissSimGroup` `_h` `_mergeFailed` `_refreshSimHeader` `_rowLeave` `_showConfirm` `mergeConfigValues` `processMovement` | `_renderSettingsTab` |
-| `_wireTarjetas` | 11193 | 42 | `_cerrarEditorDeColumnas` `_enModoTarjeta` `_sincronizarTarjetas` | `_wireTarjetasMov` `_wireTarjetasStock` |
-| `_wireTarjetasMov` | 11186 | 1 | `_wireTarjetas` | — |
-| `_wireTarjetasStock` | 11187 | 1 | `_wireTarjetas` | — |
-| `_wizAddEmpty` | 8864 | 10 | `_wizCaja` `_wizDibuja` | `_wizHd` `_wizTecla` `wizRender` |
-| `_wizAddUserRow` | 9013 | 11 | `_wizDrawUsers` `_wizSyncUsers` | `_wizDrawUsers` `wizRender` |
-| `_wizCaja` | 8853 | 5 | — | `_wizAddEmpty` `_wizDibuja` `_wizParpadea` |
-| `_wizChoca` | 8877 | 6 | `_wizLee` | `_wizCommit` |
-| `_wizCommit` | 8899 | 17 | `_wizChoca` `_wizNorm` `_wizParpadea` `_wizPone` `showToast` | `_wizDibuja` `_wizTecla` |
-| `_wizDibuja` | 8937 | 31 | `_escAttr` `_wizCaja` `_wizCommit` `_wizLee` `_wizQuita` `_wizTecla` | `_wizAddEmpty` `_wizGenerate` `_wizPreset` `_wizQuita` `wizRender` |
-| `_wizDrawUsers` | 9034 | 15 | `_escAttr` `_wizAddUserRow` `_wizRemoveUser` | `_wizAddUserRow` `_wizRemoveUser` `wizRender` |
-| `_wizExpand` | 8977 | 11 | — | `_wizGenerate` |
-| `_wizGenerate` | 8989 | 18 | `_wizDibuja` `_wizExpand` `showToast` | `wizRender` |
-| `_wizHd` | 8969 | 5 | `_wizAddEmpty` | `wizRender` |
-| `_wizLee` | 8847 | 3 | — | `_wizChoca` `_wizDibuja` `_wizTecla` |
-| `_wizLogoPick` | 8814 | 9 | `_resizeLogoFile` | `wizRender` |
-| `_wizNorm` | 8858 | 1 | — | `_wizCommit` `_wizPurga` `wizValidate` |
-| `_wizParpadea` | 8886 | 9 | `_wizCaja` | `_wizCommit` |
-| `_wizPone` | 8850 | 3 | — | `_wizCommit` `_wizTecla` |
-| `_wizPreset` | 8824 | 6 | `_wizDibuja` | `wizRender` |
-| `_wizPurga` | 8930 | 6 | `_wizNorm` | `wizCollect` |
-| `_wizQuita` | 8875 | 1 | `_wizDibuja` | `_wizDibuja` |
-| `_wizRemoveUser` | 9024 | 1 | `_wizDrawUsers` `_wizSyncUsers` | `_wizDrawUsers` |
-| `_wizSyncUsers` | 9026 | 7 | — | `_wizAddUserRow` `_wizRemoveUser` `wizFinish` |
-| `_wizTecla` | 8917 | 11 | `_wizAddEmpty` `_wizCommit` `_wizLee` `_wizPone` | `_wizDibuja` |
-| `_wqPump` | 14832 | 6 | `_cierreDeTanda` | `_acWrite` |
-| `abrirNovedades` | 38215 | 20 | `_nvGuardar` `_nvPintar` `_nvPintarPunto` | `_nvAlArrancar` |
-| `addDocGroup` | 25104 | 93 | `_arrastrarParaOrdenar` `_camaraOtraVez` `_handlePhotoFiles` `_he` `_suggestedDocName` `_updateDocPhotoCount` `addDriveRef` `toggleDriveAttach` `triggerCameraCapture` `triggerGalleryPick` | `resetAttachDocBuilder` `resetDocBuilder` |
-| `addDriveRef` | 25387 | 31 | `_updateDocPhotoCount` `extractDriveId` `showToast` | `addDocGroup` |
-| `addExitLocRowMat` | 16334 | 24 | `_escAttr` `removeExitLocRowMat` `syncExitMatTotal` `syncExitRackAvail` | `addExitMatLine` `autoFillExitMatRows` |
-| `addExitMatLine` | 16260 | 64 | `_catHelperHtml` `_catOptions` `_checkExitMatSuggest` `addExitLocRowMat` `autoFillExitMatRows` `removeExitMatLine` `syncExitRackAvail` `updateExitMatNameList` | `_fillExitLinesFrom` `_initMultiExitSection` |
-| `addExitRow` | 12766 | 20 | `removeExitRow` `updateExitTotal` `validateExitRows` | `autoFillExitRows` `openMoveModal` |
-| `addLocRow` | 12723 | 20 | `removeLocRow` `updateLocTotal` `updateNotifyPreview` | `openMoveModal` |
-| `addLocRowMat` | 15919 | 14 | `_attachMatLocQtyListener` `removeLocRowMat` `syncMatLineQty` | `_matLineTpl` `addMatLine` |
-| `addMatLine` | 15867 | 29 | `_fillSharedFromHistory` `_matLineTpl` `addLocRowMat` `updateMatLineNameList` `updateMultiMatTotal` | `_initMultiMatSection` |
-| `addTransferRow` | 12934 | 43 | `removeTransferRow` `renderTransferLocPicker` `validateTransferRows` | `_initMultiTransferSection` `_prefillMoveModalMaterial` `addTransferRowFromChip` |
-| `addTransferRowFromChip` | 12898 | 35 | `_qty` `addTransferRow` `renderTransferLocPicker` `validateTransferRows` | `renderTransferLocPicker` |
-| `adjustIsDown` | 9693 | 3 | — | `renderMovements` `renderProjectView` |
-| `aiExtractFromIncoming` | 33882 | 27 | `_applyAiResultToIncomingModal` `_pickFileForAI` `_readFileAsBase64` `extractDocumentInfo` | — |
-| `aiExtractFromModal` | 33820 | 24 | `_applyAiResultToEntryModal` `_pickFileForAI` `_readFileAsBase64` `extractDocumentInfo` | — |
-| `applyCompanyBranding` | 9230 | 87 | `_fetchPrivateFile` `_fitAppLogo` `_setFavicon` `_syncBrandWidth` `_syncProductLinks` | `_saveCompanyProfile` `loadDataFromGoogle` |
-| `applyRoleUI` | 37518 | 69 | `_basicPintar` `_escPintarBoton` `_ponerEquis` `_setAccountIdentity` | `loadDataFromGoogle` |
-| `applySimilarHint` | 25675 | 8 | `checkStock` `updateNotifyPreview` | — |
-| `autoExtractName` | 13858 | 9 | `updateNotifyPreview` | — |
-| `autoFillExitMatRows` | 17342 | 18 | `_normKey` `addExitLocRowMat` `nt` `showToast` `syncExitRackAvail` | `_applyExitMatSuggest` `_fillExitLinesFrom` `addExitMatLine` |
-| `autoFillExitRows` | 13049 | 27 | `_normKey` `addExitRow` `nt` | — |
-| `buildDocMap` | 10249 | 45 | `_mdyToIso` `nt` | `renderStock` |
-| `catBadge` | 9726 | 5 | `_he` `nt` | `_filterMatList` `_incItemHtml` `_incRowHtml` `_monSectionHtml` `_renderPacksPanel` `renderMovements` `renderStock` |
-| `cerrarNovedades` | 38236 | 5 | `_nvPintarPunto` | `_nvPintar` |
-| `checkMorningPopup` | 31801 | 20 | `_incOnDay` `_incStillPending` `_isoDate` `_thisWeeksDeliveries` `showMorningPopup` | `loadDataFromGoogle` |
-| `checkStock` | 13809 | 38 | `_fillQtyFromAvail` `_he` `_normKey` `locSummary` `nt` | `_applyAiResultToEntryModal` `_applyMoveMaterial` `_prefillMoveModalMaterial` `applySimilarHint` `setModalType` |
-| `clearStockSelection` | 10335 | 5 | `_updateStockSelectBar` | `closeModal` |
-| `closeAccountMenu` | 38292 | 11 | — | `openLegal` |
-| `closeIfOutside` | 24792 | 5 | `_flashModalHeader` | — |
-| `closeMediaPreview` | 29583 | 8 | `_releaseMediaPreviewBlob` | — |
-| `closeModal` | 24762 | 26 | `_btnReset` `_clearRowModes` `_nudgeSettingsClosed` `_refreshCatHelpers` `_updateMoveSubmitState` `clearStockSelection` `refreshCategoryDropdowns` `refreshDropdowns` `resetAttachDocBuilder` | `_aiSetupFromEmail` `_cerrarYSeguir` `_emailSaveAll` `_guardarUsuario_` `_incDupCrearIgual` `_incDupEditarLaQueExiste` `_incomingDeleted` `_quienGuardar` `_quienSaltar` `_showMovementRows` `_submitAttachmentYa` `_vacSubmit` `closeMoveModalGuarded` `deleteUserPermanently` `saveEditMov` `saveIncomingItem` `saveMonitorSettings` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReassign` `submitReportIssue` |
-| `closeMorningPopup` | 33782 | 9 | `_isoDate` | — |
-| `closeMoveModalGuarded` | 24996 | 12 | `_moveModalHasData` `_showConfirm` `closeModal` | — |
-| `closeRackDrawer` | 29403 | 4 | — | `_rdwMoveFromDrawer` `_rdwReassignFromDrawer` `_refreshOpenRackDrawer` `_vacAbrirDesdeEstante` |
-| `deleteIncomingItem` | 31458 | 11 | `_doDeleteIncomingItem` `_showConfirm` | — |
-| `deleteMovementRow` | 11883 | 17 | `_doDeleteMovementRow` `_movByRowIdx` `_progStart` `_showConfirm` | `renderMovements` |
-| `deleteSelectedMovements` | 12105 | 52 | `_borrarEnTanda` `_doDeleteMovementRow` `_progStart` `_selectedMovements` `_showConfirm` `_updateMovActionBar` | — |
-| `deleteSelectedUser` | 34348 | 6 | `_selectedUsers` `deleteUserPermanently` | — |
-| `deleteUserPermanently` | 34301 | 43 | `_btnBusy` `_btnDone` `_h` `_renderUsersTable` `_showConfirm` `_sysCachePut` `_userFormMsg` `closeModal` `deleteUserRow` `processMovement` `showToast` | `deleteSelectedUser` |
-| `dismissToast` | 36373 | 6 | — | `_limpiarGuardando` `showToast` |
-| `displayName` | 8386 | 3 | — | `exportMovementsCSV` `exportProjectCSV` `renderMovements` `renderProjectView` `sendPmGroupedEmails_` `updateMatList` |
-| `drawInventoryCharts` | 12679 | 42 | `_cargarCharts` `_rotulosDeBarra` | — |
-| `editSelectedMovement` | 12075 | 5 | `_selectedMovements` `openEditMovModal` | — |
-| `editSelectedUser` | 34136 | 5 | `_selectedUsers` `editUser` | — |
-| `editUser` | 34245 | 28 | `_mostrarInvitar` | `editSelectedUser` |
-| `exitSelectedStock` | 10376 | 59 | `_exitBloqueado` `_fillExitLinesFrom` `_selectedStockRows` `_showConfirm` `openMoveModal` | — |
-| `exportMovementsCSV` | 27209 | 17 | `_csvCell` `_todayIso` `displayName` `nt` | — |
-| `exportProjectCSV` | 27227 | 16 | `_csvCell` `_todayIso` `displayName` `nt` | — |
-| `extractDriveId` | 10840 | 10 | — | `_fetchPrivateFile` `_renderAttachExistingDocs` `addDriveRef` `renderDocLinks` `renderStock` |
-| `finishColEdit` | 8277 | 31 | `_colCfg` `_colDef` `_h` `_labelKey` `_ownsLabelKey` `_setColBarMode` `processMovement` `saveColumnPrefs` `showToast` | — |
-| `getBase64` | 8512 | 31 | `_leerBase64Crudo` | `_onReportIssuePhotos` |
-| `loadDataFromGoogle` | 34774 | 199 | `_announceSystemActivity` `_applyData` `_checkVersionMatch` `_connDatosAlDia` `_handleNeedsSetup` `_he` `_hideSplash` `_loadCache` `_nvAlArrancar` `_offerSetupIfUnconfigured` `_refreshOpenExitForm` `_restoreTab` `_saveCache` `_setAccountIdentity` `_showAccessDeniedScreen` `_showGoogleSignIn` `_showSetupNudge` `applyCompanyBranding` `applyRoleUI` `checkMorningPopup` `getInitialData` `getSetupState` `refreshCategoryDropdowns` `refreshDropdowns` `refreshProjectDropdown` `renderActiveUsers` `renderAll` `setConnStatus` `setLoading` `showToast` | `_applyCfgChangeLocally` `_catBarra` `_cfgPickBarra` `_commitImport` `_emailSaveAll` `_incomingDeleted` `_locBarra` `_matCall` `_pulseOk` `_rebuildStockNow` `_reloadWhenIdle` `_signOut` `_tandaPaso` `_undoImport` `_vacDeshacerAhora` `_vacSubmit` `saveEditMov` `wizFinish` |
-| `locSummary` | 9534 | 6 | — | `checkStock` `renderStock` |
-| `monitorSelectAll` | 30219 | 15 | `_renderMonitor` | — |
-| `moveBadge` | 9662 | 17 | `normMT` | `renderMovements` |
-| `normMT` | 9655 | 6 | `nt` | `moveBadge` `refreshDropdowns` `renderMovements` `renderProjectView` `renderStats` `rowClass` |
-| `nt` | 7194 | 1 | — | `_buildRackMap` `_catLabelFor` `_checkExitMatSuggest` `_checkIncomingSuggest` `_checkStockSuggest` `_entryFromIncoming` `_exitLiveNotice` `_fillEditGapsFromHistory` `_fillExitLinesFrom` `_fillSharedFromHistory` `_findSimilarMaterial` `_fueraAplicar` `_fueraDelMaterial` `_fueraOrigenAuto` `_fueraSobrante` `_fueraSugerir` `_incDupPreguntar` `_incDuplicados` `_incMatchesMove` `_lvReasons` `_monToggleItem` `_renderCategoriesTab` `_renderMonitor` `_soleRackFor` `_stockMatchesFor` `autoFillExitMatRows` `autoFillExitRows` `buildDocMap` `catBadge` `checkStock` `exportMovementsCSV` `exportProjectCSV` `normMT` `openEditMovModal` `openMonitorModal` `openRackDrawer` `openReassignModal` `renderMovements` `renderProjectView` `renderStock` `renderTransferLocPicker` `renderWarehouseMap` `submitMultiEntry` `syncExitRackAvail` `triggerSimilarCheck` `updateExitMatNameList` `updateMatLineNameList` `updateMatList` `validateExitRows` `validateTransferRows` |
-| `nz` | 7193 | 1 | — | — |
-| `openAttachModal` | 25074 | 12 | `_parseDocLinksList` `_renderAttachExistingDocs` `resetAttachDocBuilder` | `renderMovements` |
-| `openCategorySettings` | 7278 | 4 | `openSettingsModal` | `_catHelperHtml` |
-| `openEditMovModal` | 38662 | 65 | `_fillEditGapsFromHistory` `nt` `showToast` | `editSelectedMovement` `renderMovements` |
-| `openEmailImport` | 31522 | 9 | — | — |
-| `openIncomingModal` | 30593 | 79 | `_he` `_incFirstDocUrl` `_incSetCategory` `_incSyncDateMode` `_isoDate` `_privImgTag` `_syncEntryOffer` | `_incDupEditarLaQueExiste` `_markArrivedFromPopup` |
-| `openLegal` | 38259 | 11 | `closeAccountMenu` | — |
-| `openLockModal` | 29686 | 15 | `_proPitch` | — |
-| `openMediaPreview` | 29443 | 121 | `_dataUrlToBlob` `_fetchPrivateFile` `_he` `_releaseMediaPreviewBlob` | — |
-| `openMonitorModal` | 30012 | 39 | `_renderMonitor` `_shrinkMonitorNames` `nt` | — |
-| `openMoveContents` | 28102 | 174 | `_buildRackMap` `_escAttr` `_findLock` `_he` `_vacAviso` `_vacClave` `_vacDestinos` `_vacRedibujar` | `_repintarTrasReserva` `_vacAbrirDesdeEstante` `_vacSubmit` |
-| `openMoveModal` | 13101 | 89 | `_equisMedir` `_focusMoveName` `_initMultiTransferSection` `_syncMoveTypeBarForRdw` `_todayIso` `_updateMoveSubmitState` `addExitRow` `addLocRow` `resetDocBuilder` `setModalType` | `_entryFromIncoming` `_escHacer` `_rdwMoveFromDrawer` `exitSelectedStock` |
-| `openRackDrawer` | 27806 | 120 | `_buildRackMap` `_findLock` `_he` `_pintarSiCambia` `_rdwBoton` `_rdwTitle` `_vacAbrirDesdeEstante` `nt` | `_escHacer` `_refreshOpenRackDrawer` `_repintarCajonSiProcede` |
-| `openReassignModal` | 28906 | 56 | `_catOptions` `_findLock` `_he` `_normKey` `_raSyncDesde` `nt` | `_rdwReassignFromDrawer` |
-| `openReportIssueModal` | 9461 | 15 | `_renderReportIssuePreview` | — |
-| `openSettingsModal` | 17851 | 33 | `_clearRowModes` `_filterSettingsSidebar` `_loadSettings` `_pintarVersionAjustes` `_renderSettingsTab` | `_aiSetupFromEmail` `_nudgeSetUpNow` `_openSystemActivity` `openCategorySettings` |
-| `openUserForm` | 34130 | 5 | `resetUserForm` | — |
-| `openUsersModal` | 33936 | 5 | `_loadUsersTable` `resetUserForm` | — |
-| `openWeekSchedule` | 33615 | 13 | `_isoDate` `_overdueThisWeek` `_thisWeeksDeliveries` `_weekArrivals` `showMorningPopup` `showToast` | — |
-| `printSelectedLabels` | 12062 | 12 | `_labelsFromMovements` `_openLabels` `_selectedMovements` `showToast` | — |
-| `qrBytes` | 32227 | 12 | — | `qrCodewords` |
-| `qrCodewords` | 32248 | 48 | `qrBytes` `qrDatosDe` `qrEC` `qrVersionPara` | `qrMatriz` |
-| `qrDatosDe` | 32221 | 4 | — | `qrCodewords` `qrVersionPara` |
-| `qrEC` | 32190 | 11 | `qrGenPoly` `qrMul` | `qrCodewords` |
-| `qrFormato` | 32432 | 8 | — | `qrGenerar` |
-| `qrGenerar` | 32450 | 40 | `qrFormato` `qrMascara` `qrMatriz` `qrPenaliza` `qrVersionBits` | `qrSvg` |
-| `qrGenPoly` | 32175 | 13 | `qrMul` | `qrEC` |
-| `qrMascara` | 32374 | 12 | — | `qrGenerar` |
-| `qrMatriz` | 32298 | 75 | `qrCodewords` | `qrGenerar` |
-| `qrMul` | 32169 | 4 | — | `qrEC` `qrGenPoly` |
-| `qrPenaliza` | 32387 | 44 | — | `qrGenerar` |
-| `qrSvg` | 32494 | 19 | `qrGenerar` | `_labelQr` `_locLabelHtml` |
-| `qrVersionBits` | 32441 | 7 | — | `qrGenerar` |
-| `qrVersionPara` | 32240 | 7 | `qrDatosDe` | `qrCodewords` |
-| `refreshCategoryDropdowns` | 7288 | 29 | `_catOptions` `_refreshCatHelpers` | `_applyCfgChangeLocally` `closeModal` `loadDataFromGoogle` |
-| `refreshDropdowns` | 27066 | 131 | `_recomputeCfgDeck` `normMT` `updateMatList` | `_applyCfgChangeLocally` `_applyMergeLocally` `_cfgAddValue` `_locBarra` `_locMarkDirty` `closeModal` `loadDataFromGoogle` |
-| `refreshProjectDropdown` | 12545 | 7 | — | `loadDataFromGoogle` |
-| `releaseEmptyReservationsConfirm` | 27627 | 28 | `_doUnlockMany` `_reservasActivas` `_showConfirm` `showToast` | — |
-| `removeExitLocRowMat` | 16359 | 6 | `syncExitMatTotal` `syncExitRackAvail` | `addExitLocRowMat` |
-| `removeExitMatLine` | 16325 | 8 | `updateMultiExitTotal` | `addExitMatLine` |
-| `removeExitRow` | 12787 | 7 | `updateExitTotal` `validateExitRows` | `addExitRow` |
-| `removeLocRow` | 12744 | 6 | `updateLocTotal` | `addLocRow` |
-| `removeLocRowMat` | 15934 | 6 | `syncMatLineQty` | `addLocRowMat` |
-| `removeMatLine` | 15911 | 7 | `updateMultiMatTotal` | `_matLineTpl` |
-| `removeTransferRow` | 12978 | 13 | `renderTransferLocPicker` `validateTransferRows` | `addTransferRow` |
-| `renderActiveUsers` | 38427 | 28 | `_displayRole` `_he` | `_pulseOk` `loadDataFromGoogle` `toggleAccountMenu` |
-| `renderAll` | 29914 | 43 | `_activeTab` `_refrescarAjustesAbiertos` `_refreshMorningPopup` | `_alsoArrivedSave` `_aplicarStockDelServidor` `_doDeleteMovementRow` `_locMarkDirty` `_quitarMovimientosPorId` `_restoreMovement` `_shortStockFix` `_submitAttachmentYa` `_terminarPropagacion` `_vacSubmit` `loadDataFromGoogle` `saveEditMov` `saveIncomingItem` |
-| `renderColHead` | 8227 | 8 | `_colCfg` `_colHeadRowHtml` `_fijarMinTabla` `_wireColEdit` | `_applyColumnPrefs` `renderStock` |
-| `renderDocLinks` | 11005 | 42 | `_escAttr` `_he` `_privImgTag` `extractDriveId` | `renderMovements` |
-| `renderIncoming` | 30369 | 4 | `renderIncomingTable` `renderIncomingWeekGrid` | — |
-| `renderIncomingTable` | 30425 | 77 | `_he` `_incCamposBuscables` `_incIsOverdue` `_incRowHtml` `_isoDate` | `renderIncoming` |
-| `renderIncomingWeekGrid` | 30374 | 42 | `_dayLabel` `_incItemHtml` `_incOnDay` `_isoDate` | `renderIncoming` |
-| `renderMovements` | 11236 | 508 | `_buscarTambienEnElArchivo` `_celdaDeTarjeta` `_colHeadRowHtml` `_colHidden` `_colOrder` `_escAttr` `_fijarMinTabla` `_he` `_loadMoreMovements` `_movCanAct` `_movsMasNuevoPrimero` `_pintarSiCambia` `_sincronizarBotonFiltros` `_sincronizarTarjetasMov` `_syncMovSelectAll` `_updateMovActionBar` `_userCellHtml` `_visibleColCount` `_wireColEdit` `adjustIsDown` `catBadge` `deleteMovementRow` `displayName` `moveBadge` `normMT` `nt` `openAttachModal` `openEditMovModal` `renderDocLinks` `rowClass` `signoPorLaForma` `toggleMovSelect` | `_loadMoreMovements` `_loadOlderHistoryClicked` `_pintarGuardado` `_showMovementRows` `_spotMovementRows` |
-| `renderProjectView` | 12553 | 67 | `_canSeeCosts` `_he` `_personLabel` `_statLabel` `adjustIsDown` `displayName` `normMT` `nt` `signoPorLaForma` `stockBadge` | — |
-| `renderStats` | 10056 | 191 | `_alertasDeStock` `_buildStockDetailPanel` `_canSeeCosts` `_cifraPorUnidad` `_normKey` `_porUnidadDeMedida` `_reservasResumen` `_statLabel` `normMT` | `saveMonitorSettings` |
-| `renderStock` | 10617 | 216 | `_boneyardMarca` `_catLabelFor` `_celdaDeTarjeta` `_colHidden` `_colOrder` `_colSuppressed` `_escAttr` `_he` `_levelsCell` `_lockLines` `_privImgTag` `_sincronizarTarjetas` `_stockLocks` `_stockState` `_updateStockSelectBar` `_visibleColCount` `buildDocMap` `catBadge` `extractDriveId` `locSummary` `nt` `renderColHead` `stockBadge` `toggleStockSelect` | `_doUnlockMany` `_handleRackPhotoFileChange` `_quitarFotoDeEstante` `_repintarTrasReserva` `submitLockMaterial` |
-| `renderTransferLocPicker` | 12811 | 45 | `_escAttr` `_he` `_normKey` `_syncTransferSrcRacks` `addTransferRowFromChip` `nt` | `_applyMoveMaterial` `_prefillMoveModalMaterial` `addTransferRow` `addTransferRowFromChip` `removeTransferRow` |
-| `renderWarehouseMap` | 27292 | 166 | `_buildRackMap` `_classifyLocation` `_he` `_letterSort` `_locacionesHuerfanas` `_normKey` `_pintarSiCambia` `_reservasTiraHtml` `nt` | `_doUnlockMany` `_handleRackPhotoFileChange` `_quitarFotoDeEstante` `_repintarTrasReserva` `submitLockMaterial` |
-| `resetAttachDocBuilder` | 25596 | 6 | `addDocGroup` | `closeModal` `openAttachModal` |
-| `resetColEdit` | 8309 | 24 | `_colCfg` `_defaultColOrder` `_h` `_ownsLabelKey` `_saveColView` `_showConfirm` `processMovement` `saveColumnPrefs` | — |
-| `resetDocBuilder` | 25583 | 11 | `_docsPlegar` `addDocGroup` | `openMoveModal` |
-| `resetUserForm` | 34274 | 14 | `_mostrarInvitar` `_userFormMsg` | `_guardarUsuario_` `openUserForm` `openUsersModal` |
-| `rowClass` | 9832 | 4 | `normMT` | `renderMovements` |
-| `runEmailImport` | 31538 | 52 | `_aiSetupFromEmail` `_btnBusy` `_btnLabel` `_h` `_renderEmailDrafts` `parseIncomingEmail` `processMovement` | — |
-| `saveEditMov` | 38728 | 94 | `_acWrite` `_aplicarStockDelServidor` `_btnBusy` `_btnLabel` `_clearMovSelection` `_h` `_humanErr` `_setModalBusy` `closeModal` `loadDataFromGoogle` `modifyMovement` `renderAll` `showToast` | — |
-| `saveIncomingItem` | 31100 | 209 | `_btnBusy` `_btnDone` `_btnReset` `_busyRetry` `_entryFromIncoming` `_h` `_incAplicarLocal` `_incDupPreguntar` `_incDuplicados` `_limpiarNombre` `_ofrecerCorregirLaEntrada` `_readFileAsBase64` `_reloadWhenIdle` `_stripTags` `_todoAdd` `addIncoming` `closeModal` `processMovement` `renderAll` `showToast` `updateIncoming` | — |
-| `saveMonitorSettings` | 30328 | 39 | `_h` `_qty` `_stripTags` `closeModal` `processMovement` `renderStats` `setMonitoredMaterials` `showToast` `updateMinStockBulk` | — |
-| `saveUser` | 34369 | 31 | `_dominioParecido` `_guardarUsuario_` `_showConfirm` `_userFormMsg` | — |
-| `setConnStatus` | 37591 | 108 | `_barraArriba` `_hideSplash` | `_pulseFail` `_pulseOk` `loadDataFromGoogle` |
-| `setLoading` | 36495 | 9 | — | `loadDataFromGoogle` |
-| `setModalType` | 13293 | 280 | `_ayudaDeNombres` `_boneyardSync` `_fueraOlvidar` `_initMultiExitSection` `_initMultiMatSection` `_initMultiTransferSection` `_marcarSitioDeFuera` `_origProjMostrar` `_plegarCamposSinUso` `_syncAdjustCount` `_syncMoveMatTotal` `checkStock` `updateMatList` | `_moveTypeBarClick` `openMoveModal` |
-| `setRowMode` | 7555 | 6 | `_applyRowMode` | `_rowModeBarHtml` |
-| `showMorningPopup` | 33692 | 54 | `_applyMorningGreeting` `_incEntryWhere` `_incItemHtml` `_incOnDay` `_overdueThisWeek` `_weekArrivals` | `_refreshMorningPopup` `checkMorningPopup` `openWeekSchedule` |
-| `showTab` | 9877 | 32 | `_basicPestanaFuera` `_clearMovSelection` `_clearRowModes` `_equisMedir` | `_markArrivedFromPopup` `_restoreTab` `_showMovementRows` `submitMultiEntry` |
-| `showToast` | 36293 | 80 | `_he` `_toastIgual` `dismissToast` | `_acWrite` `_aiRemoveKey` `_aiSaveKey` `_avisarUbicacion` `_backupNow` `_busyRetry` `_cfgAddInline` `_cfgCardAction` `_clearErrorLog` `_commitImport` `_crearUbicacionYSeguir` `_doDeleteIncomingItem` `_doDeleteMovementRow` `_doUnlockMany` `_doUnlockMaterial` `_eiSave` `_emailSaveAll` `_emptyTrash` `_emptyTrashSeguir` `_entryFromIncoming` `_fillMovIds` `_guardarPrecio` `_guardarUsuario_` `_handlePhotoFiles` `_handleRackPhotoFileChange` `_incDupEditarLaQueExiste` `_incomingDeleted` `_labelsPrint` `_loadOlderHistoryClicked` `_locCreate` `_locDelete` `_locLabelsPrint` `_locMarkDirty` `_marcarGuardando` `_markArrivedFromPopup` `_matBarra` `_mergeFailed` `_moveTypeBarClick` `_ofrecerCorregirLaEntrada` `_onReportIssuePhotos` `_openSystemActivity` `_pmDirAdd` `_pmDirDelete` `_ponerUbicacion` `_propagarALaEntrada` `_quienGuardar` `_quitarFotoDeEstante` `_rebuildStockNow` `_refreshOpenRackDrawer` `_reservaImpide` `_resizeLogoFile` `_restoreMovement` `_runDataCheck` `_saveArchiveCutoff` `_saveDailyReport` `_savePermSwitch` `_saveWarehouseRoleLabel` `_sendDailyReportNow` `_shortStockFix` `_spotMovementRows` `_submitAttachmentYa` `_tandaPaso` `_terminarPropagacion` `_todoAdd` `_toggleBackup` `_undoImport` `_vacDeshacerAhora` `_vacSubmit` `_verLaEntradaDeLaEntrega` `_wizCommit` `_wizGenerate` `addDriveRef` `autoFillExitMatRows` `deleteUserPermanently` `finishColEdit` `loadDataFromGoogle` `openEditMovModal` `openWeekSchedule` `printSelectedLabels` `releaseEmptyReservationsConfirm` `saveEditMov` `saveIncomingItem` `saveMonitorSettings` `submitAttachment` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReassign` `submitReportIssue` `wizFinish` `wizValidate` |
-| `signoPorLaForma` | 9699 | 3 | — | `renderMovements` `renderProjectView` |
-| `stockBadge` | 9780 | 4 | `_he` `_stockState` | `renderProjectView` `renderStock` |
-| `submitAttachment` | 24539 | 27 | `_collectDocGroups` `_showConfirm` `_submitAttachmentYa` `showToast` | — |
-| `submitLockMaterial` | 29702 | 37 | `_btnBusy` `_btnLabel` `_h` `_rebuildLocksIndex` `_repintarCajonSiProcede` `_stripTags` `closeModal` `lockMaterial` `processMovement` `renderStock` `renderWarehouseMap` `showToast` | — |
-| `submitMultiEntry` | 17495 | 349 | `_aplicarStockDelServidor` `_btnBusy` `_btnLabel` `_busyRetry` `_cerrarYSeguir` `_collectDocGroups` `_entryTodoResolve` `_entryUnitCost` `_errorConocido` `_falloDeEntorno` `_h` `_labelsFromEntry` `_labelsFromMovements` `_limpiarGuardando` `_offerAlsoArrived` `_openLabels` `_pintarGuardado` `_primerGemelo` `_primeraUbicacionMala` `_qty` `_reabrirConLoEscrito` `_reloadWhenIdle` `_setModalBusy` `_showConfirm` `_stripTags` `addMultiEntry` `closeModal` `nt` `processMovement` `showTab` `showToast` | — |
-| `submitMultiExit` | 17361 | 133 | `_aplicarStockDelServidor` `_btnBusy` `_btnLabel` `_busyRetry` `_entryTodoResolve` `_errorConocido` `_h` `_normKey` `_pintarGuardado` `_qty` `_reloadWhenIdle` `_setModalBusy` `_showConfirm` `_stripTags` `addMultiExit` `closeModal` `processMovement` `showToast` | — |
-| `submitReassign` | 28999 | 94 | `_aplicarStockDelServidor` `_btnBusy` `_btnDone` `_btnReset` `_errorConocido` `_h` `_isoDate` `_labelsFromMovements` `_openLabels` `_pintarGuardado` `_reloadWhenIdle` `_setModalBusy` `_stripTags` `closeModal` `processMovement` `reassignMaterial` `showToast` | — |
-| `submitReportIssue` | 9506 | 27 | `_activeTab` `_btnBusy` `_btnLabel` `_h` `closeModal` `reportIssue` `showToast` | — |
-| `switchSettingsTab` | 21167 | 21 | `_clearRowModes` `_limpiarAvisoAjustes` `_renderSettingsTab` | — |
-| `syncExitMatTotal` | 16366 | 9 | `_qty` `_qtyText` `updateMultiExitTotal` | `_applyMoveMaterial` `_prefillMoveModalMaterial` `_refreshOpenExitForm` `_shortStockFix` `addExitLocRowMat` `removeExitLocRowMat` |
-| `syncExitRackAvail` | 16465 | 21 | `_findLock` `_normKey` `_qty` `nt` | `_applyExitMatSuggest` `_applyMoveMaterial` `_prefillMoveModalMaterial` `_refreshOpenExitForm` `_shortStockFix` `addExitLocRowMat` `addExitMatLine` `autoFillExitMatRows` `removeExitLocRowMat` |
-| `syncMatLineQty` | 15941 | 12 | `_qty` `_qtyText` `updateMultiMatTotal` `updateNotifyPreview` | `_applyIncomingSuggest` `_applyMoveMaterial` `_attachMatLocQtyListener` `_entryFromIncoming` `addLocRowMat` `removeLocRowMat` |
-| `toggleAccountMenu` | 38272 | 19 | `heartbeat` `renderActiveUsers` | `togglePresence` |
-| `toggleCfgBell` | 26656 | 5 | — | — |
-| `toggleColEdit` | 8258 | 5 | `_colCfg` `_setColBarMode` | — |
-| `toggleDarkMode` | 36390 | 7 | `_setDarkUI` | — |
-| `toggleDriveAttach` | 25376 | 10 | — | `addDocGroup` |
-| `toggleEntrySameInfo` | 15900 | 10 | — | `_initMultiMatSection` |
-| `toggleExitSameDestination` | 16251 | 8 | — | `_initMultiExitSection` |
-| `toggleMovSelect` | 11947 | 7 | `_syncMovSelectAll` `_updateMovActionBar` | `renderMovements` |
-| `toggleMovSelectAll` | 11958 | 10 | `_updateMovActionBar` | — |
-| `togglePresence` | 38305 | 1 | `toggleAccountMenu` | — |
-| `toggleReservasTira` | 27473 | 19 | — | — |
-| `toggleSelectedUsers` | 34144 | 43 | `_acWrite` `_h` `_progFinDesactivados` `_progFinReactivados` `_progStart` `_renderUsersTable` `_selectedUsers` `_showConfirm` `_sysCachePut` `removeUser` `updateUser` | — |
-| `toggleStockDetail` | 10295 | 4 | — | — |
-| `toggleStockPanel` | 29993 | 4 | — | — |
-| `toggleStockSelect` | 10301 | 6 | `_updateStockSelectBar` | `renderStock` |
-| `toggleUsrSelect` | 33985 | 7 | `_syncUsrSelectAll` `_updateUsrActionBar` | `_renderUsersTable` |
-| `toggleUsrSelectAll` | 33993 | 10 | `_updateUsrActionBar` | — |
-| `triggerCameraCapture` | 25277 | 4 | — | `addDocGroup` |
-| `triggerGalleryPick` | 25282 | 4 | — | `addDocGroup` |
-| `triggerSimilarCheck` | 25640 | 34 | `_findSimilarMaterial` `nt` | — |
-| `unlockMaterialConfirm` | 29759 | 32 | `_doUnlockMaterial` `_lockById` `_showConfirm` | `_resvImpideDialogo` |
-| `updateExitMatNameList` | 16487 | 10 | `nt` | `_applyMoveMaterial` `_prefillMoveModalMaterial` `addExitMatLine` |
-| `updateExitTotal` | 12795 | 8 | `_qty` `_qtyText` | `addExitRow` `removeExitRow` |
-| `updateLocTotal` | 12751 | 13 | `_qty` `_qtyText` `updateNotifyPreview` | `_applyAiResultToEntryModal` `addLocRow` `removeLocRow` |
-| `updateMatLineNameList` | 15965 | 14 | `nt` | `_applyMoveMaterial` `_entryFromIncoming` `_matLineTpl` `addMatLine` |
-| `updateMatList` | 25685 | 26 | `displayName` `nt` | `_applyAiResultToEntryModal` `refreshDropdowns` `setModalType` |
-| `updateMultiExitTotal` | 16376 | 8 | `_qty` `_qtyText` | `_applyMoveMaterial` `_fillExitLinesFrom` `removeExitMatLine` `syncExitMatTotal` |
-| `updateMultiMatTotal` | 15954 | 10 | `_qty` `_qtyText` | `_applyMoveMaterial` `_entryFromIncoming` `addMatLine` `removeMatLine` `syncMatLineQty` |
-| `updateNotifyPreview` | 13868 | 36 | `_qty` `_qtyText` | `_applyAiResultToEntryModal` `addLocRow` `applySimilarHint` `autoExtractName` `syncMatLineQty` `updateLocTotal` |
-| `validateExitRows` | 13077 | 22 | `_normKey` `_qty` `nt` | `addExitRow` `removeExitRow` |
-| `validateTransferRows` | 12992 | 45 | `_findLock` `_normKey` `_qty` `_syncMoveMatTotal` `nt` | `_applyMoveMaterial` `_prefillMoveModalMaterial` `addTransferRow` `addTransferRowFromChip` `removeTransferRow` |
-| `wizCollect` | 8636 | 14 | `_wizPurga` | `wizFinish` `wizGo` |
-| `wizFinish` | 9050 | 53 | `_btnBusy` `_btnLabel` `_he` `_wizSyncUsers` `loadDataFromGoogle` `saveSetupWizard` `showToast` `wizCollect` | `wizRender` |
-| `wizGo` | 8625 | 8 | `wizCollect` `wizRender` `wizValidate` | `wizRender` |
-| `wizRender` | 8668 | 113 | `_escAttr` `_he` `_wizAddEmpty` `_wizAddUserRow` `_wizDibuja` `_wizDrawUsers` `_wizGenerate` `_wizHd` `_wizLogoPick` `_wizPreset` `wizFinish` `wizGo` | `wizGo` `wizStart` |
-| `wizStart` | 8617 | 7 | `wizRender` | `_handleNeedsSetup` `_offerSetupIfUnconfigured` |
-| `wizValidate` | 8651 | 16 | `_wizNorm` `showToast` | `wizGo` |
+| `_abrirCamposMas` | 13717 | 4 | `_plegarCamposSinUso` | — |
+| `_accountSwitcherHtml` | 34578 | 12 | — | `_showAccessDeniedScreen` `_showGoogleSignIn` |
+| `_activeTab` | 9902 | 7 | — | `renderAll` `submitReportIssue` |
+| `_acWrite` | 14881 | 59 | `_btnBusy` `_btnReset` `_busyDelay` `_humanErr` `_isBusyError` `_marcarAplazable` `_progStep` `_wqPump` `processMovement` `showToast` | `_alsoArrivedSave` `_doUnlockMaterial` `_dqApply` `_emptyTrash` `_emptyTrashSeguir` `_fillMovIds` `_matCall` `_restoreMovement` `_vacDeshacerAhora` `_vacSubmit` `saveEditMov` `toggleSelectedUsers` |
+| `_addRejectedFileChip` | 25335 | 13 | `_updateDocPhotoCount` | `_handlePhotoFiles` |
+| `_aiRemoveKey` | 20052 | 13 | `_h` `_loadAiStatus` `_showConfirm` `processMovement` `setAiKey` `showToast` | `_drawAiBox` |
+| `_aiSaveKey` | 20006 | 36 | `_btnBusy` `_btnDone` `_h` `_loadAiStatus` `processMovement` `setAiKey` `showToast` | `_aiShowForm` |
+| `_aiSetupFromEmail` | 20046 | 5 | `closeModal` `openSettingsModal` | `runEmailImport` |
+| `_aiShowForm` | 19985 | 20 | `_aiSaveKey` `_loadAiStatus` | `_drawAiBox` |
+| `_ajustesAbiertos` | 18073 | 4 | — | `_refrescarAjustesAbiertos` |
+| `_alertasDeStock` | 9984 | 51 | — | `_monPintarResumen` `renderStats` |
+| `_alsoArrivedCandidates` | 33576 | 17 | `_incMatchesMove` `_incStillPending` | `_offerAlsoArrived` |
+| `_alsoArrivedClose` | 33628 | 5 | — | `_alsoArrivedSave` |
+| `_alsoArrivedSave` | 33634 | 47 | `_acWrite` `_alsoArrivedClose` `_h` `_progFinLlegadas` `_progStart` `_reloadWhenIdle` `renderAll` `updateIncoming` | — |
+| `_anchoDeclarado` | 8234 | 6 | — | `_fijarMinTabla` |
+| `_anclaDeAviso` | 26900 | 4 | `_anclaDeCampo` | `_ranuraDeUbicacion` |
+| `_anclaDeCampo` | 25838 | 4 | — | `_anclaDeAviso` `_cfgHintFor` `_maybeOfferCfgAdd` |
+| `_announceSystemActivity` | 35420 | 20 | `_renderSysDeck` `_renderTodoDeck` `_sysRutina` | `loadDataFromGoogle` |
+| `_aplicarCandados` | 27703 | 10 | `_rebuildLocksIndex` | `_doUnlockMany` `_doUnlockMaterial` |
+| `_aplicarStockDelServidor` | 9608 | 26 | `renderAll` | `_doDeleteMovementRow` `_propagarALaEntrada` `_vacSubmit` `saveEditMov` `submitMultiEntry` `submitMultiExit` `submitReassign` |
+| `_applyAiResultToEntryModal` | 33912 | 35 | `checkStock` `updateLocTotal` `updateMatList` `updateNotifyPreview` | `aiExtractFromModal` |
+| `_applyAiResultToIncomingModal` | 33977 | 21 | — | `aiExtractFromIncoming` |
+| `_applyCfgChangeLocally` | 23245 | 59 | `_renderSettingsTab` `loadDataFromGoogle` `refreshCategoryDropdowns` `refreshDropdowns` | `_cfgCall` |
+| `_applyColumnPrefs` | 8136 | 1 | `renderColHead` | `_applyData` |
+| `_applyData` | 35127 | 37 | `_applyColumnPrefs` `_applyWarehouseRoleLabel` `_ordenarCatalogos` `_quienPreguntar` `_rebuildLocksIndex` `_refreshOpenRackDrawer` | `loadDataFromGoogle` |
+| `_applyExitMatSuggest` | 17363 | 11 | `autoFillExitMatRows` `syncExitRackAvail` | — |
+| `_applyIncomingSuggest` | 16164 | 34 | `_checkPriceChange` `_fillSharedFromData` `_fillSharedFromHistory` `syncMatLineQty` | `_clickIncomingSuggest` |
+| `_applyMatChangeLocally` | 24109 | 31 | `_filterMatList` | `_matCall` |
+| `_applyMergeLocally` | 22707 | 30 | `refreshDropdowns` | `_catBarra` `_cfgPickBarra` `_wireSimilarGroups` |
+| `_applyMorningGreeting` | 33752 | 6 | `_timeOfDayGreeting` | `showMorningPopup` |
+| `_applyMoveMaterial` | 29245 | 66 | `_soleRackFor` `_syncAdjustCount` `_syncMoveMatTotal` `_updateMoveSubmitState` `checkStock` `renderTransferLocPicker` `syncExitMatTotal` `syncExitRackAvail` `syncMatLineQty` `updateExitMatNameList` `updateMatLineNameList` `updateMultiExitTotal` `updateMultiMatTotal` `validateTransferRows` | `_moveTypeBarClick` |
+| `_applyRowMode` | 7595 | 15 | `_rowModeHint` | `_clearRowModes` `_mountRowMode` `setRowMode` |
+| `_applyStockSuggest` | 16944 | 15 | `_ayudaDeNombres` `_fillSharedFromHistory` | — |
+| `_applySysActSpot` | 18595 | 10 | — | `_renderSystemTab` |
+| `_applyWarehouseRoleLabel` | 35219 | 4 | — | `_applyData` `_saveWarehouseRoleLabel` |
+| `_arrastrarParaOrdenar` | 25263 | 46 | — | `addDocGroup` |
+| `_attachMatLocQtyListener` | 15895 | 4 | `syncMatLineQty` | `addLocRowMat` |
+| `_avatarColor` | 38428 | 5 | — | `_setAccountIdentity` |
+| `_avisarUbicacion` | 26939 | 73 | `_btnBusy` `_btnLabel` `_cfgAddValue` `_he` `_quitarAvisoUbic` `_ranuraDeUbicacion` `_ubicacionesConocidas` `showToast` | `_avisarUbicacionAlParar` |
+| `_avisarUbicacionAlParar` | 27030 | 10 | `_avisarUbicacion` `_quitarAvisoUbic` | — |
+| `_ayudaDeNombres` | 16905 | 4 | `_sugAbrir` `_sugCerrar` | `_applyStockSuggest` `_checkStockSuggest` `_fueraAplicar` `_fueraOrigenAuto` `_fueraSugerir` `setModalType` |
+| `_backupNow` | 20381 | 14 | `_btnBusy` `_btnDone` `_btnReset` `_h` `_loadBackupStatus` `processMovement` `runBackupOnDemand` `showToast` | `_drawBackupBox` |
+| `_barraArriba` | 35234 | 38 | `_medirBarras` | `_checkVersionMatch` `_connDatosAlDia` `setConnStatus` |
+| `_barraMarcados` | 21466 | 141 | `_escAttr` `_he` `_vigilarGuardar` | `_catBarra` `_cfgPickBarra` `_locBarra` `_matBarra` `_pmDirBarra` |
+| `_basicApagarAjuste` | 37590 | 7 | `_basicApagarZona` `_basicEncenderZona` | `_renderSettingsTab` |
+| `_basicApagarSecciones` | 37002 | 6 | `_basicApagarZona` | `_renderSystemTab` |
+| `_basicApagarZona` | 36934 | 20 | `_proPitch` | `_basicApagarAjuste` `_basicApagarSecciones` `_basicPintar` |
+| `_basicCandado` | 37478 | 16 | `_proPitch` | `_basicPintar` |
+| `_basicEncenderZona` | 37010 | 5 | — | `_basicApagarAjuste` |
+| `_basicPestanaFuera` | 37609 | 5 | `_proPitch` | `showTab` |
+| `_basicPintar` | 37502 | 61 | `_basicApagarZona` `_basicCandado` `_filterSettingsSidebar` | `applyRoleUI` |
+| `_boneyardDe` | 13268 | 5 | `_normKey` | `_boneyardSync` |
+| `_boneyardMarca` | 13235 | 15 | `_escAttr` `_he` | `renderStock` |
+| `_boneyardSync` | 13276 | 19 | `_boneyardDe` `_he` `_origProjMostrar` | `setModalType` |
+| `_borrarEnTanda` | 12220 | 15 | `_progFinBorrado` `_progPararOfrecer` `_progStart` `_tandaPaso` | `deleteSelectedMovements` |
+| `_btnBusy` | 35886 | 45 | `_btnHideSiblings` `_he` | `_acWrite` `_aiSaveKey` `_avisarUbicacion` `_backupNow` `_busyRetry` `_catBarra` `_cfgAddInline` `_cfgCardAction` `_cfgPickBarra` `_commitImport` `_doDeleteIncomingItem` `_dqApply` `_eiSave` `_emailSaveAll` `_emptyTrash` `_fillMovIds` `_guardarPrecio` `_guardarUsuario_` `_loadOlderHistoryClicked` `_locBarra` `_locMarkDirty` `_matBarra` `_packsPanelAdd` `_packsPanelDelete` `_rebuildStockNow` `_restoreMovement` `_runDataCheck` `_saveCompanyProfile` `_saveDailyReport` `_saveWarehouseRoleLabel` `_sendDailyReportNow` `_spotMovementRows` `_submitAttachmentYa` `_undoImport` `_vacSubmit` `_wireSimilarGroups` `deleteUserPermanently` `runEmailImport` `saveEditMov` `saveIncomingItem` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReassign` `submitReportIssue` `wizFinish` |
+| `_btnDone` | 36067 | 7 | `_btnReset` | `_aiSaveKey` `_backupNow` `_dqApply` `_guardarPrecio` `_guardarUsuario_` `_incomingDeleted` `_packsPanelDelete` `_saveDailyReport` `_saveWarehouseRoleLabel` `_sendDailyReportNow` `_submitAttachmentYa` `_vacSubmit` `deleteUserPermanently` `saveIncomingItem` `submitReassign` |
+| `_btnHideSiblings` | 35683 | 14 | — | `_btnBusy` |
+| `_btnLabel` | 36060 | 6 | `_btnReset` | `_avisarUbicacion` `_cfgAddInline` `_cfgCardAction` `_commitImport` `_eiSave` `_emailSaveAll` `_locMarkDirty` `_mergeFailed` `_rebuildStockNow` `_rotuloHistorico` `_saveCompanyProfile` `runEmailImport` `saveEditMov` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReportIssue` `wizFinish` |
+| `_btnReset` | 36026 | 10 | `_btnShowSiblings` | `_acWrite` `_backupNow` `_btnDone` `_btnLabel` `_busyRetry` `_doDeleteIncomingItem` `_emptyTrash` `_emptyTrashSeguir` `_fillMovIds` `_guardarUsuario_` `_packsPanelAdd` `_restoreMovement` `_runDataCheck` `_submitAttachmentYa` `_undoImport` `_vigilarVentanasQueSeAbren` `closeModal` `saveIncomingItem` `submitReassign` |
+| `_btnShowSiblings` | 35698 | 11 | — | `_btnReset` |
+| `_buildRackMap` | 27284 | 16 | `nt` | `_refreshOpenRackDrawer` `openMoveContents` `openRackDrawer` `renderWarehouseMap` |
+| `_buildStockDetailPanel` | 29992 | 33 | `_he` | `renderStats` |
+| `_buscarGemelo` | 14231 | 22 | `_normKey` `_plegarConfundibles` | `_primerGemelo` |
+| `_buscarTambienEnElArchivo` | 11805 | 3 | `_loadOlderHistoryClicked` | `renderMovements` |
+| `_busyDelay` | 14687 | 4 | — | `_acWrite` `_busyRetry` `_doDeleteMovementRow` `_tandaPaso` |
+| `_busyRetry` | 14959 | 21 | `_btnBusy` `_btnReset` `_busyDelay` `_isBusyError` `_setModalBusy` `showToast` | `_doDeleteIncomingItem` `saveIncomingItem` `submitMultiEntry` `submitMultiExit` |
+| `_busyText` | 14033 | 5 | — | — |
+| `_camaraOtraVez` | 25233 | 6 | — | `addDocGroup` |
+| `_camposMas` | 13659 | 1 | — | `_plegarCamposSinUso` |
+| `_camposSinUso` | 13663 | 15 | — | `_plegarCamposSinUso` |
+| `_canSeeCosts` | 7000 | 3 | — | `_matLineTpl` `_renderPricesTab` `renderProjectView` `renderStats` |
+| `_cargarCharts` | 35078 | 28 | — | `drawInventoryCharts` |
+| `_catBarra` | 21655 | 67 | `_applyMergeLocally` `_barraMarcados` `_btnBusy` `_catMarcadas` `_cfgCall` `_h` `_mergeFailed` `_showConfirm` `loadDataFromGoogle` `mergeConfigValues` `processMovement` | `_renderCategoriesTab` |
+| `_categoriaDesconocida` | 14415 | 20 | `_showConfirm` | `_errorConocido` |
+| `_catHelperHtml` | 7316 | 4 | `openCategorySettings` | `_matLineTpl` `addExitMatLine` |
+| `_catLabelFor` | 10538 | 13 | `nt` | `renderStock` |
+| `_catMarcadas` | 21649 | 5 | — | `_catBarra` |
+| `_catOptions` | 7300 | 5 | `_he` | `addExitMatLine` `openReassignModal` `refreshCategoryDropdowns` |
+| `_celdaDeTarjeta` | 8121 | 8 | `_colLabel` `_escAttr` | `renderMovements` `renderStock` |
+| `_cerrarEditorDeColumnas` | 8301 | 8 | `_colCfg` `_setColBarMode` | `_wireTarjetas` |
+| `_cerrarYSeguir` | 24987 | 5 | `_marcarGuardando` `closeModal` | `submitMultiEntry` |
+| `_cfgAdd` | 23166 | 11 | `_cfgCall` | `_renderCategoriesTab` `_renderSettingsTab` |
+| `_cfgAddAll` | 26281 | 28 | `_cfgAddValue` `_progFinListas` `_progStart` `_progStep` `_recomputeCfgDeck` `_showConfirm` | `_paintDeck` |
+| `_cfgAddInline` | 26728 | 16 | `_btnBusy` `_btnLabel` `_cfgAddValue` `_unqueueCfgAdd` `showToast` | `_maybeOfferCfgAdd` |
+| `_cfgAddValue` | 26703 | 24 | `_h` `processMovement` `refreshDropdowns` `updateConfig` | `_avisarUbicacion` `_cfgAddAll` `_cfgAddInline` `_cfgCardAction` `_crearUbicacionYSeguir` |
+| `_cfgCall` | 23208 | 36 | `_applyCfgChangeLocally` `_cfgSetBusy` `_h` `_humanErr` `_isBusyError` `_itemsBy` `_rowLeaveAll` `_settingMsg` `processMovement` `updateConfig` | `_catBarra` `_cfgAdd` `_cfgPickBarra` |
+| `_cfgCardAction` | 26343 | 60 | `_btnBusy` `_btnLabel` `_cfgAddValue` `_cfgHayVuelo` `_cfgKey` `_deckCardLeave` `_dismissCfgAdd` `_progFinListas` `_progStart` `_progStep` `_recomputeCfgDeck` `showToast` | `_paintDeck` `_syncCfgBell` |
+| `_cfgHayVuelo` | 26340 | 1 | — | `_cfgCardAction` |
+| `_cfgHintFor` | 25843 | 4 | `_anclaDeCampo` | `_clearCfgHint` |
+| `_cfgKey` | 25932 | 1 | — | `_cfgCardAction` `_clearTypedCfgValue` `_dismissCfgAdd` `_noteTypedCfgValue` `_recomputeCfgDeck` `_renderCfgDeck` `_syncCfgBell` `_unqueueCfgAdd` |
+| `_cfgKnownValues` | 25764 | 11 | — | `_maybeOfferCfgAdd` `_recomputeCfgDeck` `_renderCfgDeck` |
+| `_cfgMarcados` | 21321 | 5 | — | `_cfgPickBarra` |
+| `_cfgNorm` | 22511 | 3 | — | `_cfgSimilar` `_simGroupKey` |
+| `_cfgPickBarra` | 21334 | 71 | `_applyMergeLocally` `_barraMarcados` `_btnBusy` `_cfgCall` `_cfgMarcados` `_h` `_itemsBy` `_mergeFailed` `_rowLeaveAll` `_showConfirm` `loadDataFromGoogle` `mergeConfigValues` `processMovement` | `_cfgPickWire` |
+| `_cfgPickWire` | 21327 | 6 | `_cfgPickBarra` | `_renderSettingsTab` |
+| `_cfgScheduleDim` | 26523 | 6 | — | `_deckApply` `_renderCfgDeck` `_renderSysDeck` `_renderTodoDeck` |
+| `_cfgSetBusy` | 23197 | 11 | — | `_cfgCall` |
+| `_cfgSimilar` | 22519 | 29 | `_cfgNorm` | `_renderSimilarGroups` |
+| `_cfgWake` | 26530 | 5 | — | `_deckApply` `_renderCfgDeck` `_renderSysDeck` `_renderTodoDeck` |
+| `_checkExitMatSuggest` | 17334 | 28 | `_he` `_positionSuggestBox` `nt` | `addExitMatLine` |
+| `_checkIncomingSuggest` | 16080 | 56 | `_clickIncomingSuggest` `_clickStockMatchSuggest` `_escAttr` `_incQtyText` `_incStillPending` `_isoDate` `_positionSuggestBox` `_stockMatchesFor` `nt` | `_matLineTpl` |
+| `_checkPriceChange` | 16054 | 25 | `_normKey` | `_applyIncomingSuggest` `_clickStockMatchSuggest` `_matLineTpl` |
+| `_checkStockSuggest` | 16910 | 33 | `_ayudaDeNombres` `_fueraSugerir` `_he` `_positionSuggestBox` `nt` | — |
+| `_checkVersionMatch` | 35282 | 25 | `_barraArriba` | `loadDataFromGoogle` |
+| `_cierreDeTanda` | 14835 | 11 | `_h` `_reloadWhenIdle` `processMovement` | `_delPump` `_wqPump` |
+| `_cifraPorUnidad` | 10066 | 22 | — | `renderStats` |
+| `_classifyLocation` | 27314 | 10 | — | `renderWarehouseMap` |
+| `_clearCfgHint` | 25848 | 4 | `_cfgHintFor` | `_maybeOfferCfgAdd` |
+| `_clearEditGapMarks` | 38705 | 8 | — | `_fillEditGapsFromHistory` |
+| `_clearErrorLog` | 22949 | 37 | `_drawErrorLog` `_h` `_showConfirm` `clearErrorLog` `processMovement` `showToast` | `_drawErrorLog` |
+| `_clearMovSelection` | 11971 | 8 | `_syncMovSelectAll` `_updateMovActionBar` | `saveEditMov` `showTab` |
+| `_clearRowModes` | 21224 | 9 | `_applyRowMode` | `closeModal` `openSettingsModal` `showTab` `switchSettingsTab` |
+| `_clearTypedCfgValue` | 25907 | 8 | `_cfgKey` `_recomputeCfgDeck` | `_maybeOfferCfgAdd` |
+| `_clickIncomingSuggest` | 16158 | 5 | `_applyIncomingSuggest` | `_checkIncomingSuggest` |
+| `_clickStockMatchSuggest` | 16145 | 11 | `_checkPriceChange` `_fillSharedFromHistory` | `_checkIncomingSuggest` |
+| `_coClearLogo` | 18517 | 1 | `_renderCompanyTab` | `_renderCompanyTab` |
+| `_coCurrentLogoUrl` | 18293 | 5 | — | `_coLogoBoxHtml` `_renderCompanyTab` |
+| `_colBarEl` | 8269 | 1 | — | `_setColBarMode` |
+| `_colCfg` | 7903 | 1 | — | `_cerrarEditorDeColumnas` `_colDef` `_colHeadRowHtml` `_colHidden` `_colOrder` `_defaultColOrder` `_fijarMinTabla` `_migratedHidden` `_saveColView` `_wireColEdit` `finishColEdit` `renderColHead` `resetColEdit` `toggleColEdit` |
+| `_colDef` | 8093 | 5 | `_colCfg` | `_colHeadRowHtml` `_colLabel` `_colOrder` `finishColEdit` |
+| `_colHeadRowHtml` | 8140 | 67 | `_colCfg` `_colDef` `_colHidden` `_colLabel` `_colOrder` `_colSuppressed` `_escAttr` `_he` | `renderColHead` `renderMovements` |
+| `_colHidden` | 8005 | 8 | `_colCfg` `_mergedHidden` `_migratedHidden` | `_colHeadRowHtml` `_visibleColCount` `_wireColEdit` `renderMovements` `renderStock` |
+| `_colLabel` | 8130 | 5 | `_colDef` `_labelKey` | `_celdaDeTarjeta` `_colHeadRowHtml` |
+| `_collectDocGroups` | 25551 | 21 | — | `submitAttachment` `submitMultiEntry` |
+| `_coLogoBoxHtml` | 18299 | 10 | `_coCurrentLogoUrl` `_escAttr` | `_renderCompanyTab` |
+| `_coLogoPick` | 18507 | 9 | `_renderCompanyTab` `_resizeLogoFile` | `_renderCompanyTab` |
+| `_colOrder` | 7928 | 48 | `_colCfg` `_colDef` `_defaultColOrder` | `_colHeadRowHtml` `_visibleColCount` `_wireColEdit` `renderMovements` `renderStock` |
+| `_colSuppressed` | 7999 | 5 | — | `_colHeadRowHtml` `_visibleColCount` `renderStock` |
+| `_commitImport` | 20961 | 64 | `_btnBusy` `_btnLabel` `_drawImportHistory` `_h` `_impEstado` `_numMiles` `_progEnd` `_progStart` `commitImport` `loadDataFromGoogle` `processMovement` `showToast` | `_impPintarTabla` |
+| `_compressImage` | 25479 | 70 | — | `_handlePhotoFiles` `_handleRackPhotoFileChange` |
+| `_confirmCancel` | 38606 | 5 | — | — |
+| `_confirmOk` | 38601 | 5 | — | — |
+| `_connDatosAlDia` | 37800 | 8 | `_barraArriba` | `loadDataFromGoogle` |
+| `_costLabelFor` | 15527 | 4 | — | `_matLineTpl` `_syncCostLabel` |
+| `_coUndoLogo` | 18518 | 1 | `_renderCompanyTab` | `_renderCompanyTab` |
+| `_countMoveMaterialLines` | 10518 | 16 | — | `_moveTypeBarClick` |
+| `_crearUbicacionYSeguir` | 14172 | 15 | `_cfgAddValue` `showToast` | `_ubicacionDesconocida` |
+| `_csvCell` | 27236 | 5 | — | `exportMovementsCSV` `exportProjectCSV` |
+| `_dataUrlToBlob` | 29466 | 9 | — | `openMediaPreview` |
+| `_dayLabel` | 31862 | 5 | — | `renderIncomingWeekGrid` |
+| `_debounce` | 36603 | 4 | — | — |
+| `_deckAnclarFondo` | 26603 | 14 | `_deckSoltarFondo` `_deckTopado` | `_deckApply` |
+| `_deckApply` | 26618 | 18 | `_cfgScheduleDim` `_cfgWake` `_deckAnclarFondo` `_deckSoltarFondo` | `_deckEnter` `_deckLeave` `_deckTogglePin` |
+| `_deckCardLeave` | 26068 | 6 | `_deckSalidaMs` | `_cfgCardAction` `_dismissSysCard` `_unqueueCfgAdd` |
+| `_deckEnter` | 26637 | 5 | `_deckApply` | — |
+| `_deckLeave` | 26643 | 4 | `_deckApply` | — |
+| `_deckSalidaMs` | 26043 | 9 | — | `_deckCardLeave` |
+| `_deckSoltarFondo` | 26598 | 4 | — | `_deckAnclarFondo` `_deckApply` |
+| `_deckTogglePin` | 26648 | 4 | `_deckApply` | — |
+| `_deckTopado` | 26593 | 4 | — | `_deckAnclarFondo` |
+| `_defaultColOrder` | 7905 | 1 | `_colCfg` | `_colOrder` `resetColEdit` |
+| `_delEnqueue` | 12418 | 1 | `_delPump` | `_doDeleteMovementRow` |
+| `_delPump` | 12420 | 9 | `_cierreDeTanda` | `_delEnqueue` |
+| `_dismissCfgAdd` | 25940 | 5 | `_cfgKey` `_loadDismissed` | `_cfgCardAction` |
+| `_dismissNudge` | 9225 | 7 | `_nudgeQuietFor` | `_showSetupNudge` |
+| `_dismissSimGroup` | 22561 | 5 | `_loadSimDismissed` `_simGroupKey` | `_wireSimilarGroups` |
+| `_dismissSysCard` | 35385 | 22 | `_deckCardLeave` `_h` `_renderSysDeck` `dismissSystemCard` `processMovement` | `_paintDeck` `_syncCfgBell` |
+| `_displayRole` | 6996 | 1 | — | `_roleBadge` `_setAccountIdentity` `renderActiveUsers` |
+| `_distanciaTexto` | 34275 | 16 | — | `_dominioParecido` |
+| `_docsAbrir` | 25585 | 7 | — | `_docsPlegar` |
+| `_docsConContenido` | 25596 | 10 | — | `_docsPlegar` |
+| `_docsPlegar` | 25607 | 8 | `_docsAbrir` `_docsConContenido` | `resetDocBuilder` |
+| `_doDeleteIncomingItem` | 31507 | 34 | `_btnBusy` `_btnReset` `_busyRetry` `_h` `_incomingDeleted` `_stripTags` `deleteIncoming` `processMovement` `showToast` | `deleteIncomingItem` |
+| `_doDeleteMovementRow` | 12434 | 142 | `_aplicarStockDelServidor` `_busyDelay` `_delEnqueue` `_h` `_hayMasEscrituras` `_isBusyError` `_isGoneError` `_marcarAplazable` `_movByRowIdx` `_movRowEl` `_progStep` `_reloadWhenIdle` `_rowLeave` `_stripTags` `_sysCacheDrop` `manageMaterial` `processMovement` `renderAll` `showToast` | `deleteMovementRow` `deleteSelectedMovements` |
+| `_dominioParecido` | 34292 | 19 | `_distanciaTexto` | `saveUser` |
+| `_doUnlockMany` | 27714 | 44 | `_aplicarCandados` `_h` `_repintarCajonSiProcede` `_stripTags` `processMovement` `renderStock` `renderWarehouseMap` `showToast` `unlockMaterials` | `releaseEmptyReservationsConfirm` |
+| `_doUnlockMaterial` | 29878 | 67 | `_acWrite` `_aplicarCandados` `_h` `_humanErr` `_lockById` `_rebuildLocksIndex` `_repintarTrasReserva` `_stripTags` `showToast` `unlockMaterial` | `unlockMaterialConfirm` |
+| `_downloadImportTemplate` | 20489 | 9 | — | `_renderImportTab` |
+| `_dqApply` | 19905 | 48 | `_acWrite` `_btnBusy` `_btnDone` `_h` `_reloadWhenIdle` `applyDataQualityFix` | `_dqCard` |
+| `_dqCard` | 19773 | 103 | `_dqApply` `_escAttr` `_he` | `_drawDataCheck` |
+| `_drawAiBox` | 19969 | 15 | `_aiRemoveKey` `_aiShowForm` `_he` | `_loadAiStatus` |
+| `_drawBackupBox` | 20247 | 113 | `_backupNow` `_fmtWhen` `_he` `_toggleBackup` | `_loadBackupStatus` `_toggleBackup` |
+| `_drawDailyReport` | 19630 | 55 | `_he` `_hourLabel` `_saveDailyReport` `_sendDailyReportNow` `_vigilarGuardar` | `_loadDailyReport` `_saveDailyReport` |
+| `_drawDataCheck` | 19877 | 27 | `_dqCard` `_runDataCheck` | `_renderSystemTab` `_runDataCheck` |
+| `_drawErrorLog` | 22887 | 58 | `_clearErrorLog` `_errLogFilaHtml` `_errLogPintarContador` `_he` `_refrescarErrorLog` | `_clearErrorLog` `_errorLogMeterArriba` `_loadSettings` `_refrescarErrorLog` `_renderErrorLogTab` |
+| `_drawImportHistory` | 21046 | 27 | `_escAttr` `_fmtWhen` `_he` `_loadImportHistory` `_undoImport` | `_commitImport` `_loadImportHistory` `_renderImportTab` `_undoImport` |
+| `_drawPmDirectory` | 23024 | 26 | `_he` `_pmDirAdd` `_pmDirBarra` | `_loadSettings` `_renderPmDirectoryTab` |
+| `_drawSpaceBox` | 20092 | 57 | `_fmtInt` `_fmtYears` `_he` | `_loadSpaceUsage` |
+| `_eiPayload` | 31701 | 19 | — | `_eiSave` |
+| `_eiSave` | 31726 | 24 | `_btnBusy` `_btnLabel` `_eiPayload` `_h` `addIncoming` `processMovement` `showToast` | `_emailSaveAll` `_renderEmailDrafts` |
+| `_eiSkip` | 31721 | 4 | — | `_renderEmailDrafts` |
+| `_eiSyncMode` | 31690 | 10 | — | `_renderEmailDrafts` |
+| `_emailImportAMano` | 31568 | 4 | `closeModal` `openIncomingModal` | `runEmailImport` |
+| `_emailImportBack` | 31573 | 5 | — | — |
+| `_emailSaveAll` | 31753 | 16 | `_btnBusy` `_btnLabel` `_eiSave` `closeModal` `loadDataFromGoogle` `showToast` | — |
+| `_emptyTrash` | 19338 | 54 | `_acWrite` `_btnBusy` `_btnReset` `_emptyTrashSeguir` `_h` `_humanErr` `_loadTrash` `_progEnd` `_progStart` `_rowLeaveAll` `_showConfirm` `_sysCacheDrop` `manageMaterial` `showToast` | `_paintTrash` |
+| `_emptyTrashSeguir` | 19313 | 24 | `_acWrite` `_btnReset` `_h` `_humanErr` `_loadTrash` `_progEnd` `_sysCacheDrop` `manageMaterial` `showToast` | `_emptyTrash` |
+| `_enModoTarjeta` | 11181 | 3 | — | `_sincronizarTarjetas` `_sugColocar` `_wireTarjetas` |
+| `_enterGatedScreen` | 34554 | 10 | — | `_showAccessDeniedScreen` `_showGoogleSignIn` |
+| `_entradasDeLaEntrega` | 30560 | 8 | — | `_incRowHtml` `_ofrecerCorregirLaEntrada` `_verLaEntradaDeLaEntrega` |
+| `_entryFromIncoming` | 30786 | 66 | `_updateMoveSubmitState` `nt` `openMoveModal` `showToast` `syncMatLineQty` `updateMatLineNameList` `updateMultiMatTotal` | `_todoDo` `saveIncomingItem` |
+| `_entryTodoResolve` | 35538 | 7 | `_todoDrop` | `submitMultiEntry` `submitMultiExit` |
+| `_entryUnitCost` | 15778 | 11 | `_packFactor` | `submitMultiEntry` |
+| `_equisAncho` | 25814 | 10 | — | `_equisMedir` `_ponerEquis` |
+| `_equisMedir` | 25831 | 6 | `_equisAncho` | `_vigilarVentanasQueSeAbren` `openMoveModal` `showTab` |
+| `_equisTrasPintar` | 37571 | 3 | `_ponerEquis` | `_renderSettingsTab` |
+| `_eraDeLaMisma` | 8052 | 6 | — | `_mergedHidden` |
+| `_errLogClave` | 22830 | 4 | — | `_errorLogFilasNuevas` |
+| `_errLogFilaHtml` | 22876 | 10 | `_he` | `_drawErrorLog` `_errorLogMeterArriba` |
+| `_errLogFiltroActual` | 22816 | 4 | — | `_errorLogMeterArriba` `_loadSettings` `_refrescarErrorLog` |
+| `_errLogPintarContador` | 22863 | 6 | — | `_drawErrorLog` `_errorLogMeterArriba` |
+| `_errorConocido` | 14521 | 8 | `_categoriaDesconocida` `_gemeloConfundible` `_reservaImpide` `_shortStockFix` `_ubicacionDesconocida` | `_vacSubmit` `submitMultiEntry` `submitMultiExit` `submitReassign` |
+| `_errorLogFilasNuevas` | 22825 | 5 | `_errLogClave` | `_refrescarErrorLog` |
+| `_errorLogMeterArriba` | 22838 | 22 | `_drawErrorLog` `_errLogFilaHtml` `_errLogFiltroActual` `_errLogPintarContador` | `_refrescarErrorLog` |
+| `_escAbrir` | 33009 | 60 | `_escLatido` `_escMensajeNo` `_escPintar` `_escReset` `_escSePuede` `_showConfirm` | — |
+| `_escAcciones` | 32855 | 21 | — | `_escPintar` |
+| `_esCampoDeUbicacion` | 26854 | 11 | `_esSitioDeFuera` `_sugListaDe` | `_ponerUbicacion` `_prepararRanurasDeUbicacion` `_primeraUbicacionMala` `_sugArrancar` |
+| `_escAttr` | 24166 | 4 | — | `_barraMarcados` `_boneyardMarca` `_celdaDeTarjeta` `_checkIncomingSuggest` `_coLogoBoxHtml` `_colHeadRowHtml` `_dqCard` `_drawImportHistory` `_impPintarTabla` `_incItemHtml` `_infoIc` `_levelsCell` `_locBloqueHuerfanas` `_monItemHtml` `_monToggleItem` `_offerAlsoArrived` `_onIncFileChange` `_packAsk` `_packsPanelAdd` `_paintTrash` `_personShow` `_preciosFiltrar` `_rdwBoton` `_renderCategoriesTab` `_renderCompanyTab` `_renderEmailDrafts` `_renderLocGroup` `_renderMonitor` `_renderPermissionsTab` `_renderPricesTab` `_renderReportIssuePreview` `_renderUsersTable` `_reservasTiraHtml` `_syncTransferSrcRacks` `_trashDrop` `_userCellHtml` `_userInlineHtml` `_wizDibuja` `_wizDrawUsers` `addExitLocRowMat` `openMoveContents` `renderDocLinks` `renderMovements` `renderStock` `renderTransferLocPicker` `wizRender` |
+| `_escCerrar` | 33193 | 12 | — | `_escHacer` |
+| `_escDeLaImagen` | 33156 | 22 | `_escPintar` `_escPitar` `_escRecibir` | `_escFoto` |
+| `_escFoto` | 33114 | 24 | `_escDeLaImagen` `_escPintar` | — |
+| `_escHacer` | 32879 | 28 | `_escCerrar` `_prefillMoveModalMaterial` `openMoveModal` `openRackDrawer` | `_escPintar` |
+| `_escLatido` | 33074 | 19 | `_escPintar` `_escPitar` `_escRecibir` | `_escAbrir` |
+| `_escLeer` | 32796 | 20 | — | `_escRecibir` |
+| `_escMensajeNo` | 32954 | 25 | — | `_escAbrir` |
+| `_escPintar` | 33209 | 28 | `_escAcciones` `_escHacer` `_he` | `_escAbrir` `_escDeLaImagen` `_escFoto` `_escLatido` |
+| `_escPintarBoton` | 32993 | 15 | `_escSePuede` | `applyRoleUI` |
+| `_escPitar` | 33181 | 11 | — | `_escDeLaImagen` `_escLatido` |
+| `_escRecibir` | 32827 | 19 | `_escLeer` | `_escDeLaImagen` `_escLatido` |
+| `_escReset` | 32822 | 3 | — | `_escAbrir` |
+| `_escSePuede` | 32915 | 38 | — | `_escAbrir` `_escPintarBoton` |
+| `_esSitioDeFuera` | 26829 | 3 | — | `_esCampoDeUbicacion` |
+| `_exitBloqueado` | 10382 | 16 | `_findLock` | `exitSelectedStock` |
+| `_exitLiveNotice` | 16441 | 44 | `_he` `_normKey` `_qty` `_qtyText` `nt` | `_refreshOpenExitForm` |
+| `_falloDeEntorno` | 24876 | 4 | — | `submitMultiEntry` |
+| `_fetchPrivateFile` | 10999 | 13 | `_privLater` `_privPump` `extractDriveId` | `_privImgTag` `_privPump` `applyCompanyBranding` `openMediaPreview` |
+| `_fijarMinTabla` | 8247 | 12 | `_anchoDeclarado` `_colCfg` | `renderColHead` `renderMovements` |
+| `_filaFantasma` | 24941 | 12 | `_he` | `_marcarGuardando` |
+| `_fillEditGapsFromHistory` | 38714 | 44 | `_clearEditGapMarks` `nt` | `openEditMovModal` |
+| `_fillExitLinesFrom` | 10474 | 15 | `addExitMatLine` `autoFillExitMatRows` `nt` `updateMultiExitTotal` | `_moveTypeBarClick` `exitSelectedStock` |
+| `_fillMovIds` | 19575 | 25 | `_acWrite` `_btnBusy` `_btnReset` `_h` `_loadMovIdStatus` `_showConfirm` `_sysCacheDrop` `showToast` | `_paintMovIdStatus` |
+| `_fillQtyFromAvail` | 13883 | 6 | — | `checkStock` |
+| `_fillSharedFromData` | 16213 | 24 | — | `_applyIncomingSuggest` `_fillSharedFromHistory` |
+| `_fillSharedFromHistory` | 16239 | 14 | `_fillSharedFromData` `nt` | `_applyIncomingSuggest` `_applyStockSuggest` `_clickStockMatchSuggest` `addMatLine` |
+| `_filterMatList` | 23894 | 31 | `_he` `_matBarra` `catBadge` | `_applyMatChangeLocally` `_loadMatList` `_loadSettings` `_renderMaterialsTab` |
+| `_filterSettingsSidebar` | 17958 | 25 | `_settingsTabVisible` | `_basicPintar` `openSettingsModal` |
+| `_filtrarAlEscribir` | 36628 | 13 | — | — |
+| `_findLock` | 7132 | 1 | `_normKey` | `_exitBloqueado` `_rdwMoveFromDrawer` `_rdwReassignFromDrawer` `_stockLocks` `openMoveContents` `openRackDrawer` `openReassignModal` `syncExitRackAvail` `validateTransferRows` |
+| `_findSimilarMaterial` | 25641 | 29 | `nt` | `triggerSimilarCheck` |
+| `_firmaDeAjustes` | 18078 | 4 | — | `_refrescarAjustesAbiertos` `_renderSettingsTab` |
+| `_fitAppLogo` | 9244 | 16 | `_syncBrandWidth` | `applyCompanyBranding` |
+| `_flashModalHeader` | 24831 | 5 | — | `_reabrirConLoEscrito` `closeIfOutside` |
+| `_floatPlace` | 24247 | 18 | — | `_personFollow` `_personShow` `_tipPlace` |
+| `_fmtInt` | 20081 | 1 | — | `_drawSpaceBox` |
+| `_fmtMB` | 25329 | 1 | — | `_handlePhotoFiles` |
+| `_fmtWhen` | 35327 | 9 | — | `_drawBackupBox` `_drawImportHistory` `_impCabecera` `_paintTrash` `_renderSysDeck` `_renderSystemTab` `_renderTodoDeck` `_syncCfgBell` |
+| `_fmtYears` | 20085 | 6 | — | `_drawSpaceBox` |
+| `_focusMoveName` | 29334 | 13 | `_moveNameEl` | `_moveTypeBarClick` `openMoveModal` |
+| `_fueraAplicar` | 17249 | 61 | `_ayudaDeNombres` `_syncMoveMatTotal` `nt` | — |
+| `_fueraCat` | 17003 | 1 | — | `_fueraOrigenAuto` `_fueraSugerir` |
+| `_fueraDelMaterial` | 17174 | 7 | `nt` | `_fueraOrigenAuto` |
+| `_fueraNum` | 17009 | 3 | — | `_fueraSugerir` |
+| `_fueraOlvidar` | 16995 | 4 | — | `setModalType` |
+| `_fueraOrigenAuto` | 17187 | 46 | `_ayudaDeNombres` `_fueraCat` `_fueraDelMaterial` `_fueraSugerir` `_syncMoveMatTotal` `nt` | — |
+| `_fueraPedir` | 17013 | 26 | `getOutstandingBySite` | `_fueraSugerir` |
+| `_fueraSobrante` | 17126 | 20 | `nt` | — |
+| `_fueraSugerir` | 17040 | 71 | `_ayudaDeNombres` `_fueraCat` `_fueraNum` `_fueraPedir` `_he` `_positionSuggestBox` `nt` | `_checkStockSuggest` `_fueraOrigenAuto` |
+| `_gemeloConfundible` | 14273 | 55 | `_showConfirm` | `_errorConocido` |
+| `_guardarPrecio` | 23520 | 48 | `_btnBusy` `_btnDone` `_h` `_preciosFiltrar` `_preciosPintarCuerpo` `_stripTags` `processMovement` `setMaterialPrice` `showToast` | `_preciosFiltrar` |
+| `_guardarUsuario_` | 34468 | 67 | `_btnBusy` `_btnDone` `_btnReset` `_h` `_isoDate` `_renderUsersTable` `_sysCachePut` `_userFormMsg` `addUser` `closeModal` `processMovement` `resetUserForm` `showToast` `updateUser` | `saveUser` |
+| `_h` | 7018 | 1 | — | `_aiRemoveKey` `_aiSaveKey` `_alsoArrivedSave` `_backupNow` `_catBarra` `_cfgAddValue` `_cfgCall` `_cfgPickBarra` `_cierreDeTanda` `_clearErrorLog` `_commitImport` `_dismissSysCard` `_doDeleteIncomingItem` `_doDeleteMovementRow` `_doUnlockMany` `_doUnlockMaterial` `_dqApply` `_eiSave` `_emptyTrash` `_emptyTrashSeguir` `_fillMovIds` `_guardarPrecio` `_guardarUsuario_` `_handleRackPhotoFileChange` `_initMultiMatSection` `_loadAiStatus` `_loadBackupStatus` `_loadDailyReport` `_loadImportHistory` `_loadMatList` `_loadMovIdStatus` `_loadMoves` `_loadOlderHistoryClicked` `_loadSettings` `_loadSpaceUsage` `_loadTrash` `_loadUsersTable` `_locBarra` `_locMarkDirty` `_matCall` `_packSave` `_packsPanelAdd` `_packsPanelDelete` `_packsPanelEdit` `_parseImportSheet` `_pmDirAdd` `_pmDirDelete` `_propagarALaEntrada` `_quitarFotoDeEstante` `_rebuildStockNow` `_refrescarErrorLog` `_renderPmDirectoryTab` `_reportClientError` `_restoreMovement` `_runDataCheck` `_saveArchiveCutoff` `_saveCompanyProfile` `_saveDailyReport` `_savePermSwitch` `_saveWarehouseRoleLabel` `_sendDailyReportNow` `_spotMovementRows` `_submitAttachmentYa` `_tandaPaso` `_toggleBackup` `_undoImport` `_vacDeshacerAhora` `_vacSubmit` `_wireSimilarGroups` `deleteUserPermanently` `finishColEdit` `resetColEdit` `runEmailImport` `saveEditMov` `saveIncomingItem` `saveMonitorSettings` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReassign` `submitReportIssue` `toggleSelectedUsers` |
+| `_handleNeedsSetup` | 8631 | 18 | `_he` `wizStart` | `loadDataFromGoogle` |
+| `_handlePhotoFiles` | 25367 | 34 | `_addRejectedFileChip` `_compressImage` `_fmtMB` `_he` `_updateDocPhotoCount` `showToast` | `addDocGroup` |
+| `_handleRackPhotoFileChange` | 29630 | 41 | `_compressImage` `_h` `_progEnd` `_progStart` `_stripTags` `processMovement` `renderStock` `renderWarehouseMap` `showToast` `uploadRackPhoto` | — |
+| `_hasRejectedFiles` | 25353 | 4 | — | `_syncSaveDisabledForBadFiles` |
+| `_hayEntregasAtadas` | 30574 | 7 | — | `_incRowHtml` |
+| `_hayMasEscrituras` | 14825 | 3 | — | `_doDeleteMovementRow` `_marcarAplazable` `_refrescarAjustesAbiertos` |
+| `_he` | 24161 | 4 | — | `_avisarUbicacion` `_barraMarcados` `_boneyardMarca` `_boneyardSync` `_btnBusy` `_buildStockDetailPanel` `_catOptions` `_checkExitMatSuggest` `_checkStockSuggest` `_colHeadRowHtml` `_dqCard` `_drawAiBox` `_drawBackupBox` `_drawDailyReport` `_drawErrorLog` `_drawImportHistory` `_drawPmDirectory` `_drawSpaceBox` `_errLogFilaHtml` `_escPintar` `_exitLiveNotice` `_filaFantasma` `_filterMatList` `_fueraSugerir` `_handleNeedsSetup` `_handlePhotoFiles` `_impCabecera` `_impPintarTabla` `_importSheetPickerHtml` `_incDupPreguntar` `_incItemHtml` `_incRowHtml` `_labelHtml` `_llenarFiltroDeEstado` `_loadMatList` `_loadUsersTable` `_locBloqueHuerfanas` `_locLabelHtml` `_monItemHtml` `_monToggleItem` `_offerAlsoArrived` `_onIncFileChange` `_openLabels` `_packAsk` `_packsPanelAdd` `_paintMoves` `_paintTrash` `_parseImportSheet` `_personShow` `_preciosFiltrar` `_preciosPintarCuerpo` `_privImgTag` `_proToast` `_refrescarErrorLog` `_refreshPmDatalist` `_renderAttachExistingDocs` `_renderCategoriesTab` `_renderCfgDeck` `_renderEmailDrafts` `_renderLocGroup` `_renderMonitor` `_renderPacksPanel` `_renderPermissionsTab` `_renderPmDirectoryTab` `_renderPricesTab` `_renderSettingsTab` `_renderSimilarGroups` `_renderSysDeck` `_renderSystemTab` `_renderTodoDeck` `_renderUsersTable` `_reservasTiraHtml` `_roleBadge` `_rowModeBarHtml` `_setAccountIdentity` `_showAccessDeniedScreen` `_showGoogleSignIn` `_showPrompt` `_showSetupNudge` `_sugAbrir` `_syncCfgBell` `_syncCostLabel` `_syncPackNote` `_syncTransferSrcRacks` `_sysActRefHtml` `_sysCajaInicial` `_sysLoad` `_userCellHtml` `_userInlineHtml` `addDocGroup` `catBadge` `checkStock` `loadDataFromGoogle` `openIncomingModal` `openMediaPreview` `openMoveContents` `openRackDrawer` `openReassignModal` `renderActiveUsers` `renderDocLinks` `renderIncomingTable` `renderMovements` `renderProjectView` `renderStock` `renderTransferLocPicker` `renderWarehouseMap` `runEmailImport` `showToast` `stockBadge` `wizFinish` `wizRender` |
+| `_hideSplash` | 36579 | 12 | — | `loadDataFromGoogle` `setConnStatus` |
+| `_hourLabel` | 19618 | 5 | — | `_drawDailyReport` |
+| `_humanErr` | 14711 | 14 | `_stripTags` | `_acWrite` `_cfgCall` `_doUnlockMaterial` `_emptyTrash` `_emptyTrashSeguir` `_matCall` `_mergeFailed` `_restoreMovement` `_runDataCheck` `_vacDeshacerAhora` `_vacSubmit` `runEmailImport` `saveEditMov` |
+| `_idDeDespliegue` | 34649 | 4 | — | `_startGoogleLogin` |
+| `_impCabecera` | 20702 | 50 | `_fmtWhen` `_he` `_importSheetPickerHtml` | `_renderImportPreview` |
+| `_impErroresDeFila` | 20638 | 11 | — | `_impFilaCon` |
+| `_impEstado` | 20779 | 16 | `_impFilaCon` | `_commitImport` `_impPintarTabla` |
+| `_impFilaCon` | 20652 | 18 | `_impErroresDeFila` `_qty` | `_impEstado` `_impPintarTabla` |
+| `_importSheetPickerHtml` | 20580 | 12 | `_he` | `_impCabecera` `_parseImportSheet` |
+| `_impPintarTabla` | 20796 | 143 | `_commitImport` `_escAttr` `_he` `_impEstado` `_impFilaCon` `_numMiles` | `_renderImportPreview` |
+| `_incAplicarLocal` | 30898 | 48 | `_limpiarNombre` | `saveIncomingItem` |
+| `_incCamposBuscables` | 30454 | 3 | — | `renderIncomingTable` |
+| `_incDateLabel` | 30725 | 7 | — | `_incDupFilas` `_incItemHtml` `_incRowHtml` `_offerAlsoArrived` |
+| `_incDiasEntre` | 30982 | 6 | — | `_incFechasCerca` |
+| `_incDupCrearIgual` | 31125 | 7 | `closeModal` | — |
+| `_incDupEditarLaQueExiste` | 31112 | 10 | `closeModal` `openIncomingModal` `showToast` | — |
+| `_incDupFilas` | 31035 | 16 | `_incDateLabel` `_qtyText` | `_incDupPreguntar` |
+| `_incDuplicados` | 31002 | 26 | `_incFechasCerca` `nt` | `saveIncomingItem` |
+| `_incDupPreguntar` | 31052 | 57 | `_he` `_incDupFilas` `nt` | `saveIncomingItem` |
+| `_incEntryWhere` | 32074 | 18 | `_incMatchesMove` | `showMorningPopup` |
+| `_incFechasCerca` | 30995 | 4 | `_incDiasEntre` | `_incDuplicados` |
+| `_incFirstDocUrl` | 31475 | 1 | — | `_incItemHtml` `_incRowHtml` `openIncomingModal` |
+| `_incInWeek` | 31953 | 7 | `_weekBounds` | `_weekArrivals` |
+| `_incIsOverdue` | 30746 | 4 | — | `_incRowHtml` `renderIncomingTable` |
+| `_incItemHtml` | 31367 | 55 | `_escAttr` `_he` `_incDateLabel` `_incFirstDocUrl` `_incQtyText` `catBadge` | `renderIncomingWeekGrid` `showMorningPopup` |
+| `_incMatchesMove` | 32059 | 14 | `_incOnDay` `nt` | `_alsoArrivedCandidates` `_incEntryWhere` |
+| `_incomingDeleted` | 31541 | 8 | `_btnDone` `closeModal` `loadDataFromGoogle` `showToast` | `_doDeleteIncomingItem` |
+| `_incOnDay` | 30739 | 6 | — | `_incMatchesMove` `_weekArrivals` `checkMorningPopup` `renderIncomingWeekGrid` `showMorningPopup` |
+| `_incQtyText` | 31469 | 4 | — | `_checkIncomingSuggest` `_incItemHtml` |
+| `_incRowHtml` | 30584 | 41 | `_entradasDeLaEntrega` `_hayEntregasAtadas` `_he` `_incDateLabel` `_incFirstDocUrl` `_incIsOverdue` `_isoDate` `_privImgTag` `catBadge` | `renderIncomingTable` |
+| `_incSetCategory` | 31443 | 18 | — | `openIncomingModal` |
+| `_incStillPending` | 31912 | 16 | — | `_alsoArrivedCandidates` `_checkIncomingSuggest` `_overdueThisWeek` `_thisWeeksDeliveries` `checkMorningPopup` |
+| `_incSyncDateMode` | 30709 | 13 | — | `openIncomingModal` |
+| `_infoIc` | 24174 | 3 | `_escAttr` | `_renderCompanyTab` `_renderPermissionsTab` `_renderSystemTab` `_statLabel` `_syncPackCostMath` |
+| `_initialsFor` | 38415 | 8 | — | `_setAccountIdentity` |
+| `_initModalShield` | 24785 | 8 | `_onShieldKeydown` `_shieldObserve` `_syncModalShield` | — |
+| `_initMultiExitSection` | 16272 | 9 | `addExitMatLine` `toggleExitSameDestination` | `setModalType` |
+| `_initMultiMatSection` | 16013 | 17 | `_h` `_pmDirPoner` `_refreshPmDatalist` `addMatLine` `getPmDirectory` `processMovement` `toggleEntrySameInfo` | `setModalType` |
+| `_initMultiTransferSection` | 13071 | 10 | `addTransferRow` | `openMoveModal` `setModalType` |
+| `_isBusyError` | 14014 | 4 | — | `_acWrite` `_busyRetry` `_cfgCall` `_doDeleteMovementRow` `_mergeFailed` `_tandaPaso` |
+| `_isForeignError` | 7035 | 5 | — | `_reportClientError` |
+| `_isGoneError` | 14027 | 4 | — | `_doDeleteMovementRow` |
+| `_isoDate` | 31793 | 7 | — | `_checkIncomingSuggest` `_guardarUsuario_` `_incRowHtml` `_refreshMorningPopup` `_thisWeeksDeliveries` `_todayIso` `_weekBounds` `checkMorningPopup` `closeMorningPopup` `openIncomingModal` `openWeekSchedule` `renderIncomingTable` `renderIncomingWeekGrid` `submitReassign` |
+| `_isPackUnit` | 15538 | 1 | — | `_packFactor` `_syncPackNote` |
+| `_itemsBy` | 35778 | 11 | — | `_cfgCall` `_cfgPickBarra` `_locBarra` `_pmDirDelete` |
+| `_labelHtml` | 32639 | 41 | `_he` `_labelQr` `_labelValClass` `_qtyText` | `_labelsPrint` `_labelsRedraw` |
+| `_labelKey` | 8102 | 1 | — | `_colLabel` `finishColEdit` |
+| `_labelQr` | 32620 | 8 | `_labelQrTexto` `qrSvg` | `_labelHtml` |
+| `_labelQrTexto` | 32607 | 8 | — | `_labelQr` |
+| `_labelsAll` | 33490 | 6 | `_labelsRedraw` | — |
+| `_labelsChosen` | 33366 | 43 | — | `_labelsPrint` `_labelsRedraw` |
+| `_labelsClose` | 33529 | 6 | `_labelsDone` | `_labelsPrint` |
+| `_labelsDone` | 33538 | 6 | — | `_labelsClose` `_openLabels` |
+| `_labelsFromEntry` | 32131 | 49 | — | `submitMultiEntry` |
+| `_labelsFromMovements` | 12072 | 22 | — | `printSelectedLabels` `submitMultiEntry` `submitReassign` |
+| `_labelsPintarPapel` | 33502 | 10 | — | `_openLabels` |
+| `_labelsPrint` | 33513 | 15 | `_labelHtml` `_labelsChosen` `_labelsClose` `showToast` | — |
+| `_labelsRedraw` | 33410 | 79 | `_labelHtml` `_labelsChosen` | `_labelsAll` `_openLabels` |
+| `_labelValClass` | 32629 | 7 | — | `_labelHtml` |
+| `_leerBase64Crudo` | 8536 | 8 | — | `getBase64` |
+| `_letterSort` | 27304 | 7 | — | `renderWarehouseMap` |
+| `_levelsCell` | 10620 | 28 | `_escAttr` `_levelsOf` `_lvReasons` | `renderStock` |
+| `_levelsOf` | 10589 | 7 | — | `_levelsCell` |
+| `_limpiarAvisoAjustes` | 21195 | 4 | — | `switchSettingsTab` |
+| `_limpiarFicheroImport` | 20508 | 11 | — | `_onImportFileChange` `_renderImportTab` |
+| `_limpiarGuardando` | 24977 | 6 | `dismissToast` | `_marcarGuardando` `_vacDeshacerAhora` `_vacSubmit` `submitMultiEntry` |
+| `_limpiarNombre` | 7235 | 4 | — | `_incAplicarLocal` `saveIncomingItem` |
+| `_lineaVersion` | 38513 | 5 | — | `_pintarVersionAjustes` `_setAccountIdentity` |
+| `_liveStockSelection` | 10492 | 3 | `_selectedStockRows` | `_moveTypeBarClick` |
+| `_llenarFiltroDeEstado` | 9820 | 10 | `_he` | — |
+| `_loadAiStatus` | 19963 | 5 | `_drawAiBox` `_h` `_sysLoad` `getAiStatus` `processMovement` | `_aiRemoveKey` `_aiSaveKey` `_aiShowForm` `_renderSystemTab` |
+| `_loadBackupStatus` | 20241 | 5 | `_drawBackupBox` `_h` `_sysLoad` `getBackupStatus` `processMovement` | `_backupNow` `_renderSystemTab` `_toggleBackup` |
+| `_loadCache` | 35117 | 9 | — | `loadDataFromGoogle` |
+| `_loadDailyReport` | 19624 | 5 | `_drawDailyReport` `_h` `_sysLoad` `getDailyReportSettings` `processMovement` | `_renderSystemTab` `_saveDailyReport` |
+| `_loadDismissed` | 25936 | 4 | — | `_dismissCfgAdd` `_recomputeCfgDeck` |
+| `_loadImportHistory` | 21038 | 7 | `_drawImportHistory` `_h` `listImports` `processMovement` | `_drawImportHistory` |
+| `_loadMatList` | 23865 | 17 | `_filterMatList` `_h` `_he` `listMaterials` `processMovement` | `_refrescarAjustesAbiertos` `_renderMaterialsTab` |
+| `_loadMoreMovements` | 11909 | 6 | `_repintarSinSaltar` `renderMovements` | `renderMovements` |
+| `_loadMoves` | 19183 | 6 | `_h` `_paintMoves` `_sysLoad` `manageMaterial` `processMovement` | `_renderSystemTab` |
+| `_loadMovIdStatus` | 19543 | 16 | `_h` `_paintMovIdStatus` `_sysCacheGet` `_sysCachePut` `processMovement` | `_fillMovIds` `_renderSystemTab` |
+| `_loadOlderHistoryClicked` | 11809 | 35 | `_btnBusy` `_h` `_repintarSinSaltar` `_rotuloHistorico` `_stripTags` `loadOlderHistory` `processMovement` `renderMovements` `showToast` | `_buscarTambienEnElArchivo` |
+| `_loadSettings` | 18164 | 79 | `_drawErrorLog` `_drawPmDirectory` `_errLogFiltroActual` `_filterMatList` `_h` `_pmDirPoner` `_redrawSettingsWhenFree` `_refreshPmDatalist` `_renderSettingsTab` `_settingMsg` `getErrorLog` `getPmDirectory` `getSettings` `listMaterials` `processMovement` | `_locMarkDirty` `_refrescarAjustesAbiertos` `openSettingsModal` |
+| `_loadSimDismissed` | 22557 | 4 | — | `_dismissSimGroup` `_renderSimilarGroups` |
+| `_loadSpaceUsage` | 20072 | 8 | `_drawSpaceBox` `_h` `_sysLoad` `getSpaceUsage` `processMovement` | `_renderSystemTab` |
+| `_loadTrash` | 19146 | 19 | `_h` `_paintTrash` `_sysCacheGet` `_sysCachePut` `manageMaterial` `processMovement` | `_emptyTrash` `_emptyTrashSeguir` `_renderSystemTab` `_restoreMovement` `_trashDrop` |
+| `_loadUsersTable` | 34009 | 20 | `_h` `_he` `_renderUsersTable` `_sysCacheGet` `_sysCachePut` `getUsers` `processMovement` | `openUsersModal` |
+| `_locacionesHuerfanas` | 21851 | 21 | `_normKey` | `_locAdoptarTodas` `_locBloqueHuerfanas` `renderWarehouseMap` |
+| `_locAdoptar` | 22068 | 1 | `_locAdoptarVarias` | `_locBloqueHuerfanas` |
+| `_locAdoptarTodas` | 22069 | 1 | `_locAdoptarVarias` `_locacionesHuerfanas` | `_locBloqueHuerfanas` |
+| `_locAdoptarVarias` | 22071 | 20 | `_locBloqueHuerfanas` `_locCreate` | `_locAdoptar` `_locAdoptarTodas` |
+| `_locBarra` | 22254 | 112 | `_barraMarcados` `_btnBusy` `_h` `_itemsBy` `_locDelete` `_locEntrada` `_locLabelsPrint` `_locMarcadas` `_locMoverA` `_locUsage` `_locWhyKept` `_mergeFailed` `_redrawLocGroups` `_rowLeaveAll` `_showConfirm` `_trasMoverLoc` `loadDataFromGoogle` `mergeLocations` `processMovement` `refreshDropdowns` | `_wireLocMerge` |
+| `_locBloqueHuerfanas` | 22024 | 38 | `_escAttr` `_he` `_locAdoptar` `_locAdoptarTodas` `_locacionesHuerfanas` `_normKey` | `_locAdoptarVarias` `_renderLocationsTab` |
+| `_locCreate` | 22092 | 57 | `_locMarkDirty` `_locTypesInOrder` `_redrawLocGroups` `showToast` | `_locAdoptarVarias` `_renderLocationsTab` |
+| `_locDelete` | 21984 | 17 | `_locEntrada` `_locUsage` `_locWhyKept` `showToast` | `_locBarra` |
+| `_locDeleteGroup` | 22167 | 20 | `_locMarkDirty` `_redrawLocGroups` `_showConfirm` | `_renderLocGroup` |
+| `_locEntrada` | 22229 | 5 | — | `_locBarra` `_locDelete` `_locMoverA` |
+| `_lockById` | 29786 | 5 | — | `_doUnlockMaterial` `unlockMaterialConfirm` |
+| `_lockLines` | 9854 | 10 | — | `renderStock` |
+| `_locLabelHtml` | 32738 | 10 | `_he` `_locLabelQrTexto` `qrSvg` | `_locSheetHtml` |
+| `_locLabelQrTexto` | 32730 | 7 | — | `_locLabelHtml` |
+| `_locLabelsPrint` | 33241 | 33 | `_locSheetHtml` `_showConfirm` `showToast` | `_locBarra` |
+| `_locMarcadas` | 22224 | 4 | — | `_locBarra` |
+| `_locMarkDirty` | 22439 | 60 | `_btnBusy` `_btnLabel` `_h` `_loadSettings` `processMovement` `refreshDropdowns` `renderAll` `saveLocationLayout` `showToast` | `_locCreate` `_locDeleteGroup` `_locRenameGroup` `_locSortGroup` `_trasMoverLoc` `_wireLocDnD` |
+| `_locMoverA` | 22370 | 6 | `_locEntrada` | `_locBarra` |
+| `_locRenameGroup` | 22150 | 16 | `_locMarkDirty` `_locTypesInOrder` `_redrawLocGroups` `_showPrompt` | `_renderLocGroup` |
+| `_locSheetHtml` | 32755 | 10 | `_locLabelHtml` | `_locLabelsPrint` |
+| `_locShowNew` | 22002 | 12 | — | `_renderLocationsTab` |
+| `_locSortGroup` | 22188 | 14 | `_locMarkDirty` `_locTypesInOrder` `_redrawLocGroups` | `_renderLocGroup` |
+| `_locTypesInOrder` | 21749 | 12 | — | `_locCreate` `_locRenameGroup` `_locSortGroup` `_redrawLocGroups` |
+| `_locUsage` | 21873 | 27 | — | `_locBarra` `_locDelete` `_redrawLocGroups` |
+| `_locWhyKept` | 21904 | 8 | — | `_locBarra` `_locDelete` `_renderLocGroup` |
+| `_lvReasons` | 10607 | 12 | `nt` | `_levelsCell` |
+| `_marcarAplazable` | 14854 | 10 | `_hayMasEscrituras` | `_acWrite` `_doDeleteMovementRow` |
+| `_marcarGuardando` | 24963 | 10 | `_filaFantasma` `_limpiarGuardando` `showToast` | `_cerrarYSeguir` `_vacDeshacerAhora` `_vacSubmit` |
+| `_marcarSitioDeFuera` | 26839 | 14 | `_quitarAvisoUbic` `_sugApuntarA` | `setModalType` |
+| `_markArrivedFromPopup` | 33822 | 26 | `_syncEntryOffer` `openIncomingModal` `showTab` `showToast` | — |
+| `_matBarra` | 23939 | 61 | `_barraMarcados` `_btnBusy` `_matCall` `_matCatDe` `_matMarcados` `_showConfirm` `_showPrompt` `showToast` | `_filterMatList` |
+| `_matCall` | 24028 | 24 | `_acWrite` `_applyMatChangeLocally` `_h` `_humanErr` `_matItemEls` `_matSetBusy` `_rowLeaveAll` `_settingMsg` `loadDataFromGoogle` `manageMaterial` | `_matBarra` |
+| `_matCatDe` | 23934 | 4 | — | `_matBarra` |
+| `_matItemEls` | 24096 | 12 | — | `_matCall` |
+| `_matLineTpl` | 15790 | 104 | `_canSeeCosts` `_catHelperHtml` `_checkIncomingSuggest` `_checkPriceChange` `_costLabelFor` `_matLineUnitOpts` `_syncCostLabel` `_syncCostZeroHint` `_syncPackCostMath` `addLocRowMat` `removeMatLine` `updateMatLineNameList` | `addMatLine` |
+| `_matLineUnitOpts` | 15508 | 10 | — | `_matLineTpl` |
+| `_matMarcados` | 23926 | 5 | — | `_matBarra` |
+| `_matSetBusy` | 24067 | 22 | `_settingMsg` | `_matCall` |
+| `_maybeOfferCfgAdd` | 25853 | 26 | `_anclaDeCampo` `_cfgAddInline` `_cfgKnownValues` `_clearCfgHint` `_clearTypedCfgValue` `_noteTypedCfgValue` | — |
+| `_mdyToIso` | 31814 | 4 | — | `buildDocMap` |
+| `_mediaPreviewDownload` | 29602 | 9 | — | — |
+| `_mediaPreviewOpenTab` | 29598 | 3 | — | — |
+| `_medirBarras` | 35276 | 5 | — | `_barraArriba` |
+| `_mergedHidden` | 8026 | 22 | `_eraDeLaMisma` | `_colHidden` |
+| `_mergeFailed` | 14676 | 9 | `_btnLabel` `_humanErr` `_isBusyError` `showToast` | `_catBarra` `_cfgPickBarra` `_locBarra` `_wireSimilarGroups` |
+| `_migratedHidden` | 8062 | 12 | `_colCfg` | `_colHidden` |
+| `_mismoValor` | 18666 | 5 | — | `_ofrecerCorregirLaEntrada` |
+| `_monItemHtml` | 30085 | 20 | `_escAttr` `_he` | `_monSectionHtml` `_renderMonitor` |
+| `_monMarcarEstados` | 30342 | 18 | — | `_monPintarResumen` |
+| `_monPintarResumen` | 30281 | 38 | `_alertasDeStock` `_monMarcarEstados` `_qty` | `_monToggleItem` `_renderMonitor` |
+| `_monSectionHtml` | 30106 | 5 | `_monItemHtml` `catBadge` | `_renderMonitor` |
+| `_monToggleCat` | 30152 | 5 | `_renderMonitor` | — |
+| `_monToggleItem` | 30160 | 30 | `_escAttr` `_he` `_monPintarResumen` `nt` | — |
+| `_mostrarInvitar` | 34422 | 4 | — | `editUser` `resetUserForm` |
+| `_mountRowMode` | 7613 | 1 | `_applyRowMode` | — |
+| `_movByRowIdx` | 12351 | 6 | — | `_doDeleteMovementRow` `deleteMovementRow` |
+| `_movCanAct` | 11955 | 4 | — | `_updateMovActionBar` `renderMovements` |
+| `_moveFormProblem` | 7372 | 121 | `_moveSectionVisible` `_qty` `_readAdjust` | `_updateMoveSubmitState` |
+| `_moveModalHasData` | 25042 | 12 | — | `closeMoveModalGuarded` |
+| `_moveNameEl` | 29317 | 17 | — | `_focusMoveName` |
+| `_moveSectionVisible` | 7367 | 4 | — | `_moveFormProblem` |
+| `_moveTypeBarClick` | 29348 | 33 | `_applyMoveMaterial` `_countMoveMaterialLines` `_fillExitLinesFrom` `_focusMoveName` `_liveStockSelection` `_prefillMoveModalMaterial` `_readMoveMaterial` `setModalType` `showToast` | — |
+| `_movRowEl` | 35791 | 10 | — | `_doDeleteMovementRow` |
+| `_movRowIndexAt` | 18919 | 1 | — | `_spotMovementRows` |
+| `_movsMasNuevoPrimero` | 11107 | 23 | — | `renderMovements` |
+| `_normKey` | 7244 | 11 | — | `_boneyardDe` `_buscarGemelo` `_checkPriceChange` `_exitLiveNotice` `_findLock` `_locBloqueHuerfanas` `_locacionesHuerfanas` `_preciosDeLaCategoria` `_readAdjust` `_rebuildLocksIndex` `_refreshOpenRackDrawer` `_renderPricesTab` `_reservaImpide` `_reservasActivas` `_reservasDeEstante` `_shortStockFix` `_soleRackFor` `_vacClave` `_vacDestinos` `_vacSubmit` `autoFillExitMatRows` `autoFillExitRows` `checkStock` `openReassignModal` `renderStats` `renderTransferLocPicker` `renderWarehouseMap` `submitMultiExit` `syncExitRackAvail` `validateExitRows` `validateTransferRows` |
+| `_noteTypedCfgValue` | 25890 | 13 | `_cfgKey` `_recomputeCfgDeck` | `_maybeOfferCfgAdd` |
+| `_nudgeMissing` | 9155 | 7 | — | `_nudgeSetUpNow` `_nudgeSettingsClosed` `_showSetupNudge` |
+| `_nudgeQuietFor` | 9166 | 7 | — | `_dismissNudge` `_nudgeSettingsClosed` |
+| `_nudgeSettingsClosed` | 9208 | 16 | `_nudgeMissing` `_nudgeQuietFor` `_nudgeStep` `_showSetupNudge` | `closeModal` |
+| `_nudgeSetUpNow` | 9201 | 6 | `_nudgeMissing` `openSettingsModal` | `_showSetupNudge` |
+| `_nudgeStep` | 9163 | 3 | — | `_nudgeSettingsClosed` |
+| `_numMiles` | 20943 | 3 | — | `_commitImport` `_impPintarTabla` |
+| `_nvAlArrancar` | 38342 | 13 | `_nvGuardar` `_nvPintarPunto` `_nvVista` `abrirNovedades` | `loadDataFromGoogle` |
+| `_nvEnlace` | 38160 | 3 | — | `_nvPintar` |
+| `_nvEsDeFabrica` | 38177 | 4 | — | `_nvPintar` |
+| `_nvFila` | 38182 | 12 | — | `_nvPintar` |
+| `_nvGuardar` | 38135 | 3 | — | `_nvAlArrancar` `abrirNovedades` |
+| `_nvHayNovedad` | 38142 | 4 | `_nvVista` | `_nvPintarPunto` |
+| `_nvPintar` | 38195 | 116 | `_nvEnlace` `_nvEsDeFabrica` `_nvFila` `cerrarNovedades` | `abrirNovedades` |
+| `_nvPintarPunto` | 38147 | 7 | `_nvHayNovedad` | `_nvAlArrancar` `abrirNovedades` `cerrarNovedades` |
+| `_nvVista` | 38132 | 3 | — | `_nvAlArrancar` `_nvHayNovedad` |
+| `_offerAlsoArrived` | 33594 | 33 | `_alsoArrivedCandidates` `_escAttr` `_he` `_incDateLabel` `_qtyText` | `submitMultiEntry` |
+| `_offerSetupIfUnconfigured` | 8616 | 11 | `getSetupState` `wizStart` | `loadDataFromGoogle` |
+| `_ofrecerCorregirLaEntrada` | 18695 | 69 | `_entradasDeLaEntrega` `_mismoValor` `_propagarALaEntrada` `_showConfirm` `_valorLegible` `showToast` | `saveIncomingItem` |
+| `_onImportFileChange` | 20520 | 30 | `_limpiarFicheroImport` `_parseImportSheet` `_proPitch` `_readFileAsBase64` | `_renderImportTab` |
+| `_onIncFileChange` | 31476 | 14 | `_escAttr` `_he` | — |
+| `_onReportIssuePhotos` | 9510 | 12 | `_renderReportIssuePreview` `getBase64` `showToast` | — |
+| `_onShieldKeydown` | 24774 | 10 | `_topOpenOverlay` | `_initModalShield` |
+| `_openLabels` | 33275 | 88 | `_he` `_labelsDone` `_labelsPintarPapel` `_labelsRedraw` `_qtyText` | `printSelectedLabels` `submitMultiEntry` `submitReassign` |
+| `_openSystemActivity` | 18584 | 9 | `openSettingsModal` `showToast` | `_paintDeck` |
+| `_ordenarCatalogos` | 7289 | 10 | — | `_applyData` |
+| `_origProjDeducido` | 15005 | 16 | — | — |
+| `_origProjMostrar` | 13302 | 23 | `_sugApuntarA` | `_boneyardSync` `setModalType` |
+| `_overdueThisWeek` | 32001 | 9 | `_incStillPending` `_weekBounds` | `openWeekSchedule` `showMorningPopup` |
+| `_ownsLabelKey` | 8103 | 3 | — | `finishColEdit` `resetColEdit` |
+| `_packAsk` | 15631 | 63 | `_escAttr` `_he` `_packSave` | `_syncPackNote` |
+| `_packFactor` | 15546 | 13 | `_isPackUnit` `_packKeyJs` | `_entryUnitCost` `_packsPanelAdd` `_syncCostLabel` `_syncPackCostMath` `_syncPackNote` |
+| `_packKeyJs` | 15540 | 3 | — | `_packFactor` `_packSave` `_packsPanelAdd` `_packsPanelDelete` `_packsPanelEdit` |
+| `_packSave` | 15695 | 32 | `_h` `_packKeyJs` `_syncCostLabel` `processMovement` `saveMaterialPack` | `_packAsk` |
+| `_packsPanelAdd` | 23705 | 95 | `_btnBusy` `_btnReset` `_escAttr` `_h` `_he` `_packFactor` `_packKeyJs` `_renderPacksPanel` `processMovement` `saveMaterialPack` | `_renderPacksPanel` |
+| `_packsPanelDelete` | 23831 | 26 | `_btnBusy` `_btnDone` `_h` `_packKeyJs` `_renderPacksPanel` `_showConfirm` `deleteMaterialPack` `processMovement` | `_renderPacksPanel` |
+| `_packsPanelEdit` | 23801 | 29 | `_h` `_packKeyJs` `_renderPacksPanel` `_showPrompt` `processMovement` `saveMaterialPack` | `_renderPacksPanel` |
+| `_packsPanelRows` | 23600 | 19 | — | `_renderPacksPanel` |
+| `_paintDeck` | 26075 | 143 | `_cfgAddAll` `_cfgCardAction` `_dismissSysCard` `_openSystemActivity` `_todoDo` `_todoDrop` | `_renderCfgDeck` `_renderSysDeck` `_renderTodoDeck` |
+| `_paintMoves` | 19190 | 23 | `_he` `_vacDeshacer` | `_loadMoves` `_vacDeshacerAhora` |
+| `_paintMovIdStatus` | 19560 | 14 | `_fillMovIds` | `_loadMovIdStatus` |
+| `_paintTrash` | 19214 | 95 | `_emptyTrash` `_escAttr` `_fmtWhen` `_he` `_restoreMovement` `_userInlineHtml` | `_loadTrash` `_trashDrop` |
+| `_parseDocLinksList` | 25060 | 12 | — | `openAttachModal` |
+| `_parseImportSheet` | 20551 | 25 | `_h` `_he` `_importSheetPickerHtml` `_renderImportPreview` `_wireImportSheetPicker` `parseImportFile` `processMovement` | `_onImportFileChange` `_wireImportSheetPicker` |
+| `_personFollow` | 24453 | 8 | `_floatPlace` `_personHide` | — |
+| `_personHide` | 24436 | 5 | — | `_personFollow` `_personSoftHide` |
+| `_personLabel` | 8441 | 3 | `_personName` | `renderProjectView` |
+| `_personName` | 8433 | 5 | — | `_personLabel` `_personShow` `_userCellHtml` `_userInlineHtml` |
+| `_personNode` | 24369 | 12 | `_personSoftHide` | `_personShow` |
+| `_personShow` | 24382 | 46 | `_escAttr` `_floatPlace` `_he` `_personName` `_personNode` | — |
+| `_personSoftHide` | 24431 | 4 | `_personHide` | `_personNode` |
+| `_pickFileForAI` | 33871 | 14 | — | `aiExtractFromIncoming` `aiExtractFromModal` |
+| `_pintarGuardado` | 9670 | 17 | `renderMovements` | `submitMultiEntry` `submitMultiExit` `submitReassign` |
+| `_pintarSiCambia` | 11895 | 6 | — | `openRackDrawer` `renderMovements` `renderWarehouseMap` |
+| `_pintarVersionAjustes` | 38519 | 4 | `_lineaVersion` | `_setAccountIdentity` `openSettingsModal` |
+| `_plegarCamposSinUso` | 13679 | 37 | `_camposMas` `_camposSinUso` | `_abrirCamposMas` `setModalType` |
+| `_plegarConfundibles` | 14223 | 5 | — | `_buscarGemelo` |
+| `_pmDirAdd` | 23077 | 13 | `_h` `_renderPmDirectoryTab` `_stripTags` `managePmDirectory` `processMovement` `showToast` | `_drawPmDirectory` |
+| `_pmDirBarra` | 23057 | 19 | `_barraMarcados` `_pmDirDelete` `_pmDirMarcados` | `_drawPmDirectory` |
+| `_pmDirDelete` | 23098 | 41 | `_h` `_itemsBy` `_renderPmDirectoryTab` `_rowLeaveAll` `_showConfirm` `_stripTags` `managePmDirectory` `processMovement` `showToast` | `_pmDirBarra` |
+| `_pmDirMarcados` | 23051 | 5 | — | `_pmDirBarra` |
+| `_pmDirPoner` | 22999 | 3 | — | `_initMultiMatSection` `_loadSettings` `_renderPmDirectoryTab` |
+| `_ponerEquis` | 37376 | 49 | `_equisAncho` | `_equisTrasPintar` `applyRoleUI` |
+| `_ponerUbicacion` | 14458 | 22 | `_esCampoDeUbicacion` `showToast` | `_ubicacionDesconocida` |
+| `_porUnidadDeMedida` | 10042 | 11 | — | `renderStats` |
+| `_positionSuggestBox` | 17319 | 14 | — | `_checkExitMatSuggest` `_checkIncomingSuggest` `_checkStockSuggest` `_fueraSugerir` |
+| `_precioCambio` | 23508 | 11 | — | `_preciosFiltrar` |
+| `_preciosCambiarCat` | 23375 | 4 | `_preciosPintarCuerpo` | `_renderPricesTab` |
+| `_preciosDeLaCategoria` | 23383 | 28 | `_normKey` | `_preciosFiltrar` `_preciosPintarCuerpo` |
+| `_preciosFiltrar` | 23454 | 48 | `_escAttr` `_guardarPrecio` `_he` `_precioCambio` `_preciosDeLaCategoria` | `_guardarPrecio` `_preciosPintarCuerpo` |
+| `_preciosPintarCuerpo` | 23412 | 41 | `_he` `_preciosDeLaCategoria` `_preciosFiltrar` | `_guardarPrecio` `_preciosCambiarCat` `_renderPricesTab` |
+| `_prefillMoveModalMaterial` | 29382 | 53 | `_syncAdjustCount` `addTransferRow` `checkStock` `renderTransferLocPicker` `syncExitMatTotal` `syncExitRackAvail` `updateExitMatNameList` `validateTransferRows` | `_escHacer` `_moveTypeBarClick` `_rdwMoveFromDrawer` |
+| `_prepararRanurasDeUbicacion` | 26923 | 10 | `_esCampoDeUbicacion` `_ranuraDeUbicacion` | `_sugArrancar` |
+| `_primeraUbicacionMala` | 14152 | 11 | `_esCampoDeUbicacion` `_ubicacionNoExiste` | `submitMultiEntry` |
+| `_primerGemelo` | 14256 | 16 | `_buscarGemelo` | `submitMultiEntry` |
+| `_privDeliver` | 10989 | 9 | `_privLater` | `_privPump` |
+| `_privImgTag` | 11024 | 13 | `_fetchPrivateFile` `_he` | `_incRowHtml` `_renderAttachExistingDocs` `openIncomingModal` `renderDocLinks` `renderStock` |
+| `_privLater` | 10938 | 1 | — | `_fetchPrivateFile` `_privDeliver` |
+| `_privPump` | 10940 | 48 | `_fetchPrivateFile` `_privDeliver` `getPrivateFileData` `getPrivateFileThumbnail` | `_fetchPrivateFile` |
+| `_progEnd` | 36172 | 8 | `_progFinish` | `_commitImport` `_emptyTrash` `_emptyTrashSeguir` `_handleRackPhotoFileChange` `_quitarFotoDeEstante` `_tandaPaso` `_undoImport` |
+| `_progFinBorrado` | 36095 | 6 | — | `_borrarEnTanda` `_progStart` |
+| `_progFinDesactivados` | 36115 | 6 | — | `toggleSelectedUsers` |
+| `_progFinish` | 36269 | 27 | `_progPararQuitar` | `_progEnd` `_progStep` `_tandaPaso` |
+| `_progFinListas` | 36109 | 5 | — | `_cfgAddAll` `_cfgCardAction` |
+| `_progFinLlegadas` | 36129 | 6 | — | `_alsoArrivedSave` |
+| `_progFinReactivados` | 36122 | 6 | — | `toggleSelectedUsers` |
+| `_progFinRestaurado` | 36102 | 6 | — | `_restoreMovement` |
+| `_progHide` | 36183 | 11 | `_progPararQuitar` | — |
+| `_progPaint` | 36255 | 13 | — | `_progStart` `_progStep` `_progStepN` |
+| `_progPararOfrecer` | 36231 | 15 | — | `_borrarEnTanda` |
+| `_progPararQuitar` | 36247 | 7 | — | `_progFinish` `_progHide` `_tandaPaso` |
+| `_progStart` | 36144 | 16 | `_progFinBorrado` `_progPaint` | `_alsoArrivedSave` `_borrarEnTanda` `_cfgAddAll` `_cfgCardAction` `_commitImport` `_emptyTrash` `_handleRackPhotoFileChange` `_quitarFotoDeEstante` `_restoreMovement` `_undoImport` `deleteMovementRow` `deleteSelectedMovements` `toggleSelectedUsers` |
+| `_progStep` | 36195 | 6 | `_progFinish` `_progPaint` | `_acWrite` `_cfgAddAll` `_cfgCardAction` `_doDeleteMovementRow` |
+| `_progStepN` | 36208 | 5 | `_progPaint` | `_tandaPaso` |
+| `_promptCancel` | 38658 | 4 | — | `_promptOk` |
+| `_promptOk` | 38649 | 8 | `_promptCancel` | — |
+| `_propagarALaEntrada` | 18776 | 30 | `_aplicarStockDelServidor` `_h` `_stripTags` `_terminarPropagacion` `modifyMovement` `processMovement` `showToast` | `_ofrecerCorregirLaEntrada` |
+| `_proPitch` | 37175 | 26 | `_proToast` `_proUrl` | `_basicApagarZona` `_basicCandado` `_basicPestanaFuera` `_onImportFileChange` `openLockModal` |
+| `_proToast` | 37301 | 50 | `_he` `_proToastContar` `_proToastIrse` `_proUrl` | `_proPitch` |
+| `_proToastContar` | 37296 | 4 | `_proToastIrse` | `_proToast` |
+| `_proToastIrse` | 37289 | 6 | — | `_proToast` `_proToastContar` |
+| `_proUrl` | 37226 | 3 | — | `_proPitch` `_proToast` |
+| `_pulseFail` | 39077 | 3 | `setConnStatus` | `_pulseOnce` |
+| `_pulseInterval` | 38991 | 4 | — | `_pulseSchedule` |
+| `_pulseOk` | 39034 | 39 | `loadDataFromGoogle` `renderActiveUsers` `setConnStatus` | `_pulseOnce` |
+| `_pulseOnce` | 38996 | 35 | `_pulseFail` `_pulseOk` `heartbeat` `pulse` | `_pulseSchedule` |
+| `_pulseSchedule` | 39096 | 8 | `_pulseInterval` `_pulseOnce` `pulse` | — |
+| `_qty` | 31845 | 4 | — | `_exitLiveNotice` `_impFilaCon` `_monPintarResumen` `_moveFormProblem` `_shortStockFix` `_vacElegidas` `addTransferRowFromChip` `saveMonitorSettings` `submitMultiEntry` `submitMultiExit` `syncExitMatTotal` `syncExitRackAvail` `syncMatLineQty` `updateExitTotal` `updateLocTotal` `updateMultiExitTotal` `updateMultiMatTotal` `updateNotifyPreview` `validateExitRows` `validateTransferRows` |
+| `_qtyText` | 31855 | 4 | — | `_exitLiveNotice` `_incDupFilas` `_labelHtml` `_offerAlsoArrived` `_openLabels` `_renderTodoDeck` `_reservasTiraHtml` `_syncCfgBell` `syncExitMatTotal` `syncMatLineQty` `updateExitTotal` `updateLocTotal` `updateMultiExitTotal` `updateMultiMatTotal` `updateNotifyPreview` |
+| `_quienGuardar` | 37443 | 25 | `_setAccountIdentity` `closeModal` `saveBasicIdentity` `showToast` | — |
+| `_quienPreguntar` | 37434 | 4 | — | `_applyData` |
+| `_quienSaltar` | 37439 | 3 | `closeModal` | — |
+| `_quitarAvisoUbic` | 26934 | 4 | `_ranuraDeUbicacion` | `_avisarUbicacion` `_avisarUbicacionAlParar` `_marcarSitioDeFuera` |
+| `_quitarFotoDeEstante` | 29683 | 34 | `_h` `_progEnd` `_progStart` `_showConfirm` `_stripTags` `deleteRackPhoto` `processMovement` `renderStock` `renderWarehouseMap` `showToast` | — |
+| `_quitarMovimientosPorId` | 12341 | 9 | `renderAll` | `_tandaPaso` |
+| `_ranuraDeUbicacion` | 26905 | 13 | `_anclaDeAviso` | `_avisarUbicacion` `_prepararRanurasDeUbicacion` `_quitarAvisoUbic` `_sugArrancar` |
+| `_raSyncDesde` | 29002 | 29 | — | `openReassignModal` |
+| `_rdwBoton` | 27778 | 12 | `_escAttr` | `openRackDrawer` |
+| `_rdwMoveFromDrawer` | 29127 | 23 | `_findLock` `_prefillMoveModalMaterial` `_resvImpideDialogo` `_syncMoveTypeBarForRdw` `closeRackDrawer` `openMoveModal` | — |
+| `_rdwReassignFromDrawer` | 28031 | 13 | `_findLock` `_resvImpideDialogo` `closeRackDrawer` `openReassignModal` | — |
+| `_rdwTitle` | 27975 | 8 | — | `_rdwTitleRack` `_toggleRdwActions` `openRackDrawer` |
+| `_rdwTitleRack` | 27984 | 3 | `_rdwTitle` | `_toggleRdwActions` |
+| `_reabrirConLoEscrito` | 24995 | 7 | `_flashModalHeader` `_setModalBusy` | `submitMultiEntry` |
+| `_readAdjust` | 13770 | 34 | `_normKey` | `_moveFormProblem` `_syncAdjustCount` `_syncMoveMatTotal` |
+| `_readFileAsBase64` | 33860 | 10 | — | `_onImportFileChange` `aiExtractFromIncoming` `aiExtractFromModal` `saveIncomingItem` |
+| `_readMoveMaterial` | 29198 | 34 | — | `_moveTypeBarClick` |
+| `_rebuildLocksIndex` | 7126 | 6 | `_normKey` | `_aplicarCandados` `_applyData` `_doUnlockMaterial` `submitLockMaterial` |
+| `_rebuildStockNow` | 18262 | 17 | `_btnBusy` `_btnLabel` `_h` `_stripTags` `loadDataFromGoogle` `processMovement` `showToast` | `_renderSystemTab` |
+| `_recomputeCfgDeck` | 25946 | 47 | `_cfgKey` `_cfgKnownValues` `_loadDismissed` `_renderCfgDeck` | `_cfgAddAll` `_cfgCardAction` `_clearTypedCfgValue` `_noteTypedCfgValue` `refreshDropdowns` |
+| `_redrawLocGroups` | 22203 | 10 | `_locTypesInOrder` `_locUsage` `_renderLocGroup` `_wireLocDnD` `_wireLocMerge` | `_locBarra` `_locCreate` `_locDeleteGroup` `_locRenameGroup` `_locSortGroup` `_renderLocationsTab` `_trasMoverLoc` `_wireLocDnD` |
+| `_redrawSettingsWhenFree` | 18000 | 12 | `_repintarAjustesSinSaltar` `_settingsFocusInPanel` | `_loadSettings` `_refrescarAjustesAbiertos` |
+| `_refrescarAjustesAbiertos` | 18102 | 61 | `_ajustesAbiertos` `_firmaDeAjustes` `_hayMasEscrituras` `_loadMatList` `_loadSettings` `_redrawSettingsWhenFree` | `renderAll` |
+| `_refrescarErrorLog` | 22792 | 20 | `_drawErrorLog` `_errLogFiltroActual` `_errorLogFilasNuevas` `_errorLogMeterArriba` `_h` `_he` `getErrorLog` `processMovement` | `_drawErrorLog` `_renderErrorLogTab` |
+| `_refreshCatHelpers` | 7356 | 6 | — | `closeModal` `refreshCategoryDropdowns` |
+| `_refreshMorningPopup` | 33699 | 35 | `_isoDate` `_thisWeeksDeliveries` `showMorningPopup` | `renderAll` |
+| `_refreshOpenExitForm` | 16487 | 10 | `_exitLiveNotice` `syncExitMatTotal` `syncExitRackAvail` | `loadDataFromGoogle` |
+| `_refreshOpenRackDrawer` | 35177 | 23 | `_buildRackMap` `_normKey` `closeRackDrawer` `openRackDrawer` `showToast` | `_applyData` |
+| `_refreshPmDatalist` | 18247 | 5 | `_he` | `_initMultiMatSection` `_loadSettings` |
+| `_refreshSimHeader` | 22635 | 9 | — | `_wireSimilarGroups` |
+| `_releaseMediaPreviewBlob` | 29612 | 3 | — | `closeMediaPreview` `openMediaPreview` |
+| `_reloadWhenIdle` | 14769 | 15 | `loadDataFromGoogle` | `_alsoArrivedSave` `_cierreDeTanda` `_doDeleteMovementRow` `_dqApply` `_restoreMovement` `_submitAttachmentYa` `_terminarPropagacion` `saveIncomingItem` `submitMultiEntry` `submitMultiExit` `submitReassign` |
+| `_removeReportIssuePhoto` | 9534 | 4 | `_renderReportIssuePreview` | `_renderReportIssuePreview` |
+| `_renderAttachExistingDocs` | 25073 | 28 | `_he` `_privImgTag` `_toggleAttachRemove` `extractDriveId` | `_toggleAttachRemove` `openAttachModal` |
+| `_renderCategoriesTab` | 21610 | 37 | `_catBarra` `_cfgAdd` `_escAttr` `_he` `nt` | `_renderSettingsTab` |
+| `_renderCfgDeck` | 26219 | 55 | `_cfgKey` `_cfgKnownValues` `_cfgScheduleDim` `_cfgWake` `_he` `_paintDeck` `_syncCfgBell` | `_recomputeCfgDeck` `_unqueueCfgAdd` |
+| `_renderCompanyTab` | 18445 | 61 | `_coClearLogo` `_coCurrentLogoUrl` `_coLogoBoxHtml` `_coLogoPick` `_coUndoLogo` `_escAttr` `_infoIc` `_saveCompanyProfile` `_vigilarGuardar` | `_coClearLogo` `_coLogoPick` `_coUndoLogo` `_renderSettingsTab` `_saveCompanyProfile` |
+| `_renderEmailDrafts` | 31658 | 30 | `_eiSave` `_eiSkip` `_eiSyncMode` `_escAttr` `_he` | `runEmailImport` |
+| `_renderErrorLogTab` | 22775 | 12 | `_drawErrorLog` `_refrescarErrorLog` | `_renderSettingsTab` |
+| `_renderImportPreview` | 20671 | 27 | `_impCabecera` `_impPintarTabla` `_wireImportSheetPicker` | `_parseImportSheet` |
+| `_renderImportTab` | 20410 | 78 | `_downloadImportTemplate` `_drawImportHistory` `_limpiarFicheroImport` `_onImportFileChange` | `_renderSettingsTab` |
+| `_renderLocationsTab` | 21762 | 51 | `_locBloqueHuerfanas` `_locCreate` `_locShowNew` `_redrawLocGroups` | `_renderSettingsTab` |
+| `_renderLocGroup` | 21913 | 59 | `_escAttr` `_he` `_locDeleteGroup` `_locRenameGroup` `_locSortGroup` `_locWhyKept` `_reservasDeEstante` | `_redrawLocGroups` |
+| `_renderMaterialsTab` | 23569 | 16 | `_filterMatList` `_loadMatList` `_renderPacksPanel` | `_renderSettingsTab` |
+| `_renderMonitor` | 30112 | 39 | `_escAttr` `_he` `_monItemHtml` `_monPintarResumen` `_monSectionHtml` `_shrinkMonitorNames` `nt` | `_monToggleCat` `monitorSelectAll` `openMonitorModal` |
+| `_renderPacksPanel` | 23620 | 64 | `_he` `_packsPanelAdd` `_packsPanelDelete` `_packsPanelEdit` `_packsPanelRows` `catBadge` | `_packsPanelAdd` `_packsPanelDelete` `_packsPanelEdit` `_renderMaterialsTab` |
+| `_renderPermissionsTab` | 18325 | 70 | `_escAttr` `_he` `_infoIc` `_savePermSwitch` `_saveWarehouseRoleLabel` `_vigilarGuardar` | `_renderSettingsTab` `_saveWarehouseRoleLabel` |
+| `_renderPmDirectoryTab` | 23003 | 9 | `_drawPmDirectory` `_h` `_he` `_pmDirPoner` `getPmDirectory` `processMovement` | `_pmDirAdd` `_pmDirDelete` `_renderSettingsTab` |
+| `_renderPricesTab` | 23343 | 31 | `_canSeeCosts` `_escAttr` `_he` `_normKey` `_preciosCambiarCat` `_preciosPintarCuerpo` | `_renderSettingsTab` |
+| `_renderReportIssuePreview` | 9523 | 10 | `_escAttr` `_removeReportIssuePhoto` | `_onReportIssuePhotos` `_removeReportIssuePhoto` `openReportIssueModal` |
+| `_renderSettingsTab` | 21234 | 85 | `_basicApagarAjuste` `_cfgAdd` `_cfgPickWire` `_equisTrasPintar` `_firmaDeAjustes` `_he` `_renderCategoriesTab` `_renderCompanyTab` `_renderErrorLogTab` `_renderImportTab` `_renderLocationsTab` `_renderMaterialsTab` `_renderPermissionsTab` `_renderPmDirectoryTab` `_renderPricesTab` `_renderSimilarGroups` `_renderSystemTab` `_syncSettingsTabButtons` `_wireSimilarGroups` | `_applyCfgChangeLocally` `_loadSettings` `_repintarAjustesSinSaltar` `openSettingsModal` `switchSettingsTab` |
+| `_renderSimilarGroups` | 22568 | 62 | `_cfgSimilar` `_he` `_loadSimDismissed` `_simGroupKey` | `_renderSettingsTab` |
+| `_renderSysDeck` | 35599 | 42 | `_cfgScheduleDim` `_cfgWake` `_fmtWhen` `_he` `_paintDeck` `_syncCfgBell` | `_announceSystemActivity` `_dismissSysCard` |
+| `_renderSystemTab` | 18921 | 220 | `_applySysActSpot` `_basicApagarSecciones` `_drawDataCheck` `_fmtWhen` `_he` `_infoIc` `_loadAiStatus` `_loadBackupStatus` `_loadDailyReport` `_loadMovIdStatus` `_loadMoves` `_loadSpaceUsage` `_loadTrash` `_rebuildStockNow` `_runDataCheck` `_saveArchiveCutoff` `_sysActId` `_sysActRefHtml` `_sysCajaInicial` `_sysCargarSiAbierta` | `_renderSettingsTab` |
+| `_renderTodoDeck` | 35569 | 29 | `_cfgScheduleDim` `_cfgWake` `_fmtWhen` `_he` `_paintDeck` `_qtyText` `_syncCfgBell` `_todoLoad` | `_announceSystemActivity` `_todoAdd` `_todoDo` `_todoDrop` |
+| `_renderUsersTable` | 34145 | 50 | `_escAttr` `_he` `_roleBadge` `_syncUsrSelectAll` `_updateUsrActionBar` `toggleUsrSelect` | `_guardarUsuario_` `_loadUsersTable` `deleteUserPermanently` `toggleSelectedUsers` |
+| `_repintarAjustesSinSaltar` | 18090 | 11 | `_renderSettingsTab` | `_redrawSettingsWhenFree` |
+| `_repintarCajonSiProcede` | 27832 | 6 | `openRackDrawer` | `_doUnlockMany` `_repintarTrasReserva` `submitLockMaterial` |
+| `_repintarSinSaltar` | 11902 | 6 | — | `_loadMoreMovements` `_loadOlderHistoryClicked` |
+| `_repintarTrasReserva` | 29834 | 11 | `_repintarCajonSiProcede` `openMoveContents` `renderStock` `renderWarehouseMap` | `_doUnlockMaterial` |
+| `_reportClientError` | 7043 | 10 | `_h` `_isForeignError` `logClientError` `processMovement` | — |
+| `_reservaImpide` | 14550 | 22 | `_normKey` `_resvImpideDialogo` `_stripTags` `showToast` | `_errorConocido` |
+| `_reservasActivas` | 7153 | 49 | `_normKey` | `_reservasDeEstante` `_reservasResumen` `releaseEmptyReservationsConfirm` |
+| `_reservasDeEstante` | 7218 | 4 | `_normKey` `_reservasActivas` | `_renderLocGroup` |
+| `_reservasResumen` | 7205 | 10 | `_reservasActivas` | `_reservasTiraHtml` `renderStats` |
+| `_reservasTiraHtml` | 27554 | 96 | `_escAttr` `_he` `_qtyText` `_reservasResumen` `_resvFit` | `renderWarehouseMap` |
+| `_resizeLogoFile` | 8823 | 23 | `showToast` | `_coLogoPick` `_wizLogoPick` |
+| `_restoreMovement` | 19409 | 64 | `_acWrite` `_btnBusy` `_btnReset` `_h` `_humanErr` `_loadTrash` `_progFinRestaurado` `_progStart` `_reloadWhenIdle` `_sysCacheDrop` `_trashDrop` `manageMaterial` `renderAll` `showToast` | `_paintTrash` |
+| `_restoreTab` | 9944 | 11 | `showTab` | `loadDataFromGoogle` |
+| `_resvFit` | 27543 | 8 | — | `_reservasTiraHtml` |
+| `_resvImpideDialogo` | 27796 | 23 | `_showConfirm` `unlockMaterialConfirm` | `_rdwMoveFromDrawer` `_rdwReassignFromDrawer` `_reservaImpide` |
+| `_roleBadge` | 34030 | 4 | `_displayRole` `_he` | `_renderUsersTable` |
+| `_rotuloHistorico` | 11793 | 8 | `_btnLabel` | `_loadOlderHistoryClicked` `_spotMovementRows` |
+| `_rotulosDeBarra` | 12683 | 27 | — | `drawInventoryCharts` |
+| `_rowLeave` | 35731 | 20 | — | `_doDeleteMovementRow` `_rowLeaveAll` `_trashDrop` `_wireSimilarGroups` |
+| `_rowLeaveAll` | 35759 | 8 | `_rowLeave` | `_cfgCall` `_cfgPickBarra` `_emptyTrash` `_locBarra` `_matCall` `_pmDirDelete` |
+| `_rowModeBarHtml` | 7567 | 12 | `_he` `_rowModeHint` `setRowMode` | — |
+| `_rowModeHint` | 7580 | 5 | — | `_applyRowMode` `_rowModeBarHtml` |
+| `_runDataCheck` | 19752 | 17 | `_btnBusy` `_btnReset` `_drawDataCheck` `_h` `_humanErr` `processMovement` `runDataQualityScan` `showToast` | `_drawDataCheck` `_renderSystemTab` |
+| `_safeOn` | 36644 | 9 | — | — |
+| `_saveArchiveCutoff` | 18253 | 8 | `_h` `_stripTags` `processMovement` `showToast` `updateConfig` | `_renderSystemTab` |
+| `_saveCache` | 35111 | 5 | — | `loadDataFromGoogle` |
+| `_saveColView` | 8075 | 7 | `_colCfg` | `_wireColEdit` `resetColEdit` |
+| `_saveCompanyProfile` | 18520 | 40 | `_btnBusy` `_btnLabel` `_h` `_renderCompanyTab` `_settingMsg` `applyCompanyBranding` `processMovement` `saveCompanyProfile` | `_renderCompanyTab` |
+| `_saveDailyReport` | 19686 | 32 | `_btnBusy` `_btnDone` `_drawDailyReport` `_h` `_loadDailyReport` `_sysRemember` `processMovement` `saveDailyReportSettings` `showToast` | `_drawDailyReport` |
+| `_savePermSwitch` | 18424 | 20 | `_h` `processMovement` `setRolePerms` `showToast` | `_renderPermissionsTab` |
+| `_saveWarehouseRoleLabel` | 18396 | 27 | `_applyWarehouseRoleLabel` `_btnBusy` `_btnDone` `_h` `_renderPermissionsTab` `_setAccountIdentity` `processMovement` `setWarehouseRoleLabel` `showToast` | `_renderPermissionsTab` |
+| `_selectedMovements` | 12021 | 5 | — | `_updateMovActionBar` `deleteSelectedMovements` `editSelectedMovement` `printSelectedLabels` |
+| `_selectedStockRows` | 10344 | 9 | — | `_liveStockSelection` `_updateStockSelectBar` `exitSelectedStock` |
+| `_selectedUsers` | 34046 | 5 | `_usrPickable` | `_updateUsrActionBar` `deleteSelectedUser` `editSelectedUser` `toggleSelectedUsers` |
+| `_sendDailyReportNow` | 19719 | 16 | `_btnBusy` `_btnDone` `_h` `processMovement` `sendDailyReportNow` `showToast` | `_drawDailyReport` |
+| `_setAccountIdentity` | 38442 | 59 | `_avatarColor` `_displayRole` `_he` `_initialsFor` `_lineaVersion` `_pintarVersionAjustes` | `_quienGuardar` `_saveWarehouseRoleLabel` `applyRoleUI` `loadDataFromGoogle` |
+| `_setColBarMode` | 8271 | 19 | `_colBarEl` | `_cerrarEditorDeColumnas` `finishColEdit` `toggleColEdit` |
+| `_setDarkUI` | 36480 | 6 | — | `toggleDarkMode` |
+| `_setFavicon` | 9354 | 4 | — | `applyCompanyBranding` |
+| `_setModalBusy` | 7062 | 28 | — | `_busyRetry` `_reabrirConLoEscrito` `_submitAttachmentYa` `saveEditMov` `submitMultiEntry` `submitMultiExit` `submitReassign` |
+| `_settingMsg` | 24547 | 11 | — | `_cfgCall` `_loadSettings` `_matCall` `_matSetBusy` `_saveCompanyProfile` |
+| `_settingsFocusInPanel` | 17993 | 6 | — | `_redrawSettingsWhenFree` |
+| `_settingsTabVisible` | 17952 | 5 | — | `_filterSettingsSidebar` |
+| `_shieldObserve` | 24720 | 6 | `_shieldOverlays` | `_initModalShield` `_syncModalShield` |
+| `_shieldOverlays` | 24682 | 3 | — | `_shieldObserve` `_topOpenOverlay` |
+| `_shortStockFix` | 14573 | 92 | `_normKey` `_qty` `_shortStockInfo` `renderAll` `showToast` `syncExitMatTotal` `syncExitRackAvail` | `_errorConocido` |
+| `_shortStockInfo` | 14064 | 7 | — | `_shortStockFix` |
+| `_showAccessDeniedScreen` | 34770 | 37 | `_accountSwitcherHtml` `_enterGatedScreen` `_he` | `loadDataFromGoogle` |
+| `_showConfirm` | 38555 | 46 | — | `_aiRemoveKey` `_catBarra` `_categoriaDesconocida` `_cfgAddAll` `_cfgPickBarra` `_clearErrorLog` `_emptyTrash` `_escAbrir` `_fillMovIds` `_gemeloConfundible` `_locBarra` `_locDeleteGroup` `_locLabelsPrint` `_matBarra` `_ofrecerCorregirLaEntrada` `_packsPanelDelete` `_pmDirDelete` `_quitarFotoDeEstante` `_resvImpideDialogo` `_ubicacionDesconocida` `_undoImport` `_vacDeshacer` `_wireSimilarGroups` `closeMoveModalGuarded` `deleteIncomingItem` `deleteMovementRow` `deleteSelectedMovements` `deleteUserPermanently` `exitSelectedStock` `releaseEmptyReservationsConfirm` `resetColEdit` `saveUser` `submitAttachment` `submitMultiEntry` `submitMultiExit` `toggleSelectedUsers` `unlockMaterialConfirm` |
+| `_showGoogleSignIn` | 34591 | 50 | `_accountSwitcherHtml` `_enterGatedScreen` `_he` `_startGoogleLogin` | `loadDataFromGoogle` |
+| `_showMovementRows` | 18832 | 11 | `_spotMovementRows` `closeModal` `renderMovements` `showTab` | `_sysActRefHtml` `_verLaEntradaDeLaEntrega` |
+| `_showPrompt` | 38617 | 31 | `_he` | `_locRenameGroup` `_matBarra` `_packsPanelEdit` |
+| `_showSetupNudge` | 9174 | 24 | `_dismissNudge` `_he` `_nudgeMissing` `_nudgeSetUpNow` | `_nudgeSettingsClosed` `loadDataFromGoogle` |
+| `_showSplashReload` | 36565 | 13 | — | — |
+| `_shrinkMonitorNames` | 30219 | 12 | — | `_renderMonitor` `openMonitorModal` |
+| `_signOut` | 34761 | 8 | `loadDataFromGoogle` | — |
+| `_simGroupKey` | 22554 | 3 | `_cfgNorm` | `_dismissSimGroup` `_renderSimilarGroups` |
+| `_sincronizarBotonFiltros` | 11148 | 23 | — | `renderMovements` |
+| `_sincronizarTarjetas` | 11196 | 7 | `_enModoTarjeta` | `_sincronizarTarjetasMov` `_wireTarjetas` `renderStock` |
+| `_sincronizarTarjetasMov` | 11192 | 3 | `_sincronizarTarjetas` | `renderMovements` |
+| `_soleRackFor` | 29237 | 7 | `_normKey` `nt` | `_applyMoveMaterial` |
+| `_spotMovementRows` | 18856 | 59 | `_btnBusy` `_h` `_movRowIndexAt` `_rotuloHistorico` `_spotMs` `loadOlderHistory` `processMovement` `renderMovements` `showToast` | `_showMovementRows` |
+| `_spotMs` | 18852 | 3 | — | `_spotMovementRows` |
+| `_startGoogleLogin` | 34654 | 106 | `_idDeDespliegue` `pollLogin` | `_showGoogleSignIn` |
+| `_statLabel` | 24182 | 3 | `_infoIc` | `renderProjectView` `renderStats` |
+| `_stockLocks` | 9838 | 10 | `_findLock` | `renderStock` |
+| `_stockMatchesFor` | 16035 | 10 | `nt` | `_checkIncomingSuggest` |
+| `_stockState` | 9805 | 7 | — | `renderStock` `stockBadge` |
+| `_stripTags` | 14073 | 9 | — | `_doDeleteIncomingItem` `_doDeleteMovementRow` `_doUnlockMany` `_doUnlockMaterial` `_guardarPrecio` `_handleRackPhotoFileChange` `_humanErr` `_loadOlderHistoryClicked` `_pmDirAdd` `_pmDirDelete` `_propagarALaEntrada` `_quitarFotoDeEstante` `_rebuildStockNow` `_reservaImpide` `_saveArchiveCutoff` `_tandaPaso` `_vacPorque` `_vacSubmit` `saveIncomingItem` `saveMonitorSettings` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReassign` |
+| `_submitAttachmentYa` | 24600 | 53 | `_btnBusy` `_btnDone` `_btnReset` `_h` `_reloadWhenIdle` `_setModalBusy` `closeModal` `processMovement` `renderAll` `showToast` | `submitAttachment` |
+| `_sugAbrir` | 16655 | 31 | `_he` `_sugCaja` `_sugCerrar` `_sugColocar` `_sugFiltrar` `_sugOpciones` `_sugTieneCajaRica` `_sugTitulo` | `_ayudaDeNombres` `_sugArrancar` |
+| `_sugApuntarA` | 16799 | 6 | — | `_marcarSitioDeFuera` `_origProjMostrar` `_syncTransferSrcRacks` |
+| `_sugArrancar` | 16824 | 72 | `_esCampoDeUbicacion` `_prepararRanurasDeUbicacion` `_ranuraDeUbicacion` `_sugAbrir` `_sugCaja` `_sugCerrar` `_sugColocar` `_sugDesengancharLista` `_sugDesengancharTodas` `_sugElegir` `_sugMarcar` | — |
+| `_sugCaja` | 16599 | 15 | — | `_sugAbrir` `_sugArrancar` |
+| `_sugCerrar` | 16649 | 5 | — | `_ayudaDeNombres` `_sugAbrir` `_sugArrancar` `_sugElegir` |
+| `_sugColocar` | 16725 | 20 | `_enModoTarjeta` | `_sugAbrir` `_sugArrancar` |
+| `_sugDesengancharLista` | 16782 | 6 | — | `_sugArrancar` `_sugDesengancharTodas` |
+| `_sugDesengancharTodas` | 16816 | 7 | `_sugDesengancharLista` | `_sugArrancar` |
+| `_sugElegir` | 16746 | 12 | `_sugCerrar` | `_sugArrancar` |
+| `_sugFiltrar` | 16628 | 11 | — | `_sugAbrir` |
+| `_suggestedDocName` | 25124 | 10 | — | `addDocGroup` |
+| `_sugListaDe` | 16811 | 4 | — | `_esCampoDeUbicacion` |
+| `_sugMarcar` | 16759 | 9 | — | `_sugArrancar` |
+| `_sugOpciones` | 16616 | 8 | — | `_sugAbrir` |
+| `_sugTieneCajaRica` | 16642 | 6 | — | `_sugAbrir` |
+| `_sugTitulo` | 16697 | 11 | — | `_sugAbrir` |
+| `_syncAdjustCount` | 13805 | 35 | `_readAdjust` `_syncMoveMatTotal` | `_applyMoveMaterial` `_prefillMoveModalMaterial` `setModalType` |
+| `_syncBrandWidth` | 9462 | 28 | — | `_fitAppLogo` `applyCompanyBranding` |
+| `_syncCabecera` | 9440 | 11 | — | — |
+| `_syncCfgBell` | 26408 | 103 | `_cfgCardAction` `_cfgKey` `_dismissSysCard` `_fmtWhen` `_he` `_qtyText` `_todoDo` `_todoDrop` `_todoLoad` | `_renderCfgDeck` `_renderSysDeck` `_renderTodoDeck` |
+| `_syncCostLabel` | 15574 | 12 | `_costLabelFor` `_he` `_packFactor` `_syncPackCostMath` `_syncPackNote` | `_matLineTpl` `_packSave` |
+| `_syncCostZeroHint` | 15765 | 11 | — | `_matLineTpl` |
+| `_syncEntryOffer` | 30773 | 11 | — | `_markArrivedFromPopup` `openIncomingModal` |
+| `_syncModalShield` | 24727 | 31 | `_shieldObserve` `_topOpenOverlay` | `_initModalShield` |
+| `_syncMoveMatTotal` | 13731 | 29 | `_readAdjust` | `_applyMoveMaterial` `_fueraAplicar` `_fueraOrigenAuto` `_syncAdjustCount` `setModalType` `validateTransferRows` |
+| `_syncMoveTypeBarForRdw` | 29157 | 13 | — | `_rdwMoveFromDrawer` `openMoveModal` |
+| `_syncMovSelectAll` | 12005 | 12 | — | `_clearMovSelection` `renderMovements` `toggleMovSelect` |
+| `_syncPackCostMath` | 15731 | 21 | `_infoIc` `_packFactor` | `_matLineTpl` `_syncCostLabel` |
+| `_syncPackNote` | 15603 | 27 | `_he` `_isPackUnit` `_packAsk` `_packFactor` | `_syncCostLabel` |
+| `_syncProductLinks` | 9384 | 23 | — | `applyCompanyBranding` |
+| `_syncSaveDisabledForBadFiles` | 25359 | 7 | `_hasRejectedFiles` | `_updateDocPhotoCount` |
+| `_syncSettingsTabButtons` | 21175 | 5 | — | `_renderSettingsTab` |
+| `_syncTransferSrcRacks` | 12893 | 14 | `_escAttr` `_he` `_sugApuntarA` | `renderTransferLocPicker` |
+| `_syncUsrSelectAll` | 34071 | 12 | — | `_renderUsersTable` `toggleUsrSelect` |
+| `_sysActId` | 18563 | 1 | — | `_renderSystemTab` |
+| `_sysActRefHtml` | 18609 | 13 | `_he` `_showMovementRows` | `_renderSystemTab` |
+| `_sysCacheDrop` | 19541 | 1 | — | `_doDeleteMovementRow` `_emptyTrash` `_emptyTrashSeguir` `_fillMovIds` `_restoreMovement` `_tandaPaso` `_trashDrop` `_undoImport` `_vacDeshacerAhora` |
+| `_sysCacheGet` | 19524 | 14 | — | `_loadMovIdStatus` `_loadTrash` `_loadUsersTable` `_trashDrop` |
+| `_sysCachePut` | 19538 | 3 | — | `_guardarUsuario_` `_loadMovIdStatus` `_loadTrash` `_loadUsersTable` `_trashDrop` `deleteUserPermanently` `toggleSelectedUsers` |
+| `_sysCajaInicial` | 36996 | 5 | `_he` `_sysSeccionBloqueada` | `_renderSystemTab` |
+| `_sysCargarSiAbierta` | 36970 | 4 | `_sysSeccionBloqueada` | `_renderSystemTab` |
+| `_sysLoad` | 20180 | 60 | `_he` `_sysRemember` | `_loadAiStatus` `_loadBackupStatus` `_loadDailyReport` `_loadMoves` `_loadSpaceUsage` |
+| `_sysRemember` | 20171 | 5 | — | `_saveDailyReport` `_sysLoad` `_vacDeshacerAhora` |
+| `_sysRutina` | 35371 | 1 | — | `_announceSystemActivity` |
+| `_sysSeccionBloqueada` | 36965 | 3 | — | `_sysCajaInicial` `_sysCargarSiAbierta` |
+| `_tandaPaso` | 12236 | 101 | `_busyDelay` `_h` `_isBusyError` `_progEnd` `_progFinish` `_progPararQuitar` `_progStepN` `_quitarMovimientosPorId` `_stripTags` `_sysCacheDrop` `deleteMovements` `loadDataFromGoogle` `processMovement` `showToast` | `_borrarEnTanda` |
+| `_terminarPropagacion` | 18807 | 15 | `_reloadWhenIdle` `_verLaEntradaDeLaEntrega` `renderAll` `showToast` | `_propagarALaEntrada` |
+| `_textoDeshecho` | 21086 | 14 | — | `_undoImport` |
+| `_thisWeeksDeliveries` | 32093 | 15 | `_incStillPending` `_isoDate` | `_refreshMorningPopup` `checkMorningPopup` `openWeekSchedule` |
+| `_timeOfDayGreeting` | 33745 | 6 | — | `_applyMorningGreeting` |
+| `_tipEnter` | 24289 | 9 | `_tipShow` | — |
+| `_tipFollow` | 24329 | 8 | `_tipHide` `_tipPlace` | — |
+| `_tipHide` | 24283 | 5 | — | `_tipFollow` |
+| `_tipNode` | 24226 | 9 | — | `_tipPlace` `_tipShow` |
+| `_tipPlace` | 24266 | 1 | `_floatPlace` `_tipNode` | `_tipFollow` `_tipShow` |
+| `_tipShow` | 24268 | 14 | `_tipNode` `_tipPlace` | `_tipEnter` |
+| `_toastIgual` | 36346 | 13 | — | `showToast` |
+| `_todayIso` | 31804 | 3 | `_isoDate` | `exportMovementsCSV` `exportProjectCSV` `openMoveModal` |
+| `_todoAdd` | 35509 | 22 | `_renderTodoDeck` `_todoLoad` `_todoSave` `showToast` | `saveIncomingItem` |
+| `_todoDo` | 35553 | 15 | `_entryFromIncoming` `_renderTodoDeck` `_todoLoad` | `_paintDeck` `_syncCfgBell` |
+| `_todoDrop` | 35546 | 6 | `_renderTodoDeck` `_todoLoad` `_todoSave` | `_entryTodoResolve` `_paintDeck` `_syncCfgBell` |
+| `_todoLoad` | 35489 | 12 | — | `_renderTodoDeck` `_syncCfgBell` `_todoAdd` `_todoDo` `_todoDrop` |
+| `_todoSave` | 35502 | 4 | — | `_todoAdd` `_todoDrop` |
+| `_toggleAttachRemove` | 25102 | 4 | `_renderAttachExistingDocs` | `_renderAttachExistingDocs` |
+| `_toggleBackup` | 20361 | 19 | `_drawBackupBox` `_h` `_loadBackupStatus` `processMovement` `setBackupEnabled` `showToast` | `_drawBackupBox` |
+| `_toggleMovFiltros` | 11143 | 4 | — | — |
+| `_toggleRdwActions` | 27988 | 21 | `_rdwTitle` `_rdwTitleRack` | — |
+| `_topOpenOverlay` | 24689 | 10 | `_shieldOverlays` | `_onShieldKeydown` `_syncModalShield` |
+| `_trashDrop` | 19476 | 15 | `_escAttr` `_loadTrash` `_paintTrash` `_rowLeave` `_sysCacheDrop` `_sysCacheGet` `_sysCachePut` | `_restoreMovement` |
+| `_trasMoverLoc` | 22377 | 5 | `_locMarkDirty` `_redrawLocGroups` | `_locBarra` |
+| `_triggerRackPhotoUpload` | 29625 | 4 | — | — |
+| `_ubicacionDesconocida` | 14329 | 74 | `_crearUbicacionYSeguir` `_ponerUbicacion` `_showConfirm` | `_errorConocido` |
+| `_ubicacionesConocidas` | 26771 | 8 | — | `_avisarUbicacion` |
+| `_ubicacionNoExiste` | 14127 | 17 | — | `_primeraUbicacionMala` |
+| `_undoImport` | 21101 | 68 | `_btnBusy` `_btnReset` `_drawImportHistory` `_h` `_progEnd` `_progStart` `_showConfirm` `_sysCacheDrop` `_textoDeshecho` `loadDataFromGoogle` `processMovement` `showToast` `undoImport` | `_drawImportHistory` |
+| `_unqueueCfgAdd` | 25994 | 9 | `_cfgKey` `_deckCardLeave` `_renderCfgDeck` | `_cfgAddInline` |
+| `_updateDocPhotoCount` | 25452 | 25 | `_syncSaveDisabledForBadFiles` | `_addRejectedFileChip` `_handlePhotoFiles` `addDocGroup` `addDriveRef` |
+| `_updateMovActionBar` | 12027 | 35 | `_movCanAct` `_selectedMovements` | `_clearMovSelection` `deleteSelectedMovements` `renderMovements` `toggleMovSelect` `toggleMovSelectAll` |
+| `_updateMoveSubmitState` | 7494 | 13 | `_moveFormProblem` | `_applyMoveMaterial` `_entryFromIncoming` `closeModal` `openMoveModal` |
+| `_updateStockSelectBar` | 10354 | 13 | `_selectedStockRows` | `clearStockSelection` `renderStock` `toggleStockSelect` |
+| `_updateUsrActionBar` | 34095 | 49 | `_selectedUsers` | `_renderUsersTable` `toggleUsrSelect` `toggleUsrSelectAll` |
+| `_userCellHtml` | 8452 | 11 | `_escAttr` `_he` `_personName` | `renderMovements` |
+| `_userFormMsg` | 34427 | 8 | — | `_guardarUsuario_` `deleteUserPermanently` `resetUserForm` `saveUser` |
+| `_userInlineHtml` | 8487 | 7 | `_escAttr` `_he` `_personName` | `_paintTrash` |
+| `_usrPickable` | 34044 | 1 | — | `_selectedUsers` |
+| `_vacAbrirDesdeEstante` | 28130 | 4 | `closeRackDrawer` `openMoveContents` | `openRackDrawer` |
+| `_vacAll` | 28449 | 4 | `_vacRedibujar` | — |
+| `_vacAviso` | 28454 | 6 | — | `_vacRedibujar` `_vacSubmit` `openMoveContents` |
+| `_vacClave` | 28126 | 3 | `_normKey` | `_vacElegidas` `_vacRedibujar` `_vacSubmit` `openMoveContents` |
+| `_vacCorto` | 28117 | 5 | — | `_vacSubmit` |
+| `_vacDeshacer` | 28502 | 15 | `_showConfirm` `_vacDeshacerAhora` | `_paintMoves` `_vacSubmit` |
+| `_vacDeshacerAhora` | 28518 | 55 | `_acWrite` `_h` `_humanErr` `_limpiarGuardando` `_marcarGuardando` `_paintMoves` `_sysCacheDrop` `_sysRemember` `loadDataFromGoogle` `showToast` `undoMoveBatch` | `_vacDeshacer` |
+| `_vacDestAllChanged` | 28417 | 14 | `_vacEstaMixto` `_vacRedibujar` | — |
+| `_vacDestinos` | 28346 | 7 | `_normKey` | `openMoveContents` |
+| `_vacElegidas` | 28463 | 23 | `_qty` `_vacClave` | `_vacRedibujar` `_vacSubmit` |
+| `_vacEstaMixto` | 28411 | 5 | — | `_vacDestAllChanged` |
+| `_vacInfo` | 28364 | 8 | — | — |
+| `_vacLotes` | 28714 | 8 | — | `_vacRedibujar` `_vacSubmit` |
+| `_vacOpcionMixta` | 28407 | 4 | — | `_vacSincroDestino` |
+| `_vacPorque` | 28729 | 8 | `_stripTags` | `_vacSubmit` |
+| `_vacRedibujar` | 28574 | 99 | `_vacAviso` `_vacClave` `_vacElegidas` `_vacLotes` `_vacSincroDestino` | `_vacAll` `_vacDestAllChanged` `_vacSubmit` `openMoveContents` |
+| `_vacSincroDestino` | 28433 | 12 | `_vacOpcionMixta` | `_vacRedibujar` |
+| `_vacSubmit` | 28738 | 200 | `_acWrite` `_aplicarStockDelServidor` `_btnBusy` `_btnDone` `_errorConocido` `_h` `_humanErr` `_limpiarGuardando` `_marcarGuardando` `_normKey` `_stripTags` `_vacAviso` `_vacClave` `_vacCorto` `_vacDeshacer` `_vacElegidas` `_vacLotes` `_vacPorque` `_vacRedibujar` `closeModal` `loadDataFromGoogle` `moveLocationContents` `openMoveContents` `renderAll` `showToast` | — |
+| `_valorLegible` | 18671 | 5 | — | `_ofrecerCorregirLaEntrada` |
+| `_verLaEntradaDeLaEntrega` | 18823 | 8 | `_entradasDeLaEntrega` `_showMovementRows` `showToast` | `_terminarPropagacion` |
+| `_vigilarGuardar` | 35836 | 49 | — | `_barraMarcados` `_drawDailyReport` `_renderCompanyTab` `_renderPermissionsTab` |
+| `_vigilarVentanasQueSeAbren` | 35960 | 65 | `_btnReset` `_equisMedir` | — |
+| `_visibleColCount` | 8083 | 9 | `_colHidden` `_colOrder` `_colSuppressed` | `renderMovements` `renderStock` |
+| `_weekArrivals` | 31977 | 11 | `_incInWeek` `_incOnDay` | `openWeekSchedule` `showMorningPopup` |
+| `_weekBounds` | 31944 | 6 | `_isoDate` | `_incInWeek` `_overdueThisWeek` |
+| `_wireColEdit` | 8368 | 50 | `_colCfg` `_colHidden` `_colOrder` `_saveColView` | `renderColHead` `renderMovements` |
+| `_wireImportSheetPicker` | 20592 | 4 | `_parseImportSheet` | `_parseImportSheet` `_renderImportPreview` |
+| `_wireLocDnD` | 22383 | 52 | `_locMarkDirty` `_redrawLocGroups` | `_redrawLocGroups` |
+| `_wireLocMerge` | 22217 | 6 | `_locBarra` | `_redrawLocGroups` |
+| `_wireSimilarGroups` | 22645 | 59 | `_applyMergeLocally` `_btnBusy` `_dismissSimGroup` `_h` `_mergeFailed` `_refreshSimHeader` `_rowLeave` `_showConfirm` `mergeConfigValues` `processMovement` | `_renderSettingsTab` |
+| `_wireTarjetas` | 11226 | 42 | `_cerrarEditorDeColumnas` `_enModoTarjeta` `_sincronizarTarjetas` | `_wireTarjetasMov` `_wireTarjetasStock` |
+| `_wireTarjetasMov` | 11219 | 1 | `_wireTarjetas` | — |
+| `_wireTarjetasStock` | 11220 | 1 | `_wireTarjetas` | — |
+| `_wizAddEmpty` | 8897 | 10 | `_wizCaja` `_wizDibuja` | `_wizHd` `_wizTecla` `wizRender` |
+| `_wizAddUserRow` | 9046 | 11 | `_wizDrawUsers` `_wizSyncUsers` | `_wizDrawUsers` `wizRender` |
+| `_wizCaja` | 8886 | 5 | — | `_wizAddEmpty` `_wizDibuja` `_wizParpadea` |
+| `_wizChoca` | 8910 | 6 | `_wizLee` | `_wizCommit` |
+| `_wizCommit` | 8932 | 17 | `_wizChoca` `_wizNorm` `_wizParpadea` `_wizPone` `showToast` | `_wizDibuja` `_wizTecla` |
+| `_wizDibuja` | 8970 | 31 | `_escAttr` `_wizCaja` `_wizCommit` `_wizLee` `_wizQuita` `_wizTecla` | `_wizAddEmpty` `_wizGenerate` `_wizPreset` `_wizQuita` `wizRender` |
+| `_wizDrawUsers` | 9067 | 15 | `_escAttr` `_wizAddUserRow` `_wizRemoveUser` | `_wizAddUserRow` `_wizRemoveUser` `wizRender` |
+| `_wizExpand` | 9010 | 11 | — | `_wizGenerate` |
+| `_wizGenerate` | 9022 | 18 | `_wizDibuja` `_wizExpand` `showToast` | `wizRender` |
+| `_wizHd` | 9002 | 5 | `_wizAddEmpty` | `wizRender` |
+| `_wizLee` | 8880 | 3 | — | `_wizChoca` `_wizDibuja` `_wizTecla` |
+| `_wizLogoPick` | 8847 | 9 | `_resizeLogoFile` | `wizRender` |
+| `_wizNorm` | 8891 | 1 | — | `_wizCommit` `_wizPurga` `wizValidate` |
+| `_wizParpadea` | 8919 | 9 | `_wizCaja` | `_wizCommit` |
+| `_wizPone` | 8883 | 3 | — | `_wizCommit` `_wizTecla` |
+| `_wizPreset` | 8857 | 6 | `_wizDibuja` | `wizRender` |
+| `_wizPurga` | 8963 | 6 | `_wizNorm` | `wizCollect` |
+| `_wizQuita` | 8908 | 1 | `_wizDibuja` | `_wizDibuja` |
+| `_wizRemoveUser` | 9057 | 1 | `_wizDrawUsers` `_wizSyncUsers` | `_wizDrawUsers` |
+| `_wizSyncUsers` | 9059 | 7 | — | `_wizAddUserRow` `_wizRemoveUser` `wizFinish` |
+| `_wizTecla` | 8950 | 11 | `_wizAddEmpty` `_wizCommit` `_wizLee` `_wizPone` | `_wizDibuja` |
+| `_wqPump` | 14865 | 6 | `_cierreDeTanda` | `_acWrite` |
+| `abrirNovedades` | 38312 | 20 | `_nvGuardar` `_nvPintar` `_nvPintarPunto` | `_nvAlArrancar` |
+| `addDocGroup` | 25137 | 93 | `_arrastrarParaOrdenar` `_camaraOtraVez` `_handlePhotoFiles` `_he` `_suggestedDocName` `_updateDocPhotoCount` `addDriveRef` `toggleDriveAttach` `triggerCameraCapture` `triggerGalleryPick` | `resetAttachDocBuilder` `resetDocBuilder` |
+| `addDriveRef` | 25420 | 31 | `_updateDocPhotoCount` `extractDriveId` `showToast` | `addDocGroup` |
+| `addExitLocRowMat` | 16367 | 24 | `_escAttr` `removeExitLocRowMat` `syncExitMatTotal` `syncExitRackAvail` | `addExitMatLine` `autoFillExitMatRows` |
+| `addExitMatLine` | 16293 | 64 | `_catHelperHtml` `_catOptions` `_checkExitMatSuggest` `addExitLocRowMat` `autoFillExitMatRows` `removeExitMatLine` `syncExitRackAvail` `updateExitMatNameList` | `_fillExitLinesFrom` `_initMultiExitSection` |
+| `addExitRow` | 12799 | 20 | `removeExitRow` `updateExitTotal` `validateExitRows` | `autoFillExitRows` `openMoveModal` |
+| `addLocRow` | 12756 | 20 | `removeLocRow` `updateLocTotal` `updateNotifyPreview` | `openMoveModal` |
+| `addLocRowMat` | 15952 | 14 | `_attachMatLocQtyListener` `removeLocRowMat` `syncMatLineQty` | `_matLineTpl` `addMatLine` |
+| `addMatLine` | 15900 | 29 | `_fillSharedFromHistory` `_matLineTpl` `addLocRowMat` `updateMatLineNameList` `updateMultiMatTotal` | `_initMultiMatSection` |
+| `addTransferRow` | 12967 | 43 | `removeTransferRow` `renderTransferLocPicker` `validateTransferRows` | `_initMultiTransferSection` `_prefillMoveModalMaterial` `addTransferRowFromChip` |
+| `addTransferRowFromChip` | 12931 | 35 | `_qty` `addTransferRow` `renderTransferLocPicker` `validateTransferRows` | `renderTransferLocPicker` |
+| `adjustIsDown` | 9726 | 3 | — | `renderMovements` `renderProjectView` |
+| `aiExtractFromIncoming` | 33949 | 27 | `_applyAiResultToIncomingModal` `_pickFileForAI` `_readFileAsBase64` `extractDocumentInfo` | — |
+| `aiExtractFromModal` | 33887 | 24 | `_applyAiResultToEntryModal` `_pickFileForAI` `_readFileAsBase64` `extractDocumentInfo` | — |
+| `applyCompanyBranding` | 9263 | 87 | `_fetchPrivateFile` `_fitAppLogo` `_setFavicon` `_syncBrandWidth` `_syncProductLinks` | `_saveCompanyProfile` `loadDataFromGoogle` |
+| `applyRoleUI` | 37615 | 69 | `_basicPintar` `_escPintarBoton` `_ponerEquis` `_setAccountIdentity` | `loadDataFromGoogle` |
+| `applySimilarHint` | 25708 | 8 | `checkStock` `updateNotifyPreview` | — |
+| `autoExtractName` | 13891 | 9 | `updateNotifyPreview` | — |
+| `autoFillExitMatRows` | 17375 | 18 | `_normKey` `addExitLocRowMat` `nt` `showToast` `syncExitRackAvail` | `_applyExitMatSuggest` `_fillExitLinesFrom` `addExitMatLine` |
+| `autoFillExitRows` | 13082 | 27 | `_normKey` `addExitRow` `nt` | — |
+| `buildDocMap` | 10282 | 45 | `_mdyToIso` `nt` | `renderStock` |
+| `catBadge` | 9759 | 5 | `_he` `nt` | `_filterMatList` `_incItemHtml` `_incRowHtml` `_monSectionHtml` `_renderPacksPanel` `renderMovements` `renderStock` |
+| `cerrarNovedades` | 38333 | 5 | `_nvPintarPunto` | `_nvPintar` |
+| `checkMorningPopup` | 31868 | 20 | `_incOnDay` `_incStillPending` `_isoDate` `_thisWeeksDeliveries` `showMorningPopup` | `loadDataFromGoogle` |
+| `checkStock` | 13842 | 38 | `_fillQtyFromAvail` `_he` `_normKey` `locSummary` `nt` | `_applyAiResultToEntryModal` `_applyMoveMaterial` `_prefillMoveModalMaterial` `applySimilarHint` `setModalType` |
+| `clearStockSelection` | 10368 | 5 | `_updateStockSelectBar` | `closeModal` |
+| `closeAccountMenu` | 38389 | 11 | — | `openLegal` |
+| `closeIfOutside` | 24825 | 5 | `_flashModalHeader` | — |
+| `closeMediaPreview` | 29616 | 8 | `_releaseMediaPreviewBlob` | — |
+| `closeModal` | 24795 | 26 | `_btnReset` `_clearRowModes` `_nudgeSettingsClosed` `_refreshCatHelpers` `_updateMoveSubmitState` `clearStockSelection` `refreshCategoryDropdowns` `refreshDropdowns` `resetAttachDocBuilder` | `_aiSetupFromEmail` `_cerrarYSeguir` `_emailImportAMano` `_emailSaveAll` `_guardarUsuario_` `_incDupCrearIgual` `_incDupEditarLaQueExiste` `_incomingDeleted` `_quienGuardar` `_quienSaltar` `_showMovementRows` `_submitAttachmentYa` `_vacSubmit` `closeMoveModalGuarded` `deleteUserPermanently` `saveEditMov` `saveIncomingItem` `saveMonitorSettings` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReassign` `submitReportIssue` |
+| `closeMorningPopup` | 33849 | 9 | `_isoDate` | — |
+| `closeMoveModalGuarded` | 25029 | 12 | `_moveModalHasData` `_showConfirm` `closeModal` | — |
+| `closeRackDrawer` | 29436 | 4 | — | `_rdwMoveFromDrawer` `_rdwReassignFromDrawer` `_refreshOpenRackDrawer` `_vacAbrirDesdeEstante` |
+| `deleteIncomingItem` | 31491 | 11 | `_doDeleteIncomingItem` `_showConfirm` | — |
+| `deleteMovementRow` | 11916 | 17 | `_doDeleteMovementRow` `_movByRowIdx` `_progStart` `_showConfirm` | `renderMovements` |
+| `deleteSelectedMovements` | 12138 | 52 | `_borrarEnTanda` `_doDeleteMovementRow` `_progStart` `_selectedMovements` `_showConfirm` `_updateMovActionBar` | — |
+| `deleteSelectedUser` | 34415 | 6 | `_selectedUsers` `deleteUserPermanently` | — |
+| `deleteUserPermanently` | 34368 | 43 | `_btnBusy` `_btnDone` `_h` `_renderUsersTable` `_showConfirm` `_sysCachePut` `_userFormMsg` `closeModal` `deleteUserRow` `processMovement` `showToast` | `deleteSelectedUser` |
+| `dismissToast` | 36470 | 6 | — | `_limpiarGuardando` `showToast` |
+| `displayName` | 8419 | 3 | — | `exportMovementsCSV` `exportProjectCSV` `renderMovements` `renderProjectView` `sendPmGroupedEmails_` `updateMatList` |
+| `drawInventoryCharts` | 12712 | 42 | `_cargarCharts` `_rotulosDeBarra` | — |
+| `editSelectedMovement` | 12108 | 5 | `_selectedMovements` `openEditMovModal` | — |
+| `editSelectedUser` | 34203 | 5 | `_selectedUsers` `editUser` | — |
+| `editUser` | 34312 | 28 | `_mostrarInvitar` | `editSelectedUser` |
+| `exitSelectedStock` | 10409 | 59 | `_exitBloqueado` `_fillExitLinesFrom` `_selectedStockRows` `_showConfirm` `openMoveModal` | — |
+| `exportMovementsCSV` | 27242 | 17 | `_csvCell` `_todayIso` `displayName` `nt` | — |
+| `exportProjectCSV` | 27260 | 16 | `_csvCell` `_todayIso` `displayName` `nt` | — |
+| `extractDriveId` | 10873 | 10 | — | `_fetchPrivateFile` `_renderAttachExistingDocs` `addDriveRef` `renderDocLinks` `renderStock` |
+| `finishColEdit` | 8310 | 31 | `_colCfg` `_colDef` `_h` `_labelKey` `_ownsLabelKey` `_setColBarMode` `processMovement` `saveColumnPrefs` `showToast` | — |
+| `getBase64` | 8545 | 31 | `_leerBase64Crudo` | `_onReportIssuePhotos` |
+| `loadDataFromGoogle` | 34841 | 199 | `_announceSystemActivity` `_applyData` `_checkVersionMatch` `_connDatosAlDia` `_handleNeedsSetup` `_he` `_hideSplash` `_loadCache` `_nvAlArrancar` `_offerSetupIfUnconfigured` `_refreshOpenExitForm` `_restoreTab` `_saveCache` `_setAccountIdentity` `_showAccessDeniedScreen` `_showGoogleSignIn` `_showSetupNudge` `applyCompanyBranding` `applyRoleUI` `checkMorningPopup` `getInitialData` `getSetupState` `refreshCategoryDropdowns` `refreshDropdowns` `refreshProjectDropdown` `renderActiveUsers` `renderAll` `setConnStatus` `setLoading` `showToast` | `_applyCfgChangeLocally` `_catBarra` `_cfgPickBarra` `_commitImport` `_emailSaveAll` `_incomingDeleted` `_locBarra` `_matCall` `_pulseOk` `_rebuildStockNow` `_reloadWhenIdle` `_signOut` `_tandaPaso` `_undoImport` `_vacDeshacerAhora` `_vacSubmit` `saveEditMov` `wizFinish` |
+| `locSummary` | 9567 | 6 | — | `checkStock` `renderStock` |
+| `monitorSelectAll` | 30252 | 15 | `_renderMonitor` | — |
+| `moveBadge` | 9695 | 17 | `normMT` | `renderMovements` |
+| `normMT` | 9688 | 6 | `nt` | `moveBadge` `refreshDropdowns` `renderMovements` `renderProjectView` `renderStats` `rowClass` |
+| `nt` | 7227 | 1 | — | `_buildRackMap` `_catLabelFor` `_checkExitMatSuggest` `_checkIncomingSuggest` `_checkStockSuggest` `_entryFromIncoming` `_exitLiveNotice` `_fillEditGapsFromHistory` `_fillExitLinesFrom` `_fillSharedFromHistory` `_findSimilarMaterial` `_fueraAplicar` `_fueraDelMaterial` `_fueraOrigenAuto` `_fueraSobrante` `_fueraSugerir` `_incDupPreguntar` `_incDuplicados` `_incMatchesMove` `_lvReasons` `_monToggleItem` `_renderCategoriesTab` `_renderMonitor` `_soleRackFor` `_stockMatchesFor` `autoFillExitMatRows` `autoFillExitRows` `buildDocMap` `catBadge` `checkStock` `exportMovementsCSV` `exportProjectCSV` `normMT` `openEditMovModal` `openMonitorModal` `openRackDrawer` `openReassignModal` `renderMovements` `renderProjectView` `renderStock` `renderTransferLocPicker` `renderWarehouseMap` `submitMultiEntry` `syncExitRackAvail` `triggerSimilarCheck` `updateExitMatNameList` `updateMatLineNameList` `updateMatList` `validateExitRows` `validateTransferRows` |
+| `nz` | 7226 | 1 | — | — |
+| `openAttachModal` | 25107 | 12 | `_parseDocLinksList` `_renderAttachExistingDocs` `resetAttachDocBuilder` | `renderMovements` |
+| `openCategorySettings` | 7311 | 4 | `openSettingsModal` | `_catHelperHtml` |
+| `openEditMovModal` | 38759 | 65 | `_fillEditGapsFromHistory` `nt` `showToast` | `editSelectedMovement` `renderMovements` |
+| `openEmailImport` | 31555 | 9 | — | — |
+| `openIncomingModal` | 30626 | 79 | `_he` `_incFirstDocUrl` `_incSetCategory` `_incSyncDateMode` `_isoDate` `_privImgTag` `_syncEntryOffer` | `_emailImportAMano` `_incDupEditarLaQueExiste` `_markArrivedFromPopup` |
+| `openLegal` | 38356 | 11 | `closeAccountMenu` | — |
+| `openLockModal` | 29719 | 15 | `_proPitch` | — |
+| `openMediaPreview` | 29476 | 121 | `_dataUrlToBlob` `_fetchPrivateFile` `_he` `_releaseMediaPreviewBlob` | — |
+| `openMonitorModal` | 30045 | 39 | `_renderMonitor` `_shrinkMonitorNames` `nt` | — |
+| `openMoveContents` | 28135 | 174 | `_buildRackMap` `_escAttr` `_findLock` `_he` `_vacAviso` `_vacClave` `_vacDestinos` `_vacRedibujar` | `_repintarTrasReserva` `_vacAbrirDesdeEstante` `_vacSubmit` |
+| `openMoveModal` | 13134 | 89 | `_equisMedir` `_focusMoveName` `_initMultiTransferSection` `_syncMoveTypeBarForRdw` `_todayIso` `_updateMoveSubmitState` `addExitRow` `addLocRow` `resetDocBuilder` `setModalType` | `_entryFromIncoming` `_escHacer` `_rdwMoveFromDrawer` `exitSelectedStock` |
+| `openRackDrawer` | 27839 | 120 | `_buildRackMap` `_findLock` `_he` `_pintarSiCambia` `_rdwBoton` `_rdwTitle` `_vacAbrirDesdeEstante` `nt` | `_escHacer` `_refreshOpenRackDrawer` `_repintarCajonSiProcede` |
+| `openReassignModal` | 28939 | 56 | `_catOptions` `_findLock` `_he` `_normKey` `_raSyncDesde` `nt` | `_rdwReassignFromDrawer` |
+| `openReportIssueModal` | 9494 | 15 | `_renderReportIssuePreview` | — |
+| `openSettingsModal` | 17884 | 33 | `_clearRowModes` `_filterSettingsSidebar` `_loadSettings` `_pintarVersionAjustes` `_renderSettingsTab` | `_aiSetupFromEmail` `_nudgeSetUpNow` `_openSystemActivity` `openCategorySettings` |
+| `openUserForm` | 34197 | 5 | `resetUserForm` | — |
+| `openUsersModal` | 34003 | 5 | `_loadUsersTable` `resetUserForm` | — |
+| `openWeekSchedule` | 33682 | 13 | `_isoDate` `_overdueThisWeek` `_thisWeeksDeliveries` `_weekArrivals` `showMorningPopup` `showToast` | — |
+| `printSelectedLabels` | 12095 | 12 | `_labelsFromMovements` `_openLabels` `_selectedMovements` `showToast` | — |
+| `qrBytes` | 32294 | 12 | — | `qrCodewords` |
+| `qrCodewords` | 32315 | 48 | `qrBytes` `qrDatosDe` `qrEC` `qrVersionPara` | `qrMatriz` |
+| `qrDatosDe` | 32288 | 4 | — | `qrCodewords` `qrVersionPara` |
+| `qrEC` | 32257 | 11 | `qrGenPoly` `qrMul` | `qrCodewords` |
+| `qrFormato` | 32499 | 8 | — | `qrGenerar` |
+| `qrGenerar` | 32517 | 40 | `qrFormato` `qrMascara` `qrMatriz` `qrPenaliza` `qrVersionBits` | `qrSvg` |
+| `qrGenPoly` | 32242 | 13 | `qrMul` | `qrEC` |
+| `qrMascara` | 32441 | 12 | — | `qrGenerar` |
+| `qrMatriz` | 32365 | 75 | `qrCodewords` | `qrGenerar` |
+| `qrMul` | 32236 | 4 | — | `qrEC` `qrGenPoly` |
+| `qrPenaliza` | 32454 | 44 | — | `qrGenerar` |
+| `qrSvg` | 32561 | 19 | `qrGenerar` | `_labelQr` `_locLabelHtml` |
+| `qrVersionBits` | 32508 | 7 | — | `qrGenerar` |
+| `qrVersionPara` | 32307 | 7 | `qrDatosDe` | `qrCodewords` |
+| `refreshCategoryDropdowns` | 7321 | 29 | `_catOptions` `_refreshCatHelpers` | `_applyCfgChangeLocally` `closeModal` `loadDataFromGoogle` |
+| `refreshDropdowns` | 27099 | 131 | `_recomputeCfgDeck` `normMT` `updateMatList` | `_applyCfgChangeLocally` `_applyMergeLocally` `_cfgAddValue` `_locBarra` `_locMarkDirty` `closeModal` `loadDataFromGoogle` |
+| `refreshProjectDropdown` | 12578 | 7 | — | `loadDataFromGoogle` |
+| `releaseEmptyReservationsConfirm` | 27660 | 28 | `_doUnlockMany` `_reservasActivas` `_showConfirm` `showToast` | — |
+| `removeExitLocRowMat` | 16392 | 6 | `syncExitMatTotal` `syncExitRackAvail` | `addExitLocRowMat` |
+| `removeExitMatLine` | 16358 | 8 | `updateMultiExitTotal` | `addExitMatLine` |
+| `removeExitRow` | 12820 | 7 | `updateExitTotal` `validateExitRows` | `addExitRow` |
+| `removeLocRow` | 12777 | 6 | `updateLocTotal` | `addLocRow` |
+| `removeLocRowMat` | 15967 | 6 | `syncMatLineQty` | `addLocRowMat` |
+| `removeMatLine` | 15944 | 7 | `updateMultiMatTotal` | `_matLineTpl` |
+| `removeTransferRow` | 13011 | 13 | `renderTransferLocPicker` `validateTransferRows` | `addTransferRow` |
+| `renderActiveUsers` | 38524 | 28 | `_displayRole` `_he` | `_pulseOk` `loadDataFromGoogle` `toggleAccountMenu` |
+| `renderAll` | 29947 | 43 | `_activeTab` `_refrescarAjustesAbiertos` `_refreshMorningPopup` | `_alsoArrivedSave` `_aplicarStockDelServidor` `_doDeleteMovementRow` `_locMarkDirty` `_quitarMovimientosPorId` `_restoreMovement` `_shortStockFix` `_submitAttachmentYa` `_terminarPropagacion` `_vacSubmit` `loadDataFromGoogle` `saveEditMov` `saveIncomingItem` |
+| `renderColHead` | 8260 | 8 | `_colCfg` `_colHeadRowHtml` `_fijarMinTabla` `_wireColEdit` | `_applyColumnPrefs` `renderStock` |
+| `renderDocLinks` | 11038 | 42 | `_escAttr` `_he` `_privImgTag` `extractDriveId` | `renderMovements` |
+| `renderIncoming` | 30402 | 4 | `renderIncomingTable` `renderIncomingWeekGrid` | — |
+| `renderIncomingTable` | 30458 | 77 | `_he` `_incCamposBuscables` `_incIsOverdue` `_incRowHtml` `_isoDate` | `renderIncoming` |
+| `renderIncomingWeekGrid` | 30407 | 42 | `_dayLabel` `_incItemHtml` `_incOnDay` `_isoDate` | `renderIncoming` |
+| `renderMovements` | 11269 | 508 | `_buscarTambienEnElArchivo` `_celdaDeTarjeta` `_colHeadRowHtml` `_colHidden` `_colOrder` `_escAttr` `_fijarMinTabla` `_he` `_loadMoreMovements` `_movCanAct` `_movsMasNuevoPrimero` `_pintarSiCambia` `_sincronizarBotonFiltros` `_sincronizarTarjetasMov` `_syncMovSelectAll` `_updateMovActionBar` `_userCellHtml` `_visibleColCount` `_wireColEdit` `adjustIsDown` `catBadge` `deleteMovementRow` `displayName` `moveBadge` `normMT` `nt` `openAttachModal` `openEditMovModal` `renderDocLinks` `rowClass` `signoPorLaForma` `toggleMovSelect` | `_loadMoreMovements` `_loadOlderHistoryClicked` `_pintarGuardado` `_showMovementRows` `_spotMovementRows` |
+| `renderProjectView` | 12586 | 67 | `_canSeeCosts` `_he` `_personLabel` `_statLabel` `adjustIsDown` `displayName` `normMT` `nt` `signoPorLaForma` `stockBadge` | — |
+| `renderStats` | 10089 | 191 | `_alertasDeStock` `_buildStockDetailPanel` `_canSeeCosts` `_cifraPorUnidad` `_normKey` `_porUnidadDeMedida` `_reservasResumen` `_statLabel` `normMT` | `saveMonitorSettings` |
+| `renderStock` | 10650 | 216 | `_boneyardMarca` `_catLabelFor` `_celdaDeTarjeta` `_colHidden` `_colOrder` `_colSuppressed` `_escAttr` `_he` `_levelsCell` `_lockLines` `_privImgTag` `_sincronizarTarjetas` `_stockLocks` `_stockState` `_updateStockSelectBar` `_visibleColCount` `buildDocMap` `catBadge` `extractDriveId` `locSummary` `nt` `renderColHead` `stockBadge` `toggleStockSelect` | `_doUnlockMany` `_handleRackPhotoFileChange` `_quitarFotoDeEstante` `_repintarTrasReserva` `submitLockMaterial` |
+| `renderTransferLocPicker` | 12844 | 45 | `_escAttr` `_he` `_normKey` `_syncTransferSrcRacks` `addTransferRowFromChip` `nt` | `_applyMoveMaterial` `_prefillMoveModalMaterial` `addTransferRow` `addTransferRowFromChip` `removeTransferRow` |
+| `renderWarehouseMap` | 27325 | 166 | `_buildRackMap` `_classifyLocation` `_he` `_letterSort` `_locacionesHuerfanas` `_normKey` `_pintarSiCambia` `_reservasTiraHtml` `nt` | `_doUnlockMany` `_handleRackPhotoFileChange` `_quitarFotoDeEstante` `_repintarTrasReserva` `submitLockMaterial` |
+| `resetAttachDocBuilder` | 25629 | 6 | `addDocGroup` | `closeModal` `openAttachModal` |
+| `resetColEdit` | 8342 | 24 | `_colCfg` `_defaultColOrder` `_h` `_ownsLabelKey` `_saveColView` `_showConfirm` `processMovement` `saveColumnPrefs` | — |
+| `resetDocBuilder` | 25616 | 11 | `_docsPlegar` `addDocGroup` | `openMoveModal` |
+| `resetUserForm` | 34341 | 14 | `_mostrarInvitar` `_userFormMsg` | `_guardarUsuario_` `openUserForm` `openUsersModal` |
+| `rowClass` | 9865 | 4 | `normMT` | `renderMovements` |
+| `runEmailImport` | 31579 | 78 | `_aiSetupFromEmail` `_btnBusy` `_btnLabel` `_emailImportAMano` `_h` `_he` `_humanErr` `_renderEmailDrafts` `parseIncomingEmail` `processMovement` | — |
+| `saveEditMov` | 38825 | 94 | `_acWrite` `_aplicarStockDelServidor` `_btnBusy` `_btnLabel` `_clearMovSelection` `_h` `_humanErr` `_setModalBusy` `closeModal` `loadDataFromGoogle` `modifyMovement` `renderAll` `showToast` | — |
+| `saveIncomingItem` | 31133 | 209 | `_btnBusy` `_btnDone` `_btnReset` `_busyRetry` `_entryFromIncoming` `_h` `_incAplicarLocal` `_incDupPreguntar` `_incDuplicados` `_limpiarNombre` `_ofrecerCorregirLaEntrada` `_readFileAsBase64` `_reloadWhenIdle` `_stripTags` `_todoAdd` `addIncoming` `closeModal` `processMovement` `renderAll` `showToast` `updateIncoming` | — |
+| `saveMonitorSettings` | 30361 | 39 | `_h` `_qty` `_stripTags` `closeModal` `processMovement` `renderStats` `setMonitoredMaterials` `showToast` `updateMinStockBulk` | — |
+| `saveUser` | 34436 | 31 | `_dominioParecido` `_guardarUsuario_` `_showConfirm` `_userFormMsg` | — |
+| `setConnStatus` | 37688 | 108 | `_barraArriba` `_hideSplash` | `_pulseFail` `_pulseOk` `loadDataFromGoogle` |
+| `setLoading` | 36592 | 9 | — | `loadDataFromGoogle` |
+| `setModalType` | 13326 | 280 | `_ayudaDeNombres` `_boneyardSync` `_fueraOlvidar` `_initMultiExitSection` `_initMultiMatSection` `_initMultiTransferSection` `_marcarSitioDeFuera` `_origProjMostrar` `_plegarCamposSinUso` `_syncAdjustCount` `_syncMoveMatTotal` `checkStock` `updateMatList` | `_moveTypeBarClick` `openMoveModal` |
+| `setRowMode` | 7588 | 6 | `_applyRowMode` | `_rowModeBarHtml` |
+| `showMorningPopup` | 33759 | 54 | `_applyMorningGreeting` `_incEntryWhere` `_incItemHtml` `_incOnDay` `_overdueThisWeek` `_weekArrivals` | `_refreshMorningPopup` `checkMorningPopup` `openWeekSchedule` |
+| `showTab` | 9910 | 32 | `_basicPestanaFuera` `_clearMovSelection` `_clearRowModes` `_equisMedir` | `_markArrivedFromPopup` `_restoreTab` `_showMovementRows` `submitMultiEntry` |
+| `showToast` | 36363 | 107 | `_he` `_toastIgual` `dismissToast` | `_acWrite` `_aiRemoveKey` `_aiSaveKey` `_avisarUbicacion` `_backupNow` `_busyRetry` `_cfgAddInline` `_cfgCardAction` `_clearErrorLog` `_commitImport` `_crearUbicacionYSeguir` `_doDeleteIncomingItem` `_doDeleteMovementRow` `_doUnlockMany` `_doUnlockMaterial` `_eiSave` `_emailSaveAll` `_emptyTrash` `_emptyTrashSeguir` `_entryFromIncoming` `_fillMovIds` `_guardarPrecio` `_guardarUsuario_` `_handlePhotoFiles` `_handleRackPhotoFileChange` `_incDupEditarLaQueExiste` `_incomingDeleted` `_labelsPrint` `_loadOlderHistoryClicked` `_locCreate` `_locDelete` `_locLabelsPrint` `_locMarkDirty` `_marcarGuardando` `_markArrivedFromPopup` `_matBarra` `_mergeFailed` `_moveTypeBarClick` `_ofrecerCorregirLaEntrada` `_onReportIssuePhotos` `_openSystemActivity` `_pmDirAdd` `_pmDirDelete` `_ponerUbicacion` `_propagarALaEntrada` `_quienGuardar` `_quitarFotoDeEstante` `_rebuildStockNow` `_refreshOpenRackDrawer` `_reservaImpide` `_resizeLogoFile` `_restoreMovement` `_runDataCheck` `_saveArchiveCutoff` `_saveDailyReport` `_savePermSwitch` `_saveWarehouseRoleLabel` `_sendDailyReportNow` `_shortStockFix` `_spotMovementRows` `_submitAttachmentYa` `_tandaPaso` `_terminarPropagacion` `_todoAdd` `_toggleBackup` `_undoImport` `_vacDeshacerAhora` `_vacSubmit` `_verLaEntradaDeLaEntrega` `_wizCommit` `_wizGenerate` `addDriveRef` `autoFillExitMatRows` `deleteUserPermanently` `finishColEdit` `loadDataFromGoogle` `openEditMovModal` `openWeekSchedule` `printSelectedLabels` `releaseEmptyReservationsConfirm` `saveEditMov` `saveIncomingItem` `saveMonitorSettings` `submitAttachment` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReassign` `submitReportIssue` `wizFinish` `wizValidate` |
+| `signoPorLaForma` | 9732 | 3 | — | `renderMovements` `renderProjectView` |
+| `stockBadge` | 9813 | 4 | `_he` `_stockState` | `renderProjectView` `renderStock` |
+| `submitAttachment` | 24572 | 27 | `_collectDocGroups` `_showConfirm` `_submitAttachmentYa` `showToast` | — |
+| `submitLockMaterial` | 29735 | 37 | `_btnBusy` `_btnLabel` `_h` `_rebuildLocksIndex` `_repintarCajonSiProcede` `_stripTags` `closeModal` `lockMaterial` `processMovement` `renderStock` `renderWarehouseMap` `showToast` | — |
+| `submitMultiEntry` | 17528 | 349 | `_aplicarStockDelServidor` `_btnBusy` `_btnLabel` `_busyRetry` `_cerrarYSeguir` `_collectDocGroups` `_entryTodoResolve` `_entryUnitCost` `_errorConocido` `_falloDeEntorno` `_h` `_labelsFromEntry` `_labelsFromMovements` `_limpiarGuardando` `_offerAlsoArrived` `_openLabels` `_pintarGuardado` `_primerGemelo` `_primeraUbicacionMala` `_qty` `_reabrirConLoEscrito` `_reloadWhenIdle` `_setModalBusy` `_showConfirm` `_stripTags` `addMultiEntry` `closeModal` `nt` `processMovement` `showTab` `showToast` | — |
+| `submitMultiExit` | 17394 | 133 | `_aplicarStockDelServidor` `_btnBusy` `_btnLabel` `_busyRetry` `_entryTodoResolve` `_errorConocido` `_h` `_normKey` `_pintarGuardado` `_qty` `_reloadWhenIdle` `_setModalBusy` `_showConfirm` `_stripTags` `addMultiExit` `closeModal` `processMovement` `showToast` | — |
+| `submitReassign` | 29032 | 94 | `_aplicarStockDelServidor` `_btnBusy` `_btnDone` `_btnReset` `_errorConocido` `_h` `_isoDate` `_labelsFromMovements` `_openLabels` `_pintarGuardado` `_reloadWhenIdle` `_setModalBusy` `_stripTags` `closeModal` `processMovement` `reassignMaterial` `showToast` | — |
+| `submitReportIssue` | 9539 | 27 | `_activeTab` `_btnBusy` `_btnLabel` `_h` `closeModal` `reportIssue` `showToast` | — |
+| `switchSettingsTab` | 21200 | 21 | `_clearRowModes` `_limpiarAvisoAjustes` `_renderSettingsTab` | — |
+| `syncExitMatTotal` | 16399 | 9 | `_qty` `_qtyText` `updateMultiExitTotal` | `_applyMoveMaterial` `_prefillMoveModalMaterial` `_refreshOpenExitForm` `_shortStockFix` `addExitLocRowMat` `removeExitLocRowMat` |
+| `syncExitRackAvail` | 16498 | 21 | `_findLock` `_normKey` `_qty` `nt` | `_applyExitMatSuggest` `_applyMoveMaterial` `_prefillMoveModalMaterial` `_refreshOpenExitForm` `_shortStockFix` `addExitLocRowMat` `addExitMatLine` `autoFillExitMatRows` `removeExitLocRowMat` |
+| `syncMatLineQty` | 15974 | 12 | `_qty` `_qtyText` `updateMultiMatTotal` `updateNotifyPreview` | `_applyIncomingSuggest` `_applyMoveMaterial` `_attachMatLocQtyListener` `_entryFromIncoming` `addLocRowMat` `removeLocRowMat` |
+| `toggleAccountMenu` | 38369 | 19 | `heartbeat` `renderActiveUsers` | `togglePresence` |
+| `toggleCfgBell` | 26689 | 5 | — | — |
+| `toggleColEdit` | 8291 | 5 | `_colCfg` `_setColBarMode` | — |
+| `toggleDarkMode` | 36487 | 7 | `_setDarkUI` | — |
+| `toggleDriveAttach` | 25409 | 10 | — | `addDocGroup` |
+| `toggleEntrySameInfo` | 15933 | 10 | — | `_initMultiMatSection` |
+| `toggleExitSameDestination` | 16284 | 8 | — | `_initMultiExitSection` |
+| `toggleMovSelect` | 11980 | 7 | `_syncMovSelectAll` `_updateMovActionBar` | `renderMovements` |
+| `toggleMovSelectAll` | 11991 | 10 | `_updateMovActionBar` | — |
+| `togglePresence` | 38402 | 1 | `toggleAccountMenu` | — |
+| `toggleReservasTira` | 27506 | 19 | — | — |
+| `toggleSelectedUsers` | 34211 | 43 | `_acWrite` `_h` `_progFinDesactivados` `_progFinReactivados` `_progStart` `_renderUsersTable` `_selectedUsers` `_showConfirm` `_sysCachePut` `removeUser` `updateUser` | — |
+| `toggleStockDetail` | 10328 | 4 | — | — |
+| `toggleStockPanel` | 30026 | 4 | — | — |
+| `toggleStockSelect` | 10334 | 6 | `_updateStockSelectBar` | `renderStock` |
+| `toggleUsrSelect` | 34052 | 7 | `_syncUsrSelectAll` `_updateUsrActionBar` | `_renderUsersTable` |
+| `toggleUsrSelectAll` | 34060 | 10 | `_updateUsrActionBar` | — |
+| `triggerCameraCapture` | 25310 | 4 | — | `addDocGroup` |
+| `triggerGalleryPick` | 25315 | 4 | — | `addDocGroup` |
+| `triggerSimilarCheck` | 25673 | 34 | `_findSimilarMaterial` `nt` | — |
+| `unlockMaterialConfirm` | 29792 | 32 | `_doUnlockMaterial` `_lockById` `_showConfirm` | `_resvImpideDialogo` |
+| `updateExitMatNameList` | 16520 | 10 | `nt` | `_applyMoveMaterial` `_prefillMoveModalMaterial` `addExitMatLine` |
+| `updateExitTotal` | 12828 | 8 | `_qty` `_qtyText` | `addExitRow` `removeExitRow` |
+| `updateLocTotal` | 12784 | 13 | `_qty` `_qtyText` `updateNotifyPreview` | `_applyAiResultToEntryModal` `addLocRow` `removeLocRow` |
+| `updateMatLineNameList` | 15998 | 14 | `nt` | `_applyMoveMaterial` `_entryFromIncoming` `_matLineTpl` `addMatLine` |
+| `updateMatList` | 25718 | 26 | `displayName` `nt` | `_applyAiResultToEntryModal` `refreshDropdowns` `setModalType` |
+| `updateMultiExitTotal` | 16409 | 8 | `_qty` `_qtyText` | `_applyMoveMaterial` `_fillExitLinesFrom` `removeExitMatLine` `syncExitMatTotal` |
+| `updateMultiMatTotal` | 15987 | 10 | `_qty` `_qtyText` | `_applyMoveMaterial` `_entryFromIncoming` `addMatLine` `removeMatLine` `syncMatLineQty` |
+| `updateNotifyPreview` | 13901 | 36 | `_qty` `_qtyText` | `_applyAiResultToEntryModal` `addLocRow` `applySimilarHint` `autoExtractName` `syncMatLineQty` `updateLocTotal` |
+| `validateExitRows` | 13110 | 22 | `_normKey` `_qty` `nt` | `addExitRow` `removeExitRow` |
+| `validateTransferRows` | 13025 | 45 | `_findLock` `_normKey` `_qty` `_syncMoveMatTotal` `nt` | `_applyMoveMaterial` `_prefillMoveModalMaterial` `addTransferRow` `addTransferRowFromChip` `removeTransferRow` |
+| `wizCollect` | 8669 | 14 | `_wizPurga` | `wizFinish` `wizGo` |
+| `wizFinish` | 9083 | 53 | `_btnBusy` `_btnLabel` `_he` `_wizSyncUsers` `loadDataFromGoogle` `saveSetupWizard` `showToast` `wizCollect` | `wizRender` |
+| `wizGo` | 8658 | 8 | `wizCollect` `wizRender` `wizValidate` | `wizRender` |
+| `wizRender` | 8701 | 113 | `_escAttr` `_he` `_wizAddEmpty` `_wizAddUserRow` `_wizDibuja` `_wizDrawUsers` `_wizGenerate` `_wizHd` `_wizLogoPick` `_wizPreset` `wizFinish` `wizGo` | `wizGo` `wizStart` |
+| `wizStart` | 8650 | 7 | `wizRender` | `_handleNeedsSetup` `_offerSetupIfUnconfigured` |
+| `wizValidate` | 8684 | 16 | `_wizNorm` `showToast` | `wizGo` |
 

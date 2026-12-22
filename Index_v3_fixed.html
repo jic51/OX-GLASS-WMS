@@ -3767,6 +3767,39 @@
       align-self:center;white-space:nowrap}
     .toast-accion:hover{filter:brightness(1.08)}
     .toast-accion:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+    /* ── EL ANILLO QUE CUENTA LO QUE QUEDA ──────────────────────────────────
+       Jose, 14/12: *"los 20 segundos del undo del traslado de una locación a
+       otra debe tener un anillo que se vaya llenando hasta que lleguen los 20
+       segundos y desaparezca"*.
+
+       SE LLENA, no se vacía, y la diferencia importa: un anillo que se vacía es
+       una cuenta atrás —«se te acaba el tiempo»— y desde la v17.11 la mudanza
+       también se puede deshacer mañana desde Ajustes. Lo que se va es el atajo,
+       no la oportunidad, así que el anillo dice «esto se está completando», no
+       «corre».
+
+       Es un SVG y no un `conic-gradient` animado: lo segundo necesita `@property`
+       para poder animarse, y esta app corre en los teléfonos que haya en la
+       bodega. Un `stroke-dashoffset` lo anima cualquier navegador desde hace diez
+       años.
+
+       62.83 es la vuelta entera de un radio 10 (2πr). Está escrito aquí y no
+       calculado en ningún sitio: si alguien cambia el radio, el número de al lado
+       es lo primero que verá. */
+    .toast-anillo{width:18px;height:18px;flex-shrink:0;align-self:center;margin-left:var(--sp-2)}
+    .toast-anillo svg{width:100%;height:100%;display:block;transform:rotate(-90deg)}
+    .toast-anillo circle{fill:none;stroke-width:3}
+    .toast-anillo .pista{stroke:var(--border)}
+    .toast-anillo .llena{stroke:var(--accent);stroke-linecap:round;
+      stroke-dasharray:62.83;stroke-dashoffset:62.83;
+      animation:toastAnillo var(--anillo-dur,20000ms) linear forwards}
+    @keyframes toastAnillo{to{stroke-dashoffset:0}}
+    /* Quien pidió que la pantalla no se mueva se queda con el anillo LLENO, que
+       es lo que dice «esto tiene un tiempo» sin moverse. Vaciarlo sería
+       esconderle el dato entero. */
+    @media (prefers-reduced-motion:reduce){
+      .toast-anillo .llena{animation:none;stroke-dashoffset:0}
+    }
     /* ── UNA SECCIÓN PLEGADA ──────────────────────────────────────────────
        Tiene que parecer pulsable sin parecer un botón de acción: lo que hay
        detrás no es «hacer algo», es «ver el resto». De ahí el borde punteado,
@@ -6917,7 +6950,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.20';
+var APP_VERSION = '17.21';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6942,7 +6975,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'e216169c';
+var APP_BUILD = 'e228b271';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -31529,6 +31562,14 @@ function openEmailImport(){
   setTimeout(function(){ document.getElementById('emailImportText').focus(); }, 60);
 }
 
+/* La salida que siempre tiene que haber: si la IA no puede, el trabajo sigue
+ * pudiéndose hacer. Cierra el lector y abre la ventana de añadir una entrega a
+ * mano, que es la misma a la que lleva «+ Add Expected». */
+function _emailImportAMano(){
+  closeModal('emailImportOverlay');
+  try { openIncomingModal(); } catch (e) { console.error('a mano:', e); }
+}
+
 function _emailImportBack(){
   document.getElementById('emailImportStep1').style.display = '';
   document.getElementById('emailImportStep2').style.display = 'none';
@@ -31561,7 +31602,7 @@ function runEmailImport(){
     })
     .withFailureHandler(function(err){
       _btnLabel(btn, 'Read it');
-      var msg = (err && err.message ? err.message : String(err)).replace(/^Error:\s*/i, '');
+      var msg = _humanErr(err);
       // A feature that was never switched on is not a broken feature, and it
       // should not look like one. The server sends NO_AI_KEY as a marker; this
       // turns it into an explanation and a way forward, in the tone of an
@@ -31583,7 +31624,33 @@ function runEmailImport(){
           '</div>';
         return;
       }
-      status.textContent = msg;
+      /* ── EL AVISO, CORTO Y CON ALGO QUE PULSAR ──────────────────────────
+       *
+       * Jose, 22/12: *"no le estamos dando la información importante y
+       * directamente al cliente"*, y: *"no debemos poner un id en el mensaje
+       * porque no significa nada para el usuario"*.
+       *
+       * Lo del id era un despiste con nombre propio: `_humanErr` quita el
+       * `[ID: …]` y lo manda a la consola desde la v12.56, y esta pantalla se
+       * escribió su propia limpieza —un `replace` del `Error:`— que se dejaba
+       * las otras dos cosas. Una tercera copia de algo que ya existía, y la
+       * copia estaba a medias. Ahora pasa por la de verdad.
+       *
+       * Y la marca `[AI_FREE_KEY]` del servidor se convierte aquí en el enlace
+       * de facturación, porque un enlace dentro de un texto de error llega al
+       * navegador como letras. La alternativa —meterlo a mano— va al lado
+       * siempre: el aviso tiene que terminar en algo que se pueda pulsar. */
+      var libre = /\[AI_FREE_KEY\]/.test(msg);
+      msg = msg.replace(/\s*\[AI_FREE_KEY\]\s*/, ' ').trim();
+      status.innerHTML =
+        '<span>' + _he(msg) + '</span>' +
+        '<span style="display:inline-flex;gap:.5rem;margin-left:.5rem;vertical-align:middle">' +
+          (libre
+            ? '<a class="btn btn-primary btn-sm" target="_blank" rel="noopener" ' +
+              'style="text-decoration:none" ' +
+              'href="https://aistudio.google.com/apikey">Add billing</a>' : '') +
+          '<button class="btn btn-ghost btn-sm" onclick="_emailImportAMano()">Add it by hand</button>' +
+        '</span>';
     })
     .processMovement('parseIncomingEmail', _h({ text: text }));
 }
@@ -36290,6 +36357,9 @@ function _toastIgual(msg, type){
   return null;
 }
 
+/* El suelo del anillo. Ver la nota dentro de `showToast`, donde se decide. */
+var TOAST_ANILLO_MIN_MS = 6000;
+
 function showToast(msg, type, duration, accion) {
   type     = type     || 'ok';
   duration = duration || 3500;
@@ -36336,11 +36406,38 @@ function showToast(msg, type, duration, accion) {
   el.id        = id;
   el.setAttribute('data-tipo', type);
   el.setAttribute('data-msg', String(msg));
+  /* ── EL ANILLO, Y CUÁNDO SE ENSEÑA ──────────────────────────────────────
+   *
+   * MU-29. Jose, 14/12: *"los 20 segundos del undo del traslado debe tener un
+   * anillo que se vaya llenando hasta que lleguen los 20 segundos y
+   * desaparezca, ¿qué piensas?"*.
+   *
+   * VIVE AQUÍ Y NO EN EL AVISO DE LA MUDANZA, que es lo que se anotó el 14/12:
+   * quien conoce la duración es `showToast`, y cualquier aviso con acción y con
+   * tiempo lo hereda sin que nadie se acuerde. El de deshacer una importación
+   * es el mismo caso y ya lo tiene.
+   *
+   * SÓLO CON ACCIÓN: un aviso sin botón no tiene plazo que contar — se va solo
+   * y no hay nada que decidir. El anillo existe para decir cuánto queda de algo
+   * que SE PUEDE pulsar.
+   *
+   * Y SÓLO SI DA TIEMPO A LEERLO. Seis segundos es el suelo: por debajo, el
+   * anillo aparece y se completa antes de que nadie lo mire, y lo que se gana
+   * es una cosa más moviéndose en una pantalla que ya tiene prisa. Los avisos
+   * con acción de hoy duran veinte. */
+  var conAnillo = !!(accion && accion.texto) && duration >= TOAST_ANILLO_MIN_MS;
+
   el.innerHTML =
     '<span class="toast-icon">' + (icons[type] || 'ℹ️') + '</span>' +
     '<span class="toast-msg">'  + _he(msg) + '</span>' +
     (accion && accion.texto
       ? '<button class="toast-accion" type="button">' + _he(accion.texto) + '</button>' : '') +
+    (conAnillo
+      ? '<span class="toast-anillo" aria-hidden="true" style="--anillo-dur:' + duration + 'ms">' +
+          '<svg viewBox="0 0 24 24">' +
+            '<circle class="pista" cx="12" cy="12" r="10"></circle>' +
+            '<circle class="llena" cx="12" cy="12" r="10"></circle>' +
+          '</svg></span>' : '') +
     '<button class="toast-close" onclick="dismissToast(\'' + id + '\')">✕</button>';
   var container = document.getElementById('toastContainer');
   if (container) container.appendChild(el);
@@ -37983,6 +38080,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.21',
+    titulo: 'The undo message now shows how long you have',
+    puntos: [
+      '<b>When you move a rack\u2019s contents, the message that offers to undo it stays for twenty seconds.</b> Nothing said that, so the button was there until it suddenly was not.',
+      '<b>A ring beside the button now fills as those seconds pass.</b> It fills rather than empties on purpose: what runs out is the shortcut, not the chance \u2014 the move is also in Settings \u2192 System and can be undone tomorrow. It is saying \u201cthis is completing\u201d, not \u201churry up\u201d.',
+      'It belongs to the message itself, not to that one screen, so any message that offers something and has a deadline gets it \u2014 undoing an import is the same case.',
+      '<b>And when the email reader cannot reach the AI, it now says so in one line and gives you somewhere to go.</b> Google is not answering, and free Gemini keys wait behind paying ones \u2014 with a button to add billing and another to enter the delivery by hand. The reference number is gone from the message: it meant nothing to anyone reading it, and it is still in the error log.'
+    ],
+    antes:  'Twenty seconds you could not see',
+    ahora:  'A ring that fills while they last' },
+
   { ver: '17.20',
     titulo: 'The suggestion list you could see but could not touch',
     puntos: [
@@ -38016,17 +38124,6 @@ var NOVEDADES = [
     ],
     antes:  'One number made of nine different things',
     ahora:  'Each unit of measure counted on its own' },
-
-  { ver: '17.17',
-    titulo: 'A material counted down to zero stopped showing up at all',
-    puntos: [
-      '<b>The three calculated sheets only held a row where there was a quantity.</b> A material that reaches zero everywhere \u2014 a count correction leaves it right there \u2014 wrote no row in any of them, so for the way the app normally starts up it stopped existing.',
-      '<b>It was gone from the Stock table</b>, where you could no longer see it, set a minimum for it, or find it to enter stock again \u2014 and gone from <b>Zero Stock</b>, the one card whose entire job is to show the materials that are at zero. It came back on the days the app fell through to the slow path, with nothing having changed in the warehouse.',
-      '<b>A material at zero now keeps its row</b>, with no rack and no quantity, which is exactly what is true about it.',
-      '<b>And the Top 8 chart stops drawing two bars with the same name.</b> The label was cut at 20 characters from the end, and what tells two materials apart here is <i>at</i> the end: the building letter, <i>PHASE 2</i>, <i>2W</i>. The cut now happens in the middle, and the label names the category when two materials share a name.'
-    ],
-    antes:  'Two bars reading \u201cGOLDEN ACRE APARTMEN\u2026\u201d',
-    ahora:  'Every bar says which one it is' },
 
 ];
 

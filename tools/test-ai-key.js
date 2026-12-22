@@ -154,8 +154,11 @@ console.log('\n═══ verify before storing, not after ═══\n');
   try { sandbox.setAiKey({ key: REAL_KEY }); } catch (e) { threw = e.message; }
   check('a key Google rejects is NOT stored — storing it would fail days later, in front of somebody trying to read an email',
     props.GEMINI_API_KEY === undefined);
+  /* LAS DOS CAUSAS, no la forma de decirlas: la redacción se acortó el 22/12 y
+   * «copied incompletely» pasó a «copied incomplete». Lo que esta prueba vigila
+   * es que las dos sigan nombradas, que es lo que un admin puede arreglar. */
   check('...and the message names the two real causes rather than printing an HTTP code and stopping',
-    threw && /Generative Language API/.test(threw) && /copied incompletely/.test(threw));
+    threw && /Generative Language API/.test(threw) && /copied incomplete/.test(threw), threw);
 }
 
 {
@@ -336,12 +339,50 @@ console.log('\n═══ un 503 no es la clave de nadie ═══\n');
   require('vm').createContext(caja);
   require('vm').runInContext(extractFn('geminiErrorText_'), caja);
   const ocupado  = caja.geminiErrorText_(503, 'overloaded');
+  const cuota    = caja.geminiErrorText_(429, 'quota');
   const rechazo  = caja.geminiErrorText_(403, 'API key not valid');
-  check('un 503 dice que es de Google y que no se perdió nada',
-    /not yours/i.test(ocupado) && /nothing was lost/i.test(ocupado), ocupado);
-  check('...y NO habla de la clave', !/key on this system|Check the Gemini key/i.test(ocupado), ocupado);
-  check('un 403 sí habla de la clave, que es cuando toca',
-    /key/i.test(rechazo), rechazo);
+
+  /* CORTO Y CON LO IMPORTANTE DELANTE. Jose, 22/12: *"el texto es demasiado
+   * largo, ni siquiera yo lo quiero leer, pero el problema es que no le estamos
+   * dando la información importante y directamente al cliente"*.
+   *
+   * Lo que se mide no es «contiene estas palabras», que lo cumpliría un párrafo
+   * de cuatro frases con la buena enterrada en la tercera. Se mide que EMPIECE
+   * por de quién es el problema, y el largo. */
+  check('el aviso de ocupado empieza diciendo que es Google quien no contesta',
+    /^Google is not answering/.test(ocupado), ocupado);
+  check('...y el de cuota también', /^Google is not answering/.test(cuota), cuota);
+  check('...y los dos nombran la clave gratuita, que es la causa de verdad',
+    /free/i.test(ocupado) && /free/i.test(cuota), [ocupado, cuota]);
+  check('...y los dos caben en dos líneas de pantalla',
+    ocupado.length < 160 && cuota.length < 160, [ocupado.length, cuota.length]);
+  check('...y NO mandan a revisar la clave, que no tiene nada que ver',
+    !/key on this system|Check the Gemini key|replace it/i.test(ocupado), ocupado);
+
+  /* LA MARCA DEL ENLACE. El texto no puede llevar un enlace —llegaría al
+   * navegador como letras— así que lleva una marca y la pantalla la cambia por
+   * el botón de facturación. Si la marca se pierde, el aviso se queda sin la
+   * única acción que ofrece. */
+  check('los dos llevan la marca que la pantalla cambia por el enlace de facturación',
+    /\[AI_FREE_KEY\]/.test(ocupado) && /\[AI_FREE_KEY\]/.test(cuota), [ocupado, cuota]);
+
+  check('un 403 sí habla de la clave, que es cuando toca', /key/i.test(rechazo), rechazo);
+  check('...y dice las dos cosas que de verdad pasan, que es lo que un admin puede arreglar',
+    /copied incomplete/i.test(rechazo) && /Generative Language API/i.test(rechazo), rechazo);
+
+  /* Y LA PANTALLA HACE SU MITAD. Un texto perfecto con una marca que nadie
+   * cambia deja «[AI_FREE_KEY]» en la cara de quien lee. */
+  const lector = A.sinComentarios(A.fnSrc(HTML, 'runEmailImport') || '');
+  check('la pantalla cambia la marca por el enlace de facturación',
+    /AI_FREE_KEY/.test(lector) && /aistudio\.google\.com/.test(lector));
+  check('...y ofrece siempre la alternativa de meterlo a mano',
+    /_emailImportAMano\(\)/.test(lector));
+  /* EL ID NO ES PARA NADIE. Jose, 22/12: *"no debemos poner un id en el mensaje
+   * porque no significa nada para el usuario"*. `_humanErr` lo quita y lo manda
+   * a la consola desde la v12.56; esta pantalla se había escrito su propia
+   * limpieza, a medias. */
+  check('el lector limpia el error con `_humanErr`, no con un replace propio',
+    /_humanErr\(/.test(lector) && !/replace\(\/\^Error/.test(lector), lector.slice(0, 200));
 }
 
 console.log('\nai-key: ' + (fail === 0 ? 'ok' : (fail + ' FAILED')));
