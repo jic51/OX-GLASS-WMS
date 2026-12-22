@@ -144,12 +144,26 @@ fs.writeFileSync(f, html);
     document.body.appendChild(caja);
   }, clase);
 
+  /* LA RANURA ESTÁ SIEMPRE Y EL AVISO NO (v17.20). Jose, 22/12: *"el cuadro se
+   * hace más grande para poner el texto y los botones, debemos hacerlo estándar,
+   * un mismo tamaño con y sin el texto"*. Así que «no avisa» ya no significa
+   * «no hay elemento»: significa que la ranura está vacía. Preguntar por el
+   * elemento daría verde sobre una ranura llena de texto. */
   const aviso = () => page.evaluate(() => {
     var el = document.getElementById('probe-loc');
     var sig = el && el.nextElementSibling;
     if (!(sig && sig.classList && sig.classList.contains('ubic-hint'))) return null;
+    if (!sig.textContent.trim()) return null;
     return { texto: sig.textContent,
              botones: Array.from(sig.querySelectorAll('button')).map(b => b.textContent) };
+  });
+
+  const ranura = () => page.evaluate(() => {
+    var el = document.getElementById('probe-loc');
+    var sig = el && el.nextElementSibling;
+    if (!(sig && sig.classList && sig.classList.contains('ubic-hint'))) return null;
+    return { alto: Math.round(sig.getBoundingClientRect().height),
+             vacia: !sig.textContent.trim() };
   });
 
   console.log('\n═══ 2. AVISA AL ESCRIBIR, NO AL GUARDAR ═══\n');
@@ -163,18 +177,68 @@ fs.writeFileSync(f, html);
   check('...y lo dice en castellano llano, sin cadena de protocolo: ' +
         'ni «UNKNOWN_LOCATION» ni tuberías',
     !!a && !/UNKNOWN_LOCATION|\|/.test(a.texto), a && a.texto);
-  check('...y propone la parecida, que es el caso real del vídeo (`A1p` → `A1A`)',
-    !!a && a.botones.some(b => /Use A1A/.test(b)), a && a.botones);
   check('...y ofrece crearla, porque quien mira es admin',
     !!a && a.botones.some(b => /Create A1p/i.test(b)), a && a.botones);
+  /* UN SOLO BOTÓN (v17.20). Aquí había además un «Use A1A» que proponía la
+   * locación más parecida, de cuando la única ayuda de este campo era la lista
+   * del navegador y no se podía mirar qué locaciones hay sin salir del
+   * formulario. Jose, 22/12: *"solo un botón '+ Create xx', porque puedo buscar
+   * otra locación en el mismo cuadro"*. Se mide que sea UNO: dos botones vuelven
+   * a ser un botón de más que hay que leer para encontrar el que importa. */
+  check('...y es el ÚNICO botón', !!a && a.botones.length === 1, a && a.botones);
+  check('...y el texto es corto: sin «in your warehouse», que ya lo dice el campo',
+    !!a && /is not a location yet/.test(a.texto) && !/in your warehouse/.test(a.texto),
+    a && a.texto);
 
-  console.log('\n═══ 3. EL BOTÓN DE LA PARECIDA ARREGLA EL CAMPO ═══\n');
+  console.log('\n═══ 3. AVISA SIN SALIR DEL CAMPO, AL DEJAR DE ESCRIBIR ═══\n');
+
+  /* Jose, 22/12: *"al escribir una locación que no existe debo salir de ese
+   * cuadro para que la app me diga si la locación existe o no… debe decir
+   * enseguida sin salir… podemos hacer que tome 1 o 1.5 segundos luego de dejar
+   * de escribir"*. Las dos mitades se miden: que NO salte en la primera tecla
+   * —`A` mientras va camino de `A1A` no es un error— y que SÍ salte al parar,
+   * con el foco todavía dentro. */
+  await montar('lista');
+  const vacioAntes = await ranura();
+  check('la ranura existe desde el principio y está vacía',
+    !!vacioAntes && vacioAntes.vacia, vacioAntes);
+
+  await page.focus('#probe-loc');
+  await page.type('#probe-loc', 'ZZQ', { delay: 30 });
+  await page.waitForTimeout(300);
+  check('a los 300 ms todavía no dice nada — sigue escribiendo',
+    (await aviso()) === null);
+
+  await page.waitForTimeout(1300);
+  const sinSalir = await aviso();
+  check('al parar de escribir, avisa SIN haber salido del campo', !!sinSalir, sinSalir);
+  check('...y el foco sigue en el campo',
+    await page.evaluate(() => document.activeElement.id === 'probe-loc'));
+
+  const llena = await ranura();
+  check('...y la ranura mide lo mismo llena que vacía, que es lo que pidió Jose',
+    !!llena && !!vacioAntes && llena.alto === vacioAntes.alto,
+    { vacia: vacioAntes, llena: llena });
+
+  console.log('\n═══ 3b. CREAR LA LOCACIÓN DESDE EL AVISO ═══\n');
+  await montar('lista');
+  await page.fill('#probe-loc', 'A1p');
+  await page.click('#probe-otro');
+  await page.waitForTimeout(150);
   await page.click('#probe-loc + .ubic-hint button');
   await page.waitForTimeout(150);
-  check('pulsar «Use A1A» deja A1A en el campo',
-    (await page.inputValue('#probe-loc')) === 'A1A');
-  check('...y el aviso desaparece, porque ya no hay nada que avisar',
-    (await aviso()) === null);
+  /* El servidor de mentira de esta prueba no da de alta nada, así que lo que se
+   * mide es que el botón ARRANQUE —se pone a trabajar y lo dice— y no que la
+   * locación quede creada, que es trabajo del servidor y tiene su propia
+   * prueba. Lo que no puede pasar es que el único botón del aviso no haga
+   * nada. */
+  const trasCrear = await page.evaluate(() => {
+    var r = document.querySelector('#probe-loc + .ubic-hint');
+    return r ? r.textContent.trim() : null;
+  });
+  check('pulsar el único botón crea la locación y lo dice en el mismo sitio',
+    /added to your locations/i.test(trasCrear || '') || /Creating/i.test(trasCrear || ''),
+    trasCrear);
 
   console.log('\n═══ 4. LO QUE NO DEBE AVISAR ═══\n');
 

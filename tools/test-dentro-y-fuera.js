@@ -151,9 +151,18 @@ try {
       { moveType: 'EXIT',     destLoc: 'YARD',       sourceLoc: 'A1A' },   // estante: no cuenta
       { moveType: 'RETURN',   sourceLoc: 'BIRCH POINT DUPLEX', destLoc: 'A1A' },
       { moveType: 'TRANSFER', sourceLoc: 'A1A', destLoc: 'YARD' },         // los dos de dentro
-      { moveType: 'ENTRY',    destLoc: 'A1A' }
+      { moveType: 'ENTRY',    destLoc: 'A1A' },
+      /* UNA FILA VIEJA, con `DISPATCHED` en vez de `EXIT`. Las hay en cualquier
+       * instalación con historia, y este trozo las comparaba con el texto crudo:
+       * su obra no entraba aquí Y entraba en la lista de estantes, que es la
+       * queja de Jose del 22/12. */
+      { moveType: 'DISPATCHED', destLoc: 'PAT-SEI901-AA', sourceLoc: 'A1A' }
     ]
   });
+  /* `normMT` se levanta del archivo y no se copia: es quien decide de qué tipo
+   * es un movimiento en toda la app, y una copia aquí sería una segunda opinión
+   * que se queda vieja. */
+  vm.runInContext(A.levantar(HTML, ['normMT']), c);
   vm.runInContext(trozo, c);
   opciones = opts.slice().sort();
 } catch (e) {
@@ -175,6 +184,11 @@ if (opciones) {
     opciones.indexOf('YARD') === -1, opciones);
   check('...ni los estantes normales',
     opciones.indexOf('A1A') === -1, opciones);
+  /* LA FILA VIEJA. Comparando el texto crudo, `DISPATCHED` no era `EXIT` y su
+   * obra se quedaba fuera de esta lista — y, lo que es peor, entraba en la de
+   * estantes. */
+  check('una salida vieja escrita `DISPATCHED` cuenta igual que una `EXIT`',
+    opciones.indexOf('PAT-SEI901-AA') !== -1, opciones);
 }
 
 /* ────────────────────────────────────────────────────────────────────────────

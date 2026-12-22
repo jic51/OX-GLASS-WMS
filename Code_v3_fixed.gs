@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.19';
+var APP_VERSION = '17.20';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.19';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'df58495b';
+var APP_BUILD = 'e216169c';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -19257,10 +19257,32 @@ function parseIncomingEmail(data, auth) {
 
   var code = response.getResponseCode();
   var body = response.getContentText();
-  if (code === 429) throw new Error('The AI is over its quota for now. Try again in a few minutes.');
   if (code !== 200) {
     Logger.log('parseIncomingEmail HTTP ' + code + ': ' + body.substring(0, 400));
-    throw new Error('The AI could not be reached (HTTP ' + code + '). Check the Gemini key in Script Properties.');
+    /* ── EL 503 NO ES LA CLAVE DE NADIE ──────────────────────────────────
+     *
+     * Jose, 22/12, con una captura: esta ventana decía *"The AI could not be
+     * reached (HTTP 503). Check the Gemini key in Script Properties"*, y
+     * pregunta: *"por qué sucede esto, y si no es culpa de la app, esto
+     * debería mostrarse diferente, porque sí parece que la app no lo puede
+     * hacer"*.
+     *
+     * Tiene razón dos veces. Un 503 es el servidor de Google diciendo «ahora
+     * no puedo», y su clave no tiene nada que ver: mandarle a revisarla es
+     * mandarle a buscar un fallo que no existe, en el único sitio de todo
+     * esto que se puede romper de verdad si lo toca. Y el texto sonaba a
+     * «esto no funciona» cuando lo que pasa es «ahora no, vuelve a darle».
+     *
+     * Y LA TRADUCCIÓN YA ESTABA ESCRITA. `geminiErrorText_` distingue el
+     * servidor ocupado de la clave rechazada desde hace versiones, y la usan
+     * el lector de documentos y la comprobación de la clave. Esta puerta
+     * —el lector de correos— era la única que se había escrito su propia
+     * versión a mano, peor y aparte. Tres sitios diciendo lo mismo de tres
+     * maneras es cómo uno de los tres acaba mintiendo, y éste mentía. */
+    var errObj = {};
+    try { errObj = JSON.parse(body); } catch (e) {}
+    throw new Error(geminiErrorText_(code,
+      (errObj.error && errObj.error.message) ? errObj.error.message : body.substring(0, 200)));
   }
 
   var items = [];

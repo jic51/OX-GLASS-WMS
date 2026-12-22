@@ -3633,6 +3633,26 @@
     .sysact-spot{animation:spotlight 6s ease-out both;border-radius:8px}
     tr.row-spotlight td{animation:spotlight var(--spot-ms,6s) ease-out both}
     .cfg-new-hint{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-top:.3rem;font-size:.72rem;color:var(--muted)}
+    /* LA RANURA DEL AVISO DE UBICACIÓN MIDE LO MISMO VACÍA QUE LLENA.
+       Jose, 22/12: *"un mismo tamaño con y sin el texto y botones, para que no
+       se vea un salto"*. Alto fijo de una línea y sin envolver: un nombre de
+       estante larguísimo se corta en vez de mover el formulario entero. */
+    .ubic-hint{min-height:1.45rem;height:1.45rem;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+    /* ── Y LA RANURA SALE DE LA FILA SIN SALIRSE DE ELLA ───────────────────
+     *
+     * Tercer intento, y los dos anteriores están contados en `_ranuraDeUbicacion`.
+     * El cuarto problema era `flex-wrap:wrap`: con la fila envolviendo, los campos
+     * YA NO ENCOGEN —rompen línea antes— y el Qty se caía debajo del estante.
+     *
+     * Así que la ranura se sale del reparto: `position:absolute` dentro de la fila,
+     * en un hueco de alto fijo que la fila reserva abajo. La línea de campos es
+     * exactamente la de siempre —mismo `nowrap`, mismos anchos— y la fila mide lo
+     * mismo con aviso y sin él, que es lo que pidió Jose. */
+    .exit-loc-row, .loc-row, .transfer-row{position:relative;padding-bottom:1.45rem}
+    .exit-loc-row>.ubic-hint, .loc-row>.ubic-hint, .transfer-row>.ubic-hint{
+      position:absolute;left:0;right:0;bottom:0;width:auto;margin-top:0}
+    .ubic-hint>span{overflow:hidden;text-overflow:ellipsis}
+    .ubic-hint .cfg-new-add{flex-shrink:0}
     .cfg-new-add{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:.22rem var(--sp-3);font-size:.7rem;font-weight:700;cursor:pointer;font-family:inherit}
     .cfg-new-add:hover{filter:brightness(1.1)}
     .cfg-new-add:disabled{opacity:.6;cursor:default}
@@ -6897,7 +6917,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.19';
+var APP_VERSION = '17.20';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6922,7 +6942,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'df58495b';
+var APP_BUILD = 'e216169c';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -16603,6 +16623,12 @@ function _sugAbrir(inp){
   if (!inp || !inp.dataset || !inp.dataset.sug) return _sugCerrar();
   if (inp.disabled || inp.readOnly) return _sugCerrar();
   if (_sugTieneCajaRica(inp)) return _sugCerrar();
+  /* UN CAMPO QUE NO SE VE NO TIENE DÓNDE ANCLAR NADA. Pasa: los formularios
+   * esconden campos al cambiar de pestaña y el foco puede quedarse en uno
+   * oculto. Su rectángulo mide 0×0, y una caja colocada contra 0×0 aparece
+   * sola en la esquina de la pantalla, sin nada que la explique. */
+  var rc = inp.getBoundingClientRect();
+  if (!rc.width && !rc.height) return _sugCerrar();
 
   var items = _sugFiltrar(_sugOpciones(inp), inp.value);
   /* NADA QUE OFRECER, NADA QUE ENSEÑAR. Ni un cartel de «no encontré nada»:
@@ -16616,40 +16642,72 @@ function _sugAbrir(inp){
 
   _sugInput = inp; _sugItems = items; _sugSel = -1;
   var b = _sugCaja();
-  b.innerHTML = items.map(function(v, i){
-    return '<div class="inc-suggest-item" data-action="sug-pick" data-i="' + i + '">' +
-             '<span>' + _he(v) + '</span></div>';
-  }).join('');
+  b.innerHTML = '<div class="inc-suggest-hdr">' + _he(_sugTitulo(inp)) + '</div>' +
+    items.map(function(v, i){
+      return '<div class="inc-suggest-item" data-action="sug-pick" data-i="' + i + '">' +
+               '<span>' + _he(v) + '</span></div>';
+    }).join('');
   b.style.display = 'block';
   _sugColocar(b, inp);
 }
 
-/* DÓNDE SE PONE LA CAJA.
+/* LA CABECERA, QUE ES LO QUE HACE QUE SE PAREZCA A LAS DEMÁS.
  *
- * En el ordenador, al lado del campo, igual que las demás: `_positionSuggestBox`
- * lo resuelve y no se reescribe aquí.
+ * Jose, 22/12: *"no tiene el mismo formato de las demás listas de la app, ¿por
+ * qué?"*. Tenía razón: las otras dos cajas —la de lo que hay en bodega y la de
+ * lo que está fuera— llevan su franja azul arriba diciendo qué estás mirando, y
+ * ésta salía pelada. Y no es adorno: una lista de nombres sueltos sobre un
+ * formulario no dice de dónde vienen ni por qué están ahí.
  *
- * EN EL TELÉFONO, NO. Esa colocación busca hueco a la derecha o a la izquierda,
- * y en una pantalla de 360 px no hay ni a un lado ni al otro: la caja mide
- * `max-width:40vw`, que son 144 px, y en 144 px no cabe `SUNRIDGE.5050.CO2`. Así
- * que debajo del campo y de borde a borde, que es donde el teclado no la tapa
- * —el campo con el foco está siempre por encima del teclado— y donde el nombre
- * entero se lee. Se usa el mismo ancho que decide las tarjetas, ver
- * `_enModoTarjeta`. */
+ * El rótulo sale de la lista a la que pertenece el campo, que es lo que el
+ * propio campo ya declara. Nada que mantener aparte. */
+function _sugTitulo(inp){
+  var id = (inp && inp.dataset && inp.dataset.sug) || '';
+  if (id === 'rackList' || id === 'rackListDest' || id === 'transferSrcRacks') return '📍 Your locations';
+  if (id === 'fueraSitioList')  return '📍 Sites outside the warehouse';
+  if (id === 'projList')        return '🏷 Your projects';
+  if (id === 'boneList')        return '🏷 Projects with leftovers of this material';
+  if (id === 'supplierList')    return '🚚 Your suppliers';
+  if (id === 'pmNameList')      return '👤 Project managers';
+  if (id === 'matList' || id === 'matNameList' || id === 'packAddNames') return '📦 Materials you have used';
+  return 'Suggestions';
+}
+
+/* DÓNDE SE PONE LA CAJA: DEBAJO DEL CAMPO Y DE SU ANCHO.
+ *
+ * Al principio se reusó `_positionSuggestBox`, que es la colocación de la caja
+ * rica de `#mName`: busca hueco A LA DERECHA del campo y, si no cabe, a la
+ * izquierda. Para aquélla está bien —es una ficha grande, con cantidades y
+ * estantes, y pegada a un campo que vive solo en su fila—. Para una lista de
+ * nombres no: en el vídeo del 22/12 la caja salía montada encima del campo de
+ * al lado, y el clic que Jose daba sobre un nombre caía en ese otro campo.
+ *
+ * Debajo del campo, empezando en su borde izquierdo y con su ancho, que es
+ * donde la pone cualquier lista y donde la ponía la del navegador. Si no cabe
+ * debajo se va arriba, y si no cabe en ninguno de los dos se queda debajo y se
+ * desplaza por dentro (`max-height` + `overflow-y`).
+ *
+ * El ancho mínimo existe porque hay campos estrechos —un estante mide poco— y
+ * un nombre como `SUNRIDGE.5050.CO2` no cabe en el ancho de su campo. */
 function _sugColocar(b, inp){
-  if (_enModoTarjeta()) {
-    var r = inp.getBoundingClientRect();
-    b.style.position = 'fixed';
-    b.style.left = '8px'; b.style.right = '8px';
-    b.style.width = 'auto'; b.style.maxWidth = 'none';
-    var alto  = Math.min(b.scrollHeight || 240, 240);
-    var abajo = r.bottom + 4;
-    b.style.top = (abajo + alto > window.innerHeight - 8
-      ? Math.max(8, r.top - alto - 4) : abajo) + 'px';
-    return;
-  }
-  b.style.right = ''; b.style.width = ''; b.style.maxWidth = '';
-  _positionSuggestBox(b, inp);
+  var r = inp.getBoundingClientRect();
+  var minimo = _enModoTarjeta() ? Math.min(window.innerWidth - 16, 320) : 260;
+  var ancho  = Math.min(Math.max(r.width, minimo), window.innerWidth - 16);
+  var izq    = Math.min(Math.max(8, r.left), window.innerWidth - ancho - 8);
+
+  b.style.position = 'fixed';
+  b.style.right    = 'auto';
+  b.style.maxWidth = 'none';
+  b.style.width    = Math.round(ancho) + 'px';
+  b.style.left     = Math.round(izq) + 'px';
+
+  var alto  = Math.min(b.scrollHeight || 240, 280);
+  var abajo = r.bottom + 4;
+  var arriba = r.top - alto - 4;
+  b.style.top = Math.round(
+    (abajo + alto <= window.innerHeight - 8) ? abajo
+    : (arriba >= 8) ? arriba
+    : Math.max(8, window.innerHeight - alto - 8)) + 'px';
 }
 
 function _sugElegir(i){
@@ -16735,17 +16793,25 @@ function _sugArrancar(){
   document.body._sugWired = true;
 
   _sugDesengancharTodas(document);
+  _prepararRanurasDeUbicacion(document);
   try {
     new MutationObserver(function(muts){
       muts.forEach(function(m){
         if (m.type === 'attributes') {
           if (m.target && m.target.getAttribute && m.target.getAttribute('list')) {
             _sugDesengancharLista(m.target);
+            /* Un campo que acaba de declarar a qué lista pertenece puede ser de
+             * ubicación, y entonces necesita su ranura antes de que haga falta.
+             * Ver `_prepararRanurasDeUbicacion`. */
+            if (_esCampoDeUbicacion(m.target)) _ranuraDeUbicacion(m.target, true);
           }
           return;
         }
         Array.prototype.forEach.call(m.addedNodes || [], function(n){
-          if (n && n.nodeType === 1) _sugDesengancharTodas(n);
+          if (n && n.nodeType === 1) {
+            _sugDesengancharTodas(n);
+            _prepararRanurasDeUbicacion(n);
+          }
         });
       });
     }).observe(document.body, { childList: true, subtree: true,
@@ -24563,7 +24629,22 @@ function _submitAttachmentYa(docs, keepLinks) {
 var _SHIELD_SEL = '.overlay,.wiz-overlay,.morning-overlay,.media-preview-overlay,.cconfirm-overlay';
 // Left alone no matter what: toasts float above every window on purpose and
 // must stay readable, and the splash is the app's own loading screen.
-var _SHIELD_SKIP = { toastContainer: 1, appSplash: 1 };
+/* `sugBox` ESTÁ EN ESTA LISTA Y NO ES UN DETALLE.
+ *
+ * Jose, 22/12, con un vídeo: *"aparece una lista de sugerencias pero no se
+ * puede hacer scroll ni seleccionar de la lista, entonces no sirve"*. Medido en
+ * el navegador: la caja se pintaba perfectamente y `elementFromPoint` sobre una
+ * de sus filas devolvía `#moveOverlay`, con `pointer-events:none` encima de la
+ * caja.
+ *
+ * Era esto. La caja cuelga del `body` —tiene que colgar, para que la ventana no
+ * la recorte— y este escudo congela TODO hijo del `body` que no sea la ventana
+ * de delante. La caja se llevaba el `inert` como si fuera una ventana de atrás:
+ * se veía y no se podía tocar.
+ *
+ * Es el mismo caso que `toastContainer`, y por eso está al lado: una cosa que
+ * flota y pertenece a la ventana que esté delante, no una ventana propia. */
+var _SHIELD_SKIP = { toastContainer: 1, appSplash: 1, sugBox: 1 };
 
 function _shieldOverlays(){
   return Array.prototype.slice.call(document.querySelectorAll(_SHIELD_SEL));
@@ -26663,27 +26744,23 @@ function _ubicacionesConocidas(){
   return set;
 }
 
-/* La más parecida, para proponerla. Mismo criterio que `sugerirUbicacion_` del
- * servidor en lo que importa —el caso real es `A1p` contra `A1A`, una letra
- * distinta— sin traerse el algoritmo entero: aquí sólo hay que acertar lo
- * evidente, y si no acierta, el aviso sigue sirviendo sin sugerencia. */
-function _ubicacionParecida(txt, conocidas){
-  var t = String(txt || '').trim().toUpperCase();
-  if (!t) return '';
-  var nombres = Object.keys(conocidas), mejor = '', mejorD = 99;
-  for (var i = 0; i < nombres.length; i++){
-    var n = nombres[i];
-    if (Math.abs(n.length - t.length) > 1) continue;
-    var d = 0, j = 0, k = 0;
-    while (j < t.length && k < n.length){
-      if (t[j] !== n[k]) d++;
-      j++; k++;
-    }
-    d += Math.abs(t.length - n.length);
-    if (d > 0 && d < mejorD){ mejorD = d; mejor = n; }
-  }
-  return mejorD <= 1 ? mejor : '';
-}
+/* AQUÍ VIVÍA `_ubicacionParecida`, y se borró el 22/12 con su botón.
+ *
+ * Proponía la locación más parecida a lo escrito —el caso real era `A1p` contra
+ * `A1A`, una letra distinta— y el aviso enseñaba un segundo botón, «Use A1A».
+ * Era de cuando la única ayuda de ese campo era la lista del navegador y no se
+ * podía mirar qué locaciones había sin salir del formulario.
+ *
+ * Desde la v17.19 el campo ofrece sus locaciones de verdad mientras se escribe,
+ * así que adivinar cuál quiso decir pasó a ser un botón de más — y el de más
+ * era el que había que leer para encontrar el que importa. Jose, 22/12: *"solo
+ * un botón '+ Create xx', porque puedo buscar otra locación en el mismo cuadro
+ * y solo necesita el botón de crear en ese momento"*.
+ *
+ * No se deja «por si acaso»: una función que nadie llama es la forma más
+ * silenciosa de que el siguiente que la lea crea que alguien la necesita. El
+ * servidor conserva la suya, `sugerirUbicacion_`, que es la que corrige de
+ * verdad al guardar. */
 
 /* ═══ DENTRO DE LA BODEGA Y FUERA SON DOS COSAS ═══════════════════════
  *
@@ -26753,9 +26830,77 @@ function _esCampoDeUbicacion(el){
                              el.classList.contains('el-rack')));
 }
 
+/* ── LA RANURA, QUE ESTÁ SIEMPRE ────────────────────────────────────────────
+ *
+ * Jose, 22/12: *"también el cuadro se hace más grande para poner el texto y los
+ * botones, debemos hacerlo estándar, un mismo tamaño con y sin el texto y
+ * botones, para que no se vea un salto"*.
+ *
+ * El aviso se metía y se sacaba del formulario, así que el recuadro del
+ * material crecía una línea al aparecer y encogía al irse. Ahora la línea está
+ * SIEMPRE: vacía cuando no hay nada que decir. El recuadro mide lo mismo con
+ * aviso y sin él, que es lo que pidió.
+ *
+ * Es una línea de alto fijo y no «lo que ocupe el texto»: con el texto corto de
+ * ahora cabe en una, pero un estante con un nombre larguísimo no puede volver a
+ * mover el formulario. Si no cabe, se corta.
+ *
+ * Y LA RANURA SE CREA ANTES DE QUE HAGA FALTA —al cargar y cuando aparece un
+ * campo nuevo— porque crearla en el momento del aviso sería el mismo salto con
+ * otro nombre. */
+/* DÓNDE SE CUELGA LA RANURA. DOS INTENTOS Y DOS ROTURAS, ASÍ QUE QUEDA ESCRITO.
+ *
+ * Estas filas —la de una locación de entrada, la de una de salida, la de un
+ * traslado— son `display:flex`. Y el aviso tiene que ocupar una línea entera.
+ *
+ *   1. Metido JUSTO DESPUÉS DEL CAMPO, con ancho completo: la fila no envolvía,
+ *      así que en vez de irse a una línea nueva aplastaba a las de al lado y el
+ *      campo del estante —`flex:1 1 auto; min-width:0`— se quedaba en un
+ *      cuadradito. Se vio en una captura de la propia app.
+ *   2. Metido DESPUÉS DE LA FILA, como hermano: entonces la fila deja de ser
+ *      `:only-child`, y de eso depende que la «×» de borrar no se enseñe cuando
+ *      sólo hay una fila. Lo cazó `test-form-symmetry`.
+ *
+ * Lo que funciona es lo tercero: AL FINAL DE LA PROPIA FILA, con la fila
+ * envolviendo. La «×» sigue en su línea, la fila sigue siendo hija única de su
+ * contenedor, y el aviso cae debajo de todo, que es donde se lee. */
+function _anclaDeAviso(input){
+  var fila = input.closest ? input.closest('.exit-loc-row, .loc-row, .transfer-row') : null;
+  return fila || _anclaDeCampo(input);
+}
+
+function _ranuraDeUbicacion(input, crear){
+  var ancla = _anclaDeAviso(input);
+  var dentro = !!(ancla.classList && (ancla.classList.contains('exit-loc-row') ||
+                  ancla.classList.contains('loc-row') || ancla.classList.contains('transfer-row')));
+  var ya = dentro ? ancla.lastElementChild : ancla.nextElementSibling;
+  if (ya && ya.classList && ya.classList.contains('ubic-hint')) return ya;
+  if (!crear) return null;
+  var r = document.createElement('div');
+  r.className = 'cfg-new-hint ubic-hint';
+  if (dentro) ancla.appendChild(r);
+  else        ancla.insertAdjacentElement('afterend', r);
+  return r;
+}
+
+/* Las ranuras de todos los campos de ubicación que haya ahora mismo. La llaman
+ * el arranque y el observador de `_sugArrancar`, que ya mira cada campo nuevo:
+ * dos pasadas distintas sobre lo mismo serían dos sitios que tienen que
+ * coincidir sin que nada lo obligue. */
+function _prepararRanurasDeUbicacion(raiz){
+  var r = raiz && raiz.querySelectorAll ? raiz : document;
+  try {
+    var campos = Array.prototype.slice.call(r.querySelectorAll('input'));
+    if (r.matches && r.matches('input')) campos.push(r);
+    campos.forEach(function(el){
+      if (_esCampoDeUbicacion(el)) _ranuraDeUbicacion(el, true);
+    });
+  } catch (e) { console.error('ranuras:', e); }
+}
+
 function _quitarAvisoUbic(input){
-  var sig = _anclaDeCampo(input).nextElementSibling;
-  if (sig && sig.classList && sig.classList.contains('ubic-hint')) sig.remove();
+  var r = _ranuraDeUbicacion(input, false);
+  if (r) r.innerHTML = '';
 }
 
 function _avisarUbicacion(input){
@@ -26768,32 +26913,35 @@ function _avisarUbicacion(input){
   if (!Object.keys(conocidas).length) return;
   if (conocidas[val.toUpperCase()]) return;
 
+  /* MIENTRAS LA CAJA DE SUGERENCIAS ESTÁ PUESTA, ELLA MANDA. Si al escribir
+   * `A1` la app está ofreciendo `A1A` y `A1B`, decir «A1 no es una locación» es
+   * cierto y es inútil: todavía está escribiendo, y la respuesta está en
+   * pantalla. El aviso es para cuando no hay nada que ofrecer, que es
+   * exactamente cuando acierta. */
+  var caja = document.getElementById('sugBox');
+  if (caja && caja.style.display !== 'none' && _sugInput === input) return;
+
+  var ranura = _ranuraDeUbicacion(input, true);
+  if (!ranura) return;
+
   var puede = (userRole === 'ADMIN') ||
               (userRole === 'WAREHOUSE' && !!(rolePerms || {}).canManageCatalog);
-  var parecida = _ubicacionParecida(val, conocidas);
 
-  var hint = document.createElement('div');
-  hint.className = 'cfg-new-hint ubic-hint';
+  /* EL TEXTO, CORTO. Jose, 22/12: *"reduce el texto, es muy largo, mejor
+   * `📍xx is not a location yet`"*. Lo que sobraba —«in your warehouse»— ya lo
+   * dice el campo, que se llama RACK / LOCATION y está dentro del formulario de
+   * su propia bodega.
+   *
+   * Y UN SOLO BOTÓN, por su mismo argumento: *"puedo buscar otra locación en el
+   * mismo cuadro, solo necesita el botón de crear en ese momento"*. Aquí había
+   * además un «Use A» que ofrecía la locación más parecida, y era de cuando la
+   * única ayuda que tenía ese campo era la lista del navegador. Desde la v17.19
+   * el campo ofrece sus locaciones de verdad mientras se escribe, así que
+   * adivinar cuál quiso decir pasó a ser un botón de más — y el de más era el
+   * que había que leer para encontrar el que importa. */
   var txt = document.createElement('span');
-  txt.textContent = '📍 ' + val + ' is not a location in your warehouse yet.';
-  hint.appendChild(txt);
-
-  if (parecida){
-    var bUsar = document.createElement('button');
-    bUsar.type = 'button';
-    bUsar.className = 'cfg-new-add';
-    bUsar.textContent = 'Use ' + parecida;
-    bUsar.addEventListener('click', function(){
-      input.value = parecida;
-      _quitarAvisoUbic(input);
-      /* Los dos eventos a mano: cambiar `value` por código no los dispara, y de
-       * ellos cuelgan el total por ubicación y la vista previa del correo. */
-      input.dispatchEvent(new Event('input',  { bubbles: true }));
-      input.dispatchEvent(new Event('change', { bubbles: true }));
-      input.focus();
-    });
-    hint.appendChild(bUsar);
-  }
+  txt.textContent = '📍 ' + val + ' is not a location yet';
+  ranura.appendChild(txt);
 
   if (puede){
     var bNueva = document.createElement('button');
@@ -26817,19 +26965,49 @@ function _avisarUbicacion(input){
             if (dl){ var op = document.createElement('option'); op.value = val; dl.appendChild(op); }
           });
         }
-        hint.innerHTML = '<span class="cfg-new-ok">✓ ' + _he(val) + ' added to your locations</span>';
-        setTimeout(function(){ if (hint.parentNode) hint.remove(); }, 2500);
+        ranura.innerHTML = '<span class="cfg-new-ok">✓ ' + _he(val) + ' added to your locations</span>';
+        setTimeout(function(){ if (ranura.parentNode) ranura.innerHTML = ''; }, 2500);
       });
     });
-    hint.appendChild(bNueva);
+    ranura.appendChild(bNueva);
   } else {
     var quien = document.createElement('span');
-    quien.textContent = 'Ask an admin to add it in App Settings → Locations.';
-    hint.appendChild(quien);
+    quien.textContent = 'Ask an admin to add it.';
+    ranura.appendChild(quien);
   }
-
-  _anclaDeCampo(input).insertAdjacentElement('afterend', hint);
 }
+
+/* ── CUÁNDO SE AVISA: AL DEJAR DE ESCRIBIR, SIN SALIR DEL CAMPO ──────────────
+ *
+ * Jose, 22/12: *"al escribir una locación que no existe debo salir de ese
+ * cuadro para que la app me diga si la locación existe o no, entonces no es lo
+ * más correcto, debe decir enseguida sin salir que la locación no existe,
+ * podemos hacer que tome 1 o 1.5 segundos luego de dejar de escribir"*.
+ *
+ * Esperar es la mitad que importa y no es un detalle de comodidad: avisar en
+ * cada tecla diría «A no es una locación» mientras va por la primera letra de
+ * `A1A`. 1,2 s es su rango, y el reloj se reinicia con cada tecla, así que sólo
+ * salta cuando de verdad paró.
+ *
+ * `focusout` y `change` se quedan: salir del campo o elegir del desplegable es
+ * haber terminado, y entonces no hay nada que esperar. */
+var UBIC_ESPERA_MS = 1200;
+var _ubicReloj = null;
+
+function _avisarUbicacionAlParar(input){
+  if (_ubicReloj) clearTimeout(_ubicReloj);
+  _quitarAvisoUbic(input);   // lo de antes deja de valer en cuanto cambia el texto
+  _ubicReloj = setTimeout(function(){
+    _ubicReloj = null;
+    /* Sólo si el campo sigue siendo el que era y sigue en la página: un campo
+     * que ya se cerró con la ventana no tiene dónde enseñar nada. */
+    if (document.body.contains(input)) _avisarUbicacion(input);
+  }, UBIC_ESPERA_MS);
+}
+
+document.addEventListener('input', function(e){
+  if (_esCampoDeUbicacion(e.target)) _avisarUbicacionAlParar(e.target);
+});
 
 document.addEventListener('change', function(e){
   if (_esCampoDeUbicacion(e.target)) _avisarUbicacion(e.target);
@@ -26918,8 +27096,39 @@ function refreshDropdowns(){
    *
    * Es la misma asimetría que hay en el servidor, y por el mismo motivo: meter
    * material donde no existe es el fallo; sacarlo de ahí es limpiarlo. */
-  var deMovimientos = movements.map(function(m){ return m.sourceLoc; }).filter(Boolean)
-    .concat(movements.map(function(m){ return m.destLoc; }).filter(Boolean));
+  /* ── Y LOS SITIOS DE FUERA TAMPOCO SON ESTANTES AQUÍ ───────────────────
+   *
+   * Jose, 22/12, con una captura del campo RACK / LOCATION: *"me está
+   * sugiriendo nombres de proyectos en las locaciones, ¿por qué?"*.
+   *
+   * Por esto. Esta lista se llenaba con las ubicaciones configuradas MÁS todo
+   * `sourceLoc` y todo `destLoc` de cualquier movimiento — y el `destLoc` de
+   * una SALIDA no es un estante: es la obra a donde se fue el material. Así
+   * que cada obra a la que ha salido algo acababa ofreciéndose como estante.
+   * En su instalación eso son años de obras.
+   *
+   * Es EXACTAMENTE la distinción que él mismo hizo el 23/10 —dentro de la
+   * bodega y fuera son dos cosas— aplicada ya en `fueraSitioList` y en
+   * `rackListDest`, y que a esta lista no se le había aplicado nunca. Tres
+   * listas, la misma regla, y una no se había enterado.
+   *
+   * LO QUE SÍ SE QUEDA, porque es el motivo por el que esta lista mira los
+   * movimientos: los sitios de DENTRO que no están configurados. Si hay
+   * material en `A1P` —un estante que nunca debió existir— hay que poder
+   * sacarlo de ahí. Eso es limpiar. Lo que se va son las dos puertas: el
+   * destino de una SALIDA y el origen de una DEVOLUCIÓN, que son los dos
+   * movimientos que cruzan la puerta y por tanto los dos únicos cuyo sitio
+   * está fuera. */
+  var deMovimientos = [];
+  movements.forEach(function(m){
+    /* `normMT` Y NO EL TEXTO CRUDO: las filas viejas llevan `DISPATCHED` en vez
+     * de `EXIT`, y comparando a mano el destino de esas salidas se colaba como
+     * estante — justo lo que se vino a quitar. Es la misma función que usa todo
+     * lo demás para decidir de qué tipo es un movimiento. */
+    var mt = normMT(m.moveType);
+    if (mt !== 'RETURN' && m.sourceLoc) deMovimientos.push(m.sourceLoc);
+    if (mt !== 'EXIT'   && m.destLoc)   deMovimientos.push(m.destLoc);
+  });
   var origenSet  = Array.from(new Set(rackNames.concat(deMovimientos))).sort();
   var destinoSet = Array.from(new Set(rackNames)).sort();
   origenSet.forEach(function(r){ var o = document.createElement('option'); o.value = r; rd1.appendChild(o); });
@@ -26946,7 +27155,11 @@ function refreshDropdowns(){
     });
     var fuera = {};
     movements.forEach(function(m){
-      var mt = String(m.moveType || '').toUpperCase();
+      /* `normMT` por lo mismo que arriba: una fila vieja con `DISPATCHED` es una
+       * salida, y su destino es un sitio de fuera. Comparando el texto crudo no
+       * lo era, así que esa obra no entraba aquí Y entraba en la lista de
+       * estantes. Las dos listas leen ahora el tipo de la misma forma. */
+      var mt = normMT(m.moveType);
       var v = (mt === 'EXIT')   ? m.destLoc
             : (mt === 'RETURN') ? m.sourceLoc : '';
       v = String(v || '').trim();
@@ -37770,6 +37983,18 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.20',
+    titulo: 'The suggestion list you could see but could not touch',
+    puntos: [
+      '<b>The new list appeared and then ignored you</b> \u2014 no scrolling, no picking. It hangs outside the window on purpose, so the window cannot clip it, and the app freezes everything outside the front window so you cannot click through to the screen behind. The list was being frozen along with it: painted, and deaf.',
+      '<b>And it looks like the app\u2019s other lists now:</b> a heading that says what you are looking at, sitting directly under the field instead of beside it. Beside it, on a narrow field, it was landing on top of the next one \u2014 so a click meant for a name went into that other field.',
+      '<b>Projects were being offered as racks.</b> The rack list was built from every location that had ever appeared in a movement, and the destination of a dispatch is a job site, not a rack.',
+      '<b>The unknown-location warning now speaks while you type</b>, about a second after you stop, instead of waiting for you to leave the field. Shorter, one button instead of two, and its line is always there \u2014 so the form no longer grows and shrinks around it.',
+      '<b>And when the email reader cannot reach the AI, it stops blaming your key.</b> A 503 is Google\u2019s server saying \u201cnot right now\u201d.'
+    ],
+    antes:  'A list you could see and not touch',
+    ahora:  'One list, ours, and it answers' },
+
   { ver: '17.19',
     titulo: 'The browser\u2019s own suggestion is gone from every field',
     puntos: [
@@ -37802,17 +38027,6 @@ var NOVEDADES = [
     ],
     antes:  'Two bars reading \u201cGOLDEN ACRE APARTMEN\u2026\u201d',
     ahora:  'Every bar says which one it is' },
-
-  { ver: '17.16',
-    titulo: 'Three dashboard numbers were counting part of your history',
-    puntos: [
-      '<b>Older movements live in a second sheet, and three cards on the dashboard were counted only over the recent one.</b> In a long history that leaves a third of the rows out \u2014 with nothing on screen saying so.',
-      '<b>Waste Cost was one of them</b>, including the <i>\u201cN of M waste records priced\u201d</i> line that card exists for: it is there to be honest about what it does not know, and the M was wrong.',
-      '<b>Active Projects was the other</b>, and it also counted two things it never should have: <i>GENERIC</i>, the old word for \u201cnot assigned to a job\u201d, and the same job spelled two ways by two people.',
-      '<b>And \u201cN with stock\u201d now counts what is in the warehouse, not what is free to take.</b> Material held by a reservation is still material on the rack \u2014 it can be touched, counted and moved between racks \u2014 so it counts. What is held, and why, is what the Reserved card is for.'
-    ],
-    antes:  'Counted over the recent sheet only',
-    ahora:  'Counted over the whole archive' },
 
 ];
 

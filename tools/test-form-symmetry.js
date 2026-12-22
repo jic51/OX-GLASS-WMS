@@ -189,10 +189,18 @@ const NORM = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
       mat: shown('#multiExitContainer .exit-mat-line .exit-mat-remove'),
       loc: shown('#exit-locs-1 .exit-loc-row .el-rm')
     };
-    // Widths of the rack row's inputs, to prove hiding the last × did not
-    // silently re-flow the columns out of line with their own header.
+    /* Widths of the rack row's COLUMNS, to prove hiding the last × did not
+     * silently re-flow them out of line with their own header.
+     *
+     * `.ubic-hint` is skipped on purpose: since v17.20 every location row
+     * carries a full-width line at the end for the "not a location yet" warning
+     * — always there, empty when there is nothing to say, so the form does not
+     * grow and shrink around it. It is a line, not a column, and counting it
+     * here would compare a row that has one against a row whose observer has
+     * not run yet. */
     const rowInputs = () => [...document.querySelectorAll('#exit-locs-1 .exit-loc-row')]
-      .map(r => [...r.children].map(c => Math.round(c.getBoundingClientRect().width)).join(','));
+      .map(r => [...r.children].filter(c => !c.classList.contains('ubic-hint'))
+        .map(c => Math.round(c.getBoundingClientRect().width)).join(','));
     return { one, two, rows: rowInputs() };
   });
 
@@ -225,8 +233,10 @@ const NORM = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
       mat: shown('#multiMatContainer .mat-line .mat-line-remove'),
       loc: shown('#mat-locs-1 .loc-row .btn-remove-loc')
     };
+    // `.ubic-hint` fuera, por lo mismo que en EXIT: es una línea, no una columna.
     const rows = [...document.querySelectorAll('#mat-locs-1 .loc-row')]
-      .map(r => [...r.children].map(c => Math.round(c.getBoundingClientRect().width)).join(','));
+      .map(r => [...r.children].filter(c => !c.classList.contains('ubic-hint'))
+        .map(c => Math.round(c.getBoundingClientRect().width)).join(','));
     return { one, two, rows };
   });
 

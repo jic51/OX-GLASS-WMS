@@ -276,6 +276,9 @@ vigila con `test-stock-mira-las-dos-hojas.js`.
 | `movementValues_` | los cuatro lectores | todos dependen del orden histórico-delante |
 | **qué filas escribe `refreshDerivedSheets_`** | `buildStockFromDerivedSheets_` y `locationUsage_` | son los dos únicos lectores de LIVE_STOCK, y uno decide qué materiales EXISTEN mientras el otro decide qué locaciones se pueden borrar |
 | **a qué lista apunta un campo** (`data-sug`) | `_sugListaDe`, y todo lo que decida por la lista de un campo | `_esCampoDeUbicacion` reconoce los campos de estante por ahí; leerlo del atributo `list` deja de funcionar desde la v17.19 y se lleva por delante el aviso de locación desconocida sin que nada chille |
+| **cualquier cosa que cuelgue del `body` y tenga que poder tocarse** | `_SHIELD_SKIP` | el escudo de ventanas congela todo hijo del `body` que no sea la ventana de delante: lo que no esté en esa lista se pinta y no responde (v17.20) |
+| **qué entra en `rackList` / `fueraSitioList` / `rackListDest`** | las tres a la vez, y `normMT` | son la misma regla —dentro de la bodega y fuera— repartida en tres listas; el destino de una SALIDA es una obra, y una fila vieja dice `DISPATCHED` |
+| **el texto de un error de Gemini** | `geminiErrorText_`, en los tres caminos | el lector de correos tenía el suyo a mano y mandaba a revisar la clave por un 503, que es de Google |
 | lo que cuenta `refreshDerivedSheets_` para el tablero | `getInitialData` **y** `renderStats` | son tres sitios: quien cuenta, quien lo manda y quien lo pinta; el navegador tiene además su propio respaldo y los dos tienen que decir lo mismo |
 
 ---

@@ -108,6 +108,36 @@
     <!-- N-07 · El estante malo se ve antes de mandar, y elegir ya es contestar. -->
     <!-- N-08 · La idea de la fila fantasma es de Jose. N-09/10/11 vienen del mismo repaso. -->
     <!-- H-09 · La X de un documento borraba el enlace y dejaba el fichero. -->
+    <!-- v17.20 . la caja se puede tocar, el aviso de locacion, las obras fuera de los estantes, el 503. Jose, 22/12. -->
+    <div class="entry" id="v17-20">
+      <span class="ver">v17.20</span>
+      <span class="tag fix">Fix</span>
+      <h3>The suggestion list you could see but could not touch</h3>
+      <p><b>The new list appeared and then ignored you</b> &mdash; no scrolling, no
+         picking. It hangs outside the window on purpose, so the window cannot clip
+         it, and the app freezes everything outside the front window so you cannot
+         click through to the screen behind. The list was being frozen along with it:
+         painted, and deaf. It is now treated like the message toasts, which float
+         over whichever window is in front.</p>
+      <p><b>And it looks like the app's other lists now:</b> a heading that says what
+         you are looking at, sitting directly under the field instead of beside it.
+         Beside it, on a narrow field, it was landing on top of the next one &mdash;
+         so a click meant for a name went into that other field.</p>
+      <p><b>Projects were being offered as racks.</b> The rack list was built from
+         every location that had ever appeared in a movement, and the destination of a
+         dispatch is a job site, not a rack. Every job you have ever sent material to
+         was being offered as somewhere to put material. Racks that are not in your
+         list but do hold material still appear &mdash; you have to be able to take
+         something out of a rack that should never have existed.</p>
+      <p><b>The unknown-location warning now speaks while you type</b>, about a second
+         after you stop, instead of waiting for you to leave the field. It is shorter,
+         it has one button instead of two, and its line is always there &mdash; so the
+         form no longer grows and shrinks around it.</p>
+      <p><b>And when the email reader cannot reach the AI, it stops blaming your
+         key.</b> A 503 is Google's server saying "not right now"; your key has nothing
+         to do with it, and the app was sending you to check the one setting that can
+         actually break things if you touch it.</p>
+    </div>
     <!-- v17.19 . la lista del navegador se va de toda la app. Jose, 14/12 + 20/12. -->
     <div class="entry" id="v17-19">
       <span class="ver">v17.19</span>

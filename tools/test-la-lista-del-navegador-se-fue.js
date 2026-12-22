@@ -39,11 +39,12 @@ const RAIZ = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(RAIZ, 'Index_v3_fixed.html'), 'utf8');
 
 let ok = 0, fail = 0;
-function check(label, got, want) {
+function check(label, got, want, extra) {
   const bien = JSON.stringify(got) === JSON.stringify(want);
   if (bien) { ok++; console.log('  ok   ' + label); }
   else { fail++; console.log('  FALLA ' + label + '  → ' + JSON.stringify(got) +
-                             '   (se esperaba ' + JSON.stringify(want) + ')'); }
+                             '   (se esperaba ' + JSON.stringify(want) + ')' +
+                             (extra === undefined ? '' : '  ' + JSON.stringify(extra))); }
 }
 
 const STOCK = {
@@ -56,7 +57,15 @@ const STOCK = {
 
 const DATA = {
   userRole: 'ADMIN', userEmail: 'jose@ox.com', userName: 'Jose', serverVersion: 'test',
-  company: { name: 'OX Glass LLC.' }, movements: [], stock: STOCK, materialLocks: [],
+  company: { name: 'OX Glass LLC.' }, stock: STOCK, materialLocks: [],
+  /* UNA SALIDA A UNA OBRA Y UNA SALIDA VIEJA ESCRITA `DISPATCHED`. Las dos
+   * mandaban su destino a la lista de estantes hasta la v17.20 — ver la
+   * sección 8. */
+  movements: [
+    { moveType: 'EXIT',       destLoc: 'PAT-SEI901-AA', sourceLoc: 'A1A', category: 'WINDOW', name: 'X', qty: 1 },
+    { moveType: 'DISPATCHED', destLoc: 'PAT-PVS21-AA',  sourceLoc: 'A1A', category: 'WINDOW', name: 'X', qty: 1 },
+    { moveType: 'TRANSFER',   destLoc: 'C3B',           sourceLoc: 'A1A', category: 'WINDOW', name: 'X', qty: 1 }
+  ],
   monitoredMaterials: null,
   config: { categories: ['WINDOW', 'DOOR'],
             projects: ['GOLDEN ACRE APARTMENTS A', 'GOLDEN ACRE APARTMENTS H', 'SUNRIDGE'],
@@ -152,9 +161,14 @@ window.__DATA=${JSON.stringify(DATA)};
   console.log('\n═══ 3. Nuestra caja ofrece lo que ofrecía la del navegador ═══\n');
 
   const sug = await p.evaluate(async () => {
-    openMoveModal('TRANSFER');
-    await new Promise(r => setTimeout(r, 200));
-    const inp = document.getElementById('mDest');
+    /* LA FILA DE UNA SALIDA, que es la pantalla de las capturas de Jose, y NO
+     * `#mDest`: en TRANSFER ese campo está escondido —el destino se escribe en
+     * la fila— y un campo escondido no tiene rectángulo contra el que colocar
+     * nada. Que esta prueba lo usara fue cómo se descubrió, así que ahora usa
+     * uno que de verdad se ve. */
+    openMoveModal('EXIT');
+    await new Promise(r => setTimeout(r, 300));
+    const inp = document.querySelector('.el-rack');
     inp.focus();
     inp.value = 'B';
     inp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -179,7 +193,7 @@ window.__DATA=${JSON.stringify(DATA)};
     const caja = document.getElementById('sugBox');
     const it = caja.querySelector('[data-action="sug-pick"]');
     let avisos = 0;
-    const inp = document.getElementById('mDest');
+    const inp = document.querySelector('.el-rack');
     inp.addEventListener('input', () => { avisos++; });
     it.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     await new Promise(r => setTimeout(r, 80));
@@ -201,7 +215,7 @@ window.__DATA=${JSON.stringify(DATA)};
    * coincidencia y es exactamente el texto del campo, ofrecerla es ofrecer lo
    * que ya hay: pulsarla escribe lo mismo. Esa caja no se abre. */
   const exacto = await p.evaluate(async () => {
-    const inp = document.getElementById('mDest');
+    const inp = document.querySelector('.el-rack');
     inp.focus();
     inp.value = 'B2B';
     inp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -215,7 +229,7 @@ window.__DATA=${JSON.stringify(DATA)};
    * estante nuevo se escribe sin pedir permiso— así que un cartel de «no
    * encontré nada» en cada letra sería un estorbo permanente. */
   const nada = await p.evaluate(async () => {
-    const inp = document.getElementById('mDest');
+    const inp = document.querySelector('.el-rack');
     inp.focus();
     inp.value = 'ZZZZ';
     inp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -260,13 +274,121 @@ window.__DATA=${JSON.stringify(DATA)};
    * al botón de crearla— sin que nada chillara: dos sitios que tenían que
    * coincidir y el segundo no se enteraba. Por eso se pregunta por el efecto. */
   const ubic = await p.evaluate(() => {
-    const inp = document.getElementById('mDest');
+    const inp = document.querySelector('.el-rack');
     return typeof _esCampoDeUbicacion === 'function' ? _esCampoDeUbicacion(inp) : null;
   });
   check('el campo de estante sigue reconociéndose como campo de ubicación', ubic, true);
 
   // ══════════════════════════════════════════════════════════════════════════
-  console.log('\n═══ 7. Sin errores de página ═══\n');
+  console.log('\n═══ 7b. La caja se puede TOCAR, que es lo que no se podía ═══\n');
+
+  /* Jose, 22/12, con un vídeo: *"aparece una lista de sugerencias pero no se
+   * puede hacer scroll ni seleccionar de la lista, entonces no sirve"*.
+   *
+   * La causa: la caja cuelga del `body` —tiene que colgar, para que la ventana
+   * no la recorte— y el escudo de ventanas congela TODO hijo del `body` que no
+   * sea la ventana de delante. La caja se llevaba el `inert` como si fuera una
+   * ventana de atrás: se veía y no se podía tocar.
+   *
+   * SE MIDE CON `elementFromPoint` sobre una fila, que es la única pregunta que
+   * importa: *¿quién recibe el clic que cae ahí?* Mirar si la caja «está
+   * visible» daba verde sobre el fallo entero. */
+  const tocable = await p.evaluate(async () => {
+    /* LA FILA DE UNA SALIDA, que es la pantalla de las capturas de Jose, y NO
+     * `#mDest`: en TRANSFER ese campo está escondido —el destino se escribe en
+     * la fila— y un campo escondido no tiene rectángulo contra el que colocar
+     * nada. Que esta prueba lo usara fue cómo se descubrió, así que ahora usa
+     * uno que de verdad se ve. */
+    openMoveModal('EXIT');
+    await new Promise(r => setTimeout(r, 300));
+    const inp = document.querySelector('.el-rack');
+    inp.focus(); inp.value = 'B';
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 150));
+    const caja = document.getElementById('sugBox');
+    const it = caja.querySelector('[data-action="sug-pick"]');
+    const r = it.getBoundingClientRect();
+    const encima = document.elementFromPoint(Math.round(r.left + r.width / 2),
+                                             Math.round(r.top + r.height / 2));
+    return {
+      recibeElClic: !!(encima && caja.contains(encima)),
+      quien: encima ? (encima.tagName + '#' + (encima.id || '')) : null,
+      pe: getComputedStyle(caja).pointerEvents,
+      inerte: caja.hasAttribute('inert')
+    };
+  });
+  check('el clic sobre una fila llega a la caja, no a la ventana de debajo',
+    tocable.recibeElClic, true);
+  check('...la caja no está apagada al ratón', tocable.pe, 'auto');
+  check('...y el escudo de ventanas no la congela', tocable.inerte, false);
+
+  // ══════════════════════════════════════════════════════════════════════════
+  console.log('\n═══ 7c. Y se parece a las demás listas de la app ═══\n');
+
+  /* Jose, 22/12: *"no tiene el mismo formato de las demás listas de la app, ¿por
+   * qué?"*. Dos cosas: no llevaba la franja de arriba que llevan las otras dos
+   * cajas, y se colocaba AL LADO del campo —que es la colocación de la caja
+   * rica de `#mName`— montada encima del campo de al lado. */
+  const forma = await p.evaluate(() => {
+    const inp = document.querySelector('.el-rack');
+    const caja = document.getElementById('sugBox');
+    const rb = caja.getBoundingClientRect(), ri = inp.getBoundingClientRect();
+    const hdr = caja.querySelector('.inc-suggest-hdr');
+    return { cabecera: hdr ? hdr.textContent : null,
+             debajo: Math.round(rb.top) >= Math.round(ri.bottom),
+             alineada: Math.abs(rb.left - ri.left) <= 2,
+             anchoOk: rb.width >= Math.min(ri.width, 260) - 2,
+             n: { cajaL: Math.round(rb.left), campoL: Math.round(ri.left),
+                  cajaW: Math.round(rb.width), campoW: Math.round(ri.width),
+                  ventana: window.innerWidth } };
+  });
+  check('la caja lleva su franja arriba, como las otras dos', !!forma.cabecera, true);
+  check('...diciendo QUÉ lista es', forma.cabecera, '📍 Your locations');
+  check('...y se coloca DEBAJO del campo', forma.debajo, true);
+  check('...alineada con su borde izquierdo', forma.alineada, true, forma.n);
+  check('...y nunca más estrecha que el campo', forma.anchoOk, true);
+
+  /* Y CON UN CLIC DE VERDAD, no uno despachado a mano: el ratón del navegador
+   * pasa por donde pasaría el dedo, así que si algo está por encima, falla. */
+  const pulsada = await p.evaluate(() => {
+    const caja = document.getElementById('sugBox');
+    const it = caja.querySelector('[data-action="sug-pick"]');
+    const r = it.getBoundingClientRect();
+    return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2),
+             texto: it.innerText.trim() };
+  });
+  await p.mouse.click(pulsada.x, pulsada.y);
+  await p.waitForTimeout(150);
+  check('un clic de ratón de verdad escribe el nombre en el campo',
+    await p.evaluate(() => document.querySelector('.el-rack').value), pulsada.texto);
+
+  // ══════════════════════════════════════════════════════════════════════════
+  console.log('\n═══ 8. Una obra no es un estante ═══\n');
+
+  /* Jose, 22/12, con una captura del campo RACK / LOCATION: *"me está sugiriendo
+   * nombres de proyectos en las locaciones, ¿por qué?"*.
+   *
+   * Porque la lista de estantes se llenaba con las ubicaciones configuradas MÁS
+   * todo `sourceLoc` y todo `destLoc` de cualquier movimiento — y el `destLoc`
+   * de una SALIDA es la obra a donde se fue el material.
+   *
+   * Lo que SÍ se queda: un sitio de dentro que no está configurado. Si hay
+   * material en un estante que nunca debió existir, hay que poder sacarlo. */
+  const estantes = await p.evaluate(() => {
+    const dl = document.getElementById('rackList');
+    return Array.prototype.map.call(dl.querySelectorAll('option'), o => o.value);
+  });
+  check('la obra de una SALIDA ya no se ofrece como estante',
+    estantes.indexOf('PAT-SEI901-AA'), -1);
+  check('...ni la de una salida vieja escrita `DISPATCHED`',
+    estantes.indexOf('PAT-PVS21-AA'), -1);
+  check('pero el destino de un TRASLADO sí: los dos extremos son de dentro',
+    estantes.indexOf('C3B') !== -1, true);
+  check('...y los estantes configurados siguen estando',
+    estantes.indexOf('A1A') !== -1 && estantes.indexOf('B2B') !== -1, true);
+
+  // ══════════════════════════════════════════════════════════════════════════
+  console.log('\n═══ 9. Sin errores de página ═══\n');
   check('ninguno', errores, []);
 
   await browser.close();

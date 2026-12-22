@@ -5112,3 +5112,117 @@ lee ese ancho con `matchMedia`, ver `MOV_TARJETAS_MQ`.)
 `test-tarjetas-en-el-telefono.js` sección 4, midiendo el rectángulo y no la
 regla: un `display:none` puede perder contra otra regla más específica y el
 archivo seguiría diciendo lo correcto.
+
+---
+
+## 🟢 MU-32 · La caja de sugerencias se veía y no se podía tocar
+
+**Jose, 22/12, vídeo 1:** *"muestra que ya no aparece la burbuja oscura en la app
+pero sí aparece una lista de sugerencias pero no se puede hacer scroll ni
+seleccionar de la lista, entonces no sirve, y no tiene el mismo formato de las
+demás listas de la app, ¿por qué?"*
+
+**La causa, medida en el navegador y no deducida:** `elementFromPoint` sobre una
+fila de la caja devolvía `#moveOverlay`, y `getComputedStyle(caja).pointerEvents`
+era `none`.
+
+La caja cuelga del `body` —tiene que colgar, para que la ventana no la recorte—
+y `_syncModalShield` congela **todo hijo del `body`** que no sea la ventana de
+delante, con `inert` y `pointer-events:none`. La caja se llevaba ese trato como
+si fuera una ventana de atrás: pintada y sorda.
+
+**Arreglo:** está en `_SHIELD_SKIP`, al lado de `toastContainer`, que es
+exactamente el mismo caso — algo que flota y pertenece a la ventana que esté
+delante, no una ventana propia.
+
+**Y lo del formato tenía razón por partida doble.** Le faltaba la franja de
+arriba que llevan las otras dos cajas, y se colocaba **al lado** del campo
+porque reusaba `_positionSuggestBox`, que es la colocación de la caja rica de
+`#mName` —una ficha grande, pegada a un campo que vive solo en su fila—. En un
+campo estrecho eso la dejaba encima del campo de al lado, así que el clic que
+Jose daba sobre un nombre caía en ese otro campo. Ahora va debajo del campo, con
+su ancho y con su cabecera.
+
+**De paso, una esquina que esto destapó:** un campo escondido mide 0×0, y la
+caja colocada contra 0×0 aparecía sola en la esquina de la pantalla. Ahora no se
+abre para un campo que no se ve.
+
+**Medido** en `test-la-lista-del-navegador-se-fue.js`, secciones 7b y 7c, con
+`elementFromPoint` y con un clic de ratón de verdad: mirar si la caja «está
+visible» daba verde sobre el fallo entero.
+
+---
+
+## 🟢 MU-33 · Una obra no es un estante
+
+**Jose, 22/12, imagen 4:** *"me está sugiriendo nombres de proyectos en las
+locaciones, ¿por qué?"*
+
+Porque `rackList` —la lista de estantes de ORIGEN— se llenaba con las ubicaciones
+configuradas **más todo `sourceLoc` y todo `destLoc` de cualquier movimiento**. Y
+el `destLoc` de una SALIDA es la obra a donde se fue el material. Cada obra a la
+que ha salido algo se ofrecía como sitio donde guardar.
+
+Es **exactamente la distinción que él mismo hizo el 23/10** —dentro de la bodega
+y fuera son dos cosas— ya aplicada en `fueraSitioList` y en `rackListDest`, y
+que a esta tercera lista no se le había aplicado nunca.
+
+**No es nuevo de la v17.19**, y conviene decirlo: la lista del navegador ofrecía
+lo mismo. Lo que cambió es que ahora la caja es nuestra, lleva cabecera y se lee,
+así que se vio.
+
+**Lo que SÍ se queda:** los sitios de DENTRO que no están configurados. Si hay
+material en `A1P` —un estante que nunca debió existir— hay que poder sacarlo de
+ahí. Lo que se va son las dos puertas: el destino de una SALIDA y el origen de
+una DEVOLUCIÓN.
+
+**Y un agujero más pequeño que apareció al mirar:** las dos listas comparaban el
+tipo de movimiento con el texto crudo, así que una fila vieja escrita
+`DISPATCHED` no contaba como salida — su obra no entraba en la lista de sitios de
+fuera **y** entraba en la de estantes. Las dos leen ahora el tipo con `normMT`.
+
+---
+
+## 🟢 MU-34 · El aviso de locación, a tiempo y sin saltos
+
+**Jose, 22/12, imágenes 2 y 3**, tres cosas en una:
+
+1. *"al escribir una locación que no existe debo salir de ese cuadro para que la
+   app me diga si la locación existe o no… debe decir enseguida sin salir…
+   podemos hacer que tome 1 o 1.5 segundos luego de dejar de escribir"*.
+   Hecho: 1,2 s, y el reloj se reinicia con cada tecla. Avisar en cada tecla
+   diría «A no es una locación» mientras va camino de `A1A`.
+2. *"el cuadro se hace más grande para poner el texto y los botones, debemos
+   hacerlo estándar, un mismo tamaño con y sin el texto y botones, para que no
+   se vea un salto"*. La línea del aviso está **siempre**, vacía cuando no hay
+   nada que decir, con alto fijo de una línea y sin envolver.
+3. *"reduce el texto… mejor `📍xx is not a location yet` y solo un botón
+   `+ Create xx`, porque puedo buscar otra locación en el mismo cuadro"*. Hecho,
+   y con ello se borró `_ubicacionParecida` y su botón «Use A1A»: era de cuando
+   la única ayuda de ese campo era la lista del navegador y no se podía mirar qué
+   locaciones hay sin salir del formulario.
+
+**Y una regla nueva que salió de juntar las dos pantallas:** mientras la caja de
+sugerencias está puesta, el aviso se calla. Si al escribir `A1` la app está
+ofreciendo `A1A` y `A1B`, decir «A1 no es una locación» es cierto y es inútil.
+
+---
+
+## 🟢 MU-35 · Un 503 no es la clave de nadie
+
+**Jose, 22/12, imagen 1:** la ventana de leer un correo decía *"The AI could not
+be reached (HTTP 503). Check the Gemini key in Script Properties"*, y pregunta:
+*"¿por qué sucede esto, y si no es culpa de la app, esto debería mostrarse
+diferente, porque sí parece que la app no lo puede hacer?"*
+
+Tiene razón dos veces. Un 503 es el servidor de Google diciendo «ahora no puedo»,
+y su clave no tiene nada que ver: mandarle a revisarla es mandarle a buscar un
+fallo que no existe, **en el único sitio de todo esto que se puede romper de
+verdad si lo toca**. Y el texto sonaba a «esto no funciona» cuando lo que pasa es
+«ahora no, vuelve a darle».
+
+**Y la traducción ya estaba escrita.** `geminiErrorText_` distingue el servidor
+ocupado de la clave rechazada desde la v12.47, y la usan el lector de documentos
+y la comprobación de la clave. El lector de **correos** era la única puerta que
+se había escrito la suya a mano. Tres sitios diciendo lo mismo de tres maneras es
+cómo uno de los tres acaba mintiendo, y éste mentía.

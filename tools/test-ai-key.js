@@ -27,6 +27,7 @@
 // Usage:  node tools/test-ai-key.js
 
 const fs = require('fs'), path = require('path'), vm = require('vm');
+const A = require('./andamio.js');
 const GS   = fs.readFileSync(path.join(__dirname, '..', 'Code_v3_fixed.gs'), 'utf8');
 const HTML = fs.readFileSync(path.join(__dirname, '..', 'Index_v3_fixed.html'), 'utf8');
 
@@ -295,6 +296,52 @@ console.log('\n═══ no key is a setting, not a failure ═══\n');
     /type="password"/.test(seg));
   check('...and autocomplete is off, so the browser does not offer it back on the next machine',
     /autocomplete="off"/.test(seg));
+}
+
+console.log('\n═══ un 503 no es la clave de nadie ═══\n');
+
+/* Jose, 22/12, con una captura de la ventana de leer un correo:
+ *
+ *     The AI could not be reached (HTTP 503).
+ *     Check the Gemini key in Script Properties.
+ *
+ * *"¿Por qué sucede esto, y si no es culpa de la app, esto debería mostrarse
+ * diferente, porque sí parece que la app no lo puede hacer?"*
+ *
+ * Un 503 es el servidor de Google diciendo «ahora no puedo». La clave no tiene
+ * nada que ver, y mandarle a revisarla es mandarle a buscar un fallo que no
+ * existe en el único sitio que se puede romper de verdad si lo toca.
+ *
+ * Y LA TRADUCCIÓN YA ESTABA ESCRITA: `geminiErrorText_` distingue el servidor
+ * ocupado de la clave rechazada desde la v12.47, y la usan el lector de
+ * documentos y la comprobación de la clave. El lector de CORREOS era la única
+ * puerta que se había escrito la suya a mano. Lo que se mide aquí es que las
+ * tres pasen por la misma. */
+{
+  /* SIN COMENTARIOS: la nota que explica el arreglo cita el texto viejo —«Check
+   * the Gemini key»— y buscarlo en el archivo crudo daría rojo sobre el propio
+   * arreglo. Lo que se mira es el código. */
+  const cuerpo = A.sinComentarios(
+    GS.slice(GS.indexOf('function parseIncomingEmail('),
+             GS.indexOf('\nfunction ', GS.indexOf('function parseIncomingEmail(') + 10)));
+  check('el lector de correos traduce el error con geminiErrorText_, como los otros dos',
+    /geminiErrorText_\(/.test(cuerpo));
+  check('...y ya no manda a revisar la clave pase lo que pase',
+    !/Check the Gemini key/.test(cuerpo));
+
+  /* Y LO QUE DE VERDAD IMPORTA: qué dice cada código. Se ejecuta la traducción,
+   * no se lee — un `grep` por el nombre de la función pasaría en verde sobre una
+   * traducción que dijera lo mismo para todos los códigos. */
+  const caja = {};
+  require('vm').createContext(caja);
+  require('vm').runInContext(extractFn('geminiErrorText_'), caja);
+  const ocupado  = caja.geminiErrorText_(503, 'overloaded');
+  const rechazo  = caja.geminiErrorText_(403, 'API key not valid');
+  check('un 503 dice que es de Google y que no se perdió nada',
+    /not yours/i.test(ocupado) && /nothing was lost/i.test(ocupado), ocupado);
+  check('...y NO habla de la clave', !/key on this system|Check the Gemini key/i.test(ocupado), ocupado);
+  check('un 403 sí habla de la clave, que es cuando toca',
+    /key/i.test(rechazo), rechazo);
 }
 
 console.log('\nai-key: ' + (fail === 0 ? 'ok' : (fail + ' FAILED')));
