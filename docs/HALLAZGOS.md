@@ -5344,7 +5344,7 @@ borrarlo en Settings → Locations.
 
 ---
 
-## 🟠 MU-38 · La categoría no puede venir elegida de antemano
+## 🟢 MU-38 · La categoría no puede venir elegida de antemano
 
 **Jose, 22/12, imagen 5:** *"la app pone como categoría inicial siempre BONEYARD
 por ser la primera en la lista, debe no elegir nada, para evitar errores, debe
@@ -5366,7 +5366,35 @@ con lo que de verdad lo es.
      La comprobación tiene que estar en el servidor también, que es quien decide
      si una fila entra.
 
-**Estado: anotado el 22/12, sin tocar. Jose pidió que esté en el plan.**
+**HECHO EN LA v17.23**, y la segunda mitad resultó estar ya puesta: el servidor
+rechaza desde siempre una fila sin categoría —`Category and Name are
+required.`—. Lo que fallaba era que **nunca llegaba vacía**, porque el
+desplegable venía con la primera de la lista. Ése era exactamente el engaño.
+
+Hecho así:
+
+  * `_catOptionsElegir()`, aparte de `_catOptions()`, para los desplegables
+    donde una persona ELIGE para un movimiento nuevo. **Dos funciones y no una
+    con un parámetro**: en un filtro la opción vacía significa «todas» y es una
+    respuesta legítima; aquí significa «todavía no has contestado» y bloquea el
+    guardado. Mezclarlas sería escribir la diferencia en el sitio donde se
+    olvida.
+  * El texto dice qué hacer y no qué falta: «Select a category…» es una
+    instrucción; «None» o «—» es un hueco con nombre.
+  * La comprobación va en el validador del formulario —así el botón lo dice
+    antes del clic, que es la regla de MU-11— **y** en los tres guardados, para
+    el camino que no pasa por el botón.
+
+Medido en `test-la-categoria-no-viene-elegida.js`, que comprueba las seis
+pantallas, que el guardado no salga **aunque se fuerce**, y que los filtros
+sigan empezando en «todas».
+
+**Y una cosa que quité al escribirlo:** había añadido
+`_updateMoveSubmitState()` al `onchange` de los tres desplegables, y sobraba —
+ya hay un manejador delegado de `change` sobre la ventana entera que lo llama.
+Dos cosas haciendo un trabajo es la mitad de un fallo futuro.
+
+**Estado: hecho.**
 
 ---
 

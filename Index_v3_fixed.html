@@ -6969,7 +6969,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.22';
+var APP_VERSION = '17.23';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6994,7 +6994,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '8315499e';
+var APP_BUILD = 'b45748ca';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -7322,6 +7322,33 @@ function _catOptions(){
   return cats.map(function(c){ return '<option value="'+_he(c)+'">'+_he(c)+'</option>'; }).join('');
 }
 
+/* ── NADA ELEGIDO DE ANTEMANO ────────────────────────────────────────────────
+ *
+ * Jose, 22/12, con una captura de la entrada: *"la app pone como categoría
+ * inicial siempre BONEYARD por ser la primera en la lista, debe no elegir nada,
+ * para evitar errores, debe decir 'Select one' o algo parecido, y el movimiento
+ * no debe guardarse si no hay una categoría seleccionada."*
+ *
+ * Tiene razón y el daño es silencioso. Un `<select>` sin opción vacía viene con
+ * la primera puesta, así que **un movimiento guardado sin tocar ese campo queda
+ * clasificado como lo que haya salido en el sorteo alfabético**. En su lista es
+ * BONEYARD, que es justo la categoría de las sobras: lo que entre ahí por
+ * descuido se mezcla con lo que de verdad lo es, y nadie lo va a buscar luego.
+ *
+ * NO ES LO MISMO QUE UN FILTRO, y por eso hay dos funciones. En
+ * `stockFilter` o `movCatFilter` la opción vacía significa «todas» y es una
+ * respuesta legítima; aquí significa «todavía no has contestado» y bloquea el
+ * guardado. Mezclarlas en una sola con un parámetro sería escribir la
+ * diferencia en el sitio donde se olvida.
+ *
+ * Y el texto dice qué hacer, no qué falta: «Select a category…» es una
+ * instrucción; «None» o «—» es un hueco con nombre. */
+function _catOptionsElegir(){
+  var cats = (config.categories && config.categories.length) ? config.categories : null;
+  if (!cats) return _NO_CATS_OPTION;
+  return '<option value="">Select a category…</option>' + _catOptions();
+}
+
 // Telling someone their catalog is empty and leaving them to find Settings is
 // half an answer. Settings opens straight over the form — the overlays are
 // independent, so the half-filled entry underneath is untouched — and closing
@@ -7349,8 +7376,9 @@ function refreshCategoryDropdowns() {
   });
   var inc = document.getElementById('incCategory');
   if (inc){ var cv=inc.value; inc.innerHTML='<option value="">Select…</option>'+opts; if(cv) inc.value=cv; }
+  // El de la ventana de movimientos empieza SIN elegir. Ver `_catOptionsElegir`.
   var mt = document.getElementById('mType');
-  if (mt){ var mv=mt.value; mt.innerHTML=opts; if(mv) mt.value=mv; }
+  if (mt){ var mv=mt.value; mt.innerHTML=_catOptionsElegir(); mt.value = mv || ''; }
 
   // The per-material and per-exit category selects are built when their ROW is
   // created, so they kept whatever list existed at that moment. Adding a
@@ -7360,8 +7388,8 @@ function refreshCategoryDropdowns() {
   // current selection.
   document.querySelectorAll('select[id^="mat-cat-"], select[id^="exit-cat-"]').forEach(function(sel){
     var cur = sel.value;
-    sel.innerHTML = opts;
-    if (cur) sel.value = cur;
+    sel.innerHTML = _catOptionsElegir();
+    sel.value = cur || '';
   });
 
   _refreshCatHelpers();
@@ -7391,17 +7419,43 @@ function _moveSectionVisible(id){
 function _moveFormProblem(){
   if (!(config.categories && config.categories.length)) return 'Add at least one category first';
 
+  /* ── LA CATEGORÍA, EN LAS PANTALLAS DE UN SOLO MATERIAL ────────────────────
+   *
+   * TRANSFER, RETURN, WASTE y ADJUST usan el desplegable de arriba (`#mType`),
+   * y desde el 22/12 empieza sin elegir. Una comprobación aquí arriba los cubre
+   * los cuatro: cuando ese campo no se ve —entrada y salida, que tienen su
+   * categoría por material— no se pregunta nada.
+   *
+   * Dice qué hacer y no qué falta, como el resto de los mensajes de este
+   * validador: lo que sale en el botón es la siguiente acción, no un
+   * inventario de huecos. */
+  if (_moveSectionVisible('mCatField') &&
+      !(((document.getElementById('mType') || {}).value) || '').trim()) {
+    return 'Choose a category';
+  }
+
   var lines = _moveSectionVisible('multiMatSection')
     ? document.querySelectorAll('#multiMatContainer .mat-line') : [];
-  // Mirrors submitMultiEntry(): EVERY card needs a name and a positive
-  // quantity, and it stops at the first one that doesn't. A category is not
-  // required there, so it is not required here either.
+  /* Mirrors submitMultiEntry(): EVERY card needs a category, a name and a
+   * positive quantity, and it stops at the first one that doesn't.
+   *
+   * LA CATEGORÍA PASÓ A SER OBLIGATORIA EL 22/12. Aquí decía lo contrario —«a
+   * category is not required there, so it is not required here either»— y era
+   * verdad: el desplegable venía con la primera de la lista puesta, así que
+   * nunca llegaba vacía. Ésa era exactamente la trampa. Ahora empieza sin
+   * elegir (ver `_catOptionsElegir`) y hay que contestarla.
+   *
+   * Y SE COMPRUEBA AQUÍ, antes de pulsar, aunque el servidor ya la rechace
+   * —`Category and Name are required.`—: es la regla de MU-11, no dejes hacer
+   * todo el trabajo para decir que no al final. */
   if (lines.length){
     var entryProblem = '';
     lines.forEach(function(line, i){
       if (entryProblem) return;
       var n     = line.id.replace('mat-line-', '');
       var label = 'Material ' + (i + 1);
+      var cat   = ((document.getElementById('mat-cat-' + n) || {}).value || '').trim();
+      if (!cat){ entryProblem = label + ' needs a category'; return; }
       var name  = ((document.getElementById('mat-name-' + n) || {}).value || '').trim();
       if (!name){ entryProblem = label + ' needs a name'; return; }
       var qty = 0;
@@ -7431,6 +7485,8 @@ function _moveFormProblem(){
     exitLines.forEach(function(line, i){
       if (exitProblem) return;
       var label = 'Material ' + (i + 1);
+      var catEx = ((line.querySelector('select[id^="exit-cat-"]') || {}).value || '').trim();
+      if (!catEx){ exitProblem = label + ' needs a category'; return; }
       var name = ((line.querySelector('input[id^="exit-name-"]') || {}).value || '').trim();
       if (!name){ exitProblem = label + ' needs a name'; return; }
       // .el-qty, not .exit-qty — that second class belongs to the older
@@ -15077,6 +15133,11 @@ async function submitMovement(){
 
   var cat  = document.getElementById('mType').value;
   var name = (document.getElementById('mName').value || '').trim();
+  /* ANTES QUE EL NOMBRE, porque es la pregunta que está más arriba en la
+   * pantalla y la que desde el 22/12 puede quedarse sin contestar: el
+   * desplegable ya no viene con la primera de la lista puesta. El servidor la
+   * rechaza igual, pero decirlo aquí es decirlo antes del viaje. */
+  if (!String(cat || '').trim()){ showToast('Choose a category first.', 'warn', 5000); return; }
   if (!name){ alert('Please enter a material name'); return; }
 
   /* ── LA DEVOLUCIÓN TIENE QUE DECIR DE DÓNDE VUELVE ────────────────────────
@@ -16315,7 +16376,8 @@ function addExitMatLine(){
   var container = document.getElementById('multiExitContainer');
   if (!container) return;
 
-  var catOpts = _catOptions();
+  // Sin elegir, como las de entrada. Ver `_catOptionsElegir`.
+  var catOpts = _catOptionsElegir();
 
   var wrap = document.createElement('div');
   wrap.innerHTML =
@@ -17429,6 +17491,9 @@ function submitMultiExit(){
     var idSfx = line.id.replace('exit-mat-','');
     var cat  = (line.querySelector('select[id^="exit-cat-"]')  ||{}).value || '';
     var name = ((line.querySelector('input[id^="exit-name-"]') ||{}).value||'').trim().toUpperCase();
+    // Lo mismo que en la entrada: la categoría puede llegar vacía desde el
+    // 22/12, y decirlo aquí es decirlo antes del viaje.
+    if (!cat){ showToast('Material '+(i+1)+': choose a category.','warn'); return; }
     if (!name){ showToast('Material '+(i+1)+': enter a name.','warn'); return; }
     var matDest = '';
     if (!sameDest) {
@@ -17568,6 +17633,15 @@ function submitMultiEntry(){
     var name = ((document.getElementById('mat-name-' + n) || {}).value || '').trim().toUpperCase();
     var unit = (document.getElementById('mat-unit-' + n)  || {value:'UNIT'}).value;
 
+    /* LA CATEGORÍA, ANTES QUE EL NOMBRE. Desde el 22/12 el desplegable empieza
+     * sin elegir, así que puede llegar vacía; el servidor la rechaza —`Category
+     * and Name are required.`— pero rechazar al final de un viaje es lo que
+     * MU-11 vino a quitar. Y el botón de guardar ya lo decía antes del clic:
+     * esto es para el camino que no pasa por el botón. */
+    if (!cat){
+      showToast('Material ' + n + ' needs a category.', 'warn', 5000);
+      valid = false; return;
+    }
     if (!name){
       alert('Please fill in the Name for all materials (Material ' + n + ' is empty)');
       valid = false; return;
@@ -38199,6 +38273,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.23',
+    titulo: 'The category no longer comes pre-chosen',
+    puntos: [
+      '<b>A dropdown with no empty option opens on the first item in the list.</b> So a movement saved without touching that field was filed under whatever came first alphabetically \u2014 and in most warehouses that is BONEYARD, which is exactly the category for leftovers.',
+      'No error, no warning, and the record is wrong for good. Anything that landed there by accident got mixed in with what really belongs there, and nobody goes looking for it later.',
+      '<b>It now opens on \u201cSelect a category\u2026\u201d</b>, and Save stays off until you pick one \u2014 saying so next to the button, before you press it.',
+      'The category <i>filters</i> are unchanged: there an empty choice means \u201call categories\u201d, which is a real answer.'
+    ],
+    antes:  'Saved as BONEYARD without anyone choosing it',
+    ahora:  'Nothing chosen until you choose it' },
+
   { ver: '17.22',
     titulo: 'One padlock, and it tells you which way it is',
     puntos: [
@@ -38232,17 +38317,6 @@ var NOVEDADES = [
     ],
     antes:  'A list you could see and not touch',
     ahora:  'One list, ours, and it answers' },
-
-  { ver: '17.19',
-    titulo: 'The browser\u2019s own suggestion is gone from every field',
-    puntos: [
-      '<b>A suggestion would appear over the name you were typing, and clicking it did nothing.</b> It was the browser\u2019s, not ours: a field wired to a list makes the browser draw its own dropdown, and once you have typed most of a name that dropdown is left with one entry \u2014 the text already in the field. Clicking it writes what was there.',
-      '<b>No field in the app offers it any more.</b> Not one, and not after opening a window that builds its fields as it goes.',
-      '<b>What replaces it is the app\u2019s own box</b>, the one the material field already used. It reads the same lists the app was already keeping, so the suggestions are the same ones \u2014 your racks, your jobs, your suppliers \u2014 wide enough on a phone to read a full name, and never offering a name you have already finished typing.',
-      '<b>And on a phone the \u201cColumns\u201d button is gone</b>, because the phone shows cards: that button opens an editor you work by dragging column headings, and in card view there are no headings.'
-    ],
-    antes:  'A suggestion that wrote what was already there',
-    ahora:  'One list, ours, in every field' },
 
 ];
 
