@@ -28,6 +28,7 @@
 //
 // Usage:  node tools/test-html-escaping.js
 
+const A = require('./andamio.js');
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const HTML = fs.readFileSync(path.join(__dirname, '..', 'Index_v3_fixed.html'), 'utf8');
 
@@ -124,9 +125,24 @@ console.log('\n═══ no regression where it was already correct ═══\n'
     /toast-msg">'\s*\+\s*_he\(msg\)/.test(code));
   check('_incQtyText is escaped at both of its call sites, not inside itself',
     /_escAttr\(_incQtyText\(item\)\)/.test(code) && /_he\(_incQtyText\(item\)\)/.test(code));
-  check('the rack drawer still escapes the material name it shows and the one ' +
-        'it puts in a data- attribute',
-    /data-lock-name="'\+_he\(item\.name\)/.test(code));
+  /* EL CAJÓN DEL ESTANTE YA NO MANDA EL NOMBRE EN UN ATRIBUTO (v17.22).
+   *
+   * Esto pedía `data-lock-name="'+_he(item.name)`, que era el botón «Release»
+   * de texto. El candado de dos estados lo sustituyó por un índice —`data-idx`—
+   * y el que pulsa busca el material en `_rdwItems`, que es el camino que el
+   * propio cajón ya usaba para Exit/Transfer/Waste y por el motivo que está
+   * escrito ahí: un nombre puede llevar comillas (36" GLASS, O'BRIEN).
+   *
+   * Así que lo que se mide ahora es más fuerte que antes: que el nombre siga
+   * escapado donde SE VE, y que no viaje por ningún atributo del cajón. Un
+   * nombre que no está en el marcado no se puede escapar mal. */
+  const cajon = A.sinComentarios(A.fnSrc(HTML, 'openRackDrawer') || '');
+  check('the rack drawer still escapes the material name where it is shown',
+    /title="'\s*\+\s*_he\(item\.name\)/.test(cajon) &&
+    />'\s*\+\s*_he\(item\.name\)/.test(cajon), cajon.length);
+  check('...and no longer puts a material name in a data- attribute at all — it ' +
+        'travels by index through _rdwItems',
+    !/data-[a-z-]+="'\s*\+\s*_he\(item\.name\)/.test(cajon));
 
   // A title= assignment is a PROPERTY, not markup — the browser never parses
   // it. Escaping it would put &amp; in a tooltip a person reads. Left alone on

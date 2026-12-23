@@ -5241,7 +5241,7 @@ cómo uno de los tres acaba mintiendo, y éste mentía.
 
 ---
 
-## 🟠 MU-36 · El candado: apagado cuando no hay reserva, y «Reserve» a secas
+## 🟢 MU-36 · El candado: apagado cuando no hay reserva, y «Reserve» a secas
 
 **Jose, 22/12, imagen 1:**
 
@@ -5286,7 +5286,26 @@ enseña cuánto tiempo queda (ver MU-29).
   * La ayuda al pasar por encima dice sólo `Reserve` / `Release`.
   * En **Básico** siempre apagado, y el clic saca el aviso de Pro.
 
-**Estado: decidido el 22/12, sin escribir.**
+**HECHO EN LA v17.22**, con las cinco cosas de la lista. Dos que no estaban en
+la lista y salieron al escribirlo:
+
+  * **El candado lo ve cualquiera**, pueda pulsarlo o no. Antes la insignia la
+    veían todos y los botones eran de admin; ahora que es un solo elemento
+    había que decidir, y saber si hay material apartado es media respuesta a
+    «¿me puedo llevar esto?». Esa mitad es de todos; lo que cambia con el
+    permiso es si se puede pulsar.
+  * **Las otras dos puertas de soltar no cambian.** Desde la tira de reservas y
+    desde la ventana de mudanza se sigue preguntando, y es a propósito: ahí
+    estás LEYENDO una lista de reservas y el cuadro es lo que te enseña quién la
+    puso y por qué antes de quitarla. Aquí estás trabajando sobre el material.
+    Si Jose prefiere que las tres se comporten igual, es una línea.
+
+Medido en `test-el-candado-es-un-interruptor.js`, incluidos el caso de Básico y
+el de quien no puede reservar. Y el «Undo» devuelve la reserva **con su razón,
+su estante y sus destinos permitidos**: una reserva sin su motivo es otra
+reserva.
+
+**Estado: hecho.**
 
 ---
 

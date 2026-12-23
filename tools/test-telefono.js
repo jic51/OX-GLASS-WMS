@@ -44,7 +44,11 @@ const ck=(l,c,e)=>{ if(c){ok++;console.log('  ok  ',l);} else {fail++;console.lo
         '<span class="rack-cat-dot" style="background:#3B7DD8;width:10px;height:10px;flex-shrink:0"></span>'+
         '<span class="rdw-name">PANEL DE VIDRIO TEMPLADO 48</span>'+
         '<span class="rdw-rack-qty">21 UNIT</span><span class="rdw-total-qty">(21 total)</span>'+
-        '<button class="rdw-lock-btn">🔒 Reserve</button></div></div></div>';
+        /* El candado de dos estados (v17.22). Era `.rdw-lock-btn` con el texto
+           «🔒 Reserve» dentro; ahora es un icono, y lo que esta prueba mide
+           —cuánto sitio le queda al nombre del material— depende de lo ancho que
+           sea el vecino, así que tiene que ser el de verdad. */
+        '<button class="rdw-cand" data-estado="off">🔒</button></div></div></div>';
       document.body.appendChild(d);
       const n=d.querySelector('.rdw-name'), pt=d.querySelector('.rack-cat-dot');
       return {ancho:Math.round(n.getBoundingClientRect().width),

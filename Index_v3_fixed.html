@@ -752,9 +752,28 @@
     .rdw-actions{display:none;gap:var(--sp-2);padding:.1rem .65rem var(--sp-4) 1.6rem;flex-wrap:wrap}
     .rdw-rack-qty{font-size:.82rem;font-weight:700;color:var(--red);flex-shrink:0}
     .rdw-total-qty{font-size:.72rem;color:var(--muted);flex-shrink:0}
-    .rdw-lock-badge{flex-shrink:0;font-size:.9rem;cursor:default}
-    .rdw-lock-btn{flex-shrink:0;font-size:var(--fs-xs);font-weight:700;background:var(--border);color:var(--text);border:none;border-radius:var(--r-btn);padding:2px 7px;cursor:pointer;white-space:nowrap;transition:.15s}
-    .rdw-lock-btn:hover{background:var(--red);color:#fff}
+    /* ── EL CANDADO DEL CAJÓN: APAGADO O ENCENDIDO ──────────────────────────
+       Jose, 22/12. Apagado no hay reserva; encendido la hay. El estado se ve de
+       un vistazo y sin leer nada, que es lo que un icono tiene que hacer: en
+       gris y descolorido no hay nada apartado, en color sí.
+
+       Va en `data-estado` y no en una clase porque el mismo atributo lo lee el
+       `aria-pressed` de al lado y la prueba: un interruptor tiene un estado, y
+       escribirlo una vez es lo que impide que el color y el lector de pantalla
+       digan cosas distintas. */
+    .rdw-cand{flex-shrink:0;border:none;background:none;padding:2px 5px;line-height:1;
+      font-size:1rem;border-radius:var(--r-btn);cursor:pointer;transition:.15s}
+    .rdw-cand[data-estado="off"]{opacity:.3;filter:grayscale(1)}
+    .rdw-cand[data-estado="off"]:hover{opacity:.8;filter:none;background:var(--border)}
+    .rdw-cand[data-estado="on"]:hover{background:var(--red-bg)}
+    /* Quien no puede tocarlo lo sigue VIENDO, que es la mitad del dato que sí es
+       suya. Lo único que se quita es el dedo. */
+    .rdw-cand[disabled]{cursor:default}
+    .rdw-cand[disabled]:hover{background:none;opacity:inherit;filter:inherit}
+    /* AQUÍ VIVÍAN `.rdw-lock-badge` y `.rdw-lock-btn`, la insignia y el botón de
+       texto que el candado de dos estados sustituyó el 22/12 (ver `.rdw-cand`).
+       Se van con ellos: una regla que no pinta nada es la forma más silenciosa
+       de que el siguiente crea que ese elemento todavía existe. */
     /* ── EL NOMBRE DEL MATERIAL, QUE ERA LO ÚNICO QUE NO SE PODÍA LEER ──────
      *
      * Jose, 2026-10-12, con un vídeo del teléfono: los nombres salían como
@@ -799,9 +818,9 @@
                 text-overflow:clip;font-size:var(--fs-base)}
       /* Y los números se alinean con el nombre, no con el punto. */
       .rdw-rack-qty{margin-left:1.6rem}
-      /* El botón de reservar al final de su fila, para que la cantidad y el
-         total queden juntos y se lean como una sola cosa. */
-      .rdw-lock-btn,.rdw-lock-badge{margin-left:auto}
+      /* El candado al final de su fila, para que la cantidad y el total queden
+         juntos y se lean como una sola cosa. */
+      .rdw-cand{margin-left:auto}
     }
     .rack-drawer-overlay{display:none;position:fixed;inset:0;z-index:var(--z-drawer-back);background:rgba(0,0,0,.3)}
     .rack-drawer-overlay.open{display:block}
@@ -6950,7 +6969,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.21';
+var APP_VERSION = '17.22';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6975,7 +6994,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'e228b271';
+var APP_BUILD = '8315499e';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -24526,6 +24545,8 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') _perso
       _rdwMoveFromDrawer(el.getAttribute('data-type'), parseInt(el.getAttribute('data-idx'), 10));
     } else if (a === 'rdw-reassign') {
       _rdwReassignFromDrawer(parseInt(el.getAttribute('data-idx'), 10));
+    } else if (a === 'cand') {
+      _candPulsado(parseInt(el.getAttribute('data-idx'), 10));
     }
   }
   document.addEventListener('click', function(e){
@@ -27896,14 +27917,39 @@ function openRackDrawer(rackName) {
       '</div>'+
       items.map(function(item, idx){
         var col  = CAT_DOT_COLORS[nt(item.category)] || '#9CA3AF';
+        /* ── UN CANDADO, DOS ESTADOS ──────────────────────────────────────
+         *
+         * Jose, 22/12: *"quiero que solo aparezca el candado cuando esté activo
+         * y haya una reserva y que el icono esté desactivado cuando no lo haya,
+         * así cuando está desactivado se le da clic para activarlo. También el
+         * texto al hacer hover no debe ser tan largo, solo debe decir
+         * 'Reserve' ya que no tendrá nombre, solo el icono."*
+         *
+         * Antes eran TRES cosas distintas en el mismo sitio: una insignia
+         * cuando había reserva, un botón «Release» al lado, y otro botón
+         * «🔒 Reserve» cuando no la había. Tres formas de decir una cosa que
+         * sólo tiene dos estados.
+         *
+         * Ahora es un interruptor: apagado no hay reserva, encendido la hay.
+         * Y el 22/12 Jose eligió además que **pulsarlo encendido la suelte**,
+         * de tres opciones que se le dieron.
+         *
+         * EL ICONO SE VE SIEMPRE, lo pueda pulsar quien mira o no: saber si un
+         * material está reservado es la mitad del dato, y esa mitad es de
+         * todos. Lo que cambia con el permiso es si se puede pulsar.
+         *
+         * Y la ayuda al pasar por encima es una palabra. El porqué de la
+         * reserva no se pierde: sigue en la tarjeta «Reserved» del tablero y en
+         * el mapa, que es donde se lee una lista de reservas. Aquí tapaba la
+         * propia lista de materiales. */
         var lock = _findLock(item.matId, rackName);
-        var lockBtn = '';
-        if (lock) {
-          lockBtn = '<span class="rdw-lock-badge" title="🔒 '+_he(lock.reason)+' (by '+_he(lock.lockedBy)+')">🔒</span>' +
-            (isAdmin ? '<button class="rdw-lock-btn" data-action="unlock-material" data-lock-id="'+_he(lock.id)+'" data-lock-name="'+_he(item.name)+'" title="Release">Release</button>' : '');
-        } else if (isAdmin) {
-          lockBtn = '<button class="rdw-lock-btn" data-action="open-lock-modal" data-matid="'+_he(item.matId)+'" data-cat="'+_he(item.category)+'" data-name="'+_he(item.name)+'" data-rack="'+_he(rackName)+'" title="Reserve this material at this rack">🔒 Reserve</button>';
-        }
+        var puede = isAdmin;
+        var lockBtn =
+          '<button class="rdw-cand" type="button"' +
+            (puede ? ' data-action="cand" data-idx="' + idx + '"' : ' disabled') +
+            ' data-estado="' + (lock ? 'on' : 'off') + '"' +
+            ' aria-pressed="' + (lock ? 'true' : 'false') + '"' +
+            ' title="' + (lock ? 'Release' : 'Reserve') + '">🔒</button>';
         return '<div class="rdw-item-wrap">'+
           '<div class="rdw-item">'+
             '<span class="rack-cat-dot" style="background:'+col+';width:10px;height:10px;flex-shrink:0"></span>'+
@@ -29715,6 +29761,68 @@ function _quitarFotoDeEstante(rack){
   });
 }
 
+/* ── EL CANDADO DEL CAJÓN, PULSADO ───────────────────────────────────────────
+ *
+ * Apagado reserva; encendido suelta. Jose eligió lo segundo el 22/12, de tres
+ * opciones —soltar, sólo reservar, o soltar preguntando—, y con ello eligió
+ * también lo que arrastra: **soltar pasa a estar a un toque**, en una pantalla
+ * que se usa de pie y con una mano.
+ *
+ * Por eso no lleva confirmación pero SÍ lleva vuelta atrás. Preguntar cada vez
+ * en un gesto de todos los días acaba en un cuadro que se pulsa sin leer; un
+ * aviso con «Undo» cuesta cero cuando acertaste y lo arregla entero cuando no.
+ * Es el camino que la app ya usa para las mudanzas, y desde la v17.21 además
+ * enseña con un anillo cuánto tiempo queda.
+ *
+ * LAS OTRAS DOS PUERTAS NO CAMBIAN, y es a propósito: soltar desde la tira de
+ * reservas o desde la ventana de mudanza sigue preguntando, porque ahí estás
+ * LEYENDO una lista de reservas y el cuadro es lo que te enseña quién la puso y
+ * por qué antes de quitarla. Aquí estás trabajando sobre el material. Si Jose
+ * prefiere que las tres se comporten igual, es una línea. */
+function _candPulsado(idx){
+  var item = _rdwItems[idx];
+  if (!item) return;
+  var lock = _findLock(item.matId, item.rack);
+  if (!lock) { openLockModal(item.matId, item.category, item.name, item.rack); return; }
+  _doUnlockMaterial(lock.id, lock);
+}
+
+/* VOLVER A PONER LA RESERVA QUE SE ACABA DE SOLTAR.
+ *
+ * No «deshacer» en el sentido del archivo —una reserva no es un movimiento y no
+ * deja fila que borrar— sino volver a crearla con lo mismo que tenía: su razón,
+ * su estante y sus destinos permitidos. El identificador será otro; lo que
+ * importa es que el material vuelva a estar apartado por el mismo motivo.
+ *
+ * Quien la vuelve a poner es quien pulsa, no quien la puso: eso es verdad y es
+ * lo que la hoja va a registrar. */
+function _rehacerReserva(lock){
+  if (!lock) return;
+  _acWrite({
+    args: ['lockMaterial', _h({
+      category:            lock.category,
+      name:                lock.name,
+      rack:                lock.rack,
+      reason:              lock.reason,
+      allowedDestinations: (lock.allowedDest || []).join(', ')
+    })],
+    fail: function(err, ocupado){
+      showToast('Could not put the reservation back — ' +
+        (ocupado ? 'the system has been busy for a while'
+                 : _humanErr(err)) + '.', 'warn', 8000);
+    },
+    ok: function(res){
+      if (res && res.lock) {
+        materialLocks = materialLocks.filter(function(l){ return l.id !== res.lock.id; });
+        materialLocks.push(res.lock);
+        _rebuildLocksIndex();
+      }
+      showToast('🔒 ' + _stripTags(lock.name) + ' is reserved again at ' + _stripTags(lock.rack) + '.', 'ok');
+      _repintarTrasReserva();
+    }
+  });
+}
+
 // ── Material Locks (ADMIN) ───────────────────────────────────────────────────
 function openLockModal(matId, cat, name, rack){
   /* Apartar material es de Pro. Esto no es un botón fijo —se llega desde una
@@ -29875,7 +29983,10 @@ function _repintarTrasReserva(){
  * `_acWrite` ya reintenta cuando el sistema está ocupado y se rinde con lo que
  * no tiene arreglo reintentando. Escribir aquí un reintento propio sería la
  * segunda forma de esperar al servidor en la misma app. */
-function _doUnlockMaterial(lockId){
+/* `conDeshacer` lo manda el candado del cajón, que suelta sin preguntar. Las
+ * otras dos puertas preguntan antes, así que ahí el aviso no tiene que ofrecer
+ * nada: ya hubo un momento para decir que no. */
+function _doUnlockMaterial(lockId, conDeshacer){
   // Se lee ANTES de quitarlo de la lista: después ya no está, y el aviso se
   // quedaría sin poder decir qué material se soltó.
   var lock = _lockById(lockId);
@@ -29931,6 +30042,14 @@ function _doUnlockMaterial(lockId){
               ? '🔓 Already released by ' + _stripTags(res.unlockedBy) + '. Nothing left to do.'
               : '🔓 This one was already released. Nothing left to do.');
         showToast(quienLo, 'info', 5000);
+      } else if (conDeshacer && lock) {
+        /* DOCE SEGUNDOS, no veinte. Es una reserva, no noventa movimientos: si
+         * te equivocaste lo sabes al leer la primera palabra. Y por encima de
+         * seis el aviso trae su anillo, que es lo que hace visible el plazo
+         * (ver MU-29). */
+        showToast('🔓 Released — ' + _stripTags(lock.name) +
+          (lock.rack ? ' at ' + _stripTags(lock.rack) : '') + '.', 'ok', 12000,
+          { texto: 'Undo', hacer: function(){ _rehacerReserva(lock); } });
       } else {
         showToast('🔓 Released' +
           (lock && lock.name ? ' — ' + lock.name + (lock.rack ? ' at ' + lock.rack : '') : '') +
@@ -38080,6 +38199,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.22',
+    titulo: 'One padlock, and it tells you which way it is',
+    puntos: [
+      '<b>Inside a rack, reserving used to be three different things in the same place:</b> a padlock badge when something was reserved, a \u201cRelease\u201d button next to it, and a \u201c\u{1F512} Reserve\u201d button when it was not \u2014 all of them pushing the material name out of its own line.',
+      '<b>It is one padlock now.</b> Grey means nothing is held at that rack; lit means it is. Press the grey one to reserve, press the lit one to release. The tooltip is one word.',
+      '<b>Releasing no longer asks first \u2014 it offers to undo instead.</b> A question you answer every day stops being read; a message with \u201cUndo\u201d costs nothing when you meant it and fixes everything when you did not.',
+      'Releasing from the reservations list still asks, because there you are reading the list and the question is what shows you who put it there and why. And anybody can see the padlock, whatever they are allowed to do.'
+    ],
+    antes:  'A badge, a button, and another button',
+    ahora:  'One padlock, grey or lit' },
+
   { ver: '17.21',
     titulo: 'The undo message now shows how long you have',
     puntos: [
@@ -38113,17 +38243,6 @@ var NOVEDADES = [
     ],
     antes:  'A suggestion that wrote what was already there',
     ahora:  'One list, ours, in every field' },
-
-  { ver: '17.18',
-    titulo: 'Nine units of measure were being added together',
-    puntos: [
-      '<b>1,240 units plus 32 boxes are not 1,272 of anything.</b> Three cards \u2014 In Warehouse, Dispatched and Total Wasted \u2014 added up UNIT with BOX, CASE, PALLET, BAG, SET, ROLL, SHEET and LF, and showed the result as if it were a quantity.',
-      '<b>Each unit of measure is now counted on its own.</b> The card shows the one with the most and names the others underneath; the help text lists them all and says plainly that they cannot be added together.',
-      '<b>If everything is measured the same way, nothing changes at all</b> \u2014 same number, same wording as before. This only shows up on the day something arrives in boxes or in linear feet.',
-      'The stock-by-category chart says so in its title for the same reason: a slice of a pie is a share of a total, and when the total mixes units of measure, that is worth knowing.'
-    ],
-    antes:  'One number made of nine different things',
-    ahora:  'Each unit of measure counted on its own' },
 
 ];
 
