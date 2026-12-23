@@ -5263,12 +5263,30 @@ ayuda al pasar por encima es una frase larga.
   * En **Básico** siempre apagado, y al pulsarlo sale el aviso de Pro — que es lo
     que ya hace el resto de lo que Básico no incluye.
 
-**Lo que hay que preguntarle antes de tocar** y está preguntado el 22/12: con el
-candado ENCENDIDO, ¿pulsarlo suelta la reserva? Eso lo convierte en un
-interruptor de ida y vuelta, y hoy soltar es una fila aparte en la lista de
-reservas. Las dos cosas se pueden defender y la decisión es suya.
+**Preguntado el 22/12** —con el candado ENCENDIDO, ¿pulsarlo suelta la reserva?—
+porque eso lo convierte en un interruptor de ida y vuelta y hoy soltar es una
+fila aparte en la lista de reservas. **Jose eligió: sí, suelta.** El icono es un
+interruptor completo.
 
-**Estado: anotado, con una pregunta abierta.**
+**Y eso deja una cosa resuelta y otra por resolver.** Resuelta: el gesto es uno
+solo y se entiende sin explicación. Por resolver: **soltar es destructivo y
+queda a un toque**, en una pantalla que se usa de pie y con una mano. No lleva
+confirmación —Jose descartó preguntar cada vez, y tiene razón: un cuadro en un
+gesto de todos los días se acaba pulsando sin leer—, así que lo que tiene que
+llevar es **vuelta atrás**: el aviso de «released» con su botón de deshacer, que
+es el camino que la app ya usa para las mudanzas y que desde la v17.21 además
+enseña cuánto tiempo queda (ver MU-29).
+
+**Resumen de lo que hay que escribir:**
+
+  * Icono apagado cuando no hay reserva en ese material y ese estante; encendido
+    cuando la hay.
+  * Apagado + clic → reserva. Encendido + clic → suelta.
+  * Soltar deja un aviso con «Undo», no un cuadro de confirmación.
+  * La ayuda al pasar por encima dice sólo `Reserve` / `Release`.
+  * En **Básico** siempre apagado, y el clic saca el aviso de Pro.
+
+**Estado: decidido el 22/12, sin escribir.**
 
 ---
 
