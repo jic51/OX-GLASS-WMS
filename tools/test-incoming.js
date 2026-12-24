@@ -216,7 +216,7 @@ console.log('\n═══ the category of a delivery cannot go missing ═══\
   // Anchored on a line only the CONFIG rename has: `data.op === 'rename'`
   // appears earlier in the file for a different kind of rename, and indexOf
   // finds that one.
-  const ANCLA = 'var nvStored = textCell_(nv.toUpperCase());';
+  const ANCLA = 'var nvStored = textCell_(cleanDisplay_(nv));';
   const rename = GS.slice(GS.indexOf(ANCLA),
                           GS.indexOf("} else if (data.op === 'delete')",
                                      GS.indexOf(ANCLA)));
@@ -224,8 +224,15 @@ console.log('\n═══ the category of a delivery cannot go missing ═══\
   // renameIncomingCategory_ pone él la comilla al devolver la columna a la
   // hoja, así que mandarla ya puesta dejaba DOS y la hoja guardaba la segunda
   // dentro del nombre de la categoría. Se cita una vez, en el borde.
+  /* `nvCrudo` Y NO LA EXPRESIÓN REPETIDA. Son tres reescritores —el archivo, su
+   * histórico y las entregas— y los tres tienen que recibir exactamente lo que
+   * se guardó en CONFIG. Escrito antes contra el literal `nv.toUpperCase()`,
+   * esta comprobación se puso roja el 22/12 al cambiar la limpieza a
+   * `cleanDisplay_` en unos sitios y no en éste: acertó. Pedir la VARIABLE en
+   * vez del literal es lo que hace que siga acertando cuando la función de
+   * limpiar vuelva a cambiar. */
   check('renaming a category now reaches the expected deliveries too',
-    /renameIncomingCategory_\(ss, val, nv\.toUpperCase\(\)\)/.test(rename));
+    /renameIncomingCategory_\(ss, val, nvCrudo\)/.test(rename));
   check('...alongside the archive and its history, in the same lock',
     /renameCategoryColumn_/.test(rename) && rename.indexOf('renameIncomingCategory_') > rename.indexOf('withStockLock_'));
 

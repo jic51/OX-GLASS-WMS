@@ -197,14 +197,22 @@ console.log('\n═══ the callers — both sheets, and the cache rebuilt afte
   // citan ellos, así que a ellos va el valor CRUDO. Citar en los dos sitios
   // dejaba DOS comillas y la hoja guardaba la segunda DENTRO del dato.
   //
-  // Lo que esta comprobación protege NO es cómo se llaman las variables: es que
-  // las dos salgan de nv.toUpperCase(), que es lo que impide volver a tener
-  // "IGU (isolated glass unit)" en el catálogo y "IGU (ISOLATED GLASS UNIT)" en
-  // los movimientos.
-  check('CONFIG y el archivo se escriben del MISMO valor en mayúsculas',
-    /var nvStored = textCell_\(nv\.toUpperCase\(\)\);/.test(body) &&
+  // Lo que esta comprobación protege NO es cómo se llaman las variables, ni con
+  // qué función se limpia el valor: es que las dos salgan de LA MISMA, que es
+  // lo que impide volver a tener "IGU (isolated glass unit)" en el catálogo y
+  // "IGU (ISOLATED GLASS UNIT)" en los movimientos.
+  //
+  // Escrita antes contra el literal `nv.toUpperCase()`, se puso roja el 22/12
+  // cuando una de las dos pasó a `cleanDisplay_` y la otra no — que es
+  // exactamente el fallo que vigila, así que acertó. Pero habría dado rojo
+  // igual si las dos hubieran cambiado a la vez, sobre código sano. Ahora lee
+  // la expresión de cada una y las compara entre sí.
+  const expStored = /var nvStored = textCell_\(([^;]+)\);/.exec(body);
+  const expCrudo  = /var nvCrudo = ([^;]+);/.exec(body);
+  check('CONFIG y el archivo se escriben del MISMO valor limpio',
+    !!expStored && !!expCrudo &&
+    expStored[1].trim() === expCrudo[1].trim() &&
     /setValue\(nvStored\)/.test(body) &&
-    /var nvCrudo = nv\.toUpperCase\(\);/.test(body) &&
     /renameCategoryColumn_\([\s\S]{0,80}?,\s*val,\s*nvCrudo\)/.test(body));
   check('...y al reescritor de columna va el valor CRUDO, porque cita él — ' +
         'citar dos veces guarda una comilla dentro del nombre de la categoría',

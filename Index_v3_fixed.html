@@ -6969,7 +6969,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.23';
+var APP_VERSION = '17.24';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6994,7 +6994,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'b45748ca';
+var APP_BUILD = 'ff45483d';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -14245,10 +14245,14 @@ function _primeraUbicacionMala(raiz){
  * olvidaría de actualizar la lista local, que es el detalle que hace que el
  * siguiente movimiento no vuelva a chocar con lo mismo. */
 function _crearUbicacionYSeguir(nombre, reintentar){
+  // Con el nombre tal como va a quedar guardado, no como se tecleó: la copia
+  // local y la hoja tienen que decir lo mismo desde el primer segundo. Ver
+  // `_comoSeGuarda`.
+  nombre = _comoSeGuarda(nombre);
   _cfgAddValue('locations', nombre, function(ok, e2){
     if (!ok){ showToast('Could not create it: ' + e2, 'err', 6000); return; }
     if (typeof config === 'object' && config && Array.isArray(config.locations) &&
-        !config.locations.some(function(l){ return String(l.name).toUpperCase() === nombre.toUpperCase(); })) {
+        !config.locations.some(function(l){ return String(l.name).toUpperCase() === nombre; })) {
       config.locations.push({ name: nombre, type: 'RACK' });
       var dlDest = document.getElementById('rackListDest');
       if (dlDest) { var op = document.createElement('option'); op.value = nombre; dlDest.appendChild(op); }
@@ -26795,7 +26799,26 @@ document.addEventListener('click', function(e){
 });
 
 // Shared by the inline prompt and the deck — one place that actually saves.
+/* CÓMO SE VA A GUARDAR UN VALOR DEL CATÁLOGO.
+ *
+ * Espejo de `cleanDisplay_` del servidor, que es quien de verdad decide. Aquí
+ * sirve para DOS cosas y ninguna es decidir:
+ *
+ *   · enseñarlo antes de guardarlo —«📍 AAA is not a location yet», «+ Create
+ *     AAA»—, que es lo que pidió Jose el 22/12: *"la app debe mostrar el
+ *     nombre real que se puede guardar"*. Un cartel que dice `aaa` y una fila
+ *     que acaba diciendo `AAA` es la app contándote otra cosa de la que hace.
+ *   · meter en la copia local lo mismo que acaba de recibir la hoja, para que
+ *     el desplegable no enseñe `aaa` hasta la siguiente recarga.
+ *
+ * Si algún día las dos reglas se separaran, manda el servidor y la lista se
+ * corrige sola en la siguiente carga: esto es una previsión, no una decisión. */
+function _comoSeGuarda(v){
+  return String(v == null ? '' : v).toUpperCase().trim().replace(/\s+/g, ' ');
+}
+
 function _cfgAddValue(type, value, done){
+  value = _comoSeGuarda(value);
   function accept(){
     var list = type === 'suppliers'
       ? (config.suppliers = config.suppliers || [])
@@ -27052,6 +27075,14 @@ function _avisarUbicacion(input){
   var ranura = _ranuraDeUbicacion(input, true);
   if (!ranura) return;
 
+  /* EL NOMBRE QUE SE VA A GUARDAR, NO EL QUE SE TECLEÓ. Jose, 22/12: *"la app
+   * debe mostrar el nombre real que se puede guardar… debe decir 'AAA is not a
+   * location, +Create AAA', porque si no la app no tiene un formato establecido
+   * completamente."* El catálogo se guarda en mayúsculas (ver `_comoSeGuarda` y,
+   * del otro lado, `cleanDisplay_`), así que escribir `aaa` y ofrecer crear
+   * `aaa` era prometer una fila que la hoja nunca iba a tener. */
+  var guardado = _comoSeGuarda(val);
+
   var puede = (userRole === 'ADMIN') ||
               (userRole === 'WAREHOUSE' && !!(rolePerms || {}).canManageCatalog);
 
@@ -27068,32 +27099,40 @@ function _avisarUbicacion(input){
    * adivinar cuál quiso decir pasó a ser un botón de más — y el de más era el
    * que había que leer para encontrar el que importa. */
   var txt = document.createElement('span');
-  txt.textContent = '📍 ' + val + ' is not a location yet';
+  txt.textContent = '📍 ' + guardado + ' is not a location yet';
   ranura.appendChild(txt);
 
   if (puede){
     var bNueva = document.createElement('button');
     bNueva.type = 'button';
     bNueva.className = 'cfg-new-add';
-    bNueva.textContent = '+ Create ' + val;
+    bNueva.textContent = '+ Create ' + guardado;
     bNueva.addEventListener('click', function(){
       _btnBusy(bNueva, 'Creating…');
-      _cfgAddValue('locations', val, function(ok, e2){
-        if (!ok){ _btnLabel(bNueva, '+ Create ' + val);
+      _cfgAddValue('locations', guardado, function(ok, e2){
+        if (!ok){ _btnLabel(bNueva, '+ Create ' + guardado);
                   showToast('Could not create it: ' + e2, 'err', 6000); return; }
         /* La copia local primero, por lo mismo que en `_ubicacionDesconocida`:
          * si no, el desplegable seguiría sin ofrecerla y el siguiente material
          * volvería a chocar con lo que acabamos de arreglar. */
         if (config && Array.isArray(config.locations) &&
             !config.locations.some(function(l){
-              return String(l.name).toUpperCase() === val.toUpperCase(); })){
-          config.locations.push({ name: val, type: 'RACK' });
+              return String(l.name).toUpperCase() === guardado; })){
+          config.locations.push({ name: guardado, type: 'RACK' });
           ['rackList', 'rackListDest'].forEach(function(id){
             var dl = document.getElementById(id);
-            if (dl){ var op = document.createElement('option'); op.value = val; dl.appendChild(op); }
+            if (dl){ var op = document.createElement('option'); op.value = guardado; dl.appendChild(op); }
           });
         }
-        ranura.innerHTML = '<span class="cfg-new-ok">✓ ' + _he(val) + ' added to your locations</span>';
+        /* Y EL CAMPO SE QUEDA CON EL NOMBRE DE VERDAD. Si no, el formulario
+         * seguiría llevando `aaa` hacia un guardado que ya sabe que se llama
+         * `AAA`, y el servidor lo rechazaría por una locación que acaba de
+         * crearse él mismo. */
+        if (_comoSeGuarda(input.value) === guardado) {
+          input.value = guardado;
+          try { input.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+        }
+        ranura.innerHTML = '<span class="cfg-new-ok">✓ ' + _he(guardado) + ' added to your locations</span>';
         setTimeout(function(){ if (ranura.parentNode) ranura.innerHTML = ''; }, 2500);
       });
     });
@@ -38273,6 +38312,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.24',
+    titulo: 'Everything added to your lists is stored the same way',
+    puntos: [
+      '<b>Type a rack in lower case and press \u201c+ Create\u201d, and it was stored in lower case</b> \u2014 while every other way of adding one stored it in capitals. One list, two spellings, and nothing to tell you which you were getting.',
+      '<b>Now the rule lives in the one place every addition passes through</b>, rather than in each of the screens that add things. It was the other way round: the screens each did it, the server trusted them, and the day a new button arrived nobody remembered \u2014 which is nobody\u2019s fault, because the rule was not written where it applies.',
+      '<b>And the warning shows you the name you are about to get:</b> \u201c\u{1F4CD} AAA is not a location yet\u201d, with a button that says \u201c+ Create AAA\u201d.',
+      'Extra spaces are tidied too: \u201cRACK   4\u201d and \u201cRACK 4\u201d read the same and were two different entries in the dropdown.'
+    ],
+    antes:  'One list, two spellings',
+    ahora:  'One rule, in one place' },
+
   { ver: '17.23',
     titulo: 'The category no longer comes pre-chosen',
     puntos: [
@@ -38305,18 +38355,6 @@ var NOVEDADES = [
     ],
     antes:  'Twenty seconds you could not see',
     ahora:  'A ring that fills while they last' },
-
-  { ver: '17.20',
-    titulo: 'The suggestion list you could see but could not touch',
-    puntos: [
-      '<b>The new list appeared and then ignored you</b> \u2014 no scrolling, no picking. It hangs outside the window on purpose, so the window cannot clip it, and the app freezes everything outside the front window so you cannot click through to the screen behind. The list was being frozen along with it: painted, and deaf.',
-      '<b>And it looks like the app\u2019s other lists now:</b> a heading that says what you are looking at, sitting directly under the field instead of beside it. Beside it, on a narrow field, it was landing on top of the next one \u2014 so a click meant for a name went into that other field.',
-      '<b>Projects were being offered as racks.</b> The rack list was built from every location that had ever appeared in a movement, and the destination of a dispatch is a job site, not a rack.',
-      '<b>The unknown-location warning now speaks while you type</b>, about a second after you stop, instead of waiting for you to leave the field. Shorter, one button instead of two, and its line is always there \u2014 so the form no longer grows and shrinks around it.',
-      '<b>And when the email reader cannot reach the AI, it stops blaming your key.</b> A 503 is Google\u2019s server saying \u201cnot right now\u201d.'
-    ],
-    antes:  'A list you could see and not touch',
-    ahora:  'One list, ours, and it answers' },
 
 ];
 

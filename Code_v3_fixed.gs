@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.23';
+var APP_VERSION = '17.24';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.23';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'b45748ca';
+var APP_BUILD = 'ff45483d';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -12379,7 +12379,10 @@ function commitImport(data, auth) {
     try {
       var cfgSheet2 = ss.getSheetByName(SHEETS.CONFIG);
       var catYa = (loadConfig().categories || []);
-      writeConfigColumn_(cfgSheet2, 1, catYa.concat(catCreadas));
+      // Limpias, como todo lo que entra al catálogo desde el 22/12. Un fichero
+      // de importación trae lo que escribió quien lo hizo, y esta puerta
+      // tampoco puede ser la excepción que rompe el formato.
+      writeConfigColumn_(cfgSheet2, 1, catYa.concat(catCreadas.map(cleanDisplay_)));
       auditLog_(ss, 'CATEGORIES_CREATED', auth.email,
         catCreadas.length + ' category(ies) came in with an import: ' +
         catCreadas.join(', '), '', '');
@@ -12394,7 +12397,7 @@ function commitImport(data, auth) {
     try {
       var cfgSheet = ss.getSheetByName(SHEETS.CONFIG);
       var yaHay = (loadConfig().locations || []).map(function (l) { return l.name; });
-      writeConfigColumns_(cfgSheet, 3, [yaHay.concat(creadas),
+      writeConfigColumns_(cfgSheet, 3, [yaHay.concat(creadas.map(cleanDisplay_)),
         (loadConfig().locations || []).map(function (l) { return l.type || 'RACK'; })
           .concat(creadas.map(function () { return 'RACK'; }))]);
       auditLog_(ss, 'LOCATIONS_CREATED', auth.email,
@@ -17400,6 +17403,33 @@ function updateConfig(data, auth) {
   var nv   = String(data.newValue || '').trim();
 
   if (data.op === 'add') {
+    /* ── EL CATÁLOGO SE GUARDA EN MAYÚSCULAS, Y LO DECIDE ESTA LÍNEA ────────
+     *
+     * Jose, 22/12, con dos capturas: *"la app solo guarda locaciones y nombres
+     * en mayúscula, pero si escribo una locación en minúscula y la guardo con
+     * el botón '+create…' entonces sí se guarda en minúsculas… porque si no la
+     * app no tiene un formato establecido completamente."* Y en su lista de
+     * setenta y dos locaciones hay una `aca`, en minúsculas, entre todas las
+     * demás.
+     *
+     * ESTE ERA EL AGUJERO, y estaba señalado desde hace versiones en el
+     * comentario del `rename` de aquí abajo: *"uppercased, like every other
+     * write to this list… `_cfgAdd` uppercases in the browser, the wizard
+     * uppercases, the chip inputs uppercase"*. O sea, la regla la cumplían los
+     * LLAMADORES, cada uno por su cuenta, y este `add` se fiaba. Cuando llegó
+     * una puerta nueva —el «+ Create» de debajo del campo— nadie se acordó, y
+     * no tenía por qué: la regla no estaba escrita donde se aplica.
+     *
+     * Ahora la aplica el único sitio por el que pasan todas, y con la MISMA
+     * función que usa el archivo para el nombre que se lee (`cleanDisplay_`:
+     * mayúsculas, sin espacios sobrantes). Una regla, una función, un sitio.
+     *
+     * Y se compara contra el valor ya limpio: `  mirrors ` y `MIRRORS` tienen
+     * que chocar como duplicados, porque van a acabar siendo la misma fila. */
+    nv = cleanDisplay_(nv);
+    // Se comprueba DESPUÉS de limpiar: un valor de sólo espacios llega con
+    // texto y se queda en nada, y una fila en blanco en el catálogo es una
+    // opción invisible que nadie puede ni borrar.
     if (!nv) throw new Error('Value required for add.');
     // Check for duplicate (case-insensitive)
     for (var i = 1; i < rows.length; i++) {
@@ -17426,7 +17456,11 @@ function updateConfig(data, auth) {
     // matching each other. Found by renaming a real category for the first
     // time, in production, which is exactly where a mismatch like this
     // finally shows up.
-    var nvStored = textCell_(nv.toUpperCase());
+    // `cleanDisplay_` y no `.toUpperCase()` a secas: desde el 22/12 es la regla
+    // ÚNICA de cómo se guarda un valor del catálogo, y el `add` de arriba la
+    // aplica igual. Dos formas de escribir la misma regla es cómo una de las
+    // dos se queda vieja.
+    var nvStored = textCell_(cleanDisplay_(nv));
     for (var i = 1; i < rows.length; i++) {
       if (String(rows[i][col] || '').trim().toUpperCase() === val.toUpperCase()) {
         cfg.getRange(i + 1, col + 1).setValue(nvStored);
@@ -17457,7 +17491,18 @@ function updateConfig(data, auth) {
         // nvStored (con comilla) es para la celda de CONFIG, que se escribe
         // directa. A los reescritores de columna va el valor CRUDO: ellos
         // citan, y citar dos veces guarda una comilla dentro del dato.
-        var nvCrudo = nv.toUpperCase();
+        /* LA MISMA EXPRESIÓN QUE `nvStored`, y eso es lo único que importa de
+         * esta línea: una va citada a CONFIG y la otra cruda a los reescritores
+         * —que citan ellos—, pero TODAS tienen que salir del mismo sitio.
+         *
+         * Son TRES usos, no dos: el archivo, su histórico y las entregas
+         * esperadas. Al cambiar sólo `nvStored` a `cleanDisplay_` el 22/12,
+         * CONFIG habría guardado `IGU UNIT` y las otras tres `IGU  UNIT`: el
+         * desajuste exacto que esta rama existe para no tener. Lo cazaron
+         * `test-category-rename` y `test-incoming`, una por cada mitad que me
+         * dejé. Por eso va en una variable y se usa, en vez de repetir la
+         * llamada cuatro veces. */
+        var nvCrudo = cleanDisplay_(nv);
         var n  = renameCategoryColumn_(ss.getSheetByName(SHEETS.ARCHIVE), val, nvCrudo);
         n     += renameCategoryColumn_(ensureArchiveHistorySheet_(ss), val, nvCrudo);
 
@@ -17473,7 +17518,7 @@ function updateConfig(data, auth) {
         // Deliveries are not stock, so this changes no number. It is here
         // because a rename has to reach every place the old word is stored, and
         // this was the one place it did not.
-        renameIncomingCategory_(ss, val, nv.toUpperCase());
+        renameIncomingCategory_(ss, val, nvCrudo);
 
         // LIVE_STOCK / SITE_STOCK / WASTED_STOCK are a cache of the archive,
         // and every screen in the app reads the cache, not the archive. Without

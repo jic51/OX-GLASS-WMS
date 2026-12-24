@@ -5309,7 +5309,7 @@ reserva.
 
 ---
 
-## 🟠 MU-37 · La app guarda en MAYÚSCULAS y el aviso enseña lo tecleado
+## 🟢 MU-37 · La app guarda en MAYÚSCULAS y el aviso enseña lo tecleado
 
 **Jose, 22/12, imágenes 2, 3 y 4:**
 
@@ -5340,7 +5340,50 @@ esta puerta no, la puerta es el fallo, no el cartel.
 **Lo de `aca` que ya está guardado** no se arregla solo: hay que renombrarlo o
 borrarlo en Settings → Locations.
 
-**Estado: anotado el 22/12, sin tocar.**
+**HECHO EN LA v17.24, y la tercera mitad era la de verdad.**
+
+Lo escrito arriba decía que había que mirar por qué el alta no normaliza ya.
+Estaba señalado **desde hace versiones**, en el comentario del `rename` del
+propio `updateConfig`:
+
+> *"Uppercased, like every other write to this list… `_cfgAdd` uppercases in
+> the browser, the wizard uppercases, the chip inputs uppercase."*
+
+O sea: **la regla la cumplían los llamadores**, cada uno por su cuenta, y el
+`add` del servidor se fiaba. Cuando llegó una puerta nueva —el «+ Create» de
+debajo del campo— nadie se acordó, y no tenía por qué: la regla no estaba
+escrita donde se aplica. Es el fallo de siempre, otra vez.
+
+**Arreglado donde se aplica.** `op:'add'` limpia con `cleanDisplay_`, que es la
+misma función que el archivo ya usa para el nombre que se lee: mayúsculas, sin
+espacios de sobra. Con ella van también el `rename` —que antes tenía su propio
+`.toUpperCase()`, una segunda forma de escribir la misma regla— y las dos
+escrituras de catálogo de la importación.
+
+Y el navegador enseña antes lo que va a quedar: `📍 AAA is not a location yet`,
+`+ Create AAA`, la copia local con ese nombre y **el propio campo también** —si
+se quedara en `aaa`, el formulario llevaría hacia el guardado una locación que
+acaba de crearse con otro nombre.
+
+**Lo que casi rompo, y lo cazaron DOS pruebas:** el `rename` escribe el valor en
+**cuatro** sitios —citado a CONFIG, y crudo al archivo, a su histórico y a las
+entregas esperadas, que citan ellos— y cambié sólo el primero a `cleanDisplay_`.
+CONFIG habría guardado `IGU UNIT` y los otros tres `IGU  UNIT`: exactamente el
+desajuste que esa rama existe para no tener.
+
+`test-category-rename` cazó la primera mitad y `test-incoming` la segunda, una
+por cada sitio que me dejé. Ahora los tres reescritores reciben la misma
+variable en vez de repetir la llamada.
+
+Y las dos comprobaciones dejaron de pedir el literal `nv.toUpperCase()`: una
+compara **las dos expresiones entre sí** y la otra pide **la variable**. Escritas
+contra el literal habrían dado rojo igual si todas hubieran cambiado a la vez,
+sobre código sano — que es la diferencia entre medir la regla y medir la letra.
+
+**Lo de `aca` que ya está guardado** no se arregla solo: hay que renombrarlo o
+borrarlo en Settings → Locations. Renombrarlo ahora sí lo deja en mayúsculas.
+
+**Estado: hecho.**
 
 ---
 
