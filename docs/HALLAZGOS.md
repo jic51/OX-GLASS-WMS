@@ -5521,3 +5521,143 @@ sus dos causas —copiada a medias, o la API sin encender— porque ahí quien l
 un admin poniendo la clave y eso es justo lo que puede arreglar. Cortarlo habría
 dejado un aviso corto que no dice qué hacer, que es el fallo de antes con menos
 palabras.
+
+---
+
+## 🟠 MU-41 · «Acopio Pro» se monta encima de lo que tapa
+
+Jose, 24/12, con dos capturas:
+
+> *"Hay algunas partes donde 2 cosas se ponen una sobre la otra; no debemos
+> dejar que eso pase. En esta parte en particular, 'acopio pro' debe ir arriba
+> de toda la franja para que se vea el botón, aunque todo siga desactivado.
+> (…) creo que poner acopio pro y el candado sobre el objeto o cosa es una
+> buena idea, aunque debamos poner más espacio entre cada cosa."*
+
+**La causa está en una sola línea**, `Index_v3_fixed.html`:
+
+```css
+.pro-off::after{content:'🔒 Acopio Pro';position:absolute;top:var(--sp-2);right:var(--sp-3)}
+```
+
+`position:absolute` significa **que el rótulo no ocupa sitio**. Se pinta en la
+esquina de arriba a la derecha de la caja, y lo que ya hubiera ahí se queda
+debajo. No es que falte margen: es que **nadie reservó ese hueco**, así que
+cualquier contenido que llegue a esa esquina queda tapado. En la captura 2 lo
+que llega es el texto de la tarjeta (`…including [🔒 Acopio Pro] st days`); en
+la captura 1 la franja mide una línea de alto, así que **toda la franja es esa
+esquina** y el rótulo cae sobre el botón.
+
+Y es la falta de siempre, escrita en CSS: **dos cosas que tienen que coincidir
+—dónde se pinta el rótulo y hasta dónde llega el contenido— sin que nada lo
+obligue.** Hoy coinciden en tres tarjetas y chocan en cuatro; mañana cambia un
+texto y cambia cuál es cuál.
+
+**Jose tiene razón y la regla se puede escribir más fuerte que «ponlo arriba»:
+que el rótulo ocupe sitio.** Si es una línea de verdad dentro de la caja —no
+algo flotando sobre ella— el navegador le reserva su altura, y entonces **no
+puede solaparse nunca**, con ningún texto, a ningún ancho, en ningún idioma. La
+separación deja de ser un número que alguien acertó y pasa a ser una
+consecuencia.
+
+**El matiz honesto:** con esa regla, cada zona apagada crece una línea. En las
+tarjetas de Ajustes no se nota. En la franja de avisos de la captura 1 sí: la
+franja pasa de una línea a dos. Es el precio de que el botón se vea, y es
+exactamente lo que Jose pidió para ese sitio.
+
+**Pendiente de decidir:** si la regla vale para **todas** las zonas apagadas o
+sólo donde hoy choca. Mi recomendación es todas — una regla que se aplica sola
+es la única que no se olvida la próxima vez que se apague una zona nueva.
+
+---
+
+## 🟠 MU-42 · Dos botones a la vez: el segundo le borra la rueda al primero
+
+Jose, 24/12, con vídeo:
+
+> *"Veo este comportamiento siempre en muchas partes de la app: si aplasto 2
+> botones a la vez, el primero se detiene (por lo menos la animación) justo al
+> terminar el segundo, y es porque los 2 no tienen el mismo tiempo de
+> respuesta. Debemos hacer que cuando un botón termine de calcular o hacer algo
+> eso no interrumpa a los demás botones o listas."*
+
+**Lo que se ve en los fotogramas** (Ajustes → System, 2 fps): «Rebuilding…» y
+«Looking…» giran a la vez durante casi un segundo, y en el fotograma siguiente
+**los dos vuelven a su etiqueta al mismo tiempo**.
+
+**La causa no es que una llamada cancele a la otra.** `_rebuildStockNow` termina
+→ `loadDataFromGoogle` → `renderAll` → `_renderSettingsTab('system')` →
+**`_renderSystemTab` reconstruye la pestaña entera**. El botón que estaba
+girando deja de existir: en su sitio hay uno nuevo, recién escrito, con la
+etiqueta de antes.
+
+Y es peor de lo que Jose vio: `_renderSystemTab` vuelve a escribir `#dqBox`
+con el botón virgen *«🔍 Check my data»* y su frase de presentación, así que
+**una pintada tira también la lista de hallazgos que estaba en pantalla**.
+
+**Lo que NO pasa, y conviene decirlo:** el trabajo del servidor sigue y termina.
+No se pierde nada. Lo que se pierde es la señal de que está pasando — que es
+otra forma de que la app mienta sobre lo que está haciendo.
+
+**Esta función ya intenta defenderse, y por eso se ve bien el fallo.** Desde el
+14/12 guarda el contenido de siete cajas antes de reconstruir y lo devuelve
+después (`_yaPuesto`). Es el arreglo correcto aplicado a **una lista escrita a
+mano de siete ids**: un botón en vuelo no está en esa lista, y `dqBox` tampoco.
+La misma falta de siempre, una capa más abajo.
+
+**Lo que recomiendo:** que *estar ocupado* deje de vivir en el nodo del DOM. Un
+registro de lo que está en vuelo, al que `_btnBusy` apunta y del que `_btnLabel`
+/ `_btnReset` dan de baja, y **cada pintada termina devolviendo lo que siga en
+vuelo** — igual que ya termina llamando a `_basicApagarAjuste`. Una regla, un
+sitio, y vale para los treinta y pico botones de la app, incluidos los que
+todavía no existen.
+
+---
+
+## 🔵 MU-43 · Sacar el código de Pro de la copia gratis
+
+Jose, 24/12:
+
+> *"Ya que la app básica no tiene las partes importantes en funcionamiento, no
+> es buena idea dejar que cualquiera tenga todo el código que hemos pasado
+> meses mejorando. ¿Por qué no mejor cortamos todas esas partes que no
+> funcionan en el básico (solo dejamos los toasts y los botones y partes
+> desactivadas como un cascarón) y solo ponemos el código que sí se utiliza?
+> Y así lo mantenemos en otra rama de GitHub cuando cambiemos o movamos cosas
+> en la versión pro, solo para que se parezca, no para que funcione."*
+
+**El riesgo que señala es real y `PROTEGER-EL-CODIGO.md` no lo cubre.** Ese
+documento estudia tres formas de *esconder* el código y concluye que ninguna
+sirve hoy. Esto es una cuarta, y es la única gratis: **no esconderlo — no
+mandarlo.** Quien hace una copia de la plantilla gratis se queda con el
+proyecto de Apps Script entero, `.gs` incluido, y puede leerlo, copiarlo y
+venderlo.
+
+**Dónde no estoy de acuerdo: en la rama mantenida a mano.** «Que se parezca
+pero no funcione», llevado al día a mano cada vez que cambia Pro, es
+literalmente la falta que este proyecto lleva veinte veces encontrando: dos
+cosas que tienen que coincidir sin que nada lo obligue. En semanas, la copia
+gratis estaría enseñando un producto que ya no existe.
+
+**La versión que sí sostiene: que el cascarón se genere, no se mantenga.** Ya
+hay máquina para eso (`andamio.js`, `build-paste.js`, los marcadores). Un paso
+de construcción que saque de Pro el archivo de la básica deja **una sola
+fuente**, y «se parecen» pasa a ser una consecuencia en vez de una promesa.
+
+**Y una matización que cambia el tamaño del trabajo:** el HTML **no se puede
+proteger de ninguna manera**. Se le entrega al navegador de cualquiera que abra
+la app — en Pro también. Lo único que hoy sólo ve quien tiene la copia es el
+`.gs`. Así que el corte que de verdad paga es **el del servidor**: respaldo
+nocturno, informe diario, lector de correos, archivado. Son las cuatro que la
+básica ya no puede ni llamar (le falta el permiso), son las de más valor, y el
+cascarón no cambia de aspecto al quitarlas porque los botones están en el HTML.
+
+**Lo que no se puede ignorar:** el HTML que se sirve lleva los comentarios
+dentro, y los comentarios son el diario de desarrollo, con las frases de Jose
+citadas. Cualquiera que abra «ver código fuente» los lee. Eso vale para la copia
+gratis **y para la de OX hoy**.
+
+**Mi recomendación:** sí, pero no ahora y no así. Cortar el servidor de la
+básica con un paso de construcción es un trabajo de semanas y compite de frente
+con la salida de enero. Lo barato y que sirve ya: quitar los comentarios del
+archivo que se publica.
