@@ -70,12 +70,27 @@ check('...y en su propio `try`: un tropiezo repintando Ajustes no puede ' +
       'llevarse por delante un borrado, que llama a `renderAll` a pelo',
       /try\s*\{[^}]*_refrescarAjustesAbiertos/.test(A.sinComentarios(srcRenderAll)));
 
-/* La firma se apunta en `_renderSettingsTab`, que es la ÚNICA puerta por la que
- * pasan los trece paneles. Apuntarla en otro sitio sería la cuarta lista de
- * paneles escrita a mano en este archivo. */
-const srcRST = A.sinComentarios(A.fnSrc(SRC, '_renderSettingsTab') || '');
-check('la firma se apunta dentro de `_renderSettingsTab`, la única puerta de los 13 paneles',
+/* La firma se apunta en la ÚNICA puerta por la que pasan los trece paneles.
+ * Apuntarla en otro sitio sería la cuarta lista de paneles escrita a mano en
+ * este archivo.
+ *
+ * Esa puerta se llama `_pintarAjustes` desde la v17.25: `_renderSettingsTab`
+ * pasó a ser una envoltura de dos líneas que pinta y después devuelve los
+ * botones que siguen en vuelo (MU-42). La prueba mira a la que PINTA, no a la
+ * que se llama como antes — si un día se vuelven a juntar, la envoltura
+ * contendrá la línea y esto sigue valiendo. */
+const srcRST = A.sinComentarios(A.fnSrc(SRC, '_pintarAjustes') || '');
+check('la firma se apunta dentro de la única puerta de los 13 paneles',
       /_firmaAjustes\s*=\s*_firmaDeAjustes\s*\(/.test(srcRST));
+/* Y la envoltura no puede pintar por su cuenta: si repartiera paneles, habría
+ * dos puertas otra vez. */
+const srcEnv = A.sinComentarios(A.fnSrc(SRC, '_renderSettingsTab') || '');
+/* Sin la línea de la firma: lleva el propio nombre de la función y haría que
+ * «no reparte paneles» diera rojo sobre una envoltura impecable. */
+const cuerpoEnv = srcEnv.replace(/^[^\n]*\n/, '');
+check('y la envoltura sólo llama a esa puerta y devuelve lo que está en vuelo',
+      /_pintarAjustes\(tab\)/.test(cuerpoEnv) && /_devolverLosQueSiguen\(\)/.test(cuerpoEnv) &&
+      !/_render\w+Tab\(/.test(cuerpoEnv));
 
 /* Y la firma NO puede ser una lista de paneles: eso es justo lo que se evitó. */
 const srcFirma = A.sinComentarios(A.fnSrc(SRC, '_firmaDeAjustes') || '');
@@ -129,6 +144,14 @@ var _TAB_RENDERS = {};   /* vacío: aquí no se mide el repintado de las seccion
  * también con un console.error, abajo. */
 var _settingsRedrawPending = false;
 var _firmaAjustes = '';
+/* Y el tercero, de la v17.25: \`_renderSettingsTab\` termina devolviendo los
+ * botones que siguen en vuelo, y ese registro es otro \`var\` suelto. Sin esta
+ * línea, la misma trampa de arriba con otro traje — y esta vez el andamio la
+ * enseñó en el acto: \`_botonesEnVuelo is not defined\`.
+ *
+ * Se trae del archivo en vez de escribirlo aquí: una copia a mano sería otra
+ * cosa que tiene que coincidir sin que nada lo obligue. */
+${A.constantes(SRC, ['_botonesEnVuelo'])}
 
 /* Y LAS DOS COLAS, por lo mismo y por la misma puerta. La v17.7 hace que
  * \`_refrescarAjustesAbiertos\` se vaya si queda trabajo detrás —es MU-16: con la

@@ -1198,7 +1198,36 @@
        explorador. La zona sí recibe el clic, y enseña la oferta. */
     .pro-off{opacity:.4;filter:grayscale(1);cursor:pointer;position:relative}
     .pro-off *{pointer-events:none!important}
-    .pro-off::after{content:'🔒 Acopio Pro';position:absolute;top:var(--sp-2);right:var(--sp-3);
+    /* ── EL RÓTULO OCUPA SITIO, Y POR ESO NO PUEDE TAPAR NADA ──────────────
+       Jose, 24/12, con dos capturas: *"hay algunas partes donde 2 cosas se
+       ponen una sobre la otra; no debemos dejar que eso pase. 'Acopio Pro'
+       debe ir arriba de toda la franja para que se vea el botón, aunque todo
+       siga desactivado."*
+
+       Era `position:absolute` en la esquina de arriba a la derecha — o sea
+       **no ocupaba sitio**, y lo que hubiera en esa esquina se quedaba
+       debajo. No faltaba margen: nadie había reservado el hueco. En las
+       tarjetas de Ajustes la esquina la alcanza el texto; en la franja de
+       avisos, que mide una línea de alto, la esquina ES el botón del monitor.
+
+       Era la falta de siempre escrita en CSS: dónde se pinta el rótulo y
+       hasta dónde llega el contenido tenían que coincidir sin que nada lo
+       obligara. Ahora el rótulo es una línea de verdad y el navegador le
+       reserva su altura, así que no puede solaparse con ningún texto, a
+       ningún ancho, en ninguna zona — tampoco en las que no existen todavía.
+
+       Las tres declaraciones de tamaño son para las tres cajas distintas que
+       se apagan hoy, y las tres hacen falta:
+       · `display:block` — en una caja normal, una línea entera.
+       · `width:100%` — en `.field`, que es `flex-direction:column`, donde un
+         `flex-basis` se mediría en alto y no en ancho.
+       · ese ancho + `flex:0 0 auto` — en la franja de avisos, que es una fila
+         con `flex-wrap:wrap`: un primer elemento que ocupa todo el ancho
+         empuja al resto a la línea siguiente, que es exactamente «arriba de
+         toda la franja». */
+    .pro-off::before{content:'🔒 Acopio Pro';display:block;flex:0 0 auto;width:100%;
+      box-sizing:border-box;text-align:right;padding:var(--sp-2) var(--sp-3) 0;
+      margin-bottom:var(--sp-2);
       font-size:.7rem;letter-spacing:.04em;color:var(--muted);pointer-events:none}
 
     /* El enlace de dentro del aviso flotante. Tiene que destacar sobre el
@@ -6969,7 +6998,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.24';
+var APP_VERSION = '17.25';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -6994,7 +7023,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'ff45483d';
+var APP_BUILD = 'c55ee206';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -19233,7 +19262,20 @@ function _renderSystemTab() {
   // O sea: los datos estaban, la pantalla no los pintaba. Volver a escanear
   // habría sido la respuesta fácil y la equivocada — cuesta un barrido entero
   // del archivo para enseñar algo que ya se sabe.
-  if (_dqFindings.length) _drawDataCheck(_dqLast || {});
+  /* MU-42 · Y «NO HAY NADA QUE CORREGIR» TAMBIÉN SE VUELVE A PINTAR.
+   *
+   * La guarda era `_dqFindings.length`, así que devolvía la lista de hallazgos
+   * y perdía el otro resultado: *"✓ Nothing to correct across 1,398
+   * movements"*. En pantalla, un barrido limpio volvía al botón virgen — o
+   * sea, a «todavía no has mirado». Es la misma mentira que el botón que deja
+   * de girar: la app enseñando que no ha pasado algo que sí pasó, y encima
+   * invitando a repetir un barrido entero del archivo para volver a saber lo
+   * que ya sabía.
+   *
+   * `_dqLast` es el resultado ENTERO del último barrido y sólo existe si hubo
+   * barrido, así que preguntarle a él es preguntar «¿se ha mirado?», que es la
+   * pregunta correcta. Con hallazgos o sin ellos. */
+  if (_dqLast) _drawDataCheck(_dqLast);
 }
 
 /* ── The trash: undo for a deleted movement ─────────────────────────────────
@@ -21328,7 +21370,19 @@ function _clearRowModes(){
   });
 }
 
+/* MU-42 · LA ENVOLTURA EXISTE PARA NO TENER QUE ACORDARSE TRECE VECES.
+ *
+ * `_pintarAjustes` sale por trece `return` distintos, uno por panel. Poner
+ * «devuelve los botones que siguen girando» en los trece sería una lista
+ * mantenida a mano, y la próxima pestaña que se escriba nacería sin ella —
+ * exactamente la falta que esto viene a arreglar. Aquí es una línea, y vale
+ * para los trece paneles de hoy y para los que vengan. */
 function _renderSettingsTab(tab) {
+  _pintarAjustes(tab);
+  _devolverLosQueSiguen();
+}
+
+function _pintarAjustes(tab) {
   _syncSettingsTabButtons(tab);
   /* MU-02 · LO QUE SE ESTÁ PINTANDO QUEDA APUNTADO AQUÍ, en la única puerta por
    * la que pasan los trece paneles. Así «¿hace falta repintar?» es una
@@ -30218,6 +30272,13 @@ function renderAll(){
    * repintando Ajustes no puede llevarse por delante la fila que se está
    * borrando. */
   try { _refrescarAjustesAbiertos(); } catch (e) { console.error('_refrescarAjustesAbiertos:', e); }
+
+  /* MU-42 · Y LO ÚLTIMO: los botones que siguen trabajando vuelven a girar.
+   * `renderAll` es «los datos cambiaron, repinta», y repintar tira los nodos.
+   * Va al final a propósito: antes de esta línea todavía se está pintando, y
+   * devolverle la rueda a un botón que la pintada va a volver a escribir no
+   * sirve de nada. Ver `_botonesEnVuelo`. */
+  _devolverLosQueSiguen();
 }
 
 // ── Stock Detail Panel ────────────────────────────────────────────────────────
@@ -36115,8 +36176,54 @@ function _vigilarGuardar(op){
   };
 }
 
+/* ═══ LO QUE ESTÁ EN VUELO NO VIVE EN EL BOTÓN ══════════════════════════════
+ *
+ * Jose, 24/12, con vídeo: *"si aplasto 2 botones a la vez, el primero se
+ * detiene —por lo menos la animación— justo al terminar el segundo. Debemos
+ * hacer que cuando un botón termine de calcular o hacer algo eso no interrumpa
+ * a los demás botones o listas."*
+ *
+ * **Ninguna llamada cancelaba a la otra.** `_rebuildStockNow` termina, recarga
+ * los datos, y recargar repinta: `_renderSystemTab` reconstruye la pestaña
+ * entera. El botón que estaba girando **deja de existir** — en su sitio hay
+ * uno nuevo, recién escrito, con la etiqueta de antes. El trabajo del servidor
+ * sigue y termina; lo que se pierde es la señal de que está pasando, que es
+ * otra forma de que la app mienta sobre lo que hace.
+ *
+ * El fallo de fondo: **estar ocupado vivía en el nodo**, y el nodo es
+ * justamente lo que una pintada tira. Dos cosas que tenían que coincidir sin
+ * que nada lo obligara.
+ *
+ * Así que ahora vive aquí, fuera del DOM, y cada pintada termina devolviendo
+ * lo que siga en vuelo. Vale para los treinta y pico botones de la app a la
+ * vez, incluidos los que todavía no se han escrito — que es la diferencia con
+ * `_yaPuesto`, que arregló lo mismo para una lista de siete ids a mano.
+ *
+ * Sólo se puede devolver un botón que tenga `id`: sin él no hay forma de
+ * reconocerlo en la pantalla nueva. Los que hacen esperar —guardar, archivar,
+ * reconstruir, revisar— lo tienen. */
+/* EL NOMBRE LLEVA «BOTONES» PORQUE `_enVuelo` YA EXISTÍA, y es de otra cosa:
+ * la ventana que se cerró mientras el servidor contestaba («cerrar y seguir»,
+ * M-04). La primera versión de esto se llamaba igual y **pisaba la suya** —un
+ * `var` repetido en el mismo archivo no avisa de nada, simplemente gana el
+ * último—. No lo vi yo: lo cazaron tres pruebas a la vez, y la que lo dijo
+ * claro fue `test-cerrar-y-seguir`, que es justo la de la función pisada. */
+var _botonesEnVuelo = {};   // id del botón → la etiqueta con la que se puso a girar
+
+/* Después de pintar. Un botón que ya está girando se deja como está: volver a
+ * llamar a `_btnBusy` sobre él fijaría el ancho a la medida de la rueda sola. */
+function _devolverLosQueSiguen(){
+  Object.keys(_botonesEnVuelo).forEach(function(id){
+    var el = document.getElementById(id);
+    if (!el) return;                                   // todavía no está pintado
+    if (el.innerHTML.indexOf('btn-spin') !== -1) return;  // ya gira
+    _btnBusy(el, _botonesEnVuelo[id]);
+  });
+}
+
 function _btnBusy(btn, label){
   if (!btn) return;
+  if (btn.id) _botonesEnVuelo[btn.id] = label || '';
   _btnHideSiblings(btn);
   // Remember the label only when the button is not ALREADY showing a spinner.
   // Not a nicety: several call sites still restore their own button by hand, so
@@ -36257,6 +36364,13 @@ function _vigilarVentanasQueSeAbren(){
 
 function _btnReset(btn){
   if (!btn) return;
+  /* LA BAJA DEL REGISTRO VA AQUÍ Y EN NINGÚN OTRO SITIO. `_btnLabel` y
+   * `_btnDone` terminan los dos llamando a esta función, así que las cuatro
+   * puertas del estado «ocupado» pasan por dos: una que apunta y una que
+   * borra. Y funciona también sobre un botón que una pintada ya desprendió
+   * del documento —el `id` sigue puesto—, que es justo el caso que lo haría
+   * quedarse girando para siempre. */
+  if (btn.id) delete _botonesEnVuelo[btn.id];
   _btnShowSiblings(btn);
   if (btn._acHtml != null) btn.innerHTML = btn._acHtml;
   btn._acHtml = null;
@@ -38312,6 +38426,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.25',
+    titulo: 'Nothing sits on top of anything else, and two things can run at once',
+    puntos: [
+      '<b>The \u201cAcopio Pro\u201d label was painted over whatever was in the corner.</b> On the low-stock strip, which is one line tall, that corner is the Monitor button \u2014 so the label covered it. It now takes a line of its own above the box, and reserves its own space, so it cannot land on anything.',
+      '<b>Pressing a second button no longer stops the first one\u2019s spinner.</b> Nothing was being cancelled: when one finished, the screen repainted, and the button that was still working was replaced by a fresh copy carrying its old label. The work carried on \u2014 only the sign that it was happening disappeared.',
+      '<b>Being busy is now remembered outside the screen</b>, so every repaint hands it back. One rule, for every button in the app.',
+      'And a clean result from \u201cCheck my data\u201d stays on screen after a repaint. It used to go back to the button, which reads as \u201cyou have not looked yet\u201d.'
+    ],
+    antes:  'The first one stopped when the second finished',
+    ahora:  'Both finish, and both say so' },
+
   { ver: '17.24',
     titulo: 'Everything added to your lists is stored the same way',
     puntos: [
@@ -38344,17 +38469,6 @@ var NOVEDADES = [
     ],
     antes:  'A badge, a button, and another button',
     ahora:  'One padlock, grey or lit' },
-
-  { ver: '17.21',
-    titulo: 'The undo message now shows how long you have',
-    puntos: [
-      '<b>When you move a rack\u2019s contents, the message that offers to undo it stays for twenty seconds.</b> Nothing said that, so the button was there until it suddenly was not.',
-      '<b>A ring beside the button now fills as those seconds pass.</b> It fills rather than empties on purpose: what runs out is the shortcut, not the chance \u2014 the move is also in Settings \u2192 System and can be undone tomorrow. It is saying \u201cthis is completing\u201d, not \u201churry up\u201d.',
-      'It belongs to the message itself, not to that one screen, so any message that offers something and has a deadline gets it \u2014 undoing an import is the same case.',
-      '<b>And when the email reader cannot reach the AI, it now says so in one line and gives you somewhere to go.</b> Google is not answering, and free Gemini keys wait behind paying ones \u2014 with a button to add billing and another to enter the delivery by hand. The reference number is gone from the message: it meant nothing to anyone reading it, and it is still in the error log.'
-    ],
-    antes:  'Twenty seconds you could not see',
-    ahora:  'A ring that fills while they last' },
 
 ];
 

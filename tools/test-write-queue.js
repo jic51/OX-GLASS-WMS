@@ -451,8 +451,15 @@ console.log('\n═══ lo que ya se encontró se vuelve a pintar ═══\n')
   // _dqFindings nunca se perdió: el render reconstruía el recuadro con sólo el
   // botón y no volvía a dibujar lo que seguía en memoria.
   const sys = fnSrc(HTML, '_renderSystemTab');
-  check('al dibujar la pestaña System se repintan los hallazgos que siguen en memoria',
-        /if \(_dqFindings\.length\) _drawDataCheck\(/.test(sys));
+  /* LA GUARDA PREGUNTA SI SE MIRÓ, NO SI SE ENCONTRÓ ALGO (v17.25, MU-42).
+   * Era `_dqFindings.length`, y entonces un barrido LIMPIO volvía al botón
+   * virgen al repintar: en pantalla, «lo revisé y está bien» pasaba a ser
+   * «todavía no lo has revisado». `_dqLast` sólo existe si hubo barrido, que
+   * es la pregunta correcta — y cubre los dos resultados. */
+  check('al dibujar la pestaña System se repinta lo que el último barrido dejó dicho',
+        /if \(_dqLast\) _drawDataCheck\(/.test(sys));
+  check('...y la guarda no mira si encontró algo, que dejaría fuera el barrido limpio',
+        !/if \(_dqFindings\.length\) _drawDataCheck\(/.test(sys));
   // El botón "Check my data" lleva onclick="_runDataCheck()" en su marcado, y
   // eso NO es una llamada — es texto dentro de un atributo. Buscar el nombre a
   // secas daba positivo sobre código correcto.

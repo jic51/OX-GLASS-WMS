@@ -5524,7 +5524,7 @@ palabras.
 
 ---
 
-## 🟠 MU-41 · «Acopio Pro» se monta encima de lo que tapa
+## 🟢 MU-41 · «Acopio Pro» se monta encima de lo que tapa
 
 Jose, 24/12, con dos capturas:
 
@@ -5565,13 +5565,21 @@ tarjetas de Ajustes no se nota. En la franja de avisos de la captura 1 sí: la
 franja pasa de una línea a dos. Es el precio de que el botón se vea, y es
 exactamente lo que Jose pidió para ese sitio.
 
-**Pendiente de decidir:** si la regla vale para **todas** las zonas apagadas o
-sólo donde hoy choca. Mi recomendación es todas — una regla que se aplica sola
-es la única que no se olvida la próxima vez que se apague una zona nueva.
+**ARREGLADO EN LA v17.25, y vale para todas las zonas apagadas.** Una regla
+que se aplica sola es la única que no se olvida la próxima vez que se apague
+una zona nueva.
+
+El rótulo pasó de `::after` absoluto a `::before` en el flujo, con tres
+declaraciones de tamaño que no son redundancia: `display:block` para una caja
+normal, `width:100%` para `.field` —que es `flex-direction:column`, donde un
+`flex-basis` se mediría en alto— y ese mismo ancho más `flex:0 0 auto` para la
+franja, que es una fila con `flex-wrap:wrap`: un primer elemento del ancho
+entero empuja al resto a la línea siguiente, que es exactamente «arriba de toda
+la franja».
 
 ---
 
-## 🟠 MU-42 · Dos botones a la vez: el segundo le borra la rueda al primero
+## 🟢 MU-42 · Dos botones a la vez: el segundo le borra la rueda al primero
 
 Jose, 24/12, con vídeo:
 
@@ -5605,12 +5613,28 @@ después (`_yaPuesto`). Es el arreglo correcto aplicado a **una lista escrita a
 mano de siete ids**: un botón en vuelo no está en esa lista, y `dqBox` tampoco.
 La misma falta de siempre, una capa más abajo.
 
-**Lo que recomiendo:** que *estar ocupado* deje de vivir en el nodo del DOM. Un
-registro de lo que está en vuelo, al que `_btnBusy` apunta y del que `_btnLabel`
-/ `_btnReset` dan de baja, y **cada pintada termina devolviendo lo que siga en
-vuelo** — igual que ya termina llamando a `_basicApagarAjuste`. Una regla, un
-sitio, y vale para los treinta y pico botones de la app, incluidos los que
-todavía no existen.
+**ARREGLADO EN LA v17.25.** *Estar ocupado* ya no vive en el nodo: vive en
+`_enVuelo`, al que `_btnBusy` apunta y del que `_btnReset` da de baja —y por
+ahí pasan también `_btnLabel` y `_btnDone`, así que las cuatro puertas del
+estado son dos. Dos pintadas lo devuelven: el final de `renderAll` y una
+envoltura sobre `_renderSettingsTab`, porque sus trece paneles salen por trece
+`return` y una lista a mano de trece es la falta de siempre otra vez. Sólo se
+devuelve un botón con `id`; sin él no hay forma de reconocerlo en la pantalla
+nueva, y los que hacen esperar lo tienen.
+
+**Y me equivoqué en la mitad del diagnóstico.** Escribí aquí que una pintada se
+llevaba por delante la lista de hallazgos de «Check my data». **No es cierto:**
+se devuelve desde el 9/9, veinte líneas más abajo en la misma función, y la
+prueba lo enseñó al dar verde con el arreglo quitado. Casi añado una segunda
+copia de algo que ya existía — el mismo despiste que el texto de la IA en la
+v17.21.
+
+Lo que sí se perdía es **el otro resultado**: la guarda era `_dqFindings.length`,
+así que un barrido que no encuentra nada volvía al botón virgen. En pantalla,
+«lo revisé y está limpio» pasaba a ser «todavía no lo has revisado» — la misma
+mentira que el botón que deja de girar, y encima invitando a repetir un barrido
+entero del archivo. Ahora la guarda pregunta por `_dqLast`, que es «¿se ha
+mirado?», que es la pregunta correcta.
 
 ---
 

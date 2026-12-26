@@ -119,7 +119,11 @@ console.log('\n═══ and the screen has to SAY which tabs carry the rename �
 // which is exactly why the screen has to be honest about it rather than leave
 // a customer to find out after renaming.
 {
-  const start = HTML.indexOf('function _renderSettingsTab(');
+  /* `_pintarAjustes` y no `_renderSettingsTab`: desde la v17.25 el segundo es
+   * una envoltura de dos líneas —pinta, y después devuelve los botones que
+   * siguen en vuelo (MU-42)— y el que escribe los trece paneles es el primero.
+   * Cortar por el nombre de antes dejaba este bloque mirando dos líneas. */
+  const start = HTML.indexOf('function _pintarAjustes(');
   const body  = HTML.slice(start, HTML.indexOf('\nfunction ', start + 10));
 
   check('the copy branches on the tab instead of one sentence for all four',
