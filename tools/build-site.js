@@ -33,6 +33,16 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const OUT  = path.join(ROOT, '_site');
 
+/* AQUÍ ARRIBA A PROPÓSITO. `collect()` se ejecuta antes que la mitad de abajo
+ * de este archivo, así que una `const` declarada junto al copiado no existe
+ * todavía cuando el inventario la mira — es la «zona muerta» que explica el
+ * comentario de `collect`, y que ya rompió el inventario una vez. */
+const CAPS_DIR = path.join(ROOT, 'landing/assets/capturas');
+function capturas() {
+  if (!fs.existsSync(CAPS_DIR)) return [];
+  return fs.readdirSync(CAPS_DIR).filter(f => /\.(png|jpe?g|webp)$/i.test(f)).sort();
+}
+
 // ── WHAT IS PUBLIC. Nothing else is. ────────────────────────────────────────
 // Each entry says WHY, because "is this public?" is a decision that has to be
 // re-made deliberately, and a list without reasons gets appended to.
@@ -678,6 +688,8 @@ function collect() {
   activos.forEach(a => {
     if (fs.existsSync(path.join(ROOT, a.src))) files.push({ out: a.out, kind: 'asset', src: a.src });
   });
+  capturas().forEach(f => files.push({ out: 'capturas/' + f, kind: 'asset',
+                                       src: 'landing/assets/capturas/' + f }));
   REDIRECTS.forEach(r => files.push({ out: r.out || r.from, kind: 'generated',
     src: '(dirección vieja → ' + r.to + ')' }));
   files.push({ out: 'sitemap.xml', kind: 'generated', src: '(every page above, with its date)' });
@@ -814,6 +826,27 @@ PAGES.forEach(p => {
 
 if (haveLogo) fs.copyFileSync(LOGO_SRC, path.join(OUT, 'logo.png'));
 if (haveFavi) fs.copyFileSync(FAVI_SRC, path.join(OUT, 'favicon.svg'));
+
+/* LAS CAPTURAS DE LA APP, a `/capturas/`.
+ *
+ * SE LEE LA CARPETA, no una lista escrita aquí. El logo, el favicon y las dos
+ * tarjetas de compartir están nombrados DOS VECES en este archivo —una para
+ * copiarlos y otra para declararlos en `collect()`— y el comentario de
+ * `collect` cuenta cómo esa duplicación ya se desincronizó una vez sin que
+ * nadie se enterara. Cuatro ficheros fijos lo aguantan; once capturas que se
+ * regeneran con un comando, no: el día que se añada la doceava, la lista
+ * escrita a mano publicaría la página con una imagen que nadie copió, y un
+ * hueco roto en la sección que existe para dar confianza. Una sola fuente,
+ * `capturas()`, la usan el copiado y el inventario.
+ *
+ * Nada se filtra por esto: lo que hay en esa carpeta lo dibuja
+ * `tools/build-capturas.js` con datos inventados —`Cedarline Glass Co.`— y
+ * nunca sale del almacén de verdad. Esa regla la vigila test-site-privacy. */
+const capsOut = capturas();
+if (capsOut.length) {
+  fs.mkdirSync(path.join(OUT, 'capturas'), { recursive: true });
+  capsOut.forEach(f => fs.copyFileSync(path.join(CAPS_DIR, f), path.join(OUT, 'capturas', f)));
+}
 
 /* La tarjeta de compartir. La dibuja tools/build-og-image.js con el navegador y
  * las fuentes de la marca; aquí sólo se copia.

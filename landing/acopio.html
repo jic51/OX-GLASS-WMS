@@ -285,6 +285,49 @@
   /* ── From the founder ─────────────────────────────────────────────────
      Set on navy, the app's own surface colour, so the one personal moment
      on the page is also the moment it most looks like the product. */
+  /* ── LAS CAPTURAS ─────────────────────────────────────────────────────
+     Rejilla de SEIS columnas y no de tres: con seis caben una imagen ancha
+     (6), dos a la mitad (3) y tres en fila (2) sin cambiar de contenedor, y
+     el tamaño de cada captura dice sola cuál importa más. Con tres columnas
+     la mitad no existe y habría que montar una segunda rejilla, que es otra
+     cosa que tendría que coincidir con la primera sin que nada lo obligue.
+
+     `aspect-ratio` + `object-fit: cover` en vez de dejar que la imagen mande:
+     sin eso, la fila de tres salta de altura cuando una captura mide 1800 de
+     alto y la de al lado 1120, y la página se reacomoda al cargar. El
+     `width`/`height` de cada <img> está puesto por lo mismo — el navegador
+     reserva el hueco antes de bajar el PNG.
+
+     `object-position: top` porque en todas estas pantallas lo que cuenta está
+     arriba: la barra de la app, los contadores, la cabecera de la tabla. Si
+     se recorta, que se recorte el pie. */
+  .shots { margin-top: 2.4rem; display: grid; grid-template-columns: repeat(6, 1fr);
+    gap: clamp(1rem, 2.2vw, 1.6rem); }
+  .shot { margin: 0; display: grid; gap: .85rem; grid-column: span 2; }
+  .shot-wide { grid-column: span 6; }
+  .shot-half { grid-column: span 3; }
+  .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line);
+    border-radius: var(--radius); background: var(--surface); }
+  .shot-wide img { aspect-ratio: 16 / 9; object-fit: cover; object-position: top; }
+  .shot-half img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  /* `top left` y no `top` en los tercios. Dos de las tres son pantallas de
+     computadora, anchas, metidas en un hueco vertical: centradas se recortan
+     por los dos lados y lo que queda son palabras partidas («ou store it?»,
+     «GRID»), que es peor que no enseñar nada. Pegadas a la izquierda se ve el
+     principio de la pantalla —el título y los primeros campos—, que es por
+     donde se lee. El teléfono es más estrecho que el hueco, así que a él esto
+     no le cambia nada. */
+  .shot-third img { aspect-ratio: 4 / 5; object-fit: cover; object-position: top left; }
+  .shot figcaption { font-size: var(--step--1); line-height: 1.5; color: var(--steel); }
+  .shot figcaption strong { color: var(--ink); font-weight: 600; }
+  @media (max-width: 920px) {
+    .shots { grid-template-columns: 1fr; }
+    .shot, .shot-wide, .shot-half { grid-column: auto; }
+    /* En una columna la imagen manda, porque ya no hay vecina con la que
+       cuadrar y recortar sería perder pantalla sin ganar nada. */
+    .shot img { aspect-ratio: auto; object-fit: contain; }
+  }
+
   .founder { background: var(--rack); color: #fff; }
   .founder .eyebrow { color: rgba(255,255,255,.58); }
   .founder-grid { display: grid; grid-template-columns: 1fr 1.55fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
@@ -538,9 +581,71 @@
 
 <section class="wrap">
   <span class="eyebrow" data-i18n="t59">See it work</span>
-  <h2 class="h2" data-i18n="t60">Ninety seconds, no signup.</h2>
-  <p class="sub" data-i18n="t61">A short walk through recording a delivery, sending material out to a job, and finding a rack — on the real system, not a mockup.</p>
-  <div style="margin-top:2rem">
+  <h2 class="h2" data-i18n="t60">The screens, before you install anything.</h2>
+  <p class="sub" data-i18n="t61">Every picture here is the real app &mdash; same build, same CSS, nothing drawn for the page. The warehouse in them is invented: <em>Cedarline Glass Co.</em> is not a company, and none of these jobs, racks or suppliers belong to anybody.</p>
+
+  <!-- ── LAS CAPTURAS, Y DE DÓNDE SALEN ────────────────────────────────────
+       NO SE HACEN A MANO. Las dibuja `node tools/build-capturas.js`, que
+       arranca la app entera en un navegador de verdad con un servidor falso y
+       un almacén inventado. Eso importa por dos motivos y los dos son duros:
+
+       1. El documento de las capturas abre con una regla que no se negocia:
+          *ninguna captura sale del almacén real con los datos reales.* En
+          cualquier pantallazo del OX de verdad se leen clientes, obras,
+          proveedores y empleados por su nombre, y una landing la lee la
+          competencia.
+       2. Durante meses esto estuvo bloqueado por *«copia de demo con datos
+          inventados — bloquea todo lo demás»*, una tarde de trabajo que no se
+          hacía nunca. Un comando no se olvida de hacerse.
+
+       Y por eso mismo no envejecen: cuando cambie el CSS se vuelve a correr el
+       comando y las once se rehacen con los mismos datos (el generador va con
+       semilla), así que lo que se ve aquí no puede quedarse en una versión
+       vieja del producto sin que nadie se entere.
+
+       Si añades una captura a `landing/assets/capturas/`, `build-site.js` la
+       publica sola: lee la carpeta, no una lista. Para que salga AQUÍ hay que
+       escribir su <figure>, que es lo correcto — qué imagen merece sitio en la
+       página es una decisión, no un listado de ficheros. -->
+  <div class="shots">
+    <figure class="shot shot-wide">
+      <img src="/capturas/3.2-stock-dashboard.png" width="3200" height="1800" loading="lazy" decoding="async"
+           alt="Acopio's Stock Dashboard: six counters across the top and a searchable inventory table below." data-i18n-attr="alt:t228">
+      <figcaption data-i18n="t229"><strong>Stock Dashboard</strong> &mdash; what you have, where it is, and what it is worth. Four states, not two: in stock, reserved, everything out at a site, and zero.</figcaption>
+    </figure>
+
+    <figure class="shot shot-wide">
+      <img src="/capturas/3.1-mapa-estante-abierto.png" width="3200" height="1800" loading="lazy" decoding="async"
+           alt="The Warehouse Map with rack A1A open, listing what is on it." data-i18n-attr="alt:t230">
+      <figcaption data-i18n="t231"><strong>Warehouse Map</strong> &mdash; your racks laid out the way they stand on your floor. Tap one and it opens with everything on it, and how much of each.</figcaption>
+    </figure>
+
+    <figure class="shot shot-wide">
+      <img src="/capturas/3.8-stock-bajo.png" width="3200" height="1800" loading="lazy" decoding="async"
+           alt="The low-stock panel listing materials below their minimum." data-i18n-attr="alt:t232">
+      <figcaption data-i18n="t233"><strong>Before it stops a job</strong> &mdash; everything under the minimum you set, and everything already at zero, in one place instead of in someone's head.</figcaption>
+    </figure>
+
+    <figure class="shot shot-third">
+      <img src="/capturas/3.4-telefono-movimientos.png" width="1081" height="1999" loading="lazy" decoding="async"
+           alt="Acopio on an Android phone, showing movements as cards." data-i18n-attr="alt:t234">
+      <figcaption data-i18n="t235"><strong>On the phone</strong>, which is where a movement actually gets written down. Measured on an Android 411&nbsp;px wide, not shrunk from a desktop.</figcaption>
+    </figure>
+
+    <figure class="shot shot-third">
+      <img src="/capturas/3.7-importar.png" width="3200" height="1800" loading="lazy" decoding="async"
+           alt="The CSV importer, showing rows that failed their check and one already corrected." data-i18n-attr="alt:t236">
+      <figcaption data-i18n="t237"><strong>Your spreadsheet, brought in</strong> &mdash; every row checked and counted before a single one is saved, bad rows shown with what is wrong, and the whole import undoable.</figcaption>
+    </figure>
+
+    <figure class="shot shot-third">
+      <img src="/capturas/3.6-asistente-instalacion.png" width="1440" height="1120" loading="lazy" decoding="async"
+           alt="The setup assistant, building the sheet step by step." data-i18n-attr="alt:t238">
+      <figcaption data-i18n="t239"><strong>Installing it</strong> &mdash; the assistant builds the sheet, sets the permissions and then checks its own work. About ten minutes, on a computer.</figcaption>
+    </figure>
+  </div>
+
+  <div style="margin-top:3.2rem">
     <!-- DROP THE REAL RECORDING HERE, then delete the .slot below:
          <video class="demo" controls playsinline poster="demo-poster.jpg">
            <source src="demo.mp4" type="video/mp4">
@@ -855,8 +960,20 @@ var ACOPIO_ES = {
   "t57": "Versiones publicadas hasta hoy. Cada arreglo y mejora va incluido en el soporte — mira <a href=\"/novedades.html\">las novedades</a>.",
   "t58": "Bodega usando Acopio hoy: la nuestra, una bodega de instalación de ventanas. Este número cuenta instalaciones reales y sube solo cuando las hay.",
   "t59": "Míralo funcionar",
-  "t60": "Noventa segundos, sin registrarte.",
-  "t61": "Un recorrido corto: registrar una llegada, mandar material a un trabajo y encontrar un rack — en el sistema real, no en una maqueta.",
+  "t60": "Las pantallas, antes de instalar nada.",
+  "t61": "Cada imagen de aquí es la app de verdad — la misma versión, el mismo CSS, nada dibujado para la página. La bodega que se ve es inventada: <em>Cedarline Glass Co.</em> no es una empresa, y ninguna de esas obras, racks o proveedores es de nadie.",
+  "t228": "El Stock Dashboard de Acopio: seis contadores arriba y abajo la tabla de inventario con buscador.",
+  "t229": "<strong>Stock Dashboard</strong> — qué tienes, dónde está y cuánto vale. Cuatro estados, no dos: en bodega, reservado, todo en obra y en cero.",
+  "t230": "El Mapa de Bodega con el rack A1A abierto, mostrando lo que hay en él.",
+  "t231": "<strong>Mapa de Bodega</strong> — tus racks puestos como están en tu piso. Tocas uno y se abre con todo lo que tiene, y cuánto de cada cosa.",
+  "t232": "El panel de stock bajo, con los materiales por debajo de su mínimo.",
+  "t233": "<strong>Antes de que pare un trabajo</strong> — todo lo que está bajo el mínimo que pusiste, y todo lo que ya está en cero, en un solo sitio en vez de en la cabeza de alguien.",
+  "t234": "Acopio en un teléfono Android, con los movimientos en tarjetas.",
+  "t235": "<strong>En el teléfono</strong>, que es donde de verdad se anota un movimiento. Medido en un Android de 411&nbsp;px de ancho, no encogido de una computadora.",
+  "t236": "El importador de CSV, con las filas que no pasaron la revisión y una ya corregida.",
+  "t237": "<strong>Tu hoja de cálculo, metida adentro</strong> — cada fila revisada y contada antes de guardar una sola, las malas señaladas con qué les pasa, y la importación entera se puede deshacer.",
+  "t238": "El asistente de instalación, armando la hoja paso a paso.",
+  "t239": "<strong>Instalarlo</strong> — el asistente arma la hoja, pone los permisos y después revisa su propio trabajo. Unos diez minutos, desde una computadora.",
   "t62": "Falta tu grabación",
   "t63": "Una captura de pantalla de 60–90 segundos de la app real",
   "t64": "Graba: una Entrada con foto adjunta, una Salida asignada a un trabajo, y el Mapa de Bodega abriendo un rack. Sin narración — los subtítulos se leen mejor y funcionan sin sonido.",

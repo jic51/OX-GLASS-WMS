@@ -134,8 +134,16 @@ FAMILIAS.forEach(function (f) {
   });
 });
 
-const NOTAS = ['', 'A-frame, back row', '', 'Check the glass before pulling — two were chipped',
-               '', 'Customer pickup, do not ship', ''];
+/* LAS NOTAS SON CATORCE Y NUEVE ESTÁN VACÍAS, por el mismo motivo que las
+ * cantidades: se recorren con `i % NOTAS.length` y la tabla sale ordenada, así
+ * que tres notas en siete filas significaba leer «Customer pickup, do not s…»
+ * cinco veces en las once filas visibles. Una columna que repite la misma
+ * frase no se lee como un almacén, se lee como un bucle. En uno de verdad la
+ * mayoría de las líneas no tienen nota. */
+const NOTAS = ['', '', 'A-frame, back row', '',
+               'Check the glass before pulling — two were chipped', '', '',
+               'Customer pickup, do not ship', '', 'Short-shipped, 2 on backorder',
+               '', 'Cut down from 48 — remnant in C2', '', ''];
 
 /* Un generador con semilla: la misma captura dos veces da la misma imagen, que
  * es lo que permite volver a generarlas cuando cambie el CSS y comparar. Con
@@ -148,6 +156,34 @@ function rnd() {
 }
 const elige = a => a[Math.floor(rnd() * a.length)];
 const entre = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+
+/* CUÁNTO HAY DE CADA COSA, Y POR QUÉ NO ES UN NÚMERO AL AZAR ENTRE DOS TOPES.
+ *
+ * Esto era `entre(6, 412)`: reparto plano. Parece razonable hasta que se mira
+ * la captura, porque el Stock Dashboard **ordena de mayor a menor** y lo que
+ * sale en pantalla son las diez primeras filas. Con reparto plano esas diez
+ * son las diez más altas de 127 tiradas, o sea TODAS entre 380 y 412:
+ *
+ *     403 de 410 · 409 de 409 · 406 de 406 · 399 de 404 · 384 de 394 …
+ *
+ * Nadie tiene un almacén así. El documento de las capturas ya avisaba de la
+ * versión fácil de este fallo —«los números NO son redondos, un almacén de
+ * verdad tiene 5.288, no 5.000»— y aquí estaba la versión difícil: números
+ * nada redondos y aun así inventados a la vista, porque lo que delata no es la
+ * cifra, es la FORMA del reparto.
+ *
+ * Un almacén de vidrio tiene cola larga: cuatro o cinco cosas por millares
+ * (clips, tornillería, rollos) y el resto por docenas. Eso es una lognormal,
+ * no un intervalo. Con estos números la mediana queda en unas 37 unidades y lo
+ * más alto ronda el millar y medio, que es lo que se ve al abrir uno de verdad.
+ *
+ * Box–Muller sobre el mismo `rnd()` con semilla, para que dos tandas sigan
+ * dando la misma imagen. */
+function cantidadDeAlmacen() {
+  const u1 = Math.max(rnd(), 1e-9), u2 = rnd();
+  const g  = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  return Math.max(2, Math.round(Math.exp(3.6 + 1.25 * g)));
+}
 
 const matId = (cat, name) => cat.toLowerCase() + '|||' + name.toLowerCase();
 
@@ -165,7 +201,7 @@ MATERIALES.forEach(function (m, i) {
   // i % 9 === 0 → cero;  i % 7 === 3 → todo en obra;  i % 5 === 1 → reservado
   const cero  = (i % 9 === 0);
   const enObra = (i % 7 === 3);
-  const wh    = cero ? 0 : (enObra ? 0 : entre(6, 412));
+  const wh    = cero ? 0 : (enObra ? 0 : cantidadDeAlmacen());
   const site  = enObra ? entre(4, 38) : (i % 4 === 0 ? entre(2, 16) : 0);
   /* `Reserved` NO es «tiene algo reservado»: la insignia sale cuando queda
    * CERO disponible y todavía hay material en bodega — o sea, todo lo que hay

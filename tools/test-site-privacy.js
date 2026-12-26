@@ -101,15 +101,55 @@ const ALLOWED = [
   // guard is what removed it, on its first run, by reading what it said.
 ];
 
-const extra = built.filter(f => ALLOWED.indexOf(f) === -1);
+/* ── LAS CAPTURAS, QUE SON LA ÚNICA EXCEPCIÓN A LA LISTA NOMBRADA ──────────
+ *
+ * Todo lo de arriba está escrito a mano, uno por uno y con su motivo, porque
+ * «¿esto es público?» es una decisión que hay que volver a tomar cada vez. Las
+ * capturas no pueden ir así: son once, se REGENERAN con un comando cuando
+ * cambia el CSS, y la doceava llegará sin que nadie se acuerde de este
+ * archivo. Una lista a mano que tiene que coincidir con una carpeta que
+ * cambia sola es exactamente la falta que este proyecto repite más.
+ *
+ * Así que la regla es por prefijo — pero NO a ciegas. Lo que de verdad
+ * importa no es cómo se llama el fichero, es de dónde salió: si es idéntico,
+ * byte a byte, al que hay en `landing/assets/capturas/`, entonces lo dibujó
+ * `tools/build-capturas.js` con el almacén inventado y no puede llevar
+ * clientes, obras ni proveedores de verdad. Si alguien copia a mano un
+ * pantallazo del OX real dentro de `_site/capturas/`, no coincide con nada de
+ * esa carpeta y esto se pone rojo.
+ *
+ * Y sólo imágenes: un `.html` o un `.gs` debajo de `capturas/` no se cuela por
+ * la puerta que se abrió para unos PNG. */
+const CAPS_SRC = path.join(ROOT, 'landing', 'assets', 'capturas');
+const capsPub  = built.filter(f => f.indexOf('capturas/') === 0);
+const noImagen = capsPub.filter(f => !/\.(png|jpe?g|webp)$/i.test(f));
+check('bajo capturas/ sólo se publican imágenes' +
+      (noImagen.length ? ' — COLADAS: ' + noImagen.join(', ') : ''), noImagen.length === 0);
+
+const impostoras = capsPub.filter(function (f) {
+  const orig = path.join(CAPS_SRC, f.slice('capturas/'.length));
+  if (!fs.existsSync(orig)) return true;
+  return !fs.readFileSync(orig).equals(fs.readFileSync(path.join(OUT, f)));
+});
+check('cada captura publicada es, byte a byte, la que dibuja build-capturas.js ' +
+      'con el almacén inventado — no un pantallazo del almacén de verdad' +
+      (impostoras.length ? ' — SIN ORIGEN: ' + impostoras.join(', ') : ''),
+      impostoras.length === 0);
+check('y hay capturas publicadas, que es lo que la portada enseña', capsPub.length > 0);
+
+const extra = built.filter(f => ALLOWED.indexOf(f) === -1 && capsPub.indexOf(f) === -1);
 check('no file was published that this guard does not also recognise' +
       (extra.length ? ' — UNEXPECTED: ' + extra.join(', ') : ''), extra.length === 0);
 
 const missing = ALLOWED.filter(f => built.indexOf(f) === -1);
 check('every agreed file was actually built' +
       (missing.length ? ' — MISSING: ' + missing.join(', ') : ''), missing.length === 0);
-check('the site is ' + built.length + ' files, which is a number a person can check by eye',
-  built.length === ALLOWED.length);
+/* El recuento sigue contando a ojo lo que se cuenta a ojo: las páginas y los
+ * ficheros nombrados. Las capturas se cuentan aparte porque su número cambia
+ * a propósito; lo que las vigila es el párrafo de arriba, no esta cifra. */
+check('the site is ' + (built.length - capsPub.length) + ' named files plus ' +
+      capsPub.length + ' screenshots, which is a number a person can check by eye',
+  built.length - capsPub.length === ALLOWED.length);
 
 // The two files that ARE the product.
 check('Code_v3_fixed.gs is not in the site', built.indexOf('Code_v3_fixed.gs') === -1);
