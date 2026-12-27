@@ -328,6 +328,17 @@
     .shot img { aspect-ratio: auto; object-fit: contain; }
   }
 
+  /* El enlace de descarga. Botón y no enlace de texto: es la única acción de
+     esta tarjeta y la única puerta a la versión gratis en toda la página. */
+  .dl { display: inline-block; margin-top: .3rem; padding: .6rem 1.1rem; border-radius: var(--radius);
+    background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
+  .dl:hover, .dl:focus-visible { filter: brightness(1.08); }
+  .dl-note { display: block; margin-top: .6rem; font-size: var(--step--1); color: var(--steel); }
+  /* Sobre el azul del bloque de precios, `--steel` queda demasiado apagado, y
+     ésta es justamente la línea que no se puede perder: es la que evita que
+     alguien pulse desde el teléfono y se lleve un error. */
+  .price .dl-note { color: rgba(255,255,255,.72); }
+
   .founder { background: var(--rack); color: #fff; }
   .founder .eyebrow { color: rgba(255,255,255,.58); }
   .founder-grid { display: grid; grid-template-columns: 1fr 1.55fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
@@ -707,7 +718,24 @@
              rojo — y con razón: una clave cuyo español es idéntico al inglés
              no es una traducción, es ruido en el diccionario. -->
         <div class="v-sm">$0</div>
-        <p class="d" data-i18n="t213">The whole warehouse in your own Google spreadsheet: what you have, where it is, what came in and what went out. One person, no card, no call &mdash; you install it yourself in about ten minutes. It is not a trial and it does not expire. <a href="#contact">Ask for the link.</a></p>
+        <p class="d" data-i18n="t213">The whole warehouse in your own Google spreadsheet: what you have, where it is, what came in and what went out. One person, no card, no call &mdash; you install it yourself in about ten minutes. It is not a trial and it does not expire.</p>
+        <!-- ── EL ENLACE DE VERDAD ───────────────────────────────────────────
+             Decía «Ask for the link» mientras la frase de arriba prometía que
+             te lo instalas tú solo: la página vendía la gratis y no tenía
+             puerta.
+
+             `rel="noopener"` y no `nofollow`: queremos que Google sepa que
+             esto lleva a la plantilla.
+
+             LA LÍNEA DE LA COMPUTADORA NO ES UN ADORNO. Está medida en
+             `docs/prueba-un-clic/PASOS.md`: los enlaces `/copy` fallan en
+             tablet, en teléfono y en Safari, y el plan es que la gente
+             descubra Acopio en vídeos de redes sociales — o sea, entrando
+             desde el teléfono. Alguien que pulsa y recibe «no se pudo abrir el
+             archivo» no vuelve. Decirlo ANTES cuesta una frase; no decirlo
+             cuesta la visita. -->
+        <p class="d"><a class="dl" href="https://docs.google.com/spreadsheets/d/1kZdo7Vgydzlw4hyVecoOvl65P5q0NUxHMYnyZ8vJsFY/copy" rel="noopener" data-i18n="t240">Get your free copy &rarr;</a>
+          <span class="dl-note" data-i18n="t241">Open this one on a computer &mdash; Google&rsquo;s &ldquo;make a copy&rdquo; is unreliable on phones and tablets.</span></p>
       </div>
       <div class="card rise">
         <div class="k" data-i18n="t73">Acopio Pro &mdash; setup, once</div>
@@ -986,7 +1014,9 @@ var ACOPIO_ES = {
   "t71": "Precio",
   "t72": "Claro, y todo.",
   "t212": "Acopio Básico — gratis",
-  "t213": "Toda la bodega en tu propia hoja de Google: qué tienes, dónde está, qué entró y qué salió. Una persona, sin tarjeta y sin llamada — la instalas tú en unos diez minutos. No es una prueba y no caduca. <a href=\"#contact\">Pide el enlace</a>.",
+  "t213": "Toda la bodega en tu propia hoja de Google: qué tienes, dónde está, qué entró y qué salió. Una persona, sin tarjeta y sin llamada — la instalas tú en unos diez minutos. No es una prueba y no caduca.",
+  "t240": "Llévate tu copia gratis →",
+  "t241": "Éste ábrelo en una computadora — el «hacer una copia» de Google falla en teléfonos y tabletas.",
   "t214": "<strong>Lo que añade Pro</strong> está listado función por función <a href=\"#pro\">más arriba en esta página</a>, y todo lo de Básico sigue en Pro — no se quita nada.",
   "t73": "Acopio Pro — instalación, una vez",
   "t74": "Instalación, configuración con tus propias categorías y racks, tu equipo cargado, y capacitación. Contigo, en una llamada.",

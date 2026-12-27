@@ -229,7 +229,11 @@ console.log('\n═══ lock 2 — what the published files actually say ══
     // Deployment ids are checked below rather than here, because exactly ONE is
     // allowed and a blanket ban would have been answered by deleting the rule.
     // See "the one endpoint that is meant to be public".
-    [/docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]{20,}/, 'a real spreadsheet URL'],
+    // Las direcciones de hoja se comprueban abajo y no aquí, por lo mismo que
+    // los ids de despliegue: desde el 27/12 hay EXACTAMENTE UNA permitida —la
+    // plantilla gratis— y una prohibición sin excepción es una prohibición que
+    // alguien borra el primer día que estorba. Ver «la única hoja que debe ser
+    // pública».
     // Jose's Gmail is NOT here, and deleting the check was not the fix.
     //
     // It failed on the first run, correctly: a personal Gmail standing as the
@@ -365,6 +369,54 @@ console.log('\n═══ lock 2 — what the published files actually say ══
     const onForm = corpus.some(c => c.f === 'index.html' && c.t.indexOf(FORM_ENDPOINT) !== -1);
     check('...and it is actually there, so the form is not silently back to ' +
           'opening a mail client', onForm);
+  }
+
+  // ── La única hoja que debe ser pública ────────────────────────────────
+  // Una dirección de hoja de cálculo en una página pública es, normalmente, el
+  // peor fallo posible de este sitio: la hoja de OX es el almacén entero —
+  // clientes, obras, proveedores, costos— y basta el enlace para abrirla.
+  //
+  // Ésta es de otra clase, no de otro grado. Es la PLANTILLA de la versión
+  // gratis: una copia vacía que existe para que cualquiera la copie, y el
+  // enlace es el producto. Jose la pasó el 27/12 para ponerla en la portada.
+  //
+  // Tres cosas se exigen, y las tres por un motivo distinto:
+  //
+  //   1. Que el id sea EXACTAMENTE éste. Cualquier otra hoja sigue prohibida,
+  //      así que el día que alguien pegue otro enlace esto se pone rojo y lo
+  //      decide una persona, que es lo que la regla original protegía.
+  //   2. Que termine en `/copy` y NO en `/edit`. La misma hoja con `/edit`
+  //      invita a entrar en el original en vez de llevarse una copia — y si
+  //      alguna vez se compartiera como editor, a cambiarlo para todos.
+  //   3. Que esté SÓLO en las dos portadas. En una guía o en los Términos no
+  //      pinta nada, y ahí es donde se cuela sin que nadie lo note.
+  //
+  // LO QUE ESTO NO COMPRUEBA, Y HAY QUE SABERLO: que la plantilla esté limpia.
+  // Una copia de Google se lleva TODAS las pestañas, así que una
+  // `ACOPIO_CONFIG_SNAPSHOT` olvidada dentro viajaría a cada cliente con las
+  // propiedades del script en texto plano. Eso no se ve desde aquí: se
+  // comprueba en la app, con 🔧 Advanced → 🔎 Check if this copy is a clean
+  // template, y está escrito en docs/MASTER-TEMPLATE.md.
+  {
+    const PLANTILLA = '1kZdo7Vgydzlw4hyVecoOvl65P5q0NUxHMYnyZ8vJsFY';
+    const MAY_CARRY_SHEET = ['index.html', 'es/index.html'];
+    const sueltas = [];
+    corpus.forEach(c => {
+      (c.t.match(/docs\.google\.com\/spreadsheets\/d\/([A-Za-z0-9_-]{20,})(\/\w+)?/g) || [])
+        .forEach(u => {
+          const id = u.split('/d/')[1].split('/')[0];
+          if (id !== PLANTILLA) sueltas.push(c.f + ' → ' + id.slice(0, 12) + '…');
+          else if (MAY_CARRY_SHEET.indexOf(c.f) === -1) sueltas.push(c.f + ' → la plantilla');
+          else if (!/\/copy$/.test(u)) sueltas.push(c.f + ' → la plantilla sin /copy: ' + u.slice(-12));
+        });
+    });
+    check('la única hoja enlazada es la plantilla gratis, con /copy y sólo en ' +
+          MAY_CARRY_SHEET.join(', ') +
+          (sueltas.length ? ' — TAMBIÉN: ' + sueltas.join('; ') : ''), sueltas.length === 0);
+
+    const enPortada = corpus.some(c => c.f === 'index.html' && c.t.indexOf(PLANTILLA) !== -1);
+    check('...y está puesta, así que la página no ha vuelto a «pide el enlace» ' +
+          'mientras promete que te la instalas tú solo', enPortada);
   }
 
   // ── The application's own filenames ───────────────────────────────────
