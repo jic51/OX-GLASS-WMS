@@ -5638,7 +5638,7 @@ mirado?», que es la pregunta correcta.
 
 ---
 
-## 🔵 MU-43 · Sacar el código de Pro de la copia gratis
+## 🟢 MU-43 · Sacar el código de Pro de la copia gratis
 
 Jose, 24/12:
 
@@ -5685,3 +5685,78 @@ gratis **y para la de OX hoy**.
 básica con un paso de construcción es un trabajo de semanas y compite de frente
 con la salida de enero. Lo barato y que sirve ya: quitar los comentarios del
 archivo que se publica.
+
+---
+
+### ✅ HECHO EL 27/12 — y mi recomendación de arriba estaba mal medida
+
+Jose: *"hagamos mu 43 antes de todo"*. Y tenía razón para ponerlo primero: ese
+mismo día el enlace `/copy` entró en acopio.net, así que a partir de ahora
+cualquiera se lleva el proyecto entero. La ventana para hacerlo «después» se
+había cerrado.
+
+**Dije «semanas» y no lo era, porque di por hecho que habría que DECIDIR qué es
+de Pro.** No hay que decidirlo: ya está decidido, y desde hace meses, en
+`appsscript.basic.json`. La gratis se instala con **un** permiso,
+`spreadsheets.currentonly`. No tiene `drive`, ni `script.send_mail`, ni
+`script.scriptapp`, ni `script.external_request`, ni `documents`, ni
+`script.container.ui`. O sea que toda función que toque `DriveApp`, `MailApp`,
+`GmailApp`, `UrlFetchApp`, `DocumentApp`, un disparador o el menú de la hoja
+**no puede ejecutarse en la gratis pase lo que pase**. El corte no es una
+opinión sobre qué merece ser de pago: es lo que Google no le deja hacer. Y eso
+lo puede leer un programa.
+
+**`tools/build-basica.js`** lee el manifiesto y hace tres cosas:
+
+| | Qué | Cuántas |
+|---|---|---|
+| **Vacía** | el nombre y los argumentos se quedan; el cuerpo pasa a ser `basicNiega_('…')` | 57 funciones |
+| **Borra** | las que, vaciadas las anteriores, ya no llama nadie | 38 funciones |
+| **Poda** | lo que viene detrás de un `if (basicApagado_()) return …`, que el propio archivo ya declaraba muerto | 2 funciones |
+
+Vaciar y no borrar es lo que lo hace **un cascarón y no una app rota**, que es
+exactamente lo que Jose pidió: el `google.script.run` del navegador sigue
+encontrando la puerta, y dentro está `basicNiega_()` —que existe desde el
+15/10— diciendo en inglés que eso es de Pro. El botón está, lo pulsas, te dice
+que no.
+
+**Donde le sigo diciendo que no** es en la rama mantenida a mano. Esto se
+genera. Una sola fuente, y «se parecen» deja de ser una promesa para ser una
+consecuencia.
+
+**Lo que sale, en números honestos:** el `.gs` que se pega baja de 452 KB a
+338 KB. Es el 25 %, no la mitad — y el que espere la mitad se va a llevar una
+decepción que conviene adelantarle: **lo que la gratis SÍ usa no se puede
+cortar**, y lo que sí usa es el motor entero (movimientos, existencias,
+locaciones, el repartidor con sus 73 ramas). Lo que se va es la parte cara:
+Gemini, OAuth, Drive, el respaldo nocturno, el informe diario, el archivado y
+el lector de correos. Si algún día quieres que la gratis lleve aún menos, la
+palanca no es recortar código: es darle menos funciones.
+
+**Y los comentarios.** `build-paste.js` ahora recorta también `basica/`, en el
+mismo sitio y con la misma verificación, para que no haya dos herramientas que
+quiten comentarios. Importa: los comentarios de este proyecto son el diario de
+desarrollo, con las frases de Jose citadas y los documentos internos nombrados.
+
+**Lo vigila `tools/test-basica.js`, 37 comprobaciones**, y dos merecen
+contarse:
+
+- La que le da sentido a todo: **cero referencias, en código, a los doce
+  servicios prohibidos**. Binaria, sin interpretación. Se verificó en rojo
+  metiendo un `DriveApp` a mano.
+- La contraria, que es la que evita entregarle una app rota a un desconocido
+  sin nadie a quien preguntar. Y ahí **el generador ya falló una vez**: su
+  primera versión buscaba las puertas sólo en `Index_v3_fixed.html`, se dejaba
+  `SetupWizard.html` fuera, y daba por huérfano el asistente de instalación
+  entero —lo único que la gratis necesita sí o sí—. Lo enseñó el recuento (25
+  raíces en vez de 104), no una prueba. Ahora las raíces se cogen de sobra a
+  propósito, y el asistente y el motor están nombrados uno a uno.
+- Y una tercera que hace falta por cómo está hecha la app: contar
+  `google.script.run.loQueSea(` encuentra sólo **cuatro** puertas, porque todo
+  pasa por `processMovement('acción', …)`. Esa comprobación sola habría seguido
+  en verde con cuarenta ramas del repartidor arrancadas. Así que se cuentan las
+  **55 acciones** que el HTML pide y se exige que cada una conserve la suya.
+
+**Lo que esto NO arregla, y sigue siendo verdad:** el HTML no se puede proteger
+de ninguna manera. Se le entrega entero al navegador de cualquiera que abra la
+app, en Pro también.

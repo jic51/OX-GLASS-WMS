@@ -16,3 +16,10 @@ pruebas/
 # Las capturas y medidas de tools/audit-responsive.js. Se regeneran corriéndolo
 # —son una lectura de hoy, no una fuente— y son 2 MB de PNG por pasada.
 audit/
+
+# Generado por tools/build-basica.js — la versión gratis, recortada.
+# Derivado, no fuente: sale de Code_v3_fixed.gs y de appsscript.basic.json con
+# un comando, y `tools/test-basica.js` comprueba que volver a generarlo da el
+# mismo archivo. Versionarlo invitaría a editarlo a mano, y ese arreglo se
+# perdería en la siguiente generación sin que nadie se entere.
+basica/

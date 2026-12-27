@@ -269,6 +269,26 @@ const trabajos = [
   { origen: 'Code_v3_fixed.gs',    destino: 'Code_v3_fixed.gs',    tipo: 'js'   }
 ];
 
+/* LA VERSIÓN GRATIS PASA POR AQUÍ TAMBIÉN, y no es un detalle.
+ *
+ * `tools/build-basica.js` saca del servidor lo que la gratis no puede
+ * ejecutar, pero deja los comentarios — y los comentarios de este proyecto son
+ * el diario de desarrollo, con las frases de Jose citadas, los incidentes
+ * contados y los documentos internos nombrados. Desde el 27/12 el enlace
+ * `/copy` está en acopio.net: cualquiera se lleva el archivo y lo lee entero.
+ *
+ * Se hace aquí y no allí para que no haya DOS sitios que quiten comentarios.
+ * Y se hace solo, sin acordarse: si `basica/` existe, pasa por el mismo
+ * recorte, la misma verificación y el mismo sello que los de Pro.
+ *
+ * Si `basica/` no existe todavía, no es un fallo: es que nadie ha corrido el
+ * generador. Lo vigila `tools/test-basica.js`. */
+['Index_v3_fixed.html', 'SetupWizard.html', 'Code_v3_fixed.gs'].forEach(f => {
+  if (!fs.existsSync(path.join(RAIZ, 'basica', f))) return;
+  trabajos.push({ origen: path.join('basica', f), destino: path.join('basica', f),
+                  tipo: /\.gs$/.test(f) ? 'js' : 'html' });
+});
+
 console.log('');
 let totalAntes = 0, totalDespues = 0, problemas = 0;
 
@@ -301,7 +321,7 @@ for (const t of trabajos) {
     (100 - despues * 100 / antes).toFixed(0) + '% menos)   v' + a.ver + ' · ' + a.build);
 
   if (!SOLO_MIRAR) {
-    fs.mkdirSync(SALIDA, { recursive: true });
+    fs.mkdirSync(path.dirname(path.join(SALIDA, t.destino)), { recursive: true });
     fs.writeFileSync(path.join(SALIDA, t.destino), out);
   }
 }
