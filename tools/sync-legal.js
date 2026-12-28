@@ -141,7 +141,19 @@ function inline(t){
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+    /* EL NOMBRE DEL PRODUCTO, ENTERO (MU-54, 28/12).
+     *
+     * Jose: *"DEBEMOS HACER QUE ACOPIO PRO VAYA SIEMPRE JUNTO PORQUE ES EL
+     * PRODUCTO... Y TODO LO QUE DIGA ACOPIO PRO EN LA APP"*. Esto también es la
+     * app: el texto legal se lee dentro de ella.
+     *
+     * Se envuelve AQUÍ y no a mano en el archivo generado, que fue mi primer
+     * intento y lo cazó `test-legal-sync.js` en el acto: ese bloque lo escribe
+     * este programa, así que una edición a mano vive hasta la próxima vez que
+     * alguien lo corra. Y tampoco en los `.md`, que son el texto legal y no
+     * llevan marcas de cómo se ve nada. */
+    .replace(/Acopio (Pro|Basic)\b/g, '<span class="marca-pro">Acopio $1</span>');
 }
 function toHtml(md){
   // Igual que en toLines: los comentarios del .md son notas para nosotros y

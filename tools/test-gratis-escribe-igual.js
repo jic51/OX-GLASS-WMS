@@ -652,7 +652,12 @@ console.log('\n═══ 11. LA OFERTA DICE QUE ES DE PRO, Y DEJA LLEGAR ══�
 
   check('el título dice que es de Acopio Pro — explicar la función sin decir ' +
         'por qué no la tiene era el peor fallo de la ventana',
-    /titulo \+ ' is part of Acopio Pro'/.test(htmlCodigo));
+    /' is part of ' \+ MARCA_PRO/.test(htmlCodigo));
+  /* El nombre dejó de estar escrito aquí en MU-54 (28/12): va en `MARCA_PRO`,
+   * una sola vez, para que no se parta en dos líneas y para que el día que se
+   * le dé contraste al «Pro» se cambie en un sitio. Lo que esta comprobación
+   * mide no cambió —que el título diga por qué no tienes la función— sólo
+   * dónde está escrito el nombre. */
 
   check('fuera el párrafo de «todo lo que has guardado sigue donde está» — ' +
         'quien está explorando no estaba guardando nada',
@@ -661,7 +666,10 @@ console.log('\n═══ 11. LA OFERTA DICE QUE ES DE PRO, Y DEJA LLEGAR ══�
   check('UN solo botón, y es el azul; lo otro es texto con enlace',
     /class="pro-notnow"/.test(html) &&
     /id="proEnlace"[^>]*class="btn btn-primary/.test(html) &&
-    /Check Acopio Pro/.test(html));
+    /Check (<span class="marca-pro">)?Acopio Pro/.test(html));
+  /* El `<span>` es de MU-54 y es opcional en esta comprobación a propósito: lo
+   * que importa aquí es que el botón azul diga «Check Acopio Pro», no con qué
+   * marcas se pinta el nombre. De eso se ocupa test-el-aviso-se-puede-tocar. */
 
   check('el gris es más gris que antes — a .72 no se distinguía de un botón ' +
         'disponible',

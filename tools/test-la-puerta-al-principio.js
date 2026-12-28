@@ -36,6 +36,11 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const acorn = require('acorn');
 const { chromium } = require('playwright');
+/* El espacio del nombre es un `\u00a0` desde MU-54 (28/12): un `title=` es un
+ * globo que pinta el sistema y no se puede estilar, así que el único modo de
+ * que «Acopio Pro» no se parta ahí es que el espacio no se pueda partir. Por
+ * eso estas dos comprobaciones aceptan los dos espacios: lo que miden es que
+ * el globo diga que es de Pro, no con qué byte se separan las dos palabras. */
 
 const RAIZ = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(RAIZ, 'Index_v3_fixed.html'), 'utf8');
@@ -193,7 +198,7 @@ async function abrirDetalle(p) {
   /* Que el aviso llegue al pulsar no basta: quien mira la pantalla tiene que
    * poder saber que eso es de Pro SIN pulsar. */
   check('y la ayuda lo dice sin pulsar nada',
-        botones.every(b => /Acopio Pro/.test(b.title || '')), true,
+        botones.every(b => /Acopio[ \u00a0]Pro/.test(b.title || '')), true,
         botones.map(b => b.title));
 
   // ════════════════════════════════════════════════════════════════════════
@@ -408,7 +413,7 @@ async function abrirDetalle(p) {
   });
 
   check('en Pro el botón no lleva candado', enPro.antes.lock, false);
-  check('...ni dice que sea de Pro', /Acopio Pro/.test(enPro.antes.title || ''), false,
+  check('...ni dice que sea de Pro', /Acopio[ \u00a0]Pro/.test(enPro.antes.title || ''), false,
         enPro.antes.title);
   check('...y el clic SÍ abre el explorador de archivos', enPro.explorador, 1);
   check('...sin enseñar ninguna oferta', enPro.pro, false);

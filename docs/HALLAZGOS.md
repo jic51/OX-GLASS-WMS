@@ -6276,7 +6276,7 @@ Tres cosas más, y una de ellas es la familia de siempre otra vez.
 
 ---
 
-## 🔴 MU-55 · El aviso de Pro se pinta sobre la ventana pero está congelado: ni hover, ni clic, ni cerrar
+## 🟢 MU-55 · El aviso de Pro se pinta sobre la ventana pero está congelado: ni hover, ni clic, ni cerrar
 
 Jose, 28/12, con captura y vídeo: *"TODOS LOS TOAST SE QUEDAN SI SE HACE HOVER
 EN EL PERO ESTOS SOBRE LA VENTANA DE MOVIMIENTOS NO, Y TAMPOCO SE LES PUEDE
@@ -6359,7 +6359,7 @@ comprobación habría estado roja el 2/12, el 22/12 y hoy.
 
 ---
 
-## 🔴 MU-54 · «Acopio Pro» se parte en dos líneas; es el nombre del producto
+## 🟢 MU-54 · «Acopio Pro» se parte en dos líneas; es el nombre del producto
 
 Jose, 28/12, con dos capturas: *"DICE ACOPIO PRO PERO EL PRO ESTA EN UNA LINEA
 ABAJO PORQUE NO ENTRA ARRIBA, DEBEMOS HACER QUE ACOPIO PRO VAYA SIEMPRE JUNTO
@@ -6386,6 +6386,31 @@ escribir el nombre suelto cada uno. Una prueba que barra el archivo buscando
 ALGO QUE PODEMOS DISCUTIR LUEGO."* Lo que sí conviene decidir antes de tocar
 nada: si cambia el aspecto, cambia **en la app y en la landing a la vez**, o
 acabamos con dos marcas.
+
+### ✅ LAS DOS, HECHAS EN LA v17.28 (28/12)
+
+**MU-55.** La regla ya no es una lista: `_flotaEncima_` dice que lo que está
+colocado y tiene un z-index MAYOR que la ventana de delante no se congela,
+porque el navegador lo va a pintar encima y entonces no es una ventana de
+atrás. `_SHIELD_SKIP` se queda de red de seguridad, no de mecanismo. Suelta
+`proToastContainer`, `topToasts` y `progWrap`, y ninguna ventana de más: las
+otras seis llevan una clase que `_SHIELD_SEL` reconoce y se sueltan solas al
+abrirse.
+
+**MU-54.** El nombre se escribe una vez, en `MARCA_PRO`, y el `nowrap` vive en
+la clase `.marca-pro`. Donde no hay dónde agarrarse —los `title=`, que los
+pinta el sistema— va un espacio que no se parte. Importante para lo de dar
+contraste al «Pro»: ahora se cambia en un sitio.
+
+**La prueba, `tools/test-el-aviso-se-puede-tocar.js`, 22 comprobaciones**, y no
+lee ninguna de las dos listas. Abre una ventana, dispara un aviso y pregunta al
+navegador qué hay en ese punto — lo que el ratón de Jose iba a encontrar. Mide
+también el contraste, que es la mitad que se olvida: **soltar de más rompe el
+escudo al revés**, así que comprueba que la app de detrás sigue congelada y que
+el ratón sobre la barra de arriba no la alcanza. Y de MU-54 mide lo que se ve,
+a 380 px de ancho: una línea, no dos.
+
+Verificada en rojo contra el código de antes: **13 fallos**.
 
 ---
 

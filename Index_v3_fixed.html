@@ -1225,7 +1225,7 @@
          con `flex-wrap:wrap`: un primer elemento que ocupa todo el ancho
          empuja al resto a la línea siguiente, que es exactamente «arriba de
          toda la franja». */
-    .pro-off::before{content:'🔒 Acopio Pro';display:block;flex:0 0 auto;width:100%;
+    .pro-off::before{content:'🔒 Acopio Pro';white-space:nowrap;display:block;flex:0 0 auto;width:100%;
       box-sizing:border-box;text-align:right;padding:var(--sp-2) var(--sp-3) 0;
       margin-bottom:var(--sp-2);
       font-size:.7rem;letter-spacing:.04em;color:var(--muted);pointer-events:none}
@@ -1233,6 +1233,12 @@
     /* El enlace de dentro del aviso flotante. Tiene que destacar sobre el
        fondo de color del aviso, que puede ser cualquiera. */
     .toast-pro{color:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+    /* EL NOMBRE DEL PRODUCTO NO SE PARTE (MU-54). Jose, 28/12, con dos capturas:
+       *"DICE ACOPIO PRO PERO EL PRO ESTA EN UNA LINEA ABAJO PORQUE NO ENTRA
+       ARRIBA"*. Se parte en el aviso y en la ventana, o sea en los dos sitios
+       donde lo estamos vendiendo. `inline-block` además de `nowrap` porque un
+       `<span>` en línea se puede partir igual dentro de un enlace subrayado. */
+    .marca-pro{white-space:nowrap;display:inline-block}
     #proOverlay .modal-actions{display:flex;gap:var(--sp-3);justify-content:flex-end;align-items:center}
     #proOverlay a.btn{text-decoration:none;display:inline-flex;align-items:center}
     /* UN SOLO BOTÓN, Y ES EL AZUL. Jose: *"sólo el azul debe ser un botón... la
@@ -6808,13 +6814,13 @@
 <div class="overlay" id="proOverlay">
   <div class="modal modal-sm">
     <div class="mhdr">
-      <h3 id="proTitulo" class="h3-entero">Acopio Pro</h3>
+      <h3 id="proTitulo" class="h3-entero"><span class="marca-pro">Acopio Pro</span></h3>
       <button class="modal-x" onclick="closeModal('proOverlay')" title="Close">✕</button>
     </div>
     <p id="proTexto" style="font-size:.9rem;color:var(--text);margin:.1rem 0 1rem;line-height:1.5"></p>
     <div class="modal-actions" style="margin-top:1.25rem">
       <span class="pro-notnow" onclick="closeModal('proOverlay')">Not now</span>
-      <a id="proEnlace" class="btn btn-primary btn-sm" href="https://www.acopio.net/" target="_blank" rel="noopener">Check Acopio Pro</a>
+      <a id="proEnlace" class="btn btn-primary btn-sm" href="https://www.acopio.net/" target="_blank" rel="noopener">Check <span class="marca-pro">Acopio Pro</span></a>
     </div>
   </div>
 </div>
@@ -6998,7 +7004,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.27';
+var APP_VERSION = '17.28';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -7023,7 +7029,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '838acfac';
+var APP_BUILD = '3fd07ef4';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -10877,7 +10883,7 @@ function renderStock(){
           var cerrado = APP_BASIC ? ' pro-lock" data-pro="fotos' : '';
           var action = canUpload
             ? '<button class="rpc-btn' + cerrado + '" data-action="rack-photo-upload" data-rack="'+_he(rack)+'" title="' +
-              (APP_BASIC ? 'Photos are part of Acopio Pro' : (photo ? 'Replace photo' : 'Add photo')) +
+              (APP_BASIC ? 'Photos are part of Acopio\u00a0Pro' : (photo ? 'Replace photo' : 'Add photo')) +
               '">' + (photo ? '🔄' : '+') + '</button>'
             : '';
           // H-09: hasta ahora una foto se podía reemplazar pero NO quitar. Y el
@@ -10887,7 +10893,7 @@ function renderStock(){
             action += '<button class="rpc-btn quitar' + (APP_BASIC ? ' pro-lock" data-pro="fotos' : '') +
                       '" data-action="rack-photo-remove" ' +
                       'data-rack="'+_he(rack)+'" title="' +
-                      (APP_BASIC ? 'Photos are part of Acopio Pro' : 'Remove photo') + '">✕</button>';
+                      (APP_BASIC ? 'Photos are part of Acopio\u00a0Pro' : 'Remove photo') + '">✕</button>';
           }
           return '<div class="rack-photo-card" title="' + _he(rack) + ' — ' + s.warehouseLocs[rack] + ' unit(s)">' +
             img +
@@ -20600,7 +20606,7 @@ function _renderImportTab() {
         '</span>' +
         (APP_BASIC
           ? '<p style="font-size:.78rem;color:var(--muted);margin:.5rem 0 0">' +
-              'Acopio Basic reads <b>.csv</b>. If what you have is an Excel file, open it and use ' +
+              '<span class="marca-pro">Acopio Basic</span> reads <b>.csv</b>. If what you have is an Excel file, open it and use ' +
               '<b>File &rarr; Download &rarr; Comma-separated values (.csv)</b> &mdash; or, in Excel, ' +
               '<b>Save As &rarr; CSV</b> &mdash; and bring that one. Reading .xlsx straight needs a ' +
               'Google permission this edition does not ask for, which is what keeps it installable ' +
@@ -24862,8 +24868,57 @@ var _SHIELD_SEL = '.overlay,.wiz-overlay,.morning-overlay,.media-preview-overlay
  * se veía y no se podía tocar.
  *
  * Es el mismo caso que `toastContainer`, y por eso está al lado: una cosa que
- * flota y pertenece a la ventana que esté delante, no una ventana propia. */
+ * flota y pertenece a la ventana que esté delante, no una ventana propia.
+ *
+ * ── Y POR ESO ESTA LISTA YA NO ES LO QUE SOSTIENE ESTO (MU-55, 28/12) ──────
+ *
+ * Jose, con captura y vídeo: *"TODOS LOS TOAST SE QUEDAN SI SE HACE HOVER EN EL
+ * PERO ESTOS SOBRE LA VENTANA DE MOVIMIENTOS NO, Y TAMPOCO SE LES PUEDE HACER
+ * CLIC PARA IR A PRO... POR QUE AL ELIMINAR LA VENTANA ANTES DE QUE DESAPAREZCA
+ * EL TOAST, SI SE PUEDE HACER HOVER Y SE PUEDE DAR CLIC."*
+ *
+ * Era `proToastContainer`, que no estaba en esta lista. Los avisos de Pro van en
+ * su propia caja —arriba y centrados, decisión del 2/12— y al crearla nadie la
+ * añadió aquí. Dicho de otro modo: **tres veces la misma falta sobre la misma
+ * lista**, porque la de arriba, `sugBox`, es la del 22/12.
+ *
+ * El comentario que encabeza esto lo dice desde el primer día: *«toasts float
+ * above every window on purpose and must stay readable»*. La intención estaba
+ * escrita. Lo que no estaba era obligada — y una intención que hay que acordarse
+ * de copiar a mano en una lista no obliga a nada.
+ *
+ * Así que ahora la regla se saca de lo que el navegador ya sabe (`_flotaEncima_`
+ * aquí abajo) y esta lista se queda de red de seguridad, no de mecanismo. Una
+ * caja de avisos nueva nace protegida sin que nadie toque este archivo. */
 var _SHIELD_SKIP = { toastContainer: 1, appSplash: 1, sugBox: 1 };
+
+/* LO QUE FLOTA POR ENCIMA DE LA VENTANA DE DELANTE NO SE CONGELA.
+ *
+ * `inert` no es z-index y ahí estaba la confusión: un elemento inerte se sigue
+ * PINTANDO —el aviso de Jose se veía perfecto, encima de la ventana— pero no
+ * recibe ratón, ni teclado, ni foco. Se ve y no se puede tocar, que es la peor
+ * de las dos opciones: si no se viera, al menos nadie lo intentaría.
+ *
+ * La regla, medida con `elementFromPoint` y no deducida: si algo está colocado
+ * y su z-index es MAYOR que el de la ventana de delante, el navegador lo va a
+ * pintar encima; entonces es algo que flota sobre la ventana, no una ventana de
+ * atrás, y congelarlo es siempre un error.
+ *
+ * Hoy esto suelta tres cosas que estaban congeladas y no son ventanas:
+ * `proToastContainer` (lo de Jose), `topToasts` (la otra tira de avisos, con el
+ * mismo problema sin que nadie lo hubiera visto) y `progWrap` (la línea de
+ * progreso, que no se toca, así que no dolía).
+ *
+ * Y NO suelta ninguna ventana de más: las otras seis que pintan por encima
+ * —confirmar, avisar, etiquetas, el visor de documentos, el asistente— llevan
+ * una clase que `_SHIELD_SEL` reconoce, así que al abrirse pasan a ser la de
+ * delante y se sueltan solas. Mientras están cerradas no las ve nadie. */
+function _flotaEncima_(el, topZ){
+  var s = window.getComputedStyle(el);
+  if (s.position === 'static') return false;
+  var z = parseInt(s.zIndex, 10);
+  return !isNaN(z) && z > topZ;
+}
 
 function _shieldOverlays(){
   return Array.prototype.slice.call(document.querySelectorAll(_SHIELD_SEL));
@@ -24914,8 +24969,17 @@ function _syncModalShield(){
   if (_shieldObs) _shieldObs.disconnect();
   try {
     var top = _topOpenOverlay();
+    var topZ = top ? (parseInt(window.getComputedStyle(top).zIndex, 10) || 0) : 0;
     Array.prototype.slice.call(document.body.children).forEach(function(el){
       if (el.tagName === 'SCRIPT' || _SHIELD_SKIP[el.id]) return;
+      // Lo que flota por encima de la ventana de delante no es una ventana de
+      // atrás: ver `_flotaEncima_`. Esto es lo que mantiene vivos los avisos,
+      // no la lista de arriba.
+      if (top && el !== top && _flotaEncima_(el, topZ)) {
+        if (el.hasAttribute('inert'))            el.removeAttribute('inert');
+        if (el.classList.contains('app-inert'))  el.classList.remove('app-inert');
+        return;
+      }
       // The front window must be actively RELEASED, not merely skipped. A
       // window that was behind another one is already carrying inert, so
       // skipping it the moment it becomes the front window leaves it frozen:
@@ -37315,6 +37379,19 @@ var BASIC_PRO_AJUSTES = {};
  * `basicNiega_` —la frontera de verdad— y exige que a ninguna se llegue
  * habiendo trabajado. Si mañana alguien añade una puerta nueva en el servidor
  * y se olvida de ésta, la prueba se pone roja sola. */
+/* EL NOMBRE DEL PRODUCTO, EN UNA SOLA PIEZA (MU-54).
+ *
+ * Jose, 28/12: *"DEBEMOS HACER QUE ACOPIO PRO VAYA SIEMPRE JUNTO PORQUE ES EL
+ * PRODUCTO... HAY QUE ACTUALIZAR LOS POPUPS, LOS TOASTS Y TODO LO QUE DIGA
+ * ACOPIO PRO EN LA APP."*
+ *
+ * El `nowrap` vive en la clase, no aquí, para que la hoja de estilos siga
+ * siendo el único sitio donde se decide cómo se ve algo. Y el nombre se escribe
+ * UNA vez: si mañana se le da contraste al «Pro» —la otra idea de Jose, que
+ * está sin decidir— se cambia aquí y cambia en toda la app a la vez, en vez de
+ * ir a buscar catorce sitios y encontrar trece. */
+var MARCA_PRO = '<span class="marca-pro">Acopio Pro</span>';
+
 var BASIC_PRO_ACCIONES = {
   'rack-photo-upload': 'fotos',
   'rack-photo-remove': 'fotos'
@@ -37598,8 +37675,19 @@ function _proPitch(clave){
    * eso sólo está disponible en la opción Pro, no dice nada de eso, es
    * confuso"*. Tenía razón y era el peor fallo de la ventana: explicaba la
    * función sin decir nunca por qué no la tiene. */
-  if (t) t.textContent = f.titulo + ' is part of Acopio Pro';
-  if (x) x.textContent = f.que + ' Check this and more in Acopio Pro.';
+  /* `innerHTML` y no `textContent`, por MU-54 — el nombre va envuelto.
+   *
+   * Jose, 28/12, con la captura de esta misma ventana: *"DICE ACOPIO PRO PERO
+   * EL PRO ESTA EN UNA LINEA ABAJO PORQUE NO ENTRA ARRIBA, DEBEMOS HACER QUE
+   * ACOPIO PRO VAYA SIEMPRE JUNTO PORQUE ES EL PRODUCTO."* Partido en dos
+   * líneas justo en el único momento en que lo estamos vendiendo.
+   *
+   * Lo que viene de `BASIC_PRO` pasa por `_he` igual que antes: el texto es
+   * nuestro, pero la regla de esta casa es que nada entra en el HTML sin
+   * escapar, y una excepción «porque este texto es de fiar» es precisamente lo
+   * que deja de serlo cuando alguien edita la tabla dentro de un año. */
+  if (t) t.innerHTML = _he(f.titulo) + ' is part of ' + MARCA_PRO;
+  if (x) x.innerHTML = _he(f.que) + ' Check this and more in ' + MARCA_PRO + '.';
   if (a) a.href = _proUrl(clave);
 
   var ov = document.getElementById('proOverlay');
@@ -37724,7 +37812,7 @@ function _proToast(clave){
   el.innerHTML =
     '<span class="toast-icon">🔒</span>' +
     '<span class="toast-msg">' + _he(f.titulo) + ' is part of ' +
-      '<a class="toast-pro" href="' + _he(_proUrl(clave)) + '" target="_blank" rel="noopener">Acopio Pro</a>' +
+      '<a class="toast-pro marca-pro" href="' + _he(_proUrl(clave)) + '" target="_blank" rel="noopener">Acopio Pro</a>' +
     '</span>' +
     '<button class="toast-close" type="button">✕</button>';
 
@@ -38307,11 +38395,11 @@ var LEGAL_DOCS = {
 <h3>The two editions, and which parts of this apply to you</h3>
 <p>Acopio comes in two editions, and several clauses below only make sense for one of them.</p>
 <ul>
-<li><strong>Acopio Basic</strong> is free: no fee, no subscription, no expiry, not a trial.</li>
-<li><strong>Acopio Pro</strong> is the paid edition: a one-off setup fee and a subscription.</li>
+<li><strong><span class="marca-pro">Acopio Basic</span></strong> is free: no fee, no subscription, no expiry, not a trial.</li>
+<li><strong><span class="marca-pro">Acopio Pro</span></strong> is the paid edition: a one-off setup fee and a subscription.</li>
 </ul>
-<p><strong>Acopio Basic</strong> you install yourself. Because nothing is paid, nothing in <strong>section 9 (payment, cancellation and refunds)</strong> applies to it, and the response time in <strong>section 5</strong> is not promised for it — write to us and we will look, but a free edition carries no support commitment.</p>
-<p><strong>Acopio Pro</strong> is covered by everything in this document.</p>
+<p><strong><span class="marca-pro">Acopio Basic</span></strong> you install yourself. Because nothing is paid, nothing in <strong>section 9 (payment, cancellation and refunds)</strong> applies to it, and the response time in <strong>section 5</strong> is not promised for it — write to us and we will look, but a free edition carries no support commitment.</p>
+<p><strong><span class="marca-pro">Acopio Pro</span></strong> is covered by everything in this document.</p>
 <p>Two things are identical in both, and they are the ones that matter most: <strong>your data is yours and stays in your own Google account</strong> (section 3), and <strong>we are not a hosted service you depend on</strong> (section 1). Stopping paying, or never paying at all, does not take your system away from you.</p>
 <p>Features that are only in Pro are visible in the free edition and say so when you touch them; they are not a defect of your installation. Which features belong to which edition is listed at <a href="https://www.acopio.net/#pro">www.acopio.net</a> and may change as the software changes; what you have already been given in your edition is not taken away.</p>
 <h3>1. What you are buying</h3>
@@ -38487,10 +38575,21 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.28',
+    titulo: 'The Acopio\u00a0Pro notice can be used, and the name stays in one piece',
+    puntos: [
+      '<b>A notice that appeared over an open window could not be touched.</b> It showed on top, but hovering it did not hold it, clicking it did not take you anywhere, and even its \u2715 was dead \u2014 so the one thing it was there to offer was out of reach.',
+      'It was not sitting behind anything: it was frozen. When a window opens, everything behind it is frozen on purpose so you cannot click through \u2014 and the notice was being frozen with it. Now what floats <i>above</i> the window is never frozen, worked out from the screen itself rather than from a list someone has to remember to update.',
+      '<b>Two more things were frozen the same way and nobody had noticed</b>: the other notice strip and the progress line. Both are free now.',
+      '<b>\u201cAcopio\u00a0Pro\u201d no longer breaks across two lines.</b> It is the name of the product, so it stays in one piece everywhere \u2014 the notice, the window, the padlock labels and the tooltips.'
+    ],
+    antes:  'The notice showed on top but could not be clicked',
+    ahora:  'It can be hovered, clicked and closed, over any window' },
+
   { ver: '17.27',
     titulo: 'A brand-new copy makes its own tabs \u2014 so your first day is saved',
     puntos: [
-      '<b>A copy made from the free template had no tabs of its own, and nothing in Acopio Basic could create them.</b> Every movement you recorded died against \u201cArchive sheet not found\u201d, so a whole afternoon of work was gone on the next reload.',
+      '<b>A copy made from the free template had no tabs of its own, and nothing in <span class="marca-pro">Acopio Basic</span> could create them.</b> Every movement you recorded died against \u201cArchive sheet not found\u201d, so a whole afternoon of work was gone on the next reload.',
       '<b>The app now makes its own tabs the first time you open it</b>, in both editions. You do not have to do anything, and a copy you already made repairs itself the next time you open it.',
       'On a copy that is already set up nothing is written: it only looks, and only creates what is missing.',
       'The server still refuses to write when there is nowhere to write \u2014 that guard is the thing that keeps your numbers honest. What changed is that there is always somewhere.'
@@ -38499,12 +38598,12 @@ var NOVEDADES = [
     ahora:  'It makes its own tabs the first time you open it' },
 
   { ver: '17.26',
-    titulo: 'Acopio Basic says no before you do the work, not after',
+    titulo: 'Acopio\u00a0Basic says no before you do the work, not after',
     puntos: [
       '<b>In Basic, adding a rack photo let you pick the file off your disk, wait for the upload, and only then said it was not included.</b> Every bit of that was your work, and all of it was thrown away.',
-      '<b>Now the button carries the padlock before you touch it</b>, hovering it says the photos are part of Acopio Pro, and pressing it shows what Pro gives you — the file picker never opens.',
+      '<b>Now the button carries the padlock before you touch it</b>, hovering it says the photos are part of <span class="marca-pro">Acopio Pro</span>, and pressing it shows what Pro gives you — the file picker never opens.',
       'The server still refuses, because that is the real boundary. What changed is that nothing lets you walk all the way up to it.',
-      'In Acopio Pro nothing changed: the button has no padlock and opens the picker as it always did.'
+      'In <span class="marca-pro">Acopio Pro</span> nothing changed: the button has no padlock and opens the picker as it always did.'
     ],
     antes:  'Pick the file, wait, then “not included”',
     ahora:  'The padlock is on the button before you press it' },
@@ -38512,24 +38611,13 @@ var NOVEDADES = [
   { ver: '17.25',
     titulo: 'Nothing sits on top of anything else, and two things can run at once',
     puntos: [
-      '<b>The \u201cAcopio Pro\u201d label was painted over whatever was in the corner.</b> On the low-stock strip, which is one line tall, that corner is the Monitor button \u2014 so the label covered it. It now takes a line of its own above the box, and reserves its own space, so it cannot land on anything.',
+      '<b>The \u201c<span class="marca-pro">Acopio Pro</span>\u201d label was painted over whatever was in the corner.</b> On the low-stock strip, which is one line tall, that corner is the Monitor button \u2014 so the label covered it. It now takes a line of its own above the box, and reserves its own space, so it cannot land on anything.',
       '<b>Pressing a second button no longer stops the first one\u2019s spinner.</b> Nothing was being cancelled: when one finished, the screen repainted, and the button that was still working was replaced by a fresh copy carrying its old label. The work carried on \u2014 only the sign that it was happening disappeared.',
       '<b>Being busy is now remembered outside the screen</b>, so every repaint hands it back. One rule, for every button in the app.',
       'And a clean result from \u201cCheck my data\u201d stays on screen after a repaint. It used to go back to the button, which reads as \u201cyou have not looked yet\u201d.'
     ],
     antes:  'The first one stopped when the second finished',
     ahora:  'Both finish, and both say so' },
-
-  { ver: '17.24',
-    titulo: 'Everything added to your lists is stored the same way',
-    puntos: [
-      '<b>Type a rack in lower case and press \u201c+ Create\u201d, and it was stored in lower case</b> \u2014 while every other way of adding one stored it in capitals. One list, two spellings, and nothing to tell you which you were getting.',
-      '<b>Now the rule lives in the one place every addition passes through</b>, rather than in each of the screens that add things. It was the other way round: the screens each did it, the server trusted them, and the day a new button arrived nobody remembered \u2014 which is nobody\u2019s fault, because the rule was not written where it applies.',
-      '<b>And the warning shows you the name you are about to get:</b> \u201c\u{1F4CD} AAA is not a location yet\u201d, with a button that says \u201c+ Create AAA\u201d.',
-      'Extra spaces are tidied too: \u201cRACK   4\u201d and \u201cRACK 4\u201d read the same and were two different entries in the dropdown.'
-    ],
-    antes:  'One list, two spellings',
-    ahora:  'One rule, in one place' },
 
 
 ];
