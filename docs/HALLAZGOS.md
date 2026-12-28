@@ -4113,7 +4113,7 @@ vez: no depende de MU-05 en absoluto.
 
 ---
 
-## 🔴 MU-11 · La Básica deja hacer el trabajo entero y LUEGO dice que no se puede
+## 🟢 MU-11 · La Básica deja hacer el trabajo entero y LUEGO dice que no se puede
 
 > *«En Básico me permite elegir una imagen y luego subirla, aunque no se guarda
 > y manda ese error. Quedamos en que no debe dejar que el usuario haga nada que
@@ -4151,6 +4151,63 @@ de arriba abajo. Arreglarlo suelto ahora sería tocar dos veces el mismo código
 en dos versiones seguidas.
 
 **Estado: anotado, propuesto para la v16.8 junto con MU-04.**
+
+---
+
+### ✅ HECHO EN LA v17.26 (27/12) — y suelto, sin esperar a MU-04
+
+Jose: *"Tu sigue despues con mu 11"*. Mi sugerencia de arriba era juntarlo con
+MU-04 para no tocar dos veces el mismo código; él lo pidió suelto y tiene
+razón, porque **el arreglo no está en la pantalla de fotos**. Está en el
+reparto de clics, que MU-04 no toca. Las dos cosas no se pisan.
+
+**POR QUÉ SE QUEDÓ FUERA, que es lo único que importa de este hallazgo.**
+Arriba escribí *"el mecanismo existe; a este botón nadie se lo puso"*. Eso
+estaba mal, y lo de verdad es peor: **no se le podía poner**. Las tres listas
+que apagan cosas en Básico —`BASIC_PRO_ZONAS`, `BASIC_PRO_SISTEMA`,
+`BASIC_PRO_BOTONES`— van por `id`, y este botón **no tiene `id`**: se pinta uno
+por estante, de nuevo en cada repintada. Una lista de ids no lo alcanza nunca.
+
+Y eso explica el otro apunte de este archivo, el del 22/10: *"Mi repaso
+recorrió `BASIC_PRO_BOTONES` y no tocó `BASIC_PRO_ZONAS`"*. No fue falta de
+cuidado las dos veces. Es que **el agujero no estaba en ninguna lista que
+recorrer**, así que cualquier repaso, por minucioso que fuera, daba verde.
+
+**La cuarta puerta: `BASIC_PRO_ACCIONES`**, que va por `data-action` y la lee
+el reparto de clics (`dispatch`) antes de repartir nada. Por ahí pasa cada
+botón pintado de la app —los de hoy y los que se pinten mañana—, así que es el
+único sitio donde una entrada vale para todas las pantallas a la vez.
+
+**Lo que ve el cliente en Básico:** el botón sigue ahí (Jose, 19/10: el botón
+es la superficie de venta, y el momento de pulsarlo es el de máxima intención
+que vamos a tener nunca), con el candado puesto **antes** de que lo toque, la
+ayuda diciendo que las fotos son de Pro, y al pulsarlo la oferta. **El
+explorador de archivos no llega a abrirse.** El servidor sigue negando: esa
+frontera no se toca, sólo se deja de llegar hasta ella habiendo trabajado.
+
+**Lo vigila `tools/test-la-puerta-al-principio.js`, 25 comprobaciones**, y lo
+que de verdad lo cierra es que **la prueba no lee ninguna de las cuatro
+listas**. Saca las puertas del servidor —toda función que empieza por
+`basicNiega_('…')`, hoy once, nueve alcanzables desde la pantalla— y comprueba
+dos cosas:
+
+1. **En un navegador**, en Básico: el botón lleva candado sin pulsarlo, el clic
+   enseña la oferta de fotos, **el explorador no se abre** y el servidor no
+   recibe nada. Y en Pro, lo contrario, porque un candado que se quedara puesto
+   en la edición que se paga sería peor que el fallo.
+2. **En el archivo, sin pintar nada**: se recorren TODOS los `data-action` que
+   existen, se sigue a dónde manda cada uno, y el que llegue a una puerta del
+   servidor tiene que estar en `BASIC_PRO_ACCIONES` — ni uno menos, y tampoco
+   uno de más, que apagaría en Básico algo que sí funciona. Si mañana alguien
+   escribe un botón nuevo hacia una función de Pro, esto se pone rojo el mismo
+   día, sin que nadie actualice la prueba.
+
+Verificada en rojo contra el código de antes: **9 fallos**, entre ellos el
+exacto de la captura de Jose — *el explorador de archivos NO se abre → 1*.
+
+**Lo que sigue pendiente y no es esto:** MU-04 / MU-04 bis, la pantalla de
+fotos reescrita (una fila por foto, «No photos attached», y en Pro preguntar a
+qué locación se adjunta). MU-11 ya no depende de ella.
 
 ---
 
@@ -5760,3 +5817,394 @@ contarse:
 **Lo que esto NO arregla, y sigue siendo verdad:** el HTML no se puede proteger
 de ninguna manera. Se le entrega entero al navegador de cualquiera que abra la
 app, en Pro también.
+
+
+---
+---
+
+# La primera instalación de verdad de Acopio Básico — 28/12
+
+Jose instaló una copia del template gratis (v17.25 · build c55ee206) y mandó
+doce capturas. **No es una lista de doce fallos: son cuatro causas.** Ocho de
+las doce capturas salen de la primera.
+
+Nada de esto está arreglado. Esto es el análisis y lo que propongo.
+
+---
+
+## 🔴 MU-44 · La versión gratis NO PUEDE crear sus hojas, así que no guarda nada — nunca
+
+> *"AL RECARGAR LA PAGINA SUCEDIO ESTO, NO ES POSIBLE QUE PASE ESTO, INGRESE MIS
+> DATOS OTRA VEZ Y RECARGUE OTRA VEZ Y LA APP NO ESTA GUARDANDO LOS DATOS, Y NO
+> QUIERO QUE EL CLIENTE LUEGO DE USAR LA APP POR UNAS HORAS VEA QUE NADA DE LO
+> QUE HIZO SE GUARDO, ESO HARA QUE SE DESHAGA DE LA APP Y NO LA VUELVA
+> UTILIZAR."* — imágenes 7, 8 y 9
+
+**Tiene toda la razón y es peor de lo que parece: no es que a veces falle, es
+que en la versión gratis no puede funcionar jamás.** Es el hallazgo más grave
+que hay en este archivo, porque el daño no es un fallo visible: es un cliente
+que trabaja una tarde entera creyendo que está guardando.
+
+**La cadena, de principio a fin:**
+
+1. Toda acción del cliente pasa por `processMovementInner_`, y su segunda línea
+   es:
+
+   ```js
+   var archive = ss.getSheetByName(SHEETS.ARCHIVE);
+   if (!archive) throw new Error('Archive sheet not found.');
+   ```
+
+2. En el archivo entero, la hoja `MASTER_ARCHIVE_V3` la crea **una sola
+   función**: `ensureCoreSheets_`. Buscada en las 20.142 líneas, se llama desde
+   exactamente dos sitios: `saveSetupWizard` y `menuCheckInstallation`.
+
+3. **Los dos están cerrados en Básico.** El asistente no se abre nunca, porque
+   `getSetupState` empieza por
+   `if (basicApagado_()) return { needsSetup: false }` (línea 855, de antes de
+   todo esto). Y el menú de la hoja no existe, porque `onOpen` empieza por
+   `if (basicApagado_()) return;`.
+
+4. Conclusión: **en Acopio Básico no hay ningún camino que cree las hojas.** Si
+   la copia no las trae ya hechas, no las va a tener nunca, y cada movimiento
+   que el cliente intente guardar va a morir contra ese `throw`.
+
+**Y explica OCHO de las doce capturas**, que no son fallos distintos sino el
+mismo error saliendo por ocho sitios:
+
+| Captura | Lo que se ve |
+|---|---|
+| 2 y 3 | «Load Older History» → *Error: Archive sheet not found.* |
+| 7, 8, 9 | Los datos no se guardan al recargar |
+| 10 | Ajustes → Categories se queda en «Loading…» con el mismo error |
+| 11 | Sistema → *Could not measure the file: … Archive sheet not found* y *RECENT MOVES: … Archive sheet not found* |
+
+Hay un segundo efecto, más callado: sin la hoja `CONFIG`, `loadConfig()`
+devuelve **`{}`** (línea 3073: `if (!cfg) return {};`). O sea que
+`config.categories`, `config.locations` y `config.suppliers` no son listas
+vacías: **no existen**. Eso es coherente con el *«Cannot read properties of
+undefined (reading 'filter')»* de las imágenes 7 y 8 — aunque de eso hablo
+aparte en MU-53, porque no he conseguido reproducirlo y no quiero dar por
+cierto algo que no he visto.
+
+### Lo que propongo
+
+**Lo primero, hoy mismo, sin tocar código: comprobar la plantilla.** Abre
+`acopio template` y mira si tienen pestaña `MASTER_ARCHIVE_V3` y `CONFIG`. Si
+el *"💣 Erase everything — make this a blank template"* las borró en vez de
+vaciarlas, la plantilla que está colgada en acopio.net está rota desde el
+26/12, y eso no se arregla con código sino arreglando la plantilla. **Esto hay
+que mirarlo antes que nada, porque cambia cuál es el arreglo.**
+
+**El arreglo de código, en cualquier caso, es el mismo y no depende de eso: la
+app no puede depender de que la plantilla venga bien hecha.** Hay tres formas y
+recomiendo la primera:
+
+1. **Que `getInitialData` llame a `ensureCoreSheets_` cuando falte algo.** Es
+   donde entra todo el mundo, en las dos ediciones, siempre. La función ya está
+   escrita, ya es segura sobre datos existentes (no toca nada que tenga texto),
+   y ya devuelve qué creó. Una copia a la que le falte una pestaña se arregla
+   sola la primera vez que alguien la abre, y en una copia sana no cuesta nada
+   porque no hay nada que crear. **Es la que arregla también las copias que ya
+   estén repartidas**, que las otras dos no arreglan.
+2. Que el asistente también corra en Básico. Es más trabajo, y además en Básico
+   casi todo lo que el asistente pregunta no aplica.
+3. Dejarlo en el momento de guardar. No sirve: la pantalla ya se vería rota
+   antes de que nadie guarde nada.
+
+**Y por encima de eso, lo que de verdad cierra el agujero:** una prueba que
+arranque la app contra una hoja VACÍA —sin una sola pestaña— y exija que se
+pueda guardar un movimiento y volver a leerlo. Hoy no existe ninguna prueba así,
+y por eso esto llegó hasta la plantilla pública. Es exactamente el mismo
+razonamiento que MU-11: no vale repasar, hay que medirlo.
+
+---
+
+## 🔴 MU-45 · El candado de Básico sólo cierra los botones con `onclick`; los demás siguen abiertos
+
+> *"IMAGEN 1: MUESTRA EL BOTON DE INGRESAR UN DOCUMENTO LUEGO DE DAR CLIC EN
+> SCAN LABEL Y CERRAR EL MENSAJE DE QUE NO SE PUEDE ESCANEAR DESDE LA
+> COMPUTADORA, HAY QUE CAMBIAR ESO"*
+
+En la captura pasan **las dos cosas a la vez**: sale el aviso
+*«🔒 📷 Scan a label is part of Acopio Pro»* **y** detrás se abre la ventana
+«Scan» con su botón azul y su explicación larga. O sea que el candado avisó y
+no impidió nada.
+
+**Por qué.** `_basicCandado` apaga un botón así:
+
+```js
+el.onclick = function(ev){ ... _proPitch(clave); return false; };
+```
+
+y su propio comentario explica que se reemplaza el `onclick` en vez de añadir
+un oyente, *"porque un oyente añadido correría ADEMÁS de la acción"*. Eso vale
+para los botones cuya acción está escrita en el HTML. **Pero `btnEscanearMov`
+no es de ésos**: su acción se registra aparte, con
+
+```js
+_safeOn('btnEscanearMov','click', function(){ _escAbrir(); });
+```
+
+que es un `addEventListener`. Reemplazar el `onclick` no lo quita. Resultado:
+el aviso (del `onclick` nuevo) y el escáner (del oyente de siempre).
+
+**Y es el mismo patrón de MU-11 por tercera vez**: el mecanismo que apaga cosas
+sólo alcanza a una forma de escribir los botones, y lo que esté escrito de otra
+forma pasa por debajo sin que ningún repaso lo vea. Van tres formas: por `id`
+con `onclick` (funciona), por `id` con `addEventListener` (**no funciona, esto**)
+y por `data-action` (arreglado en la v17.26).
+
+### Lo que propongo
+
+**Que `_basicCandado` ponga un oyente en fase de captura que corte el clic**,
+exactamente como ya hace `_basicApagarZona` —`ev.stopPropagation()` en captura,
+que llega antes que cualquier oyente de dentro— **además** de reemplazar el
+`onclick`. Un solo cambio, en un solo sitio, y cubre las dos formas a la vez.
+
+Y ampliar `tools/test-la-puerta-al-principio.js` para que pulse de verdad cada
+botón de `BASIC_PRO_BOTONES` en Básico y exija que **no pase nada más que el
+aviso**: que no se abra ninguna ventana. Hoy la prueba mira los `data-action`,
+que es por donde entró MU-11, y esto habría pasado por al lado.
+
+---
+
+## 🟠 MU-46 · «Load Older History» en una copia nueva lo intenta, falla, y habla en jerga
+
+> *"AL DAR CLIC EN LOAD OLDER HISTORY, LA APP TRATA DE CARGAR EL HISTORIAL
+> AUNQUE ES UNA COPIA NUEVA, DEBERIA DARSE CUENTA EN LUGAR DE TRATAR DE
+> HACERLO, TAMBIEN ENVIA UN ERROR COMO SI LA APP ESTUVIERA MAL"* — imágenes 2 y 3
+
+Dos cosas distintas, y las dos tiene razón:
+
+- **Que lo intente.** La app sabe cuántos movimientos tiene (cero) y sabe que
+  es una copia recién hecha. Preguntarle al servidor por «lo más viejo» cuando
+  no hay nada nuevo es trabajo que no puede salir bien.
+- **Lo que dice cuando falla.** *«Error: Archive sheet not found»* no es un
+  mensaje para un cliente: es el nombre interno de una pestaña. Lo que lee es
+  que la app está rota, y en este caso además **acierta** — pero por MU-44, no
+  por el botón.
+
+### Lo que propongo
+
+Dos cambios pequeños y separados:
+
+1. **El botón se apaga cuando no hay historia que cargar** (cero movimientos y
+   ninguna pestaña de archivo), con la ayuda diciendo *"Nothing older to
+   load"*. Un botón que no puede dar resultado no debería estar encendido:
+   es la misma regla de MU-11.
+2. **Ningún mensaje del servidor llega crudo a la pantalla.** Hoy llegan tal
+   cual. Propongo una traducción en un solo sitio, de los tres o cuatro
+   errores internos que el cliente puede ver, a frases que digan qué hacer.
+   Una vez arreglado MU-44 este error ya no debería salir — pero el día que
+   salga otro, saldrá igual de crudo.
+
+---
+
+## 🟠 MU-47 · Edit / Delete / Labels apagados no dicen nada, y «Labels» no debería prometer nada en Básico
+
+> *"AL TOCAR LOS BOTONES DESACTIVADOS EDIT, DELETE O LABEL LA APP NO DICE NI
+> HACE NADA, DEBERIAMOS MOSTRAR UN MENSAJE/TOAST QUE DIGA SELECCIONA UN
+> MOVIMIENTO PRIMERO... EN LA DE LABEL... COMO ESTAMOS EN BASICO JAMAS
+> FUNCIONARA PERO NO CREO QUE DEBAMOS DEJAR QUE MUESTRE EL TOAST DE SELECCIONA
+> UN MOVIMIENTO PRIMERO SI NUNCA VA A FUNCIONAR, ENTONCES SOLO EN LA BASICA
+> SIEMPRE DEBE SALIR EL TOAST DE QUE ES PARTE DE PRO Y EN LA PRO DEBE DECIR QUE
+> DEBES SELECCIONAR ALGO PRIMERO, ¿QUE PIENSAS?"* — imagen 3
+
+**Pienso que su criterio es el correcto, y por una razón que vale para toda la
+app:** un botón apagado tiene que contestar **el motivo por el que está
+apagado**, no un motivo cualquiera. «Selecciona un movimiento primero» en
+Básico sería mentira por omisión: lo seleccionas, vuelves a pulsar, y entonces
+te enteras de que nunca iba a funcionar. Eso es MU-11 otra vez — el «no» al
+final del pasillo.
+
+Queda, pues:
+
+| | Básico | Pro |
+|---|---|---|
+| Edit, Delete | «Select a movement first» | «Select a movement first» |
+| Labels | **siempre** la oferta de Pro | «Select a movement first» |
+
+**Y hay una regla general detrás que propongo escribir una vez:** cuando un
+botón está apagado por DOS motivos a la vez, manda el que no se puede quitar.
+Ser de Pro no se arregla seleccionando nada; no haber seleccionado sí se
+arregla. Primero el definitivo.
+
+---
+
+## 🟠 MU-48 · El aviso de configuración salta y cambia de alto al pasar el ratón
+
+> *"QUIERO QUE ESTE MENSAJE NO SALTE AL HACER HOVER Y APARECER LOS BOTONES EN
+> COMPUTADORA, QUIERO QUE LOS BOTONES APAREZCAN AL LADO DERECHO, Y QUE EL TEXTO
+> Y EL ALTO DEL MENSAJE SE QUEDE IGUAL, LO UNICO QUE CAMBIA ES EL LARGO Y LOS
+> BOTONES QUE APARECEN (EN TELEFONO DEJALO COMO ESTA), ¿QUE OPINAS?"*
+> — imágenes 4 y 5
+
+**Opino que sí, y que además es la misma falta que acabamos de arreglar en
+MU-41**: algo que aparece y empuja lo que ya estaba. Allí era el rótulo «Acopio
+Pro» tapando un botón; aquí son dos botones que nacen debajo del texto y
+estiran la caja hacia arriba justo cuando el ratón llega. Lo que se mueve
+debajo del cursor se pulsa sin querer.
+
+En computadora: los botones a la derecha del texto, la caja crece a lo ancho y
+el alto no se toca. En teléfono, como está (ahí no hay ratón, no hay salto, y
+a lo ancho no hay sitio).
+
+**Y propongo lo mismo que en MU-41: que el sitio esté reservado siempre**, no
+que se añada al pasar el ratón. Si los botones ocupan su hueco desde el
+principio —invisibles hasta el hover— no hay nada que recalcular y el salto no
+puede volver por otro camino.
+
+---
+
+## 🟠 MU-49 · El CSV se descarga aunque no haya nada que descargar
+
+> *"EL BOTON DE CSV SI FUNCIONA TAMBIEN, AUNQUE LA APP NO TENGA NADA, NO DEBERIA
+> FUNCIONAR SI LA APP NO TIENE NADA QUE MOSTRAR."*
+
+De acuerdo. Un archivo con sólo la fila de cabeceras parece un error del
+cliente («se descargó vacío, algo falló») cuando en realidad es exacto. Y es la
+misma familia que MU-46: un botón encendido que no puede dar resultado.
+
+**Propongo** apagarlo cuando la tabla está vacía, con la ayuda diciendo
+*"Nothing to export yet"*. No un aviso al pulsar: apagado, que se ve antes.
+
+Y de paso **revisar los otros botones de exportar con el mismo criterio** —
+Projects, y cualquier otro—, porque si éste estaba así los demás pueden estarlo
+también. Esa revisión es la que propongo convertir en prueba, no en repaso.
+
+---
+
+## 🟠 MU-50 · Veinte ventanas de Google en medio de la app
+
+> *"EN LA PESTAÑA PROJECTS EL BOTON EXPORT MUESTRA ESE POP UP QUE NO ESTA
+> ESTANDARIZADO COMO EL RESTO DE LA APP, HAY QUE CAMBIARLO, TAMBIEN CREO QUE
+> DEBERIA DECIR ALGO COMO SELECCIONA UN PROYECTO PRIMERO Y LUEGO INTENTA OTRA
+> VEZ, EN LUGAR DE TODAS ESAS LETRAS QUE NO ME DICEN NADA A MI Y TAMPOCO AL
+> USUARIO."* — imagen 6
+
+Es `alert('Select a project first')`, en la línea 27483. Y **no es un caso
+suelto: contados, quedan 20 `alert()`, un `confirm()` y un `prompt()`** en la
+pantalla. Todos se ven igual de mal, y por una razón que no podemos tocar:
+dentro del marco de Apps Script, Google antepone *"An embedded page at
+n-udn7a2y5gohtb2nopg6flggww3dw6mwwqpeuata-0lu-script.googleusercontent.com
+says"*. Esa línea es más larga que el mensaje y no se puede quitar. El cliente
+lee una dirección de Google, no a nosotros.
+
+**Propongo tres cosas, en este orden:**
+
+1. **Cambiar ese primero**, con el texto que él dice: *"Select a project first,
+   then press Export."* Decir qué hacer, no qué falta.
+2. **Cambiar los otros 21**, cada uno por el aviso o el cuadro de confirmación
+   de la app. El `confirm()` y el `prompt()` son los que más corren: un
+   `confirm()` dentro de ese marco es el peor sitio donde puede estar una
+   pregunta que borra algo.
+3. **Una prueba que prohíba `alert`, `confirm` y `prompt` en el cliente**, para
+   que no vuelvan. Sin ella, el número 21 entra la semana que viene.
+
+---
+
+## 🟠 MU-51 · Ajustes se queda en «Loading…» para siempre y enseña el error en crudo
+
+En la imagen 10 el panel de Categories dice «Loading…» y debajo, en rojo,
+*«Error: Error: Archive sheet not found.»* — con «Error:» dos veces, que es lo
+que pasa cuando un mensaje que ya traía la palabra se mete dentro de otro.
+
+Tres cosas, que son tres y conviene no mezclarlas:
+
+1. **La causa es MU-44.** Arreglado aquél, este error concreto desaparece.
+2. **«Loading…» no se quita cuando la respuesta falla.** Eso es un fallo
+   aparte y sobrevive a MU-44: cualquier otro error futuro dejará el reloj
+   girando para siempre. Ya nos pasó una vez, el 3/11, con las secciones de
+   Pro, y lo apunté entonces: *"apagar una llamada no es apagar lo que esa
+   llamada iba a rellenar"*. Vuelve a ser eso.
+3. **«Error: Error:».** Un sitio que pone el prefijo sin mirar si ya está.
+
+**Propongo** arreglar los tres, y el 2 primero: que todo panel que diga
+«Loading…» tenga obligatoriamente qué poner cuando la respuesta no llega. En
+la imagen 11 se ve la versión aún peor del mismo defecto: *"Not available on
+this version. Error: Archive sheet not found."* — dos respuestas pegadas que se
+contradicen, porque una dice que es de Pro y la otra que algo reventó.
+
+---
+
+## 🟠 MU-52 · Tras «Skip for now» la cuenta se queda sin nombre, y la lista de usuarios confunde
+
+> *"IMAGEN 10 Y 11: LO QUE MUESTRA LA APP EN SETTINGS, AL DAR SKIP AL NOMBRE E
+> EMAIL. IMAGEN 12: MUESTRA AL USUARIO QUE CREE HACE RATO CONECTADO A LA APP
+> COMO SI FUERA OTRA PERSONA PERO MUESTRA COMO SI ESTA SESION DE LA APP NO SE
+> COMPLETO, NO ENTIENDO"*
+
+Son dos cosas y por eso no se entiende:
+
+**(a) El «?» redondo.** Al dar «Skip for now» la app no tiene nombre, así que
+pinta un interrogante donde va la inicial. Pero un interrogante azul en la
+esquina no se lee como «no me has dicho tu nombre»: se lee como «algo falla».
+**Propongo** que sin nombre ponga el icono de persona y, al abrir la tarjeta,
+una línea que lo diga y lo arregle: *"Nobody is signed here yet — add your
+name"*, con el enlace que vuelve a abrir el cuadro. Hoy, si saltas, **no hay
+forma de volver a esa pregunta**, y eso sí es un agujero.
+
+**(b) «ACTIVE USERS: JUAN JUAN (you) · ADMIN · just now».** En la imagen 12 él
+mismo aparece listado como si fuera un equipo de uno. En Pro tiene todo el
+sentido —ahí hay varias personas y saber quién está dentro importa—. En
+**Básico no hay usuarios**: es una sola persona, en su propia copia, y
+`Manage Users` está con candado dos líneas más abajo. Enseñarle una lista de
+«usuarios activos» con él dentro sólo puede hacerle pensar que hay alguien más.
+
+**Propongo** que en Básico esa sección no se enseñe. No con candado: fuera. El
+candado es para lo que querrías tener; esto no es una función de Pro que le
+falte, es una lista que en su caso no significa nada.
+
+---
+
+## 🔵 MU-53 · El `TypeError … reading 'filter'` que NO he conseguido reproducir
+
+En las imágenes 7 y 8 sale, abajo a la izquierda:
+
+> *Something went wrong loading the app: Uncaught TypeError: Cannot read
+> properties of undefined (reading 'filter') — please report this with the 🐞
+> button.*
+
+**No lo doy por diagnosticado, porque no lo he visto.** Lo intenté: arranqué la
+app en un navegador con lo que el servidor devuelve en una copia virgen —
+`config: {}`, sin movimientos, sin stock, en modo Básico y con el cuadro de
+identidad abierto—, después quitando uno a uno cada campo de la respuesta, y
+después con todas las llamadas al servidor fallando como en su copia. **Catorce
+combinaciones, cero errores.** Así que algo tiene su copia que yo no estoy
+reproduciendo.
+
+Lo que sí sé: hay 147 llamadas a `.filter(` en la pantalla, y con la hoja
+`CONFIG` ausente `loadConfig()` devuelve `{}` en vez de listas vacías, así que
+la familia del fallo encaja. Pero *cuál* de las 147 no lo puedo saber desde
+aquí.
+
+**Lo que propongo, y es para Jose:** en esa copia, abrir la consola del
+navegador (clic derecho → Inspeccionar → Console) y mandarme la línea roja
+entera, con el número de línea. Con eso voy directo: `tools/test-pegar.js`
+garantiza que el número de línea del archivo pegado es el mismo que el del
+repositorio, así que «línea 19174» me lleva exactamente a la línea 19174. Vale
+igual lo que suelte el botón 🐞.
+
+**Y mientras tanto, lo que sí se puede hacer sin saberlo:** que `loadConfig()`
+devuelva las listas vacías en vez de `{}` cuando no hay hoja. Hoy devolver `{}`
+convierte «no hay categorías» en «la palabra categorías no existe», que son dos
+cosas muy distintas para quien la lee. Eso es correcto lo cause esto o no.
+
+---
+
+## El orden que propongo
+
+1. **MU-44** — nada más importa si no se guarda. Y primero de todo: mirar si la
+   plantilla colgada en acopio.net tiene sus pestañas.
+2. **MU-45** — el candado que no cierra. Es de la misma familia que MU-11 y se
+   arregla en el mismo sitio.
+3. **MU-53** (la mitad barata: `loadConfig` devolviendo listas) — y la otra
+   mitad cuando Jose mande la línea de la consola.
+4. **MU-51** — «Loading…» que no se quita, porque esconde cualquier fallo
+   futuro.
+5. **MU-47, MU-49, MU-46** — botones que prometen lo que no pueden dar. Los
+   tres son la misma regla y salen juntos.
+6. **MU-50** — las veinte ventanas de Google, con su prueba.
+7. **MU-48** — el aviso que salta.
+8. **MU-52** — el «?» y la lista de usuarios.

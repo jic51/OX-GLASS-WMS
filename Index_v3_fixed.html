@@ -6998,7 +6998,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.25';
+var APP_VERSION = '17.26';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -7023,7 +7023,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'c55ee206';
+var APP_BUILD = 'ddb87c09';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -10869,16 +10869,25 @@ function renderStock(){
             : '<div class="rpc-empty" title="No photo yet">📷</div>';
           // Upload moved onto a hover badge: the full-width "+ Add Photo" bar was
           // most of each card's height, and there is one card per rack.
+          /* MU-11 · en la gratis el botón SE QUEDA —es la superficie de venta,
+           * Jose 19/10— pero se ve con candado antes de que nadie lo pulse, y
+           * el clic enseña la oferta en vez de abrir el explorador de archivos.
+           * `pro-lock` es la misma clase que lleva cualquier otro botón de Pro
+           * a la vista; el clic lo corta `dispatch` por `BASIC_PRO_ACCIONES`. */
+          var cerrado = APP_BASIC ? ' pro-lock" data-pro="fotos' : '';
           var action = canUpload
-            ? '<button class="rpc-btn" data-action="rack-photo-upload" data-rack="'+_he(rack)+'" title="' +
-              (photo ? 'Replace photo' : 'Add photo') + '">' + (photo ? '🔄' : '+') + '</button>'
+            ? '<button class="rpc-btn' + cerrado + '" data-action="rack-photo-upload" data-rack="'+_he(rack)+'" title="' +
+              (APP_BASIC ? 'Photos are part of Acopio Pro' : (photo ? 'Replace photo' : 'Add photo')) +
+              '">' + (photo ? '🔄' : '+') + '</button>'
             : '';
           // H-09: hasta ahora una foto se podía reemplazar pero NO quitar. Y el
           // caso que lo hace necesario no es la limpieza: es una foto en la que
           // sale algo que no debía salir.
           if (canUpload && photo) {
-            action += '<button class="rpc-btn quitar" data-action="rack-photo-remove" ' +
-                      'data-rack="'+_he(rack)+'" title="Remove photo">✕</button>';
+            action += '<button class="rpc-btn quitar' + (APP_BASIC ? ' pro-lock" data-pro="fotos' : '') +
+                      '" data-action="rack-photo-remove" ' +
+                      'data-rack="'+_he(rack)+'" title="' +
+                      (APP_BASIC ? 'Photos are part of Acopio Pro' : 'Remove photo') + '">✕</button>';
           }
           return '<div class="rack-photo-card" title="' + _he(rack) + ' — ' + s.warehouseLocs[rack] + ' unit(s)">' +
             img +
@@ -24629,6 +24638,30 @@ document.addEventListener('keydown', function(e){ if (e.key === 'Escape') _perso
 (function _installEventDelegation(){
   function dispatch(el){
     var a = el.getAttribute('data-action');
+
+    /* ── MU-11 · LA PUERTA AL PRINCIPIO DEL PASILLO ──────────────────────────
+     *
+     * Jose, 2/12, con dos capturas: *"En Básico me permite elegir una imagen y
+     * luego subirla, aunque no se guarda y manda ese error. Quedamos en que no
+     * debe dejar que el usuario haga nada que es de Pro y debe avisarle al
+     * hacer clic en eso, en lugar de dejar que termine para luego decirle que
+     * no se puede."*
+     *
+     * El mecanismo para eso ya existía por tres sitios —zonas, secciones,
+     * botones— y a estos botones no se lo puso nadie. Y no fue un descuido:
+     * **no se les podía poner**. `_basicCandado` recorre `BASIC_PRO_BOTONES`,
+     * que va por `id`, y estos botones no tienen `id` porque se pintan uno por
+     * estante, de nuevo en cada repintada. Una lista de ids no los alcanza
+     * nunca.
+     *
+     * Así que la cuarta puerta va donde sí están todos: aquí, en el reparto por
+     * `data-action`, por el que pasa cada botón pintado de la app —los de hoy y
+     * los que se pinten mañana—. Un sitio, no una lista que recordar.
+     *
+     * El servidor sigue negando, que es la frontera de verdad y no se toca.
+     * Esto es para que no se llegue hasta ella habiendo trabajado. */
+    if (APP_BASIC && BASIC_PRO_ACCIONES[a]) { _proPitch(BASIC_PRO_ACCIONES[a]); return; }
+
     /* La marca de «no está en la lista» va DENTRO de la tarjeta del mapa, que
        entera abre el cajón del estante. Si no se corta aquí, pulsarla haría
        las dos cosas: abrir el cajón y abrir Ajustes encima. Se mira primero
@@ -29874,9 +29907,15 @@ function _handleRackPhotoFileChange(){
         renderWarehouseMap();
         _progEnd('Photo saved for ' + rack + '.');
       })
+      /* DOS AVISOS PARA UN SOLO HECHO, y uno de ellos sin decir por qué.
+       *
+       * Jose lo señaló en la misma captura de MU-11: debajo del error rojo
+       * salía además un «The photo was not saved» en gris. Dos cosas en la
+       * pantalla para una, y la de abajo no aporta nada que la de arriba no
+       * dijera ya. Ahora es una sola línea, y lleva la razón dentro: lo que
+       * hacía falta no era un aviso más, era que el aviso dijera qué pasó. */
       .withFailureHandler(function(err){
-        _progEnd('The photo was not saved.', true);
-        showToast('Error uploading photo: ' + _stripTags(err), 'err', 6000);
+        _progEnd('The photo was not saved: ' + _stripTags(err), true);
       })
       .processMovement('uploadRackPhoto', _h({ location: rack, fileData: b64, fileMimeType: mime }));
   });
@@ -37259,6 +37298,28 @@ var BASIC_PRO_ZONAS = {
  * `_basicApagarAjuste` sigue siendo el sitio donde ponerlo. */
 var BASIC_PRO_AJUSTES = {};
 
+/* ── LA CUARTA PUERTA · MU-11 ───────────────────────────────────────────────
+ *
+ * Las otras tres van por `id`: una zona, una sección, un botón. Esta va por
+ * `data-action`, y hace falta porque hay botones que **no pueden tener `id`**:
+ * se pintan uno por estante, de nuevo en cada repintada. `BASIC_PRO_BOTONES`
+ * no los alcanza por mucho que se repase, y por eso el `+` de la foto se
+ * quedó fuera durante meses mientras el repaso daba verde.
+ *
+ * La lee el reparto de `data-action` (ver `dispatch`), por el que pasa cada
+ * botón pintado de la app. Lo que se añada aquí queda cubierto el mismo día,
+ * en todas las pantallas, sin tocar ni una plantilla.
+ *
+ * Quién vigila que esto esté completo: `tools/test-la-puerta-al-principio.js`,
+ * que no lee esta lista. Sale de las funciones del servidor que empiezan por
+ * `basicNiega_` —la frontera de verdad— y exige que a ninguna se llegue
+ * habiendo trabajado. Si mañana alguien añade una puerta nueva en el servidor
+ * y se olvida de ésta, la prueba se pone roja sola. */
+var BASIC_PRO_ACCIONES = {
+  'rack-photo-upload': 'fotos',
+  'rack-photo-remove': 'fotos'
+};
+
 /* Las secciones de la pestaña de Sistema que la gratis no lleva, cada una con
  * la oferta que le toca. El `id` lo pone `_renderSystemTab`. */
 var BASIC_PRO_SISTEMA = {
@@ -38426,6 +38487,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.26',
+    titulo: 'Acopio Basic says no before you do the work, not after',
+    puntos: [
+      '<b>In Basic, adding a rack photo let you pick the file off your disk, wait for the upload, and only then said it was not included.</b> Every bit of that was your work, and all of it was thrown away.',
+      '<b>Now the button carries the padlock before you touch it</b>, hovering it says the photos are part of Acopio Pro, and pressing it shows what Pro gives you — the file picker never opens.',
+      'The server still refuses, because that is the real boundary. What changed is that nothing lets you walk all the way up to it.',
+      'In Acopio Pro nothing changed: the button has no padlock and opens the picker as it always did.'
+    ],
+    antes:  'Pick the file, wait, then “not included”',
+    ahora:  'The padlock is on the button before you press it' },
+
   { ver: '17.25',
     titulo: 'Nothing sits on top of anything else, and two things can run at once',
     puntos: [
@@ -38459,16 +38531,6 @@ var NOVEDADES = [
     antes:  'Saved as BONEYARD without anyone choosing it',
     ahora:  'Nothing chosen until you choose it' },
 
-  { ver: '17.22',
-    titulo: 'One padlock, and it tells you which way it is',
-    puntos: [
-      '<b>Inside a rack, reserving used to be three different things in the same place:</b> a padlock badge when something was reserved, a \u201cRelease\u201d button next to it, and a \u201c\u{1F512} Reserve\u201d button when it was not \u2014 all of them pushing the material name out of its own line.',
-      '<b>It is one padlock now.</b> Grey means nothing is held at that rack; lit means it is. Press the grey one to reserve, press the lit one to release. The tooltip is one word.',
-      '<b>Releasing no longer asks first \u2014 it offers to undo instead.</b> A question you answer every day stops being read; a message with \u201cUndo\u201d costs nothing when you meant it and fixes everything when you did not.',
-      'Releasing from the reservations list still asks, because there you are reading the list and the question is what shows you who put it there and why. And anybody can see the padlock, whatever they are allowed to do.'
-    ],
-    antes:  'A badge, a button, and another button',
-    ahora:  'One padlock, grey or lit' },
 
 ];
 
