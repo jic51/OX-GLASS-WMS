@@ -6266,3 +6266,150 @@ cosas muy distintas para quien la lee. Eso es correcto lo cause esto o no.
 6. **MU-50** — las veinte ventanas de Google, con su prueba.
 7. **MU-48** — el aviso que salta.
 8. **MU-52** — el «?» y la lista de usuarios.
+
+---
+
+# La segunda tanda de la instalación de Básico — 28/12
+
+Jose, mientras verificaba la v17.27: *"AUN NO TERMINO DE VERIFICAR TODA LA APP."*
+Tres cosas más, y una de ellas es la familia de siempre otra vez.
+
+---
+
+## 🔴 MU-55 · El aviso de Pro se pinta sobre la ventana pero está congelado: ni hover, ni clic, ni cerrar
+
+Jose, 28/12, con captura y vídeo: *"TODOS LOS TOAST SE QUEDAN SI SE HACE HOVER
+EN EL PERO ESTOS SOBRE LA VENTANA DE MOVIMIENTOS NO, Y TAMPOCO SE LES PUEDE
+HACER CLIC PARA IR A PRO... POR QUE AL ELIMINAR LA VENTANA ANTES DE QUE
+DESAPAREZCA EL TOAST, SI SE PUEDE HACER HOVER Y SE PUEDE DAR CLIC."*
+
+Él supuso *"un problema de permisos y prioridades"*. No es de prioridades: el
+aviso **sí** se pinta por encima (z-index 9999 contra 550 de la ventana, y en
+su vídeo se ve encima). Es que está **inerte**.
+
+### Medido, no deducido
+
+Con la ventana de movimientos abierta y un aviso de Pro en pantalla:
+
+```
+toast z-index .......... 9999        (la ventana está en 550)
+pointer-events ......... auto
+elementFromPoint en el centro del aviso → DIV#moveOverlay
+#proToastContainer ..... inert = true, class="app-inert"
+```
+
+O sea: el ratón que apunta al aviso aterriza en la ventana que hay debajo.
+
+### La causa, y es la familia de siempre
+
+Cuando se abre una ventana, `_syncModalShield` recorre **todos los hijos de
+`<body>`** y les pone `inert` a los que no son la ventana de delante. `inert`
+no es z-index: un elemento inerte sigue pintándose, pero no recibe ratón, ni
+teclado, ni foco. De ahí que el aviso se vea perfecto y no responda a nada —
+el ✕ incluido.
+
+Lo que se salva de eso es una lista escrita a mano:
+
+```js
+var _SHIELD_SKIP = { toastContainer: 1, appSplash: 1, sugBox: 1 };
+```
+
+**`proToastContainer` no está.** Los avisos de Pro van en su propia caja —
+arriba y centrados, decisión del 2/12— y cuando se creó esa caja nadie la
+añadió aquí. Es **dos cosas que tienen que coincidir sin que nada lo obligue**,
+exactamente igual que MU-11.
+
+Y no es la primera vez con ESTA lista: `sugBox` entró el 22/12, también después
+de un vídeo de Jose (*"aparece una lista de sugerencias pero no se puede hacer
+scroll ni seleccionar"*). **Van tres.** El comentario encima de la lista dice
+desde el principio *"toasts float above every window on purpose and must stay
+readable"* — la intención estaba escrita; lo que no estaba era obligada.
+
+### No es sólo el aviso de Pro
+
+Barriendo todos los hijos de `<body>` que quedan inertes y pintan por encima
+de la ventana, salen tres que no son ventanas:
+
+| | z-index | qué pasa |
+|---|---|---|
+| `proToastContainer` | 9999 | lo de Jose |
+| `topToasts` | 9999 | la otra tira de avisos, igual de congelada |
+| `progWrap` | 9998 | la línea de progreso; no se toca, así que hoy no duele |
+
+Los otros seis (`confirmOverlay`, `promptOverlay`, `labelsOverlay`,
+`alsoArrivedOverlay`, `mediaPreviewOverlay`, `wizOverlay`) llevan una clase que
+el escudo reconoce como ventana, así que al abrirse pasan a ser la de delante y
+se sueltan solas. Ésos están bien.
+
+### Lo que propongo
+
+**Que la regla sea la que ya está escrita en el comentario, en vez de una lista
+que hay que acordarse de rellenar:** no congelar nada que esté `position:fixed`
+y **por encima** de la ventana de delante. Se saca del z-index que el navegador
+ya calcula; no hay nada que mantener, y mañana una caja de avisos nueva nace
+protegida.
+
+La lista a mano se puede quedar de red de seguridad, pero deja de ser lo único
+que sostiene esto.
+
+**Y una prueba que no lea ninguna de las dos listas** — leerlas sería repetir la
+falta. Que abra una ventana de verdad, dispare un aviso, y mida
+`elementFromPoint` en el centro del aviso: si no da el aviso, está roto. Esa
+comprobación habría estado roja el 2/12, el 22/12 y hoy.
+
+---
+
+## 🔴 MU-54 · «Acopio Pro» se parte en dos líneas; es el nombre del producto
+
+Jose, 28/12, con dos capturas: *"DICE ACOPIO PRO PERO EL PRO ESTA EN UNA LINEA
+ABAJO PORQUE NO ENTRA ARRIBA, DEBEMOS HACER QUE ACOPIO PRO VAYA SIEMPRE JUNTO
+PORQUE ES EL PRODUCTO... HAY QUE ACTUALIZAR LOS POPUPS, LOS TOASTS Y TODO LO
+QUE DIGA ACOPIO PRO EN LA APP."*
+
+No es un fallo, es el nombre del producto roto por la mitad en el único momento
+en que se lo estamos vendiendo.
+
+Dónde se escribe hoy:
+
+- `#proTitulo` y `#proTexto` de la ventana (`_proPitch`): texto plano, o sea que
+  hoy no hay dónde agarrarse para impedir el corte.
+- El aviso corto (`_proToast`): `<a class="toast-pro">Acopio Pro</a>`.
+- Los `title=` de los botones con candado: *"Photos are part of Acopio Pro"*.
+- La etiqueta `.pro-off::before`, que ya lleva su `content:'🔒 Acopio Pro'`.
+
+**Propongo** un solo trozo de marca —`<span class="marca-pro">Acopio&nbsp;Pro</span>`
+con `white-space:nowrap`— y que **todos** esos sitios lo usen, en vez de
+escribir el nombre suelto cada uno. Una prueba que barra el archivo buscando
+«Acopio Pro» fuera de ese trozo lo mantiene así.
+
+**Lo de que «Pro» se vea distinto queda para hablarlo.** Jose: *"ES UNA IDEA Y
+ALGO QUE PODEMOS DISCUTIR LUEGO."* Lo que sí conviene decidir antes de tocar
+nada: si cambia el aspecto, cambia **en la app y en la landing a la vez**, o
+acabamos con dos marcas.
+
+---
+
+## 🟠 MU-56 · El mapa vacío dice qué falta pero no deja hacerlo
+
+Jose, 28/12: *"POR QUE NO PONEMOS UN BOTON QUE DIGA 'ADD LOCATION' DEBAJO DEL
+TEXTO 'NO LOCATIONS YET' Y EL BOTÓN ABRE LA VENTANA DE SETTINGS EN LA PARTE DE
+LOCATIONS... Y ESTE BOTÓN SOLO APARECE CUANDO NO HAY NINGUNA LOCACION, PERO EN
+LA VENTANA CON MÁS LOCACIONES PODEMOS PONERLO AL LADO DEL TÍTULO, WAREHOUSE
+MAP, Y QUE DIGA +ADD... Y QUE AL HACER HOVER DIGA ADD LOCATION."*
+
+Hoy el mapa vacío dice *"No locations configured. Add them in ⚙ Settings →
+Locations."* Es una instrucción, no un camino: el usuario tiene que leerla,
+acordarse y buscarlo.
+
+**Estoy de acuerdo, y las dos mitades son la misma regla**: donde la app dice
+que falta algo, debe llevarte a hacerlo. Es la misma que ya aplicamos al
+catálogo vacío.
+
+Una cosa que hay que resolver al hacerlo, y que la propuesta no cubre: **abrir
+Settings en la parte de Locations** no es abrir Settings. Hoy `openSettingsModal`
+abre por donde abra; hace falta que acepte a qué sección ir, o el botón deja al
+usuario en la puerta y no dentro.
+
+El `+ Add` junto al título tiene además una ventaja que el texto vacío no tiene:
+**sigue estando cuando ya hay locaciones**, que es cuando se añade una de
+verdad, y hoy para eso hay que ir a Settings a mano igual.
