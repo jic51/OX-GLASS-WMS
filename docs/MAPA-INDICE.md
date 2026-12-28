@@ -25,372 +25,372 @@ es dónde mirar para encontrarlo.
 
 | función | línea | líneas | llama a | la llaman |
 |---|---:|---:|---|---|
-| `_clearRefreshPending_` | 4895 | 4 | — | `refreshDerivedSheetsSafely_` `refreshOrDefer_` |
-| `_findMostRecentBackup_` | 8720 | 11 | `backupFolderName_` `getOrCreateFolder_` | `getBackupStatus` |
-| `_findWebAppDeploymentId_` | 15045 | 10 | `_scriptApiRequest_` | `selfActivateWebApp_` |
-| `_scriptApiRequest_` | 15058 | 19 | — | `_findWebAppDeploymentId_` `selfActivateWebApp_` |
-| `_soltarCandadoPorReasignacion_` | 6917 | 16 | `auditLog_` | `reassignMaterial` |
+| `_clearRefreshPending_` | 4953 | 4 | — | `refreshDerivedSheetsSafely_` `refreshOrDefer_` |
+| `_findMostRecentBackup_` | 8778 | 11 | `backupFolderName_` `getOrCreateFolder_` | `getBackupStatus` |
+| `_findWebAppDeploymentId_` | 15103 | 10 | `_scriptApiRequest_` | `selfActivateWebApp_` |
+| `_scriptApiRequest_` | 15116 | 19 | — | `_findWebAppDeploymentId_` `selfActivateWebApp_` |
+| `_soltarCandadoPorReasignacion_` | 6975 | 16 | `auditLog_` | `reassignMaterial` |
 | `acceptedDocFolderIds_` | 1849 | 9 | `acceptedDocFolderNames_` | `isFileWithinAppFolder_` |
 | `acceptedDocFolderNames_` | 1821 | 15 | `docsFolderName_` | `acceptedDocFolderIds_` `isFileWithinAppFolder_` |
-| `addIncoming` | 18454 | 69 | `cleanDisplay_` `ensureIncomingSheet_` `getUserRole` `incomingDateCell_` `incomingDateMode_` `incomingStatus_` `requireQuota_` `textSafeRow_` `uploadIncomingDoc_` `withStockLock_` | `_eiSave` `processMovementInner_` `saveIncomingItem` |
-| `addMovementsBatch_` | 5149 | 916 | `adjustDirection_` `anotarRotulo_` `applyMovementToSnapshot_` `auditLog_` `autorDeLaFila_` `buildStockSnapshot_` `canSeeCosts_` `checkDuplicateInValues_` `checkNotifications_` `cleanDisplay_` `cuentaComoAjuste_` `dedupeMovementIds_` `enforceMaterialLock_` `ensureArchiveWidth_` `getActiveLocksMap_` `getMaterialId` `loadConfig` `locsParaPantalla_` `logError_` `mapaDeUbicaciones_` `movementValues_` `moverReservasDeTraslados_` `newRequestId_` `normalizeString` `parseArchiveRow` `refreshDerivedSheets_` `reservedQtyFromRacks_` `richTextForDocLinks_` `round2_` `round6_` `saveAvgCostUpdates_` `sendBatchNotifyEmail_` `shortStockTag_` `statusForMoveType_` `sugerirUbicacion_` `textSafeRow_` `ubicacionDeLlegada_` `uniqueMovId_` `uploadDocGroups_` `uploadFiles_` `writeMovIdColumn_` | `addMultiEntry` `addMultiExit` `commitImport` `moveLocationContents` `processMovementInner_` `reassignMaterial` |
-| `addMultiEntry` | 6408 | 99 | `addMovementsBatch_` `requireAuth_` `sendPmGroupedEmails_` | `processMovementInner_` `submitMultiEntry` |
-| `addMultiExit` | 6937 | 61 | `addMovementsBatch_` `requireAuth_` | `processMovementInner_` `submitMultiExit` |
-| `addUser` | 16331 | 32 | `auditLog_` `basicNiega_` `ensureUsersSheet_` `invitarUsuario_` `requireAuth_` `textCell_` | `_guardarUsuario_` `adminAction_` `processMovementInner_` |
-| `addUser_` | 11426 | 5 | `textCell_` | `adminAction_` |
-| `adjustDirection_` | 15986 | 5 | — | `addMovementsBatch_` `modifyMovementLocked_` |
-| `adminAction_` | 11374 | 11 | `addUser` `addUser_` `backfillMovementIds_` `movementIdStatus_` `removeUser` `removeUser_` `runReconciliation_` `updateMinStock_` `updateTruck_` | `processMovementInner_` |
+| `addIncoming` | 18512 | 69 | `cleanDisplay_` `ensureIncomingSheet_` `getUserRole` `incomingDateCell_` `incomingDateMode_` `incomingStatus_` `requireQuota_` `textSafeRow_` `uploadIncomingDoc_` `withStockLock_` | `_eiSave` `processMovementInner_` `saveIncomingItem` |
+| `addMovementsBatch_` | 5207 | 916 | `adjustDirection_` `anotarRotulo_` `applyMovementToSnapshot_` `auditLog_` `autorDeLaFila_` `buildStockSnapshot_` `canSeeCosts_` `checkDuplicateInValues_` `checkNotifications_` `cleanDisplay_` `cuentaComoAjuste_` `dedupeMovementIds_` `enforceMaterialLock_` `ensureArchiveWidth_` `getActiveLocksMap_` `getMaterialId` `loadConfig` `locsParaPantalla_` `logError_` `mapaDeUbicaciones_` `movementValues_` `moverReservasDeTraslados_` `newRequestId_` `normalizeString` `parseArchiveRow` `refreshDerivedSheets_` `reservedQtyFromRacks_` `richTextForDocLinks_` `round2_` `round6_` `saveAvgCostUpdates_` `sendBatchNotifyEmail_` `shortStockTag_` `statusForMoveType_` `sugerirUbicacion_` `textSafeRow_` `ubicacionDeLlegada_` `uniqueMovId_` `uploadDocGroups_` `uploadFiles_` `writeMovIdColumn_` | `addMultiEntry` `addMultiExit` `commitImport` `moveLocationContents` `processMovementInner_` `reassignMaterial` |
+| `addMultiEntry` | 6466 | 99 | `addMovementsBatch_` `requireAuth_` `sendPmGroupedEmails_` | `processMovementInner_` `submitMultiEntry` |
+| `addMultiExit` | 6995 | 61 | `addMovementsBatch_` `requireAuth_` | `processMovementInner_` `submitMultiExit` |
+| `addUser` | 16389 | 32 | `auditLog_` `basicNiega_` `ensureUsersSheet_` `invitarUsuario_` `requireAuth_` `textCell_` | `_guardarUsuario_` `adminAction_` `processMovementInner_` |
+| `addUser_` | 11484 | 5 | `textCell_` | `adminAction_` |
+| `adjustDirection_` | 16044 | 5 | — | `addMovementsBatch_` `modifyMovementLocked_` |
+| `adminAction_` | 11432 | 11 | `addUser` `addUser_` `backfillMovementIds_` `movementIdStatus_` `removeUser` `removeUser_` `runReconciliation_` `updateMinStock_` `updateTruck_` | `processMovementInner_` |
 | `adminNotifyEmail_` | 790 | 7 | `loadConfig` | `checkNotifications_` `modifyMovementLocked_` `notifyAdminOfError_` `requirePerm_` `runBackupNow_` |
 | `adoptarUsuarioDeConfig_` | 3041 | 22 | `auditLog_` `ensureUsersSheet_` | `getUserRole` `revisarUsuarios_` |
-| `alinearPapelera_` | 7457 | 31 | — | `ensureTrashSheet_` `findTrashedById_` `manageMaterialLocked_` |
+| `alinearPapelera_` | 7515 | 31 | — | `ensureTrashSheet_` `findTrashedById_` `manageMaterialLocked_` |
 | `anchosDelArchivo_` | 1133 | 13 | — | `aplicarFormatoEstandar_` |
-| `anotarRotulo_` | 6274 | 6 | `normalizeString` | `addMovementsBatch_` `buildStockSnapshot_` `calculateStock` `refreshDerivedSheets_` |
-| `aplicarAEstantes_` | 4137 | 26 | `cuentaComoAjuste_` `findFirstWarehouseLoc` | `applyMovementToSnapshot_` `calculateStock` `getCurrentStockForItem` `refreshDerivedSheets_` |
+| `anotarRotulo_` | 6332 | 6 | `normalizeString` | `addMovementsBatch_` `buildStockSnapshot_` `calculateStock` `refreshDerivedSheets_` |
+| `aplicarAEstantes_` | 4195 | 26 | `cuentaComoAjuste_` `findFirstWarehouseLoc` | `applyMovementToSnapshot_` `calculateStock` `getCurrentStockForItem` `refreshDerivedSheets_` |
 | `aplicarFormatoEstandar_` | 1167 | 89 | `anchosDelArchivo_` `gruposDeFormato_` `hojaVacia_` `notasPorHoja_` `protegerConAviso_` | `ensureCoreSheets_` `menuCheckInstallation` `menuPrepareMasterTemplate` |
-| `applyDataQualityFix` | 19125 | 4 | `applyDataQualityFixLocked_` `requireAuth_` `withStockLock_` | `_dqApply` `processMovementInner_` |
-| `applyDataQualityFixLocked_` | 19130 | 53 | `dqFillGapLocked_` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` | `applyDataQualityFix` |
-| `applyMovementToSnapshot_` | 6305 | 6 | `aplicarAEstantes_` `totalEnEstantes_` | `addMovementsBatch_` `buildStockSnapshot_` |
-| `applyReservationsAndFinalize_` | 3996 | 81 | `reservedQtyFromRacks_` `saldarEstantes_` `totalEnEstantes_` | `calculateStock` `getInitialData` `stockAfterParaIds_` |
-| `archiveOldMovements` | 7600 | 457 | `auditLog_` `avisarFalloDeArchivo_` `contarConDatos_` `dedupeMovementIds_` `ensureArchiveHistorySheet_` `ensureArchiveWidth_` `escribirHojaCompleta_` `loadConfig` `logError_` `newRequestId_` `padRow_` `writeMovIdColumn_` | `archiveOldMovementsTrigger` `menuArchivarAhora` `menuProbarArchivado` `updateConfig` |
-| `archiveOldMovementsTrigger` | 8123 | 15 | `archiveOldMovements` `auditLog_` `requireOwnerContext_` `setVerifiedAuth_` | `ensureArchiveTrigger_` `menuCheckInstallation` |
-| `auditLog_` | 13237 | 5 | `textCell_` | `_soltarCandadoPorReasignacion_` `addMovementsBatch_` `addUser` `adoptarUsuarioDeConfig_` `archiveOldMovements` `archiveOldMovementsTrigger` `avisarFalloDeArchivo_` `backfillMovementIds_` `clearErrorLog` `commitImport` `deleteMaterialPack` `deleteMovements` `deleteRackPhoto` `deleteUserRow` `dqFillGapLocked_` `ensureCoreSheets_` `invitarUsuario_` `lockMaterial` `manageMaterialLocked_` `managePmDirectory` `menuNormalizeStatus` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `modifyMovementLocked_` `moveLocationContents` `moverReservasDeTraslados_` `reassignMaterial` `refreshDerivedSheets_` `registrarAccesoDenegado_` `removeUser` `reportIssue` `runBackupNow_` `runDataQualityScan` `saveColumnPrefs` `saveCompanyProfile` `saveDailyReportSettings` `saveLocationLayout` `saveMaterialPack` `saveSetupWizard` `selfActivateWebApp_` `setAiKey` `setBackupEnabled` `setMaterialPrice` `setRolePerms` `setWarehouseRoleLabel` `undoImport` `undoMoveBatch` `unlockMaterial` `unlockMaterials` `updateConfig` `updateMinStockBulk` `updateUser` `uploadRackPhoto` |
+| `applyDataQualityFix` | 19183 | 4 | `applyDataQualityFixLocked_` `requireAuth_` `withStockLock_` | `_dqApply` `processMovementInner_` |
+| `applyDataQualityFixLocked_` | 19188 | 53 | `dqFillGapLocked_` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` | `applyDataQualityFix` |
+| `applyMovementToSnapshot_` | 6363 | 6 | `aplicarAEstantes_` `totalEnEstantes_` | `addMovementsBatch_` `buildStockSnapshot_` |
+| `applyReservationsAndFinalize_` | 4054 | 81 | `reservedQtyFromRacks_` `saldarEstantes_` `totalEnEstantes_` | `calculateStock` `getInitialData` `stockAfterParaIds_` |
+| `archiveOldMovements` | 7658 | 457 | `auditLog_` `avisarFalloDeArchivo_` `contarConDatos_` `dedupeMovementIds_` `ensureArchiveHistorySheet_` `ensureArchiveWidth_` `escribirHojaCompleta_` `loadConfig` `logError_` `newRequestId_` `padRow_` `writeMovIdColumn_` | `archiveOldMovementsTrigger` `menuArchivarAhora` `menuProbarArchivado` `updateConfig` |
+| `archiveOldMovementsTrigger` | 8181 | 15 | `archiveOldMovements` `auditLog_` `requireOwnerContext_` `setVerifiedAuth_` | `ensureArchiveTrigger_` `menuCheckInstallation` |
+| `auditLog_` | 13295 | 5 | `textCell_` | `_soltarCandadoPorReasignacion_` `addMovementsBatch_` `addUser` `adoptarUsuarioDeConfig_` `archiveOldMovements` `archiveOldMovementsTrigger` `avisarFalloDeArchivo_` `backfillMovementIds_` `clearErrorLog` `commitImport` `deleteMaterialPack` `deleteMovements` `deleteRackPhoto` `deleteUserRow` `dqFillGapLocked_` `ensureCoreSheets_` `invitarUsuario_` `lockMaterial` `manageMaterialLocked_` `managePmDirectory` `menuNormalizeStatus` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `modifyMovementLocked_` `moveLocationContents` `moverReservasDeTraslados_` `reassignMaterial` `refreshDerivedSheets_` `registrarAccesoDenegado_` `removeUser` `reportIssue` `runBackupNow_` `runDataQualityScan` `saveColumnPrefs` `saveCompanyProfile` `saveDailyReportSettings` `saveLocationLayout` `saveMaterialPack` `saveSetupWizard` `selfActivateWebApp_` `setAiKey` `setBackupEnabled` `setMaterialPrice` `setRolePerms` `setWarehouseRoleLabel` `undoImport` `undoMoveBatch` `unlockMaterial` `unlockMaterials` `updateConfig` `updateMinStockBulk` `updateUser` `uploadRackPhoto` |
 | `autorDeLaFila_` | 627 | 3 | — | `addMovementsBatch_` |
-| `avisarDeStockImposible_` | 13558 | 23 | `logError_` | `getInitialData` |
-| `avisarFalloDeArchivo_` | 8100 | 22 | `auditLog_` `basicApagado_` `loadConfig` | `archiveOldMovements` |
-| `avisoDeEnlaceEnTexto_` | 14914 | 5 | — | `mostrarEnlaceDeLaApp_` |
-| `backfillMovementIds_` | 13160 | 75 | `auditLog_` `ensureArchiveWidth_` `textCell_` `uniqueMovId_` `withStockLock_` | `adminAction_` |
-| `backupEnabled_` | 8430 | 9 | `dailyBackupTrigger` | `getBackupStatus` `setBackupEnabled` |
+| `avisarDeStockImposible_` | 13616 | 23 | `logError_` | `getInitialData` |
+| `avisarFalloDeArchivo_` | 8158 | 22 | `auditLog_` `basicApagado_` `loadConfig` | `archiveOldMovements` |
+| `avisoDeEnlaceEnTexto_` | 14972 | 5 | — | `mostrarEnlaceDeLaApp_` |
+| `backfillMovementIds_` | 13218 | 75 | `auditLog_` `ensureArchiveWidth_` `textCell_` `uniqueMovId_` `withStockLock_` | `adminAction_` |
+| `backupEnabled_` | 8488 | 9 | `dailyBackupTrigger` | `getBackupStatus` `setBackupEnabled` |
 | `backupFolderName_` | 775 | 1 | `companySettings_` | `_findMostRecentBackup_` `getBackupStatus` `listBackups_` `menuRunBackupNow` `organizeDriveFolders_` `renamedAppFolders_` `runBackupNow_` |
 | `basicApagado_` | 246 | 1 | — | `avisarFalloDeArchivo_` `checkNotifications_` `createStartHereSheet_` `ensureArchiveTrigger_` `ensureBackupTrigger_` `ensureCheckinTrigger_` `getActiveLocksMap_` `getSetupState` `getUserRole` `invitarUsuario_` `leerFilasDelFichero_` `modifyMovementLocked_` `notifyAdminOfError_` `onEdit` `onOpen` `onSelectionChange` `requireAuth_` `requireOwnerContext_` `runCheckin_` `runDailyReport_` `saveBasicIdentity` `sendBatchNotifyEmail_` `sendPmGroupedEmails_` `tirarALaPapeleraDeDrive_` |
 | `basicIdentidad_` | 286 | 7 | — | `getInitialData` `getUserRole` |
 | `basicNiega_` | 325 | 7 | — | `addUser` `deleteRackPhoto` `photosToDocPdf_` `removeUser` `runBackupOnDemand` `scanGmailForDeliveries` `setAiKey` `setBackupEnabled` `setRolePerms` `updateUser` `uploadRackPhoto` |
-| `borrarFilasEnTanda_` | 12632 | 106 | `ensureArchiveHistorySheet_` `ensureArchiveWidth_` `ensureTrashSheet_` `escribirHojaCompleta_` `textSafeRow_` | `deleteMovements` `undoImport` `undoMoveBatch` |
-| `buildStockFromDerivedSheets_` | 4197 | 54 | `getMaterialId` | `getInitialData` `stockAfterParaIds_` |
-| `buildStockSnapshot_` | 6186 | 50 | `anotarRotulo_` `applyMovementToSnapshot_` `getMaterialId` `normalizeString` `saldarEstantes_` `tipoDeMovimiento_` `totalEnEstantes_` | `addMovementsBatch_` `manageMaterialLocked_` `undoMoveBatch` |
-| `bumpDataStamp_` | 5026 | 11 | — | `processMovement` |
-| `cacheGet_` | 10070 | 10 | — | `getMaterialLocks` `getRackPhotos` |
-| `calculateStock` | 3811 | 126 | `anotarRotulo_` `aplicarAEstantes_` `applyReservationsAndFinalize_` `cuentaComoAjuste_` `getMaterialId` `normalizeString` | `getInitialData` |
-| `callerCanReadDriveFile_` | 11102 | 27 | — | `importDriveFileIntoFolder_` |
-| `candadosDespues_` | 10430 | 3 | `getMaterialLocks` | `unlockMaterial` `unlockMaterials` |
+| `borrarFilasEnTanda_` | 12690 | 106 | `ensureArchiveHistorySheet_` `ensureArchiveWidth_` `ensureTrashSheet_` `escribirHojaCompleta_` `textSafeRow_` | `deleteMovements` `undoImport` `undoMoveBatch` |
+| `buildStockFromDerivedSheets_` | 4255 | 54 | `getMaterialId` | `getInitialData` `stockAfterParaIds_` |
+| `buildStockSnapshot_` | 6244 | 50 | `anotarRotulo_` `applyMovementToSnapshot_` `getMaterialId` `normalizeString` `saldarEstantes_` `tipoDeMovimiento_` `totalEnEstantes_` | `addMovementsBatch_` `manageMaterialLocked_` `undoMoveBatch` |
+| `bumpDataStamp_` | 5084 | 11 | — | `processMovement` |
+| `cacheGet_` | 10128 | 10 | — | `getMaterialLocks` `getRackPhotos` |
+| `calculateStock` | 3869 | 126 | `anotarRotulo_` `aplicarAEstantes_` `applyReservationsAndFinalize_` `cuentaComoAjuste_` `getMaterialId` `normalizeString` | `getInitialData` |
+| `callerCanReadDriveFile_` | 11160 | 27 | — | `importDriveFileIntoFolder_` |
+| `candadosDespues_` | 10488 | 3 | `getMaterialLocks` | `unlockMaterial` `unlockMaterials` |
 | `canSeeCosts_` | 2727 | 6 | `rolePerms_` | `addMovementsBatch_` `getInitialData` `loadOlderHistory` `manageMaterialLocked_` `modifyMovementLocked_` `setMaterialPrice` |
-| `checkDeploymentReady` | 14760 | 8 | `requireOwnerContext_` | — |
-| `checkDuplicateInValues_` | 6314 | 29 | `normalizeString` | `addMovementsBatch_` |
-| `checkDuplicateMovement_` | 10997 | 50 | `normalizeString` | — |
-| `checkNotifications_` | 13858 | 24 | `adminNotifyEmail_` `basicApagado_` `companySettings_` `loadConfig` | `addMovementsBatch_` |
-| `chooseImportSheet_` | 11778 | 14 | — | `leerFilasDelFichero_` |
-| `classifyErrorSeverity_` | 13507 | 10 | — | `processMovement` |
-| `cleanDisplay_` | 3226 | 3 | — | `addIncoming` `addMovementsBatch_` `commitImport` `modifyMovementLocked_` `reassignMaterial` `setMaterialPrice` `updateConfig` `updateIncoming` |
-| `clearErrorLog` | 13711 | 32 | `auditLog_` `ensureErrorLogSheet_` `requireAuth_` | `_clearErrorLog` `processMovementInner_` |
-| `columnPrefs_` | 16837 | 10 | — | `getInitialData` |
-| `commitImport` | 12283 | 171 | `addMovementsBatch_` `auditLog_` `cleanDisplay_` `leerFilasDelFichero_` `loadConfig` `logError_` `newRequestId_` `requireAuth_` `resumenDeImportacion_` `writeConfigColumn_` `writeConfigColumns_` | `_commitImport` `processMovementInner_` |
+| `checkDeploymentReady` | 14818 | 8 | `requireOwnerContext_` | — |
+| `checkDuplicateInValues_` | 6372 | 29 | `normalizeString` | `addMovementsBatch_` |
+| `checkDuplicateMovement_` | 11055 | 50 | `normalizeString` | — |
+| `checkNotifications_` | 13916 | 24 | `adminNotifyEmail_` `basicApagado_` `companySettings_` `loadConfig` | `addMovementsBatch_` |
+| `chooseImportSheet_` | 11836 | 14 | — | `leerFilasDelFichero_` |
+| `classifyErrorSeverity_` | 13565 | 10 | — | `processMovement` |
+| `cleanDisplay_` | 3238 | 3 | — | `addIncoming` `addMovementsBatch_` `commitImport` `modifyMovementLocked_` `reassignMaterial` `setMaterialPrice` `updateConfig` `updateIncoming` |
+| `clearErrorLog` | 13769 | 32 | `auditLog_` `ensureErrorLogSheet_` `requireAuth_` | `_clearErrorLog` `processMovementInner_` |
+| `columnPrefs_` | 16895 | 10 | — | `getInitialData` |
+| `commitImport` | 12341 | 171 | `addMovementsBatch_` `auditLog_` `cleanDisplay_` `leerFilasDelFichero_` `loadConfig` `logError_` `newRequestId_` `requireAuth_` `resumenDeImportacion_` `writeConfigColumn_` `writeConfigColumns_` | `_commitImport` `processMovementInner_` |
 | `companySettings_` | 665 | 14 | — | `backupFolderName_` `checkNotifications_` `doGet` `docsFolderName_` `feedbackFolderName_` `getSetupState` `invitarUsuario_` `masterFolderName_` `modifyMovementLocked_` `notifyAdminOfError_` `onOpen` `onSelectionChange` `publicCompany_` `reportIssue` `runCheckin_` `runDailyReport_` `saveCompanyProfile` `saveSetupWizard` `sendBatchNotifyEmail_` `sendPmGroupedEmails_` |
-| `contarConDatos_` | 8065 | 8 | — | `archiveOldMovements` |
-| `createLegalSheets_` | 14452 | 32 | — | `createStartHereSheet_` |
-| `createStartHereSheet_` | 14508 | 155 | `basicApagado_` `createLegalSheets_` `sheetLink_` | `explainDialogPermission_` `menuPrepareMasterTemplate` `onOpen` |
-| `cuentaComoAjuste_` | 16019 | 3 | — | `addMovementsBatch_` `aplicarAEstantes_` `calculateStock` `modifyMovementLocked_` `ubicacionDeLlegada_` |
-| `dailyBackupTrigger` | 8170 | 5 | `requireOwnerContext_` `runBackupNow_` `setVerifiedAuth_` | `backupEnabled_` `ensureBackupTrigger_` `menuCheckInstallation` `setBackupEnabled` |
-| `dailyCheckinTrigger` | 8815 | 21 | `requireOwnerContext_` `runCheckin_` | `ensureCheckinTrigger_` `menuCheckInstallation` |
-| `dailyReportHtml_` | 9263 | 69 | `escHtml_` | `runDailyReport_` |
-| `dailyReportMovements_` | 9126 | 36 | `parseArchiveRow` | `runDailyReport_` |
-| `dailyReportRecipients_` | 8977 | 11 | `dailyReportSettings_` | `getDailyReportSettings` `menuCheckInstallation` `runDailyReport_` `sendDailyReportNow` |
-| `dailyReportSettings_` | 8962 | 13 | — | `dailyReportRecipients_` `ensureDailyReportTrigger_` `getDailyReportSettings` `menuCheckInstallation` `runDailyReport_` `sendDailyReportNow` |
-| `dailyReportTrigger` | 9106 | 13 | `requireOwnerContext_` `runDailyReport_` `setVerifiedAuth_` | `ensureDailyReportTrigger_` |
-| `dataStamp_` | 5038 | 5 | — | `getInitialData` `pulse` |
-| `dedupeMovementIds_` | 13087 | 23 | `uniqueMovId_` | `addMovementsBatch_` `archiveOldMovements` |
-| `deleteIncoming` | 18587 | 20 | `getUserRole` `requireQuota_` `withStockLock_` | `_doDeleteIncomingItem` `processMovementInner_` |
-| `deleteMaterialPack` | 7338 | 26 | `auditLog_` `requireAuth_` `requirePerm_` | `_packsPanelDelete` `processMovementInner_` |
-| `deleteMovements` | 12902 | 37 | `auditLog_` `borrarFilasEnTanda_` `refreshDerivedSheets_` `requireAuth_` `requirePerm_` `withStockLock_` | `_tandaPaso` `processMovementInner_` |
-| `deleteRackPhoto` | 10917 | 26 | `auditLog_` `basicNiega_` `docLinkFileId_` `requireAuth_` `tirarALaPapeleraDeDrive_` | `_quitarFotoDeEstante` `processMovementInner_` |
-| `deleteUserRow` | 16598 | 33 | `auditLog_` `limpiarUsuarioDeConfig_` `requireAuth_` | `deleteUserPermanently` `processMovementInner_` |
-| `describeMatIdFixes_` | 13281 | 14 | — | `refreshDerivedSheets_` |
-| `detectFolderPrefixes_` | 15277 | 12 | — | `menuCheckInstallation` |
-| `diaDelInforme_` | 9085 | 5 | — | `runDailyReport_` |
-| `diagnoseApp_` | 19695 | 35 | `getInitialData` `getUserRole` `loadConfig` `requireOwnerContext_` `setVerifiedAuth_` | — |
-| `dismissSystemCard` | 13331 | 13 | `requireAuth_` `sysDismissKey_` | `_dismissSysCard` `processMovementInner_` |
-| `distanciaEdicion_` | 5126 | 22 | — | `sugerirUbicacion_` |
-| `docIdSigueEnUso_` | 10622 | 25 | `docLinkFileId_` | `trashDroppedDocs_` |
-| `docLinkFileId_` | 10605 | 10 | — | `deleteRackPhoto` `docIdSigueEnUso_` `forgetRackPhotos_` `trashDroppedDocs_` `uploadRackPhoto` |
+| `contarConDatos_` | 8123 | 8 | — | `archiveOldMovements` |
+| `createLegalSheets_` | 14510 | 32 | — | `createStartHereSheet_` |
+| `createStartHereSheet_` | 14566 | 155 | `basicApagado_` `createLegalSheets_` `sheetLink_` | `explainDialogPermission_` `menuPrepareMasterTemplate` `onOpen` |
+| `cuentaComoAjuste_` | 16077 | 3 | — | `addMovementsBatch_` `aplicarAEstantes_` `calculateStock` `modifyMovementLocked_` `ubicacionDeLlegada_` |
+| `dailyBackupTrigger` | 8228 | 5 | `requireOwnerContext_` `runBackupNow_` `setVerifiedAuth_` | `backupEnabled_` `ensureBackupTrigger_` `menuCheckInstallation` `setBackupEnabled` |
+| `dailyCheckinTrigger` | 8873 | 21 | `requireOwnerContext_` `runCheckin_` | `ensureCheckinTrigger_` `menuCheckInstallation` |
+| `dailyReportHtml_` | 9321 | 69 | `escHtml_` | `runDailyReport_` |
+| `dailyReportMovements_` | 9184 | 36 | `parseArchiveRow` | `runDailyReport_` |
+| `dailyReportRecipients_` | 9035 | 11 | `dailyReportSettings_` | `getDailyReportSettings` `menuCheckInstallation` `runDailyReport_` `sendDailyReportNow` |
+| `dailyReportSettings_` | 9020 | 13 | — | `dailyReportRecipients_` `ensureDailyReportTrigger_` `getDailyReportSettings` `menuCheckInstallation` `runDailyReport_` `sendDailyReportNow` |
+| `dailyReportTrigger` | 9164 | 13 | `requireOwnerContext_` `runDailyReport_` `setVerifiedAuth_` | `ensureDailyReportTrigger_` |
+| `dataStamp_` | 5096 | 5 | — | `getInitialData` `pulse` |
+| `dedupeMovementIds_` | 13145 | 23 | `uniqueMovId_` | `addMovementsBatch_` `archiveOldMovements` |
+| `deleteIncoming` | 18645 | 20 | `getUserRole` `requireQuota_` `withStockLock_` | `_doDeleteIncomingItem` `processMovementInner_` |
+| `deleteMaterialPack` | 7396 | 26 | `auditLog_` `requireAuth_` `requirePerm_` | `_packsPanelDelete` `processMovementInner_` |
+| `deleteMovements` | 12960 | 37 | `auditLog_` `borrarFilasEnTanda_` `refreshDerivedSheets_` `requireAuth_` `requirePerm_` `withStockLock_` | `_tandaPaso` `processMovementInner_` |
+| `deleteRackPhoto` | 10975 | 26 | `auditLog_` `basicNiega_` `docLinkFileId_` `requireAuth_` `tirarALaPapeleraDeDrive_` | `_quitarFotoDeEstante` `processMovementInner_` |
+| `deleteUserRow` | 16656 | 33 | `auditLog_` `limpiarUsuarioDeConfig_` `requireAuth_` | `deleteUserPermanently` `processMovementInner_` |
+| `describeMatIdFixes_` | 13339 | 14 | — | `refreshDerivedSheets_` |
+| `detectFolderPrefixes_` | 15335 | 12 | — | `menuCheckInstallation` |
+| `diaDelInforme_` | 9143 | 5 | — | `runDailyReport_` |
+| `diagnoseApp_` | 19753 | 35 | `getInitialData` `getUserRole` `loadConfig` `requireOwnerContext_` `setVerifiedAuth_` | — |
+| `dismissSystemCard` | 13389 | 13 | `requireAuth_` `sysDismissKey_` | `_dismissSysCard` `processMovementInner_` |
+| `distanciaEdicion_` | 5184 | 22 | — | `sugerirUbicacion_` |
+| `docIdSigueEnUso_` | 10680 | 25 | `docLinkFileId_` | `trashDroppedDocs_` |
+| `docLinkFileId_` | 10663 | 10 | — | `deleteRackPhoto` `docIdSigueEnUso_` `forgetRackPhotos_` `trashDroppedDocs_` `uploadRackPhoto` |
 | `docsFolderName_` | 774 | 1 | `companySettings_` | `acceptedDocFolderNames_` `menuRevokePublicSharing` `organizeDriveFolders_` `renamedAppFolders_` `saveCompanyProfile` `saveSetupWizard` `uploadDocGroups_` `uploadFiles_` `uploadRackPhoto` |
 | `doGet` | 1620 | 53 | `companySettings_` `handleOAuthCallback_` | — |
-| `dqDigitsOf_` | 19084 | 3 | — | `runDataQualityScan` |
-| `dqEditDistance_` | 19098 | 20 | — | `runDataQualityScan` |
-| `dqFillGapLocked_` | 19192 | 62 | `auditLog_` `dqReadRows_` `normalizeString` `refreshOrDefer_` `rewriteArchiveColumn_` | `applyDataQualityFixLocked_` |
-| `dqId_` | 18676 | 3 | — | `runDataQualityScan` |
-| `dqReadRows_` | 18661 | 12 | — | `dqFillGapLocked_` `runDataQualityScan` |
+| `dqDigitsOf_` | 19142 | 3 | — | `runDataQualityScan` |
+| `dqEditDistance_` | 19156 | 20 | — | `runDataQualityScan` |
+| `dqFillGapLocked_` | 19250 | 62 | `auditLog_` `dqReadRows_` `normalizeString` `refreshOrDefer_` `rewriteArchiveColumn_` | `applyDataQualityFixLocked_` |
+| `dqId_` | 18734 | 3 | — | `runDataQualityScan` |
+| `dqReadRows_` | 18719 | 12 | — | `dqFillGapLocked_` `runDataQualityScan` |
 | `driveThumbnailAtSize_` | 1757 | 17 | — | `getPrivateFileThumbnail` |
 | `emailFromIdToken_` | 2311 | 8 | — | `handleOAuthCallback_` |
-| `enforceMaterialLock_` | 10338 | 28 | — | `addMovementsBatch_` |
-| `ensureArchiveHistorySheet_` | 7563 | 12 | `readWidth_` | `archiveOldMovements` `borrarFilasEnTanda_` `ensureCoreSheets_` `loadOlderHistory` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `refreshDerivedSheets_` `updateConfig` |
-| `ensureArchiveTrigger_` | 8141 | 9 | `archiveOldMovementsTrigger` `basicApagado_` | `menuCheckInstallation` `updateConfig` |
+| `enforceMaterialLock_` | 10396 | 28 | — | `addMovementsBatch_` |
+| `ensureArchiveHistorySheet_` | 7621 | 12 | `readWidth_` | `archiveOldMovements` `borrarFilasEnTanda_` `ensureCoreSheets_` `loadOlderHistory` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `refreshDerivedSheets_` `updateConfig` |
+| `ensureArchiveTrigger_` | 8199 | 9 | `archiveOldMovementsTrigger` `basicApagado_` | `menuCheckInstallation` `updateConfig` |
 | `ensureArchiveWidth_` | 642 | 5 | — | `addMovementsBatch_` `archiveOldMovements` `backfillMovementIds_` `borrarFilasEnTanda_` `ensureTrashSheet_` `manageMaterialLocked_` `writeMovIdColumn_` |
-| `ensureBackupTrigger_` | 8765 | 9 | `basicApagado_` `dailyBackupTrigger` | `menuCheckInstallation` `menuRunBackupNow` `saveSetupWizard` `setBackupEnabled` |
-| `ensureCheckinTrigger_` | 8803 | 11 | `basicApagado_` `dailyCheckinTrigger` | `menuCheckInstallation` `saveSetupWizard` |
-| `ensureCoreSheets_` | 898 | 124 | `aplicarFormatoEstandar_` `auditLog_` `ensureArchiveHistorySheet_` `ensureErrorLogSheet_` `ensureIncomingSheet_` `ensureMaterialLocksSheet_` `ensurePmDirectorySheet_` `ensureRackPhotosSheet_` `ensureUsersSheet_` `ensureWasteSheet_` `fillMissingHeaders_` `renombrarCabeceras_` | `menuCheckInstallation` `saveSetupWizard` |
-| `ensureDailyReportTrigger_` | 8997 | 69 | `dailyReportSettings_` `dailyReportTrigger` | `menuCheckInstallation` `saveDailyReportSettings` |
-| `ensureErrorLogSheet_` | 13430 | 10 | — | `clearErrorLog` `ensureCoreSheets_` `getErrorLog` `logError_` |
-| `ensureIncomingSheet_` | 18280 | 18 | — | `addIncoming` `ensureCoreSheets_` `updateIncoming` |
-| `ensureMaterialLocksSheet_` | 10053 | 10 | — | `ensureCoreSheets_` `lockMaterial` `moverReservasDeTraslados_` |
-| `ensurePacksSheet_` | 7230 | 10 | — | `saveMaterialPack` |
-| `ensurePmDirectorySheet_` | 9932 | 10 | — | `ensureCoreSheets_` `getPmDirectory` `managePmDirectory` |
-| `ensureRackPhotosSheet_` | 10811 | 10 | — | `ensureCoreSheets_` `uploadRackPhoto` |
-| `ensureTrashSheet_` | 7489 | 23 | `alinearPapelera_` `ensureArchiveWidth_` `padRow_` `readWidth_` | `borrarFilasEnTanda_` `manageMaterialLocked_` |
+| `ensureBackupTrigger_` | 8823 | 9 | `basicApagado_` `dailyBackupTrigger` | `menuCheckInstallation` `menuRunBackupNow` `saveSetupWizard` `setBackupEnabled` |
+| `ensureCheckinTrigger_` | 8861 | 11 | `basicApagado_` `dailyCheckinTrigger` | `menuCheckInstallation` `saveSetupWizard` |
+| `ensureCoreSheets_` | 898 | 124 | `aplicarFormatoEstandar_` `auditLog_` `ensureArchiveHistorySheet_` `ensureErrorLogSheet_` `ensureIncomingSheet_` `ensureMaterialLocksSheet_` `ensurePmDirectorySheet_` `ensureRackPhotosSheet_` `ensureUsersSheet_` `ensureWasteSheet_` `fillMissingHeaders_` `renombrarCabeceras_` | `getInitialData` `menuCheckInstallation` `saveSetupWizard` |
+| `ensureDailyReportTrigger_` | 9055 | 69 | `dailyReportSettings_` `dailyReportTrigger` | `menuCheckInstallation` `saveDailyReportSettings` |
+| `ensureErrorLogSheet_` | 13488 | 10 | — | `clearErrorLog` `ensureCoreSheets_` `getErrorLog` `logError_` |
+| `ensureIncomingSheet_` | 18338 | 18 | — | `addIncoming` `ensureCoreSheets_` `updateIncoming` |
+| `ensureMaterialLocksSheet_` | 10111 | 10 | — | `ensureCoreSheets_` `lockMaterial` `moverReservasDeTraslados_` |
+| `ensurePacksSheet_` | 7288 | 10 | — | `saveMaterialPack` |
+| `ensurePmDirectorySheet_` | 9990 | 10 | — | `ensureCoreSheets_` `getPmDirectory` `managePmDirectory` |
+| `ensureRackPhotosSheet_` | 10869 | 10 | — | `ensureCoreSheets_` `uploadRackPhoto` |
+| `ensureTrashSheet_` | 7547 | 23 | `alinearPapelera_` `ensureArchiveWidth_` `padRow_` `readWidth_` | `borrarFilasEnTanda_` `manageMaterialLocked_` |
 | `ensureUnderMaster_` | 717 | 11 | `getMasterFolder_` | `getOrCreateFolder_` |
-| `ensureUsersSheet_` | 16243 | 11 | — | `addUser` `adoptarUsuarioDeConfig_` `ensureCoreSheets_` `revisarUsuarios_` `saveSetupWizard` |
-| `ensureWasteSheet_` | 7198 | 10 | — | `ensureCoreSheets_` `refreshDerivedSheets_` |
-| `erroresDeFilaImport_` | 11863 | 14 | — | `leerFilasDelFichero_` |
+| `ensureUsersSheet_` | 16301 | 11 | — | `addUser` `adoptarUsuarioDeConfig_` `ensureCoreSheets_` `revisarUsuarios_` `saveSetupWizard` |
+| `ensureWasteSheet_` | 7256 | 10 | — | `ensureCoreSheets_` `refreshDerivedSheets_` |
+| `erroresDeFilaImport_` | 11921 | 14 | — | `leerFilasDelFichero_` |
 | `escapeHtmlSrv_` | 2325 | 5 | — | `handleOAuthCallback_` |
-| `escHtml_` | 13667 | 4 | — | `dailyReportHtml_` `invitarUsuario_` `notifyAdminOfError_` `pintarEnlaceEnVentana_` `runCheckin_` |
-| `escribirHojaCompleta_` | 8084 | 10 | `textSafeRow_` | `archiveOldMovements` `borrarFilasEnTanda_` |
-| `esDeLaImportacion_` | 12773 | 7 | — | `undoImport` |
-| `excelToSheets_` | 11708 | 65 | — | `leerFilasDelFichero_` |
-| `explainDialogPermission_` | 14720 | 27 | `createStartHereSheet_` | `showSetupWizardDialog` |
-| `extractDocumentInfo` | 20049 | 80 | `geminiErrorText_` `geminiFetch_` `getUserRole` | `aiExtractFromIncoming` `aiExtractFromModal` |
-| `fechaUS_` | 9094 | 4 | — | `runDailyReport_` |
+| `escHtml_` | 13725 | 4 | — | `dailyReportHtml_` `invitarUsuario_` `notifyAdminOfError_` `pintarEnlaceEnVentana_` `runCheckin_` |
+| `escribirHojaCompleta_` | 8142 | 10 | `textSafeRow_` | `archiveOldMovements` `borrarFilasEnTanda_` |
+| `esDeLaImportacion_` | 12831 | 7 | — | `undoImport` |
+| `excelToSheets_` | 11766 | 65 | — | `leerFilasDelFichero_` |
+| `explainDialogPermission_` | 14778 | 27 | `createStartHereSheet_` | `showSetupWizardDialog` |
+| `extractDocumentInfo` | 20107 | 80 | `geminiErrorText_` `geminiFetch_` `getUserRole` | `aiExtractFromIncoming` `aiExtractFromModal` |
+| `fechaUS_` | 9152 | 4 | — | `runDailyReport_` |
 | `feedbackFolderName_` | 776 | 1 | `companySettings_` | `organizeDriveFolders_` `renamedAppFolders_` `reportIssue` |
 | `fillMissingHeaders_` | 1271 | 21 | — | `ensureCoreSheets_` |
-| `findFirstWarehouseLoc` | 4078 | 9 | — | `aplicarAEstantes_` |
-| `findMovementById_` | 7516 | 25 | `padRow_` `readWidth_` | `manageMaterialLocked_` |
-| `findTrashedById_` | 7544 | 18 | `alinearPapelera_` | `manageMaterialLocked_` |
+| `findFirstWarehouseLoc` | 4136 | 9 | — | `aplicarAEstantes_` |
+| `findMovementById_` | 7574 | 25 | `padRow_` `readWidth_` | `manageMaterialLocked_` |
+| `findTrashedById_` | 7602 | 18 | `alinearPapelera_` | `manageMaterialLocked_` |
 | `folderPrefixFor_` | 779 | 7 | — | `saveSetupWizard` |
-| `forgetRackPhotos_` | 17096 | 22 | `docLinkFileId_` `tirarALaPapeleraDeDrive_` | `saveLocationLayout` |
+| `forgetRackPhotos_` | 17154 | 22 | `docLinkFileId_` `tirarALaPapeleraDeDrive_` | `saveLocationLayout` |
 | `geminiErrorText_` | 2001 | 52 | — | `extractDocumentInfo` `parseIncomingEmail` `setAiKey` |
 | `geminiFetch_` | 2197 | 18 | `geminiModels_` `geminiUrl_` | `extractDocumentInfo` `parseEmailsBatch_` `parseIncomingEmail` `setAiKey` |
 | `geminiModel_` | 1962 | 4 | — | `geminiModels_` `getAiStatus` `testGemini_` |
 | `geminiModels_` | 1970 | 14 | `geminiModel_` | `geminiFetch_` `parseEmailTextAsIncoming_` |
 | `geminiUrl_` | 1985 | 3 | — | `geminiFetch_` `testGemini_` |
-| `getActiveLocksMap_` | 10116 | 43 | `basicApagado_` `normalizeString` | `addMovementsBatch_` `getCurrentStockForItem` `getInitialData` `reassignMaterial` `stockAfterParaIds_` `undoMoveBatch` |
+| `getActiveLocksMap_` | 10174 | 43 | `basicApagado_` `normalizeString` | `addMovementsBatch_` `getCurrentStockForItem` `getInitialData` `reassignMaterial` `stockAfterParaIds_` `undoMoveBatch` |
 | `getAiStatus` | 2065 | 9 | `geminiModel_` `requireAuth_` | `_loadAiStatus` `processMovementInner_` |
-| `getBackupStatus` | 8608 | 81 | `_findMostRecentBackup_` `backupEnabled_` `backupFolderName_` `listBackups_` `requireAuth_` | `_loadBackupStatus` `processMovementInner_` |
-| `getCurrentStockForItem` | 7145 | 52 | `aplicarAEstantes_` `getActiveLocksMap_` `getMaterialId` `movementValues_` `normalizeString` `reservedQtyFromRacks_` `saldarEstantes_` `tipoDeMovimiento_` `totalEnEstantes_` | — |
-| `getDailyReportSettings` | 9334 | 6 | `dailyReportRecipients_` `dailyReportSettings_` `requireAuth_` | `_loadDailyReport` `processMovementInner_` `saveDailyReportSettings` |
-| `getErrorLog` | 13744 | 21 | `ensureErrorLogSheet_` `pruneErrorLog_` `requireAuth_` | `_loadSettings` `_refrescarErrorLog` `processMovementInner_` |
-| `getIncoming` | 18329 | 67 | `getUserRole` `incomingCellDate_` `incomingDateMode_` `requireQuota_` `safeStr_` | `getInitialData` |
-| `getInitialData` | 3363 | 379 | `applyReservationsAndFinalize_` `avisarDeStockImposible_` `basicIdentidad_` `buildStockFromDerivedSheets_` `calculateStock` `canSeeCosts_` `columnPrefs_` `dataStamp_` `getActiveLocksMap_` `getIncoming` `getMaterialLocks` `getMonitoredMaterials` `getRackPhotos` `getSystemActivity_` `getUserRole` `getUsers` `heartbeat` `loadConfig` `logError_` `newRequestId_` `oauthCfg_` `parseArchiveRow` `parsedHistoryMovements_` `publicCompany_` `readPacks_` `redirectUri_` `refreshDerivedSheetsSafely_` `refreshPending_` `requireQuota_` `rolePerms_` `setVerifiedAuth_` `totalesDelTablero_` `userDirectory_` `warehouseRoleLabel_` | `diagnoseApp_` `loadDataFromGoogle` |
-| `getLegacyMaterialId` | 3358 | 3 | `normalizeString` | — |
+| `getBackupStatus` | 8666 | 81 | `_findMostRecentBackup_` `backupEnabled_` `backupFolderName_` `listBackups_` `requireAuth_` | `_loadBackupStatus` `processMovementInner_` |
+| `getCurrentStockForItem` | 7203 | 52 | `aplicarAEstantes_` `getActiveLocksMap_` `getMaterialId` `movementValues_` `normalizeString` `reservedQtyFromRacks_` `saldarEstantes_` `tipoDeMovimiento_` `totalEnEstantes_` | — |
+| `getDailyReportSettings` | 9392 | 6 | `dailyReportRecipients_` `dailyReportSettings_` `requireAuth_` | `_loadDailyReport` `processMovementInner_` `saveDailyReportSettings` |
+| `getErrorLog` | 13802 | 21 | `ensureErrorLogSheet_` `pruneErrorLog_` `requireAuth_` | `_loadSettings` `_refrescarErrorLog` `processMovementInner_` |
+| `getIncoming` | 18387 | 67 | `getUserRole` `incomingCellDate_` `incomingDateMode_` `requireQuota_` `safeStr_` | `getInitialData` |
+| `getInitialData` | 3375 | 425 | `applyReservationsAndFinalize_` `avisarDeStockImposible_` `basicIdentidad_` `buildStockFromDerivedSheets_` `calculateStock` `canSeeCosts_` `columnPrefs_` `dataStamp_` `ensureCoreSheets_` `getActiveLocksMap_` `getIncoming` `getMaterialLocks` `getMonitoredMaterials` `getRackPhotos` `getSystemActivity_` `getUserRole` `getUsers` `heartbeat` `loadConfig` `logError_` `newRequestId_` `oauthCfg_` `parseArchiveRow` `parsedHistoryMovements_` `publicCompany_` `readPacks_` `redirectUri_` `refreshDerivedSheetsSafely_` `refreshPending_` `requireQuota_` `rolePerms_` `setVerifiedAuth_` `totalesDelTablero_` `userDirectory_` `warehouseRoleLabel_` | `diagnoseApp_` `loadDataFromGoogle` |
+| `getLegacyMaterialId` | 3370 | 3 | `normalizeString` | — |
 | `getMasterFolder_` | 706 | 8 | `masterFolderName_` | `ensureUnderMaster_` `organizeDriveFolders_` |
-| `getMaterialId` | 3354 | 3 | `normalizeString` | `addMovementsBatch_` `buildStockFromDerivedSheets_` `buildStockSnapshot_` `calculateStock` `getCurrentStockForItem` `getOutstandingBySite` `loadConfig` `lockMaterial` `manageMaterialLocked_` `modifyMovementLocked_` `moverDependencias_` `processMovementInner_` `reassignMaterial` `refreshDerivedSheets_` `runDataQualityScan` `saveAvgCostUpdates_` `setMaterialPrice` `undoMoveBatch` |
-| `getMaterialLocks` | 10081 | 4 | `cacheGet_` `getMaterialLocksUncached_` `requireAuth_` | `candadosDespues_` `getInitialData` |
-| `getMaterialLocksUncached_` | 10086 | 27 | `normalizeString` | `getMaterialLocks` |
-| `getMaterialPacks` | 7291 | 4 | `readPacks_` `requireAuth_` | `processMovementInner_` |
-| `getMonitoredMaterials` | 20029 | 12 | `getUserRole` `requireQuota_` | `getInitialData` |
-| `getOrCreateFolder_` | 11334 | 38 | `ensureUnderMaster_` | `_findMostRecentBackup_` `listBackups_` `reportIssue` `runBackupNow_` `saveCompanyProfile` `saveSetupWizard` `uploadDocGroups_` `uploadFiles_` `uploadRackPhoto` |
-| `getOutstandingBySite` | 7069 | 75 | `getMaterialId` `getUserRole` `movementValues_` `normalizeString` `requireAuth_` `requireQuota_` `setVerifiedAuth_` `tipoDeMovimiento_` | `_fueraPedir` |
-| `getPmDirectory` | 9943 | 13 | `ensurePmDirectorySheet_` `requireAuth_` | `_initMultiMatSection` `_loadSettings` `_renderPmDirectoryTab` `processMovementInner_` `sendPmGroupedEmails_` |
+| `getMaterialId` | 3366 | 3 | `normalizeString` | `addMovementsBatch_` `buildStockFromDerivedSheets_` `buildStockSnapshot_` `calculateStock` `getCurrentStockForItem` `getOutstandingBySite` `loadConfig` `lockMaterial` `manageMaterialLocked_` `modifyMovementLocked_` `moverDependencias_` `processMovementInner_` `reassignMaterial` `refreshDerivedSheets_` `runDataQualityScan` `saveAvgCostUpdates_` `setMaterialPrice` `undoMoveBatch` |
+| `getMaterialLocks` | 10139 | 4 | `cacheGet_` `getMaterialLocksUncached_` `requireAuth_` | `candadosDespues_` `getInitialData` |
+| `getMaterialLocksUncached_` | 10144 | 27 | `normalizeString` | `getMaterialLocks` |
+| `getMaterialPacks` | 7349 | 4 | `readPacks_` `requireAuth_` | `processMovementInner_` |
+| `getMonitoredMaterials` | 20087 | 12 | `getUserRole` `requireQuota_` | `getInitialData` |
+| `getOrCreateFolder_` | 11392 | 38 | `ensureUnderMaster_` | `_findMostRecentBackup_` `listBackups_` `reportIssue` `runBackupNow_` `saveCompanyProfile` `saveSetupWizard` `uploadDocGroups_` `uploadFiles_` `uploadRackPhoto` |
+| `getOutstandingBySite` | 7127 | 75 | `getMaterialId` `getUserRole` `movementValues_` `normalizeString` `requireAuth_` `requireQuota_` `setVerifiedAuth_` `tipoDeMovimiento_` | `_fueraPedir` |
+| `getPmDirectory` | 10001 | 13 | `ensurePmDirectorySheet_` `requireAuth_` | `_initMultiMatSection` `_loadSettings` `_renderPmDirectoryTab` `processMovementInner_` `sendPmGroupedEmails_` |
 | `getPrivateFileData` | 1695 | 17 | `resolveOwnFile_` | `_privPump` |
 | `getPrivateFileThumbnail` | 1737 | 14 | `driveThumbnailAtSize_` `resolveOwnFile_` | `_privPump` |
-| `getRackPhotos` | 10823 | 4 | `cacheGet_` `getRackPhotosUncached_` `requireAuth_` | `getInitialData` |
-| `getRackPhotosUncached_` | 10828 | 20 | — | `getRackPhotos` |
-| `getSettings` | 16636 | 29 | `loadConfig` `publicCompany_` `requireAuth_` | `_loadSettings` `processMovementInner_` |
+| `getRackPhotos` | 10881 | 4 | `cacheGet_` `getRackPhotosUncached_` `requireAuth_` | `getInitialData` |
+| `getRackPhotosUncached_` | 10886 | 20 | — | `getRackPhotos` |
+| `getSettings` | 16694 | 29 | `loadConfig` `publicCompany_` `requireAuth_` | `_loadSettings` `processMovementInner_` |
 | `getSetupState` | 841 | 29 | `basicApagado_` `companySettings_` `requireQuota_` | `_offerSetupIfUnconfigured` `loadDataFromGoogle` |
-| `getSpaceUsage` | 8488 | 32 | `requireAuth_` `spaceEstimate_` | `_loadSpaceUsage` `processMovementInner_` |
-| `getSystemActivity_` | 13356 | 69 | `sysDismissedSet_` | `getInitialData` |
+| `getSpaceUsage` | 8546 | 32 | `requireAuth_` `spaceEstimate_` | `_loadSpaceUsage` `processMovementInner_` |
+| `getSystemActivity_` | 13414 | 69 | `sysDismissedSet_` | `getInitialData` |
 | `getUserRole` | 2845 | 132 | `adoptarUsuarioDeConfig_` `basicApagado_` `basicIdentidad_` `verifySessionToken_` | `addIncoming` `deleteIncoming` `diagnoseApp_` `extractDocumentInfo` `getIncoming` `getInitialData` `getMonitoredMaterials` `getOutstandingBySite` `heartbeat` `processMovement` `pulse` `reportIssue` `resolveOwnFile_` `saveBasicIdentity` `updateIncoming` |
-| `getUsers` | 16306 | 24 | `requireAuth_` | `_loadUsersTable` `getInitialData` `processMovementInner_` |
+| `getUsers` | 16364 | 24 | `requireAuth_` | `_loadUsersTable` `getInitialData` `processMovementInner_` |
 | `gruposDeFormato_` | 1081 | 17 | — | `aplicarFormatoEstandar_` |
 | `handleOAuthCallback_` | 2331 | 36 | `emailFromIdToken_` `escapeHtmlSrv_` `oauthCfg_` `redirectUri_` | `doGet` |
-| `hash32_` | 12220 | 7 | — | `resumenDeImportacion_` |
-| `heartbeat` | 16148 | 34 | `getUserRole` `throttle_` | `_pulseOnce` `getInitialData` `pulse` `toggleAccountMenu` |
-| `historyValues_` | 6128 | 7 | — | `movementValues_` `parsedHistoryMovements_` `refreshDerivedSheets_` |
+| `hash32_` | 12278 | 7 | — | `resumenDeImportacion_` |
+| `heartbeat` | 16206 | 34 | `getUserRole` `throttle_` | `_pulseOnce` `getInitialData` `pulse` `toggleAccountMenu` |
+| `historyValues_` | 6186 | 7 | — | `movementValues_` `parsedHistoryMovements_` `refreshDerivedSheets_` |
 | `hojaVacia_` | 1149 | 3 | — | `aplicarFormatoEstandar_` |
 | `idDeDespliegue_` | 2283 | 4 | — | `menuCheckInstallation` `selfActivateWebApp_` |
-| `importacionConHuella_` | 12547 | 15 | `importacionesRecientes_` | `parseImportFile` |
-| `importacionesRecientes_` | 12504 | 36 | — | `importacionConHuella_` `listImports` |
-| `importDriveFileIntoFolder_` | 11060 | 34 | `callerCanReadDriveFile_` `logError_` `newRequestId_` `requireAuth_` | `uploadDocGroups_` |
-| `incomingCellDate_` | 18399 | 4 | — | `getIncoming` |
-| `incomingDateCell_` | 18406 | 3 | — | `addIncoming` `updateIncoming` |
-| `incomingDateMode_` | 18275 | 4 | — | `addIncoming` `getIncoming` `parseIncomingEmail` `updateIncoming` |
-| `incomingStatus_` | 18417 | 7 | — | `addIncoming` `updateIncoming` |
-| `informeDeArchivado_` | 15344 | 80 | — | `menuArchivarAhora` `menuProbarArchivado` |
-| `invitarUsuario_` | 16382 | 57 | `auditLog_` `basicApagado_` `companySettings_` `escHtml_` `logError_` `savedWebAppUrl_` | `addUser` |
+| `importacionConHuella_` | 12605 | 15 | `importacionesRecientes_` | `parseImportFile` |
+| `importacionesRecientes_` | 12562 | 36 | — | `importacionConHuella_` `listImports` |
+| `importDriveFileIntoFolder_` | 11118 | 34 | `callerCanReadDriveFile_` `logError_` `newRequestId_` `requireAuth_` | `uploadDocGroups_` |
+| `incomingCellDate_` | 18457 | 4 | — | `getIncoming` |
+| `incomingDateCell_` | 18464 | 3 | — | `addIncoming` `updateIncoming` |
+| `incomingDateMode_` | 18333 | 4 | — | `addIncoming` `getIncoming` `parseIncomingEmail` `updateIncoming` |
+| `incomingStatus_` | 18475 | 7 | — | `addIncoming` `updateIncoming` |
+| `informeDeArchivado_` | 15402 | 80 | — | `menuArchivarAhora` `menuProbarArchivado` |
+| `invitarUsuario_` | 16440 | 57 | `auditLog_` `basicApagado_` `companySettings_` `escHtml_` `logError_` `savedWebAppUrl_` | `addUser` |
 | `isFileWithinAppFolder_` | 1869 | 14 | `acceptedDocFolderIds_` `acceptedDocFolderNames_` | `resolveOwnFile_` `tirarALaPapeleraDeDrive_` |
 | `isGmailScanEnabled` | 2223 | 4 | — | `scanGmailForDeliveries` |
-| `leerFilasDelFichero_` | 11884 | 202 | `basicApagado_` `chooseImportSheet_` `erroresDeFilaImport_` `excelToSheets_` `numeroDeFichero_` | `commitImport` `parseImportFile` |
-| `limpiarUsuarioDeConfig_` | 11467 | 15 | — | `deleteUserRow` `removeUser_` |
-| `listBackups_` | 8705 | 14 | `backupFolderName_` `getOrCreateFolder_` | `getBackupStatus` |
-| `listImports` | 12563 | 4 | `importacionesRecientes_` `requireAuth_` | `_loadImportHistory` `processMovementInner_` |
-| `listMaterials` | 17559 | 16 | `requireAuth_` | `_loadMatList` `_loadSettings` `processMovementInner_` |
-| `loadConfig` | 3065 | 71 | `getMaterialId` `requireAuth_` | `addMovementsBatch_` `adminNotifyEmail_` `archiveOldMovements` `avisarFalloDeArchivo_` `checkNotifications_` `commitImport` `diagnoseApp_` `getInitialData` `getSettings` `loQueCrearia_` `modifyMovementLocked_` `parseIncomingEmail` `reassignMaterial` `reportIssue` `runBackupNow_` `runCheckin_` `setMaterialPrice` |
-| `loadOlderHistory` | 9409 | 39 | `canSeeCosts_` `ensureArchiveHistorySheet_` `parseArchiveRow` `requireAuth_` | `_loadOlderHistoryClicked` `_spotMovementRows` `processMovementInner_` |
-| `locationBlockReason_` | 17085 | 8 | — | `saveLocationLayout` |
-| `locationUsage_` | 17044 | 37 | — | `saveLocationLayout` |
-| `lockMaterial` | 10369 | 43 | `auditLog_` `ensureMaterialLocksSheet_` `getMaterialId` `normalizeString` `requireAuth_` `textCell_` | `_rehacerReserva` `processMovementInner_` `submitLockMaterial` |
-| `locsParaPantalla_` | 6284 | 10 | — | `addMovementsBatch_` |
-| `logClientError` | 13769 | 8 | `logError_` `newRequestId_` `requireAuth_` | `_reportClientError` `processMovementInner_` |
-| `logError_` | 13582 | 20 | `ensureErrorLogSheet_` `notifyAdminOfError_` `sanitizeErrorContext_` `textCell_` | `addMovementsBatch_` `archiveOldMovements` `avisarDeStockImposible_` `commitImport` `getInitialData` `importDriveFileIntoFolder_` `invitarUsuario_` `logClientError` `processMovement` `reassignMaterial` `resolveOwnFile_` `runBackupNow_` `tirarALaPapeleraDeDrive_` `undoMoveBatch` `writeConfigColumns_` |
-| `loQueCrearia_` | 12232 | 29 | `loadConfig` `normalizeString` | `parseImportFile` |
+| `leerFilasDelFichero_` | 11942 | 202 | `basicApagado_` `chooseImportSheet_` `erroresDeFilaImport_` `excelToSheets_` `numeroDeFichero_` | `commitImport` `parseImportFile` |
+| `limpiarUsuarioDeConfig_` | 11525 | 15 | — | `deleteUserRow` `removeUser_` |
+| `listBackups_` | 8763 | 14 | `backupFolderName_` `getOrCreateFolder_` | `getBackupStatus` |
+| `listImports` | 12621 | 4 | `importacionesRecientes_` `requireAuth_` | `_loadImportHistory` `processMovementInner_` |
+| `listMaterials` | 17617 | 16 | `requireAuth_` | `_loadMatList` `_loadSettings` `processMovementInner_` |
+| `loadConfig` | 3065 | 83 | `getMaterialId` `requireAuth_` | `addMovementsBatch_` `adminNotifyEmail_` `archiveOldMovements` `avisarFalloDeArchivo_` `checkNotifications_` `commitImport` `diagnoseApp_` `getInitialData` `getSettings` `loQueCrearia_` `modifyMovementLocked_` `parseIncomingEmail` `reassignMaterial` `reportIssue` `runBackupNow_` `runCheckin_` `setMaterialPrice` |
+| `loadOlderHistory` | 9467 | 39 | `canSeeCosts_` `ensureArchiveHistorySheet_` `parseArchiveRow` `requireAuth_` | `_loadOlderHistoryClicked` `_spotMovementRows` `processMovementInner_` |
+| `locationBlockReason_` | 17143 | 8 | — | `saveLocationLayout` |
+| `locationUsage_` | 17102 | 37 | — | `saveLocationLayout` |
+| `lockMaterial` | 10427 | 43 | `auditLog_` `ensureMaterialLocksSheet_` `getMaterialId` `normalizeString` `requireAuth_` `textCell_` | `_rehacerReserva` `processMovementInner_` `submitLockMaterial` |
+| `locsParaPantalla_` | 6342 | 10 | — | `addMovementsBatch_` |
+| `logClientError` | 13827 | 8 | `logError_` `newRequestId_` `requireAuth_` | `_reportClientError` `processMovementInner_` |
+| `logError_` | 13640 | 20 | `ensureErrorLogSheet_` `notifyAdminOfError_` `sanitizeErrorContext_` `textCell_` | `addMovementsBatch_` `archiveOldMovements` `avisarDeStockImposible_` `commitImport` `getInitialData` `importDriveFileIntoFolder_` `invitarUsuario_` `logClientError` `processMovement` `reassignMaterial` `resolveOwnFile_` `runBackupNow_` `tirarALaPapeleraDeDrive_` `undoMoveBatch` `writeConfigColumns_` |
+| `loQueCrearia_` | 12290 | 29 | `loadConfig` `normalizeString` | `parseImportFile` |
 | `makeSessionToken_` | 2289 | 6 | `serverSecret_` | `pollLogin` |
-| `manageMaterial` | 17800 | 12 | `manageMaterialLocked_` `requireAuth_` `requirePerm_` `withStockLock_` | `_doDeleteMovementRow` `_emptyTrash` `_emptyTrashSeguir` `_loadMoves` `_loadTrash` `_matCall` `_restoreMovement` `manageMaterialLocked_` `processMovementInner_` |
-| `manageMaterialLocked_` | 17813 | 439 | `alinearPapelera_` `auditLog_` `buildStockSnapshot_` `canSeeCosts_` `ensureArchiveHistorySheet_` `ensureArchiveWidth_` `ensureTrashSheet_` `findMovementById_` `findTrashedById_` `getMaterialId` `manageMaterial` `moverDependencias_` `normalizeString` `padRow_` `parseArchiveRow` `refreshOrDefer_` `requireAuth_` `rewriteArchiveColumn_` `stockAfterParaIds_` `textSafeRow_` | `applyDataQualityFixLocked_` `manageMaterial` |
-| `managePmDirectory` | 9958 | 47 | `auditLog_` `ensurePmDirectorySheet_` `requireAuth_` `textCell_` | `_pmDirAdd` `_pmDirDelete` `processMovementInner_` |
-| `mapaDeUbicaciones_` | 5087 | 9 | `normalizeString` | `addMovementsBatch_` |
+| `manageMaterial` | 17858 | 12 | `manageMaterialLocked_` `requireAuth_` `requirePerm_` `withStockLock_` | `_doDeleteMovementRow` `_emptyTrash` `_emptyTrashSeguir` `_loadMoves` `_loadTrash` `_matCall` `_restoreMovement` `manageMaterialLocked_` `processMovementInner_` |
+| `manageMaterialLocked_` | 17871 | 439 | `alinearPapelera_` `auditLog_` `buildStockSnapshot_` `canSeeCosts_` `ensureArchiveHistorySheet_` `ensureArchiveWidth_` `ensureTrashSheet_` `findMovementById_` `findTrashedById_` `getMaterialId` `manageMaterial` `moverDependencias_` `normalizeString` `padRow_` `parseArchiveRow` `refreshOrDefer_` `requireAuth_` `rewriteArchiveColumn_` `stockAfterParaIds_` `textSafeRow_` | `applyDataQualityFixLocked_` `manageMaterial` |
+| `managePmDirectory` | 10016 | 47 | `auditLog_` `ensurePmDirectorySheet_` `requireAuth_` `textCell_` | `_pmDirAdd` `_pmDirDelete` `processMovementInner_` |
+| `mapaDeUbicaciones_` | 5145 | 9 | `normalizeString` | `addMovementsBatch_` |
 | `masterFolderName_` | 704 | 1 | `companySettings_` | `getMasterFolder_` `renamedAppFolders_` |
-| `menuActivateWebApp` | 14928 | 14 | `mostrarEnlaceDeLaApp_` `requireOwnerContext_` `selfActivateWebApp_` `setVerifiedAuth_` | `onOpen` |
-| `menuArchivarAhora` | 15443 | 67 | `archiveOldMovements` `informeDeArchivado_` `requireOwnerContext_` `setVerifiedAuth_` | `onOpen` |
-| `menuCheckInstallation` | 15511 | 296 | `aplicarFormatoEstandar_` `archiveOldMovementsTrigger` `dailyBackupTrigger` `dailyCheckinTrigger` `dailyReportRecipients_` `dailyReportSettings_` `detectFolderPrefixes_` `ensureArchiveTrigger_` `ensureBackupTrigger_` `ensureCheckinTrigger_` `ensureCoreSheets_` `ensureDailyReportTrigger_` `idDeDespliegue_` `renamedAppFolders_` `revisarConfigFila2_` `revisarUsuarios_` `serverSecret_` | `onOpen` |
-| `menuNormalizeStatus` | 16033 | 53 | `auditLog_` `requireOwnerContext_` `setVerifiedAuth_` `statusForMoveType_` `textCell_` | `onOpen` |
-| `menuOpenApp` | 16115 | 29 | `mostrarEnlaceDeLaApp_` | `onOpen` |
+| `menuActivateWebApp` | 14986 | 14 | `mostrarEnlaceDeLaApp_` `requireOwnerContext_` `selfActivateWebApp_` `setVerifiedAuth_` | `onOpen` |
+| `menuArchivarAhora` | 15501 | 67 | `archiveOldMovements` `informeDeArchivado_` `requireOwnerContext_` `setVerifiedAuth_` | `onOpen` |
+| `menuCheckInstallation` | 15569 | 296 | `aplicarFormatoEstandar_` `archiveOldMovementsTrigger` `dailyBackupTrigger` `dailyCheckinTrigger` `dailyReportRecipients_` `dailyReportSettings_` `detectFolderPrefixes_` `ensureArchiveTrigger_` `ensureBackupTrigger_` `ensureCheckinTrigger_` `ensureCoreSheets_` `ensureDailyReportTrigger_` `idDeDespliegue_` `renamedAppFolders_` `revisarConfigFila2_` `revisarUsuarios_` `serverSecret_` | `onOpen` |
+| `menuNormalizeStatus` | 16091 | 53 | `auditLog_` `requireOwnerContext_` `setVerifiedAuth_` `statusForMoveType_` `textCell_` | `onOpen` |
+| `menuOpenApp` | 16173 | 29 | `mostrarEnlaceDeLaApp_` | `onOpen` |
 | `menuOrganizeDrive` | 763 | 10 | `organizeDriveFolders_` | `onOpen` |
-| `menuPrepareMasterTemplate` | 15808 | 89 | `aplicarFormatoEstandar_` `createStartHereSheet_` `requireOwnerContext_` | `onOpen` |
-| `menuProbarArchivado` | 15305 | 25 | `archiveOldMovements` `informeDeArchivado_` `requireOwnerContext_` `setVerifiedAuth_` | `onOpen` |
-| `menuReconcile` | 16087 | 9 | `requireOwnerContext_` `runReconciliation_` `setVerifiedAuth_` | `onOpen` |
-| `menuRevokePublicSharing` | 15103 | 57 | `docsFolderName_` `requireOwnerContext_` `setVerifiedAuth_` | `onOpen` |
-| `menuRunBackupNow` | 15078 | 13 | `backupFolderName_` `ensureBackupTrigger_` `requireOwnerContext_` `runBackupNow_` `setVerifiedAuth_` | `onOpen` |
-| `menuVerifyMasterTemplate` | 15901 | 45 | `requireOwnerContext_` | `onOpen` |
-| `mergeConfigValues` | 17141 | 36 | `mergeConfigValuesLocked_` `requireAuth_` `withStockLock_` | `_catBarra` `_cfgPickBarra` `_wireSimilarGroups` `processMovementInner_` |
-| `mergeConfigValuesLocked_` | 17178 | 61 | `auditLog_` `ensureArchiveHistorySheet_` `refreshOrDefer_` `rewriteArchiveColumn_` `writeConfigColumn_` | `applyDataQualityFixLocked_` `mergeConfigValues` |
-| `mergeLocations` | 16687 | 9 | `mergeLocationsLocked_` `requireAuth_` `withStockLock_` | `_locBarra` `processMovementInner_` |
-| `mergeLocationsLocked_` | 16725 | 100 | `auditLog_` `ensureArchiveHistorySheet_` `reapuntarColumna_` `refreshOrDefer_` `rewriteArchiveColumn_` `writeConfigColumns_` | `applyDataQualityFixLocked_` `mergeLocations` |
-| `modifyMovement` | 19428 | 9 | `modifyMovementLocked_` `requireAuth_` `requirePerm_` `withStockLock_` | `_propagarALaEntrada` `modifyMovementLocked_` `processMovementInner_` `saveEditMov` |
-| `modifyMovementLocked_` | 19438 | 254 | `adjustDirection_` `adminNotifyEmail_` `auditLog_` `basicApagado_` `canSeeCosts_` `cleanDisplay_` `companySettings_` `cuentaComoAjuste_` `getMaterialId` `loadConfig` `modifyMovement` `normalizeString` `padRow_` `parseArchiveRow` `readWidth_` `refreshOrDefer_` `stockAfterParaIds_` `textSafeRow_` | `modifyMovement` |
-| `mostrarEnlaceDeLaApp_` | 14920 | 7 | `avisoDeEnlaceEnTexto_` `pintarEnlaceEnVentana_` | `menuActivateWebApp` `menuOpenApp` |
-| `moveLocationContents` | 6611 | 110 | `addMovementsBatch_` `auditLog_` `normalizeString` `requireAuth_` | `_vacSubmit` `processMovementInner_` |
-| `movementIdStatus_` | 11389 | 22 | — | `adminAction_` |
-| `movementValues_` | 6145 | 8 | `historyValues_` | `addMovementsBatch_` `getCurrentStockForItem` `getOutstandingBySite` `undoMoveBatch` |
-| `moverDependencias_` | 17674 | 125 | `getMaterialId` `normalizeString` `textSafeRow_` | `manageMaterialLocked_` |
-| `moverReservasDeTraslados_` | 10218 | 119 | `auditLog_` `ensureMaterialLocksSheet_` `normalizeString` `textCell_` | `addMovementsBatch_` `undoMoveBatch` |
-| `movimientosEditados_` | 12800 | 21 | — | `undoImport` |
+| `menuPrepareMasterTemplate` | 15866 | 89 | `aplicarFormatoEstandar_` `createStartHereSheet_` `requireOwnerContext_` | `onOpen` |
+| `menuProbarArchivado` | 15363 | 25 | `archiveOldMovements` `informeDeArchivado_` `requireOwnerContext_` `setVerifiedAuth_` | `onOpen` |
+| `menuReconcile` | 16145 | 9 | `requireOwnerContext_` `runReconciliation_` `setVerifiedAuth_` | `onOpen` |
+| `menuRevokePublicSharing` | 15161 | 57 | `docsFolderName_` `requireOwnerContext_` `setVerifiedAuth_` | `onOpen` |
+| `menuRunBackupNow` | 15136 | 13 | `backupFolderName_` `ensureBackupTrigger_` `requireOwnerContext_` `runBackupNow_` `setVerifiedAuth_` | `onOpen` |
+| `menuVerifyMasterTemplate` | 15959 | 45 | `requireOwnerContext_` | `onOpen` |
+| `mergeConfigValues` | 17199 | 36 | `mergeConfigValuesLocked_` `requireAuth_` `withStockLock_` | `_catBarra` `_cfgPickBarra` `_wireSimilarGroups` `processMovementInner_` |
+| `mergeConfigValuesLocked_` | 17236 | 61 | `auditLog_` `ensureArchiveHistorySheet_` `refreshOrDefer_` `rewriteArchiveColumn_` `writeConfigColumn_` | `applyDataQualityFixLocked_` `mergeConfigValues` |
+| `mergeLocations` | 16745 | 9 | `mergeLocationsLocked_` `requireAuth_` `withStockLock_` | `_locBarra` `processMovementInner_` |
+| `mergeLocationsLocked_` | 16783 | 100 | `auditLog_` `ensureArchiveHistorySheet_` `reapuntarColumna_` `refreshOrDefer_` `rewriteArchiveColumn_` `writeConfigColumns_` | `applyDataQualityFixLocked_` `mergeLocations` |
+| `modifyMovement` | 19486 | 9 | `modifyMovementLocked_` `requireAuth_` `requirePerm_` `withStockLock_` | `_propagarALaEntrada` `modifyMovementLocked_` `processMovementInner_` `saveEditMov` |
+| `modifyMovementLocked_` | 19496 | 254 | `adjustDirection_` `adminNotifyEmail_` `auditLog_` `basicApagado_` `canSeeCosts_` `cleanDisplay_` `companySettings_` `cuentaComoAjuste_` `getMaterialId` `loadConfig` `modifyMovement` `normalizeString` `padRow_` `parseArchiveRow` `readWidth_` `refreshOrDefer_` `stockAfterParaIds_` `textSafeRow_` | `modifyMovement` |
+| `mostrarEnlaceDeLaApp_` | 14978 | 7 | `avisoDeEnlaceEnTexto_` `pintarEnlaceEnVentana_` | `menuActivateWebApp` `menuOpenApp` |
+| `moveLocationContents` | 6669 | 110 | `addMovementsBatch_` `auditLog_` `normalizeString` `requireAuth_` | `_vacSubmit` `processMovementInner_` |
+| `movementIdStatus_` | 11447 | 22 | — | `adminAction_` |
+| `movementValues_` | 6203 | 8 | `historyValues_` | `addMovementsBatch_` `getCurrentStockForItem` `getOutstandingBySite` `undoMoveBatch` |
+| `moverDependencias_` | 17732 | 125 | `getMaterialId` `normalizeString` `textSafeRow_` | `manageMaterialLocked_` |
+| `moverReservasDeTraslados_` | 10276 | 119 | `auditLog_` `ensureMaterialLocksSheet_` `normalizeString` `textCell_` | `addMovementsBatch_` `undoMoveBatch` |
+| `movimientosEditados_` | 12858 | 21 | — | `undoImport` |
 | `newMovId_` | 587 | 5 | — | `uniqueMovId_` |
-| `newRequestId_` | 13530 | 3 | — | `addMovementsBatch_` `archiveOldMovements` `commitImport` `getInitialData` `importDriveFileIntoFolder_` `logClientError` `processMovement` `reassignMaterial` `resolveOwnFile_` `runBackupNow_` `tirarALaPapeleraDeDrive_` `undoMoveBatch` `writeConfigColumns_` |
-| `normalizeString` | 3204 | 16 | — | `addMovementsBatch_` `anotarRotulo_` `buildStockSnapshot_` `calculateStock` `checkDuplicateInValues_` `checkDuplicateMovement_` `dqFillGapLocked_` `getActiveLocksMap_` `getCurrentStockForItem` `getLegacyMaterialId` `getMaterialId` `getMaterialLocksUncached_` `getOutstandingBySite` `loQueCrearia_` `lockMaterial` `manageMaterialLocked_` `mapaDeUbicaciones_` `modifyMovementLocked_` `moveLocationContents` `moverDependencias_` `moverReservasDeTraslados_` `processMovementInner_` `reassignMaterial` `refreshDerivedSheets_` `reservedQtyFromRacks_` `resumenDeImportacion_` `runDataQualityScan` `squashKey_` `sugerirUbicacion_` `undoMoveBatch` |
+| `newRequestId_` | 13588 | 3 | — | `addMovementsBatch_` `archiveOldMovements` `commitImport` `getInitialData` `importDriveFileIntoFolder_` `logClientError` `processMovement` `reassignMaterial` `resolveOwnFile_` `runBackupNow_` `tirarALaPapeleraDeDrive_` `undoMoveBatch` `writeConfigColumns_` |
+| `normalizeString` | 3216 | 16 | — | `addMovementsBatch_` `anotarRotulo_` `buildStockSnapshot_` `calculateStock` `checkDuplicateInValues_` `checkDuplicateMovement_` `dqFillGapLocked_` `getActiveLocksMap_` `getCurrentStockForItem` `getLegacyMaterialId` `getMaterialId` `getMaterialLocksUncached_` `getOutstandingBySite` `loQueCrearia_` `lockMaterial` `manageMaterialLocked_` `mapaDeUbicaciones_` `modifyMovementLocked_` `moveLocationContents` `moverDependencias_` `moverReservasDeTraslados_` `processMovementInner_` `reassignMaterial` `refreshDerivedSheets_` `reservedQtyFromRacks_` `resumenDeImportacion_` `runDataQualityScan` `squashKey_` `sugerirUbicacion_` `undoMoveBatch` |
 | `notasPorHoja_` | 1120 | 9 | — | `aplicarFormatoEstandar_` |
-| `notifyAdminOfError_` | 13619 | 47 | `adminNotifyEmail_` `basicApagado_` `companySettings_` `escHtml_` | `logError_` |
-| `numeroDeFichero_` | 11821 | 12 | — | `leerFilasDelFichero_` |
+| `notifyAdminOfError_` | 13677 | 47 | `adminNotifyEmail_` `basicApagado_` `companySettings_` `escHtml_` | `logError_` |
+| `numeroDeFichero_` | 11879 | 12 | — | `leerFilasDelFichero_` |
 | `oauthCfg_` | 1913 | 4 | — | `getInitialData` `handleOAuthCallback_` |
-| `onEdit` | 14028 | 70 | `basicApagado_` | — |
-| `onOpen` | 13892 | 82 | `basicApagado_` `companySettings_` `createStartHereSheet_` `menuActivateWebApp` `menuArchivarAhora` `menuCheckInstallation` `menuNormalizeStatus` `menuOpenApp` `menuOrganizeDrive` `menuPrepareMasterTemplate` `menuProbarArchivado` `menuReconcile` `menuRevokePublicSharing` `menuRunBackupNow` `menuVerifyMasterTemplate` `showSetupWizardDialog` | — |
-| `onSelectionChange` | 13987 | 23 | `basicApagado_` `companySettings_` | — |
+| `onEdit` | 14086 | 70 | `basicApagado_` | — |
+| `onOpen` | 13950 | 82 | `basicApagado_` `companySettings_` `createStartHereSheet_` `menuActivateWebApp` `menuArchivarAhora` `menuCheckInstallation` `menuNormalizeStatus` `menuOpenApp` `menuOrganizeDrive` `menuPrepareMasterTemplate` `menuProbarArchivado` `menuReconcile` `menuRevokePublicSharing` `menuRunBackupNow` `menuVerifyMasterTemplate` `showSetupWizardDialog` | — |
+| `onSelectionChange` | 14045 | 23 | `basicApagado_` `companySettings_` | — |
 | `organizeDriveFolders_` | 731 | 31 | `backupFolderName_` `docsFolderName_` `feedbackFolderName_` `getMasterFolder_` | `menuOrganizeDrive` `saveSetupWizard` |
-| `packKey_` | 7257 | 3 | — | `readPacks_` |
-| `packMath_` | 7368 | 15 | `roundQty_` | — |
+| `packKey_` | 7315 | 3 | — | `readPacks_` |
+| `packMath_` | 7426 | 15 | `roundQty_` | — |
 | `padRow_` | 631 | 5 | — | `archiveOldMovements` `ensureTrashSheet_` `findMovementById_` `manageMaterialLocked_` `modifyMovementLocked_` |
-| `parseArchiveRow` | 3743 | 57 | `tipoDeMovimiento_` | `addMovementsBatch_` `dailyReportMovements_` `getInitialData` `loadOlderHistory` `manageMaterialLocked_` `modifyMovementLocked_` `parsedHistoryMovements_` `refreshDerivedSheets_` |
-| `parsedHistoryMovements_` | 6165 | 13 | `historyValues_` `parseArchiveRow` | `getInitialData` |
-| `parseEmailsBatch_` | 19826 | 90 | `geminiFetch_` | `scanGmailForDeliveries` |
-| `parseEmailTextAsIncoming_` | 19920 | 104 | `geminiModels_` | — |
-| `parseImportFile` | 12087 | 71 | `importacionConHuella_` `leerFilasDelFichero_` `loQueCrearia_` `requireAuth_` `resumenDeImportacion_` | `_parseImportSheet` `processMovementInner_` |
-| `parseIncomingEmail` | 19268 | 140 | `geminiErrorText_` `geminiFetch_` `incomingDateMode_` `loadConfig` `requireAuth_` `requireQuota_` | `processMovementInner_` `runEmailImport` |
-| `photosToDocPdf_` | 11206 | 111 | `basicNiega_` | `uploadDocGroups_` |
-| `pintarEnlaceEnVentana_` | 14863 | 48 | `escHtml_` | `mostrarEnlaceDeLaApp_` |
+| `parseArchiveRow` | 3801 | 57 | `tipoDeMovimiento_` | `addMovementsBatch_` `dailyReportMovements_` `getInitialData` `loadOlderHistory` `manageMaterialLocked_` `modifyMovementLocked_` `parsedHistoryMovements_` `refreshDerivedSheets_` |
+| `parsedHistoryMovements_` | 6223 | 13 | `historyValues_` `parseArchiveRow` | `getInitialData` |
+| `parseEmailsBatch_` | 19884 | 90 | `geminiFetch_` | `scanGmailForDeliveries` |
+| `parseEmailTextAsIncoming_` | 19978 | 104 | `geminiModels_` | — |
+| `parseImportFile` | 12145 | 71 | `importacionConHuella_` `leerFilasDelFichero_` `loQueCrearia_` `requireAuth_` `resumenDeImportacion_` | `_parseImportSheet` `processMovementInner_` |
+| `parseIncomingEmail` | 19326 | 140 | `geminiErrorText_` `geminiFetch_` `incomingDateMode_` `loadConfig` `requireAuth_` `requireQuota_` | `processMovementInner_` `runEmailImport` |
+| `photosToDocPdf_` | 11264 | 111 | `basicNiega_` | `uploadDocGroups_` |
+| `pintarEnlaceEnVentana_` | 14921 | 48 | `escHtml_` | `mostrarEnlaceDeLaApp_` |
 | `pollLogin` | 2467 | 11 | `makeSessionToken_` `requireQuota_` | `_startGoogleLogin` |
-| `processMovement` | 4253 | 34 | `bumpDataStamp_` `classifyErrorSeverity_` `getUserRole` `logError_` `newRequestId_` `processMovementInner_` `requireQuota_` `setVerifiedAuth_` | `_acWrite` `_aiRemoveKey` `_aiSaveKey` `_backupNow` `_catBarra` `_cfgAddValue` `_cfgCall` `_cfgPickBarra` `_cierreDeTanda` `_clearErrorLog` `_commitImport` `_dismissSysCard` `_doDeleteIncomingItem` `_doDeleteMovementRow` `_doUnlockMany` `_eiSave` `_guardarPrecio` `_guardarUsuario_` `_handleRackPhotoFileChange` `_initMultiMatSection` `_loadAiStatus` `_loadBackupStatus` `_loadDailyReport` `_loadImportHistory` `_loadMatList` `_loadMovIdStatus` `_loadMoves` `_loadOlderHistoryClicked` `_loadSettings` `_loadSpaceUsage` `_loadTrash` `_loadUsersTable` `_locBarra` `_locMarkDirty` `_packSave` `_packsPanelAdd` `_packsPanelDelete` `_packsPanelEdit` `_parseImportSheet` `_pmDirAdd` `_pmDirDelete` `_propagarALaEntrada` `_quitarFotoDeEstante` `_rebuildStockNow` `_refrescarErrorLog` `_renderPmDirectoryTab` `_reportClientError` `_runDataCheck` `_saveArchiveCutoff` `_saveCompanyProfile` `_saveDailyReport` `_savePermSwitch` `_saveWarehouseRoleLabel` `_sendDailyReportNow` `_spotMovementRows` `_submitAttachmentYa` `_tandaPaso` `_toggleBackup` `_undoImport` `_wireSimilarGroups` `deleteUserPermanently` `finishColEdit` `resetColEdit` `runEmailImport` `saveIncomingItem` `saveMonitorSettings` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReassign` |
-| `processMovementInner_` | 4288 | 266 | `addIncoming` `addMovementsBatch_` `addMultiEntry` `addMultiExit` `addUser` `adminAction_` `applyDataQualityFix` `clearErrorLog` `commitImport` `deleteIncoming` `deleteMaterialPack` `deleteMovements` `deleteRackPhoto` `deleteUserRow` `dismissSystemCard` `getAiStatus` `getBackupStatus` `getDailyReportSettings` `getErrorLog` `getMaterialId` `getMaterialPacks` `getPmDirectory` `getSettings` `getSpaceUsage` `getUsers` `listImports` `listMaterials` `loadOlderHistory` `lockMaterial` `logClientError` `manageMaterial` `managePmDirectory` `mergeConfigValues` `mergeLocations` `modifyMovement` `moveLocationContents` `normalizeString` `parseImportFile` `parseIncomingEmail` `reassignMaterial` `refreshDerivedSheetsSafely_` `removeUser` `requireAuth_` `runBackupOnDemand` `runDataQualityScan` `saveColumnPrefs` `saveCompanyProfile` `saveDailyReportSettings` `saveLocationLayout` `saveMaterialPack` `sendDailyReportNow` `setAiKey` `setBackupEnabled` `setMaterialPrice` `setMonitoredMaterials` `setRolePerms` `setWarehouseRoleLabel` `undoImport` `undoMoveBatch` `unlockMaterial` `unlockMaterials` `updateConfig` `updateDocument_` `updateIncoming` `updateMinStockBulk` `updateUser` `uploadRackPhoto` | `processMovement` |
+| `processMovement` | 4311 | 34 | `bumpDataStamp_` `classifyErrorSeverity_` `getUserRole` `logError_` `newRequestId_` `processMovementInner_` `requireQuota_` `setVerifiedAuth_` | `_acWrite` `_aiRemoveKey` `_aiSaveKey` `_backupNow` `_catBarra` `_cfgAddValue` `_cfgCall` `_cfgPickBarra` `_cierreDeTanda` `_clearErrorLog` `_commitImport` `_dismissSysCard` `_doDeleteIncomingItem` `_doDeleteMovementRow` `_doUnlockMany` `_eiSave` `_guardarPrecio` `_guardarUsuario_` `_handleRackPhotoFileChange` `_initMultiMatSection` `_loadAiStatus` `_loadBackupStatus` `_loadDailyReport` `_loadImportHistory` `_loadMatList` `_loadMovIdStatus` `_loadMoves` `_loadOlderHistoryClicked` `_loadSettings` `_loadSpaceUsage` `_loadTrash` `_loadUsersTable` `_locBarra` `_locMarkDirty` `_packSave` `_packsPanelAdd` `_packsPanelDelete` `_packsPanelEdit` `_parseImportSheet` `_pmDirAdd` `_pmDirDelete` `_propagarALaEntrada` `_quitarFotoDeEstante` `_rebuildStockNow` `_refrescarErrorLog` `_renderPmDirectoryTab` `_reportClientError` `_runDataCheck` `_saveArchiveCutoff` `_saveCompanyProfile` `_saveDailyReport` `_savePermSwitch` `_saveWarehouseRoleLabel` `_sendDailyReportNow` `_spotMovementRows` `_submitAttachmentYa` `_tandaPaso` `_toggleBackup` `_undoImport` `_wireSimilarGroups` `deleteUserPermanently` `finishColEdit` `resetColEdit` `runEmailImport` `saveIncomingItem` `saveMonitorSettings` `submitLockMaterial` `submitMultiEntry` `submitMultiExit` `submitReassign` |
+| `processMovementInner_` | 4346 | 266 | `addIncoming` `addMovementsBatch_` `addMultiEntry` `addMultiExit` `addUser` `adminAction_` `applyDataQualityFix` `clearErrorLog` `commitImport` `deleteIncoming` `deleteMaterialPack` `deleteMovements` `deleteRackPhoto` `deleteUserRow` `dismissSystemCard` `getAiStatus` `getBackupStatus` `getDailyReportSettings` `getErrorLog` `getMaterialId` `getMaterialPacks` `getPmDirectory` `getSettings` `getSpaceUsage` `getUsers` `listImports` `listMaterials` `loadOlderHistory` `lockMaterial` `logClientError` `manageMaterial` `managePmDirectory` `mergeConfigValues` `mergeLocations` `modifyMovement` `moveLocationContents` `normalizeString` `parseImportFile` `parseIncomingEmail` `reassignMaterial` `refreshDerivedSheetsSafely_` `removeUser` `requireAuth_` `runBackupOnDemand` `runDataQualityScan` `saveColumnPrefs` `saveCompanyProfile` `saveDailyReportSettings` `saveLocationLayout` `saveMaterialPack` `sendDailyReportNow` `setAiKey` `setBackupEnabled` `setMaterialPrice` `setMonitoredMaterials` `setRolePerms` `setWarehouseRoleLabel` `undoImport` `undoMoveBatch` `unlockMaterial` `unlockMaterials` `updateConfig` `updateDocument_` `updateIncoming` `updateMinStockBulk` `updateUser` `uploadRackPhoto` | `processMovement` |
 | `protegerConAviso_` | 1158 | 8 | — | `aplicarFormatoEstandar_` |
-| `pruneErrorLog_` | 13684 | 20 | — | `getErrorLog` |
-| `pruneOldBackups_` | 8405 | 9 | — | `runBackupNow_` |
+| `pruneErrorLog_` | 13742 | 20 | — | `getErrorLog` |
+| `pruneOldBackups_` | 8463 | 9 | — | `runBackupNow_` |
 | `publicCompany_` | 683 | 4 | `companySettings_` | `getInitialData` `getSettings` `saveCompanyProfile` |
-| `pulse` | 16206 | 24 | `dataStamp_` `getUserRole` `heartbeat` | `_pulseOnce` `_pulseSchedule` |
-| `readPacks_` | 7261 | 29 | `packKey_` `roundQty_` | `getInitialData` `getMaterialPacks` |
+| `pulse` | 16264 | 24 | `dataStamp_` `getUserRole` `heartbeat` | `_pulseOnce` `_pulseSchedule` |
+| `readPacks_` | 7319 | 29 | `packKey_` `roundQty_` | `getInitialData` `getMaterialPacks` |
 | `readWidth_` | 653 | 3 | — | `ensureArchiveHistorySheet_` `ensureTrashSheet_` `findMovementById_` `modifyMovementLocked_` |
-| `reapuntarColumna_` | 16712 | 12 | — | `mergeLocationsLocked_` |
-| `reassignMaterial` | 6722 | 189 | `_soltarCandadoPorReasignacion_` `addMovementsBatch_` `auditLog_` `cleanDisplay_` `getActiveLocksMap_` `getMaterialId` `loadConfig` `logError_` `newRequestId_` `normalizeString` `requireAuth_` | `processMovementInner_` `submitReassign` |
-| `recordTermsAcceptance_` | 14668 | 12 | — | `saveSetupWizard` |
+| `reapuntarColumna_` | 16770 | 12 | — | `mergeLocationsLocked_` |
+| `reassignMaterial` | 6780 | 189 | `_soltarCandadoPorReasignacion_` `addMovementsBatch_` `auditLog_` `cleanDisplay_` `getActiveLocksMap_` `getMaterialId` `loadConfig` `logError_` `newRequestId_` `normalizeString` `requireAuth_` | `processMovementInner_` `submitReassign` |
+| `recordTermsAcceptance_` | 14726 | 12 | — | `saveSetupWizard` |
 | `redirectUri_` | 2254 | 5 | `savedWebAppUrl_` | `getInitialData` `handleOAuthCallback_` |
-| `refreshDerivedSheets_` | 9452 | 429 | `anotarRotulo_` `aplicarAEstantes_` `auditLog_` `describeMatIdFixes_` `ensureArchiveHistorySheet_` `ensureWasteSheet_` `getMaterialId` `historyValues_` `normalizeString` `parseArchiveRow` `round2_` `textCell_` `textSafeRow_` | `addMovementsBatch_` `deleteMovements` `refreshDerivedSheetsSafely_` `refreshOrDefer_` `runReconciliation_` `saveSetupWizard` `undoImport` `undoMoveBatch` |
-| `refreshDerivedSheetsSafely_` | 4917 | 14 | `_clearRefreshPending_` `refreshDerivedSheets_` | `getInitialData` `processMovementInner_` |
-| `refreshOrDefer_` | 4816 | 17 | `_clearRefreshPending_` `refreshDerivedSheets_` | `dqFillGapLocked_` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `modifyMovementLocked_` `updateConfig` |
-| `refreshPending_` | 4933 | 5 | — | `getInitialData` |
+| `refreshDerivedSheets_` | 9510 | 429 | `anotarRotulo_` `aplicarAEstantes_` `auditLog_` `describeMatIdFixes_` `ensureArchiveHistorySheet_` `ensureWasteSheet_` `getMaterialId` `historyValues_` `normalizeString` `parseArchiveRow` `round2_` `textCell_` `textSafeRow_` | `addMovementsBatch_` `deleteMovements` `refreshDerivedSheetsSafely_` `refreshOrDefer_` `runReconciliation_` `saveSetupWizard` `undoImport` `undoMoveBatch` |
+| `refreshDerivedSheetsSafely_` | 4975 | 14 | `_clearRefreshPending_` `refreshDerivedSheets_` | `getInitialData` `processMovementInner_` |
+| `refreshOrDefer_` | 4874 | 17 | `_clearRefreshPending_` `refreshDerivedSheets_` | `dqFillGapLocked_` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `modifyMovementLocked_` `updateConfig` |
+| `refreshPending_` | 4991 | 5 | — | `getInitialData` |
 | `registrarAccesoDenegado_` | 2559 | 36 | `auditLog_` `throttle_` | `requireAuth_` |
-| `removedLocations_` | 17007 | 15 | — | `saveLocationLayout` |
-| `removeStartHereSheet_` | 14681 | 6 | — | `saveSetupWizard` |
-| `removeUser` | 16535 | 24 | `auditLog_` `basicNiega_` `requireAuth_` | `adminAction_` `processMovementInner_` `toggleSelectedUsers` |
-| `removeUser_` | 11483 | 4 | `limpiarUsuarioDeConfig_` | `adminAction_` |
-| `renameCategoryColumn_` | 17333 | 6 | `rewriteArchiveColumn_` | `updateConfig` |
+| `removedLocations_` | 17065 | 15 | — | `saveLocationLayout` |
+| `removeStartHereSheet_` | 14739 | 6 | — | `saveSetupWizard` |
+| `removeUser` | 16593 | 24 | `auditLog_` `basicNiega_` `requireAuth_` | `adminAction_` `processMovementInner_` `toggleSelectedUsers` |
+| `removeUser_` | 11541 | 4 | `limpiarUsuarioDeConfig_` | `adminAction_` |
+| `renameCategoryColumn_` | 17391 | 6 | `rewriteArchiveColumn_` | `updateConfig` |
 | `renamedAppFolders_` | 1890 | 15 | `backupFolderName_` `docsFolderName_` `feedbackFolderName_` `masterFolderName_` | `menuCheckInstallation` |
-| `renameIncomingCategory_` | 17314 | 18 | `textCell_` | `updateConfig` |
+| `renameIncomingCategory_` | 17372 | 18 | `textCell_` | `updateConfig` |
 | `renombrarCabeceras_` | 1312 | 14 | — | `ensureCoreSheets_` |
-| `reportIssue` | 13782 | 71 | `auditLog_` `companySettings_` `feedbackFolderName_` `getOrCreateFolder_` `getUserRole` `loadConfig` `requireQuota_` `savedWebAppUrl_` `setVerifiedAuth_` | `submitReportIssue` |
+| `reportIssue` | 13840 | 71 | `auditLog_` `companySettings_` `feedbackFolderName_` `getOrCreateFolder_` `getUserRole` `loadConfig` `requireQuota_` `savedWebAppUrl_` `setVerifiedAuth_` | `submitReportIssue` |
 | `requireAuth_` | 2632 | 48 | `basicApagado_` `registrarAccesoDenegado_` | `addMultiEntry` `addMultiExit` `addUser` `applyDataQualityFix` `clearErrorLog` `commitImport` `deleteMaterialPack` `deleteMovements` `deleteRackPhoto` `deleteUserRow` `dismissSystemCard` `getAiStatus` `getBackupStatus` `getDailyReportSettings` `getErrorLog` `getMaterialLocks` `getMaterialPacks` `getOutstandingBySite` `getPmDirectory` `getRackPhotos` `getSettings` `getSpaceUsage` `getUsers` `importDriveFileIntoFolder_` `listImports` `listMaterials` `loadConfig` `loadOlderHistory` `lockMaterial` `logClientError` `manageMaterial` `manageMaterialLocked_` `managePmDirectory` `mergeConfigValues` `mergeLocations` `modifyMovement` `moveLocationContents` `parseImportFile` `parseIncomingEmail` `processMovementInner_` `reassignMaterial` `removeUser` `runBackupOnDemand` `runDataQualityScan` `saveBasicIdentity` `saveColumnPrefs` `saveCompanyProfile` `saveDailyReportSettings` `saveLocationLayout` `saveMaterialPack` `saveSetupWizard` `scanGmailForDeliveries` `sendDailyReportNow` `setAiKey` `setBackupEnabled` `setMaterialPrice` `setMonitoredMaterials` `setRolePerms` `setWarehouseRoleLabel` `undoImport` `undoMoveBatch` `unlockMaterial` `unlockMaterials` `updateConfig` `updateMinStockBulk` `updateUser` `uploadRackPhoto` |
 | `requireOwnerContext_` | 2823 | 21 | `basicApagado_` | `archiveOldMovementsTrigger` `checkDeploymentReady` `dailyBackupTrigger` `dailyCheckinTrigger` `dailyReportTrigger` `diagnoseApp_` `menuActivateWebApp` `menuArchivarAhora` `menuNormalizeStatus` `menuPrepareMasterTemplate` `menuProbarArchivado` `menuReconcile` `menuRevokePublicSharing` `menuRunBackupNow` `menuVerifyMasterTemplate` `saveSetupWizard` `saveWebAppUrl` `showSetupWizardDialog` `testGemini_` |
 | `requirePerm_` | 2802 | 13 | `adminNotifyEmail_` `rolePerms_` | `deleteMaterialPack` `deleteMovements` `manageMaterial` `modifyMovement` `saveMaterialPack` `setMaterialPrice` `undoMoveBatch` `updateConfig` |
 | `requireQuota_` | 2448 | 16 | `throttle_` | `addIncoming` `deleteIncoming` `getIncoming` `getInitialData` `getMonitoredMaterials` `getOutstandingBySite` `getSetupState` `parseIncomingEmail` `pollLogin` `processMovement` `reportIssue` `resolveOwnFile_` `updateIncoming` |
-| `reservedQtyFromRacks_` | 3978 | 11 | `normalizeString` | `addMovementsBatch_` `applyReservationsAndFinalize_` `getCurrentStockForItem` |
+| `reservedQtyFromRacks_` | 4036 | 11 | `normalizeString` | `addMovementsBatch_` `applyReservationsAndFinalize_` `getCurrentStockForItem` |
 | `resolveOwnFile_` | 1781 | 26 | `getUserRole` `isFileWithinAppFolder_` `logError_` `newRequestId_` `requireQuota_` `setVerifiedAuth_` | `getPrivateFileData` `getPrivateFileThumbnail` |
-| `resumenDeImportacion_` | 12195 | 19 | `hash32_` `normalizeString` | `commitImport` `parseImportFile` |
-| `revisarConfigFila2_` | 3177 | 26 | — | `menuCheckInstallation` |
+| `resumenDeImportacion_` | 12253 | 19 | `hash32_` `normalizeString` | `commitImport` `parseImportFile` |
+| `revisarConfigFila2_` | 3189 | 26 | — | `menuCheckInstallation` |
 | `revisarUsuarios_` | 2998 | 38 | `adoptarUsuarioDeConfig_` `ensureUsersSheet_` | `menuCheckInstallation` |
-| `rewriteArchiveColumn_` | 17271 | 35 | `textCell_` | `dqFillGapLocked_` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `renameCategoryColumn_` |
-| `richTextForDocLinks_` | 10956 | 16 | — | `addMovementsBatch_` `updateDocument_` |
+| `rewriteArchiveColumn_` | 17329 | 35 | `textCell_` | `dqFillGapLocked_` `manageMaterialLocked_` `mergeConfigValuesLocked_` `mergeLocationsLocked_` `renameCategoryColumn_` |
+| `richTextForDocLinks_` | 11014 | 16 | — | `addMovementsBatch_` `updateDocument_` |
 | `rolePerms_` | 2734 | 10 | — | `canSeeCosts_` `getInitialData` `requirePerm_` |
-| `round2_` | 3318 | 3 | — | `addMovementsBatch_` `refreshDerivedSheets_` `setMaterialPrice` |
-| `round6_` | 3350 | 3 | — | `addMovementsBatch_` |
-| `roundQty_` | 7248 | 5 | — | `packMath_` `readPacks_` `saveMaterialPack` |
-| `runBackupNow_` | 8178 | 97 | `adminNotifyEmail_` `auditLog_` `backupFolderName_` `getOrCreateFolder_` `loadConfig` `logError_` `newRequestId_` `pruneOldBackups_` `writeConfigSnapshot_` | `dailyBackupTrigger` `menuRunBackupNow` `runBackupOnDemand` |
-| `runBackupOnDemand` | 8757 | 7 | `basicNiega_` `requireAuth_` `runBackupNow_` | `_backupNow` `processMovementInner_` |
-| `runCheckin_` | 8837 | 92 | `basicApagado_` `companySettings_` `escHtml_` `loadConfig` | `dailyCheckinTrigger` |
-| `runDailyReport_` | 9166 | 55 | `basicApagado_` `companySettings_` `dailyReportHtml_` `dailyReportMovements_` `dailyReportRecipients_` `dailyReportSettings_` `diaDelInforme_` `fechaUS_` `userDirectory_` | `dailyReportTrigger` `sendDailyReportNow` |
-| `runDataQualityScan` | 18680 | 400 | `auditLog_` `dqDigitsOf_` `dqEditDistance_` `dqId_` `dqReadRows_` `getMaterialId` `normalizeString` `requireAuth_` `squashKey_` `tipoDeMovimiento_` | `_runDataCheck` `processMovementInner_` |
-| `runReconciliation_` | 13055 | 4 | `refreshDerivedSheets_` | `adminAction_` `menuReconcile` |
-| `safeStr_` | 3308 | 5 | — | `getIncoming` |
-| `saldarEstantes_` | 4180 | 9 | — | `applyReservationsAndFinalize_` `buildStockSnapshot_` `getCurrentStockForItem` |
-| `sanitizeErrorContext_` | 13519 | 10 | — | `logError_` |
-| `saveAvgCostUpdates_` | 11551 | 32 | `getMaterialId` `textCell_` | `addMovementsBatch_` `setMaterialPrice` |
+| `round2_` | 3330 | 3 | — | `addMovementsBatch_` `refreshDerivedSheets_` `setMaterialPrice` |
+| `round6_` | 3362 | 3 | — | `addMovementsBatch_` |
+| `roundQty_` | 7306 | 5 | — | `packMath_` `readPacks_` `saveMaterialPack` |
+| `runBackupNow_` | 8236 | 97 | `adminNotifyEmail_` `auditLog_` `backupFolderName_` `getOrCreateFolder_` `loadConfig` `logError_` `newRequestId_` `pruneOldBackups_` `writeConfigSnapshot_` | `dailyBackupTrigger` `menuRunBackupNow` `runBackupOnDemand` |
+| `runBackupOnDemand` | 8815 | 7 | `basicNiega_` `requireAuth_` `runBackupNow_` | `_backupNow` `processMovementInner_` |
+| `runCheckin_` | 8895 | 92 | `basicApagado_` `companySettings_` `escHtml_` `loadConfig` | `dailyCheckinTrigger` |
+| `runDailyReport_` | 9224 | 55 | `basicApagado_` `companySettings_` `dailyReportHtml_` `dailyReportMovements_` `dailyReportRecipients_` `dailyReportSettings_` `diaDelInforme_` `fechaUS_` `userDirectory_` | `dailyReportTrigger` `sendDailyReportNow` |
+| `runDataQualityScan` | 18738 | 400 | `auditLog_` `dqDigitsOf_` `dqEditDistance_` `dqId_` `dqReadRows_` `getMaterialId` `normalizeString` `requireAuth_` `squashKey_` `tipoDeMovimiento_` | `_runDataCheck` `processMovementInner_` |
+| `runReconciliation_` | 13113 | 4 | `refreshDerivedSheets_` | `adminAction_` `menuReconcile` |
+| `safeStr_` | 3320 | 5 | — | `getIncoming` |
+| `saldarEstantes_` | 4238 | 9 | — | `applyReservationsAndFinalize_` `buildStockSnapshot_` `getCurrentStockForItem` |
+| `sanitizeErrorContext_` | 13577 | 10 | — | `logError_` |
+| `saveAvgCostUpdates_` | 11609 | 32 | `getMaterialId` `textCell_` | `addMovementsBatch_` `setMaterialPrice` |
 | `saveBasicIdentity` | 300 | 24 | `basicApagado_` `getUserRole` `requireAuth_` `setVerifiedAuth_` | `_quienGuardar` |
-| `saveColumnPrefs` | 16848 | 23 | `auditLog_` `requireAuth_` | `finishColEdit` `processMovementInner_` `resetColEdit` |
-| `saveCompanyProfile` | 16879 | 40 | `auditLog_` `companySettings_` `docsFolderName_` `getOrCreateFolder_` `publicCompany_` `requireAuth_` `trashFileQuietly_` | `_saveCompanyProfile` `processMovementInner_` |
-| `saveDailyReportSettings` | 9342 | 24 | `auditLog_` `ensureDailyReportTrigger_` `getDailyReportSettings` `requireAuth_` | `_saveDailyReport` `processMovementInner_` |
+| `saveColumnPrefs` | 16906 | 23 | `auditLog_` `requireAuth_` | `finishColEdit` `processMovementInner_` `resetColEdit` |
+| `saveCompanyProfile` | 16937 | 40 | `auditLog_` `companySettings_` `docsFolderName_` `getOrCreateFolder_` `publicCompany_` `requireAuth_` `trashFileQuietly_` | `_saveCompanyProfile` `processMovementInner_` |
+| `saveDailyReportSettings` | 9400 | 24 | `auditLog_` `ensureDailyReportTrigger_` `getDailyReportSettings` `requireAuth_` | `_saveDailyReport` `processMovementInner_` |
 | `savedWebAppUrl_` | 2219 | 3 | — | `invitarUsuario_` `redirectUri_` `reportIssue` |
-| `saveLocationLayout` | 16950 | 53 | `auditLog_` `forgetRackPhotos_` `locationBlockReason_` `locationUsage_` `removedLocations_` `requireAuth_` `writeConfigColumns_` | `_locMarkDirty` `processMovementInner_` |
-| `saveMaterialPack` | 7299 | 38 | `auditLog_` `ensurePacksSheet_` `requireAuth_` `requirePerm_` `roundQty_` `textSafeRow_` | `_packSave` `_packsPanelAdd` `_packsPanelEdit` `processMovementInner_` |
+| `saveLocationLayout` | 17008 | 53 | `auditLog_` `forgetRackPhotos_` `locationBlockReason_` `locationUsage_` `removedLocations_` `requireAuth_` `writeConfigColumns_` | `_locMarkDirty` `processMovementInner_` |
+| `saveMaterialPack` | 7357 | 38 | `auditLog_` `ensurePacksSheet_` `requireAuth_` `requirePerm_` `roundQty_` `textSafeRow_` | `_packSave` `_packsPanelAdd` `_packsPanelEdit` `processMovementInner_` |
 | `saveSetupWizard` | 1327 | 138 | `auditLog_` `companySettings_` `docsFolderName_` `ensureBackupTrigger_` `ensureCheckinTrigger_` `ensureCoreSheets_` `ensureUsersSheet_` `folderPrefixFor_` `getOrCreateFolder_` `organizeDriveFolders_` `recordTermsAcceptance_` `refreshDerivedSheets_` `removeStartHereSheet_` `requireAuth_` `requireOwnerContext_` `setVerifiedAuth_` `textCell_` `writeConfigColumn_` `writeConfigColumns_` | `wizFinish` |
-| `saveWebAppUrl` | 14773 | 23 | `requireOwnerContext_` | `selfActivateWebApp_` |
-| `scanGmailForDeliveries` | 19748 | 75 | `basicNiega_` `isGmailScanEnabled` `parseEmailsBatch_` `requireAuth_` | — |
-| `selfActivateWebApp_` | 14945 | 96 | `_findWebAppDeploymentId_` `_scriptApiRequest_` `auditLog_` `idDeDespliegue_` `saveWebAppUrl` | `menuActivateWebApp` |
-| `sendBatchNotifyEmail_` | 6351 | 50 | `basicApagado_` `companySettings_` | `addMovementsBatch_` |
-| `sendDailyReportNow` | 9369 | 11 | `dailyReportRecipients_` `dailyReportSettings_` `requireAuth_` `runDailyReport_` | `_sendDailyReportNow` `processMovementInner_` |
-| `sendPmGroupedEmails_` | 10011 | 41 | `basicApagado_` `companySettings_` `displayName` `getPmDirectory` | `addMultiEntry` |
+| `saveWebAppUrl` | 14831 | 23 | `requireOwnerContext_` | `selfActivateWebApp_` |
+| `scanGmailForDeliveries` | 19806 | 75 | `basicNiega_` `isGmailScanEnabled` `parseEmailsBatch_` `requireAuth_` | — |
+| `selfActivateWebApp_` | 15003 | 96 | `_findWebAppDeploymentId_` `_scriptApiRequest_` `auditLog_` `idDeDespliegue_` `saveWebAppUrl` | `menuActivateWebApp` |
+| `sendBatchNotifyEmail_` | 6409 | 50 | `basicApagado_` `companySettings_` | `addMovementsBatch_` |
+| `sendDailyReportNow` | 9427 | 11 | `dailyReportRecipients_` `dailyReportSettings_` `requireAuth_` `runDailyReport_` | `_sendDailyReportNow` `processMovementInner_` |
+| `sendPmGroupedEmails_` | 10069 | 41 | `basicApagado_` `companySettings_` `displayName` `getPmDirectory` | `addMultiEntry` |
 | `serverSecret_` | 2229 | 6 | — | `makeSessionToken_` `menuCheckInstallation` `verifySessionToken_` |
 | `setAiKey` | 2075 | 110 | `auditLog_` `basicNiega_` `geminiErrorText_` `geminiFetch_` `requireAuth_` | `_aiRemoveKey` `_aiSaveKey` `processMovementInner_` |
-| `setBackupEnabled` | 8732 | 20 | `auditLog_` `backupEnabled_` `basicNiega_` `dailyBackupTrigger` `ensureBackupTrigger_` `requireAuth_` | `_toggleBackup` `processMovementInner_` |
-| `setMaterialPrice` | 11627 | 41 | `auditLog_` `canSeeCosts_` `cleanDisplay_` `getMaterialId` `loadConfig` `requireAuth_` `requirePerm_` `round2_` `saveAvgCostUpdates_` | `_guardarPrecio` `processMovementInner_` |
-| `setMonitoredMaterials` | 20130 | 12 | `requireAuth_` | `processMovementInner_` `saveMonitorSettings` |
+| `setBackupEnabled` | 8790 | 20 | `auditLog_` `backupEnabled_` `basicNiega_` `dailyBackupTrigger` `ensureBackupTrigger_` `requireAuth_` | `_toggleBackup` `processMovementInner_` |
+| `setMaterialPrice` | 11685 | 41 | `auditLog_` `canSeeCosts_` `cleanDisplay_` `getMaterialId` `loadConfig` `requireAuth_` `requirePerm_` `round2_` `saveAvgCostUpdates_` | `_guardarPrecio` `processMovementInner_` |
+| `setMonitoredMaterials` | 20188 | 12 | `requireAuth_` | `processMovementInner_` `saveMonitorSettings` |
 | `setRolePerms` | 2745 | 11 | `auditLog_` `basicNiega_` `requireAuth_` | `_savePermSwitch` `processMovementInner_` |
 | `setVerifiedAuth_` | 2520 | 1 | — | `archiveOldMovementsTrigger` `dailyBackupTrigger` `dailyReportTrigger` `diagnoseApp_` `getInitialData` `getOutstandingBySite` `menuActivateWebApp` `menuArchivarAhora` `menuNormalizeStatus` `menuProbarArchivado` `menuReconcile` `menuRevokePublicSharing` `menuRunBackupNow` `processMovement` `reportIssue` `resolveOwnFile_` `saveBasicIdentity` `saveSetupWizard` |
 | `setWarehouseRoleLabel` | 2766 | 10 | `auditLog_` `requireAuth_` `warehouseRoleLabel_` | `_saveWarehouseRoleLabel` `processMovementInner_` |
-| `sheetLink_` | 14488 | 4 | — | `createStartHereSheet_` |
-| `shortStockTag_` | 4765 | 10 | — | `addMovementsBatch_` |
-| `showSetupWizardDialog` | 14694 | 21 | `explainDialogPermission_` `requireOwnerContext_` | `onOpen` |
-| `spaceEstimate_` | 8537 | 70 | — | `getSpaceUsage` |
-| `squashKey_` | 18654 | 3 | `normalizeString` | `runDataQualityScan` |
-| `statusForMoveType_` | 15955 | 11 | — | `addMovementsBatch_` `menuNormalizeStatus` |
-| `stockAfterParaIds_` | 4856 | 38 | `applyReservationsAndFinalize_` `buildStockFromDerivedSheets_` `getActiveLocksMap_` | `manageMaterialLocked_` `modifyMovementLocked_` |
-| `sugerirUbicacion_` | 5115 | 9 | `distanciaEdicion_` `normalizeString` | `addMovementsBatch_` |
-| `sysDismissedSet_` | 13315 | 9 | `sysDismissKey_` | `getSystemActivity_` |
-| `sysDismissKey_` | 13311 | 3 | — | `dismissSystemCard` `sysDismissedSet_` |
-| `testGemini_` | 19732 | 15 | `geminiModel_` `geminiUrl_` `requireOwnerContext_` | — |
-| `textCell_` | 3285 | 5 | — | `addUser` `addUser_` `auditLog_` `backfillMovementIds_` `lockMaterial` `logError_` `managePmDirectory` `menuNormalizeStatus` `moverReservasDeTraslados_` `refreshDerivedSheets_` `renameIncomingCategory_` `rewriteArchiveColumn_` `saveAvgCostUpdates_` `saveSetupWizard` `textSafeRow_` `updateConfig` `updateMinStockBulk` `updateMinStock_` `updateTruck_` `updateUser` `uploadRackPhoto` `writeConfigColumns_` `writeMovIdColumn_` |
-| `textSafeRow_` | 3301 | 3 | `textCell_` | `addIncoming` `addMovementsBatch_` `borrarFilasEnTanda_` `escribirHojaCompleta_` `manageMaterialLocked_` `modifyMovementLocked_` `moverDependencias_` `refreshDerivedSheets_` `saveMaterialPack` `updateIncoming` `writeConfigSnapshot_` |
+| `sheetLink_` | 14546 | 4 | — | `createStartHereSheet_` |
+| `shortStockTag_` | 4823 | 10 | — | `addMovementsBatch_` |
+| `showSetupWizardDialog` | 14752 | 21 | `explainDialogPermission_` `requireOwnerContext_` | `onOpen` |
+| `spaceEstimate_` | 8595 | 70 | — | `getSpaceUsage` |
+| `squashKey_` | 18712 | 3 | `normalizeString` | `runDataQualityScan` |
+| `statusForMoveType_` | 16013 | 11 | — | `addMovementsBatch_` `menuNormalizeStatus` |
+| `stockAfterParaIds_` | 4914 | 38 | `applyReservationsAndFinalize_` `buildStockFromDerivedSheets_` `getActiveLocksMap_` | `manageMaterialLocked_` `modifyMovementLocked_` |
+| `sugerirUbicacion_` | 5173 | 9 | `distanciaEdicion_` `normalizeString` | `addMovementsBatch_` |
+| `sysDismissedSet_` | 13373 | 9 | `sysDismissKey_` | `getSystemActivity_` |
+| `sysDismissKey_` | 13369 | 3 | — | `dismissSystemCard` `sysDismissedSet_` |
+| `testGemini_` | 19790 | 15 | `geminiModel_` `geminiUrl_` `requireOwnerContext_` | — |
+| `textCell_` | 3297 | 5 | — | `addUser` `addUser_` `auditLog_` `backfillMovementIds_` `lockMaterial` `logError_` `managePmDirectory` `menuNormalizeStatus` `moverReservasDeTraslados_` `refreshDerivedSheets_` `renameIncomingCategory_` `rewriteArchiveColumn_` `saveAvgCostUpdates_` `saveSetupWizard` `textSafeRow_` `updateConfig` `updateMinStockBulk` `updateMinStock_` `updateTruck_` `updateUser` `uploadRackPhoto` `writeConfigColumns_` `writeMovIdColumn_` |
+| `textSafeRow_` | 3313 | 3 | `textCell_` | `addIncoming` `addMovementsBatch_` `borrarFilasEnTanda_` `escribirHojaCompleta_` `manageMaterialLocked_` `modifyMovementLocked_` `moverDependencias_` `refreshDerivedSheets_` `saveMaterialPack` `updateIncoming` `writeConfigSnapshot_` |
 | `throttle_` | 2423 | 24 | — | `heartbeat` `registrarAccesoDenegado_` `requireQuota_` |
-| `tipoDeMovimiento_` | 7025 | 9 | — | `buildStockSnapshot_` `getCurrentStockForItem` `getOutstandingBySite` `parseArchiveRow` `runDataQualityScan` |
-| `tirarALaPapeleraDeDrive_` | 10657 | 30 | `basicApagado_` `isFileWithinAppFolder_` `logError_` `newRequestId_` | `deleteRackPhoto` `forgetRackPhotos_` `trashDroppedDocs_` `uploadRackPhoto` |
-| `totalEnEstantes_` | 4168 | 5 | — | `applyMovementToSnapshot_` `applyReservationsAndFinalize_` `buildStockSnapshot_` `getCurrentStockForItem` |
-| `totalesDelTablero_` | 9888 | 6 | — | `getInitialData` |
-| `trashDroppedDocs_` | 10692 | 27 | `docIdSigueEnUso_` `docLinkFileId_` `tirarALaPapeleraDeDrive_` | `updateDocument_` |
-| `trashFileQuietly_` | 16935 | 4 | — | `saveCompanyProfile` |
-| `ubicacionDeLlegada_` | 5098 | 7 | `cuentaComoAjuste_` | `addMovementsBatch_` |
-| `undoImport` | 12822 | 64 | `auditLog_` `borrarFilasEnTanda_` `esDeLaImportacion_` `movimientosEditados_` `refreshDerivedSheets_` `requireAuth_` `withStockLock_` | `_undoImport` `processMovementInner_` |
-| `undoMoveBatch` | 12972 | 82 | `auditLog_` `borrarFilasEnTanda_` `buildStockSnapshot_` `getActiveLocksMap_` `getMaterialId` `logError_` `movementValues_` `moverReservasDeTraslados_` `newRequestId_` `normalizeString` `refreshDerivedSheets_` `requireAuth_` `requirePerm_` `withStockLock_` | `_vacDeshacerAhora` `processMovementInner_` |
-| `uniqueMovId_` | 13113 | 8 | `newMovId_` | `addMovementsBatch_` `backfillMovementIds_` `dedupeMovementIds_` |
-| `unlockMaterial` | 10434 | 65 | `auditLog_` `candadosDespues_` `requireAuth_` | `_doUnlockMaterial` `processMovementInner_` |
-| `unlockMaterials` | 10516 | 43 | `auditLog_` `candadosDespues_` `requireAuth_` | `_doUnlockMany` `processMovementInner_` |
-| `updateConfig` | 17370 | 185 | `archiveOldMovements` `auditLog_` `cleanDisplay_` `ensureArchiveHistorySheet_` `ensureArchiveTrigger_` `refreshOrDefer_` `renameCategoryColumn_` `renameIncomingCategory_` `requireAuth_` `requirePerm_` `textCell_` `withStockLock_` | `_cfgAddValue` `_cfgCall` `_saveArchiveCutoff` `processMovementInner_` |
-| `updateDocument_` | 10721 | 83 | `richTextForDocLinks_` `trashDroppedDocs_` `uploadDocGroups_` `uploadFiles_` | `processMovementInner_` |
-| `updateIncoming` | 18535 | 51 | `cleanDisplay_` `ensureIncomingSheet_` `getUserRole` `incomingDateCell_` `incomingDateMode_` `incomingStatus_` `requireQuota_` `textSafeRow_` `uploadIncomingDoc_` `withStockLock_` | `_alsoArrivedSave` `processMovementInner_` `saveIncomingItem` |
-| `updateMinStock_` | 11488 | 12 | `textCell_` | `adminAction_` |
-| `updateMinStockBulk` | 11506 | 32 | `auditLog_` `requireAuth_` `textCell_` | `processMovementInner_` `saveMonitorSettings` |
-| `updateTruck_` | 11412 | 13 | `textCell_` | `adminAction_` |
-| `updateUser` | 16471 | 63 | `auditLog_` `basicNiega_` `requireAuth_` `textCell_` | `_guardarUsuario_` `processMovementInner_` `toggleSelectedUsers` |
-| `uploadDocGroups_` | 11137 | 66 | `docsFolderName_` `getOrCreateFolder_` `importDriveFileIntoFolder_` `photosToDocPdf_` | `addMovementsBatch_` `updateDocument_` |
-| `uploadFiles_` | 10973 | 19 | `docsFolderName_` `getOrCreateFolder_` | `addMovementsBatch_` `updateDocument_` `uploadIncomingDoc_` |
-| `uploadIncomingDoc_` | 18525 | 9 | `uploadFiles_` | `addIncoming` `updateIncoming` |
-| `uploadRackPhoto` | 10851 | 55 | `auditLog_` `basicNiega_` `docLinkFileId_` `docsFolderName_` `ensureRackPhotosSheet_` `getOrCreateFolder_` `requireAuth_` `textCell_` `tirarALaPapeleraDeDrive_` | `_handleRackPhotoFileChange` `processMovementInner_` |
-| `userDirectory_` | 16286 | 19 | — | `getInitialData` `runDailyReport_` |
+| `tipoDeMovimiento_` | 7083 | 9 | — | `buildStockSnapshot_` `getCurrentStockForItem` `getOutstandingBySite` `parseArchiveRow` `runDataQualityScan` |
+| `tirarALaPapeleraDeDrive_` | 10715 | 30 | `basicApagado_` `isFileWithinAppFolder_` `logError_` `newRequestId_` | `deleteRackPhoto` `forgetRackPhotos_` `trashDroppedDocs_` `uploadRackPhoto` |
+| `totalEnEstantes_` | 4226 | 5 | — | `applyMovementToSnapshot_` `applyReservationsAndFinalize_` `buildStockSnapshot_` `getCurrentStockForItem` |
+| `totalesDelTablero_` | 9946 | 6 | — | `getInitialData` |
+| `trashDroppedDocs_` | 10750 | 27 | `docIdSigueEnUso_` `docLinkFileId_` `tirarALaPapeleraDeDrive_` | `updateDocument_` |
+| `trashFileQuietly_` | 16993 | 4 | — | `saveCompanyProfile` |
+| `ubicacionDeLlegada_` | 5156 | 7 | `cuentaComoAjuste_` | `addMovementsBatch_` |
+| `undoImport` | 12880 | 64 | `auditLog_` `borrarFilasEnTanda_` `esDeLaImportacion_` `movimientosEditados_` `refreshDerivedSheets_` `requireAuth_` `withStockLock_` | `_undoImport` `processMovementInner_` |
+| `undoMoveBatch` | 13030 | 82 | `auditLog_` `borrarFilasEnTanda_` `buildStockSnapshot_` `getActiveLocksMap_` `getMaterialId` `logError_` `movementValues_` `moverReservasDeTraslados_` `newRequestId_` `normalizeString` `refreshDerivedSheets_` `requireAuth_` `requirePerm_` `withStockLock_` | `_vacDeshacerAhora` `processMovementInner_` |
+| `uniqueMovId_` | 13171 | 8 | `newMovId_` | `addMovementsBatch_` `backfillMovementIds_` `dedupeMovementIds_` |
+| `unlockMaterial` | 10492 | 65 | `auditLog_` `candadosDespues_` `requireAuth_` | `_doUnlockMaterial` `processMovementInner_` |
+| `unlockMaterials` | 10574 | 43 | `auditLog_` `candadosDespues_` `requireAuth_` | `_doUnlockMany` `processMovementInner_` |
+| `updateConfig` | 17428 | 185 | `archiveOldMovements` `auditLog_` `cleanDisplay_` `ensureArchiveHistorySheet_` `ensureArchiveTrigger_` `refreshOrDefer_` `renameCategoryColumn_` `renameIncomingCategory_` `requireAuth_` `requirePerm_` `textCell_` `withStockLock_` | `_cfgAddValue` `_cfgCall` `_saveArchiveCutoff` `processMovementInner_` |
+| `updateDocument_` | 10779 | 83 | `richTextForDocLinks_` `trashDroppedDocs_` `uploadDocGroups_` `uploadFiles_` | `processMovementInner_` |
+| `updateIncoming` | 18593 | 51 | `cleanDisplay_` `ensureIncomingSheet_` `getUserRole` `incomingDateCell_` `incomingDateMode_` `incomingStatus_` `requireQuota_` `textSafeRow_` `uploadIncomingDoc_` `withStockLock_` | `_alsoArrivedSave` `processMovementInner_` `saveIncomingItem` |
+| `updateMinStock_` | 11546 | 12 | `textCell_` | `adminAction_` |
+| `updateMinStockBulk` | 11564 | 32 | `auditLog_` `requireAuth_` `textCell_` | `processMovementInner_` `saveMonitorSettings` |
+| `updateTruck_` | 11470 | 13 | `textCell_` | `adminAction_` |
+| `updateUser` | 16529 | 63 | `auditLog_` `basicNiega_` `requireAuth_` `textCell_` | `_guardarUsuario_` `processMovementInner_` `toggleSelectedUsers` |
+| `uploadDocGroups_` | 11195 | 66 | `docsFolderName_` `getOrCreateFolder_` `importDriveFileIntoFolder_` `photosToDocPdf_` | `addMovementsBatch_` `updateDocument_` |
+| `uploadFiles_` | 11031 | 19 | `docsFolderName_` `getOrCreateFolder_` | `addMovementsBatch_` `updateDocument_` `uploadIncomingDoc_` |
+| `uploadIncomingDoc_` | 18583 | 9 | `uploadFiles_` | `addIncoming` `updateIncoming` |
+| `uploadRackPhoto` | 10909 | 55 | `auditLog_` `basicNiega_` `docLinkFileId_` `docsFolderName_` `ensureRackPhotosSheet_` `getOrCreateFolder_` `requireAuth_` `textCell_` `tirarALaPapeleraDeDrive_` | `_handleRackPhotoFileChange` `processMovementInner_` |
+| `userDirectory_` | 16344 | 19 | — | `getInitialData` `runDailyReport_` |
 | `verifySessionToken_` | 2296 | 12 | `serverSecret_` | `getUserRole` |
 | `warehouseRoleLabel_` | 2761 | 4 | — | `getInitialData` `setWarehouseRoleLabel` |
-| `withStockLock_` | 4681 | 8 | — | `addIncoming` `applyDataQualityFix` `backfillMovementIds_` `deleteIncoming` `deleteMovements` `manageMaterial` `mergeConfigValues` `mergeLocations` `modifyMovement` `undoImport` `undoMoveBatch` `updateConfig` `updateIncoming` |
+| `withStockLock_` | 4739 | 8 | — | `addIncoming` `applyDataQualityFix` `backfillMovementIds_` `deleteIncoming` `deleteMovements` `manageMaterial` `mergeConfigValues` `mergeLocations` `modifyMovement` `undoImport` `undoMoveBatch` `updateConfig` `updateIncoming` |
 | `writeConfigColumn_` | 1469 | 3 | `writeConfigColumns_` | `commitImport` `mergeConfigValuesLocked_` `saveSetupWizard` |
 | `writeConfigColumns_` | 1519 | 99 | `logError_` `newRequestId_` `textCell_` | `commitImport` `mergeLocationsLocked_` `saveLocationLayout` `saveSetupWizard` `writeConfigColumn_` |
-| `writeConfigSnapshot_` | 8342 | 62 | `textSafeRow_` | `runBackupNow_` |
-| `writeMovIdColumn_` | 13125 | 12 | `ensureArchiveWidth_` `textCell_` | `addMovementsBatch_` `archiveOldMovements` |
+| `writeConfigSnapshot_` | 8400 | 62 | `textSafeRow_` | `runBackupNow_` |
+| `writeMovIdColumn_` | 13183 | 12 | `ensureArchiveWidth_` `textCell_` | `addMovementsBatch_` `archiveOldMovements` |
 
 ## Navegador — `Index_v3_fixed.html`
 

@@ -128,7 +128,7 @@
 // Version handshake — bump this whenever Code.gs and Index.html change together.
 // getInitialData() returns it; the frontend compares against its own APP_VERSION
 // and warns if they differ (i.e. one file was deployed without the other).
-var APP_VERSION = '17.26';
+var APP_VERSION = '17.27';
 // Build fingerprint — a short hash of the two shipped files, written by
 // tools/build-fingerprint.js and shown next to the version in the app.
 //
@@ -140,7 +140,7 @@ var APP_VERSION = '17.26';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'ddb87c09';
+var APP_BUILD = '838acfac';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -3070,9 +3070,21 @@ function loadConfig() {
   requireAuth_();
   var ss  = SpreadsheetApp.getActiveSpreadsheet();
   var cfg = ss.getSheetByName(SHEETS.CONFIG);
-  if (!cfg) return {};
-  var data = cfg.getDataRange().getValues();
+  /* SIN HOJA, LAS LISTAS VACÍAS — no un objeto vacío.
+   *
+   * Devolvía `{}`, y eso convierte «no hay categorías» en «la palabra
+   * categorías no existe», que para quien lo lee son dos cosas muy distintas:
+   * `config.categories.filter(...)` revienta con la segunda y funciona con la
+   * primera. Hay 147 `.filter(` en la pantalla y ninguna tiene por qué saber
+   * que esta función tenía dos formas de contestar.
+   *
+   * Sale de la copia recién instalada de Jose (28/12), donde faltaba la hoja
+   * `CONFIG` entera. Desde MU-44 esa hoja se crea sola al abrir, así que este
+   * camino ya casi no se pisa — pero «casi» no es «nunca», y la forma de la
+   * respuesta no debería depender de que exista una pestaña. */
   var c = { projects: [], categories: [], suppliers: [], locations: [], users: [], trucks: [], minStock: {}, avgCost: {} };
+  if (!cfg) return c;
+  var data = cfg.getDataRange().getValues();
 
   for (var i = 1; i < data.length; i++) {
     var row = data[i];
@@ -3420,6 +3432,52 @@ function getInitialData(sessionToken) {
 
     var ss       = SpreadsheetApp.getActiveSpreadsheet();
     var archive  = ss.getSheetByName(SHEETS.ARCHIVE);
+
+    /* ── MU-44 · UNA COPIA RECIÉN HECHA NO TIENE SUS PESTAÑAS, Y HASTA HOY NO
+     *           HABÍA FORMA DE QUE LAS TUVIERA ───────────────────────────────
+     *
+     * Jose, 28/12, con la copia gratis recién instalada: *"INGRESE MIS DATOS
+     * OTRA VEZ Y RECARGUE OTRA VEZ Y LA APP NO ESTA GUARDANDO LOS DATOS, Y NO
+     * QUIERO QUE EL CLIENTE LUEGO DE USAR LA APP POR UNAS HORAS VEA QUE NADA DE
+     * LO QUE HIZO SE GUARDO"*. Y su captura de la hoja: dos pestañas,
+     * `START HERE` y `ERROR_LOG`. Ni `MASTER_ARCHIVE_V3` ni `CONFIG`.
+     *
+     * No era que fallara a veces. **En la versión gratis no podía funcionar
+     * nunca**, y la cadena es corta:
+     *
+     *   · `processMovementInner_` —por donde pasa TODA acción del cliente—
+     *     empieza con `if (!archive) throw 'Archive sheet not found.'`
+     *   · esa hoja la crea una sola función, `ensureCoreSheets_`
+     *   · a la que sólo se llegaba desde el asistente de instalación y desde el
+     *     menú de la hoja
+     *   · y los dos están cerrados en Básico: el asistente porque
+     *     `getSetupState` sale en su primera línea, el menú porque `onOpen`
+     *     sale en la suya.
+     *
+     * O sea: una plantilla limpia es lo correcto —el cliente debe recibir una
+     * hoja vacía, no una con datos de otro—, y **la app es la que tiene que
+     * saber hacerse sus pestañas**. Aquí, que es por donde entra todo el mundo,
+     * en las dos ediciones, siempre.
+     *
+     * Se hace SÓLO si falta alguna, así que en una copia sana no cuesta ni una
+     * escritura. Y `ensureCoreSheets_` ya era segura sobre datos existentes: no
+     * toca ninguna celda que tenga texto, sólo crea lo que no está y rellena
+     * las cabeceras en blanco.
+     *
+     * Lo que esto arregla y las otras formas no: **las copias que ya están
+     * repartidas**. Desde el 26/12 el enlace `/copy` está en acopio.net. Quien
+     * se llevó una se la arregla sola la próxima vez que abra la app, sin
+     * pegar nada y sin enterarse. */
+    if (!archive || !ss.getSheetByName(SHEETS.CONFIG)) {
+      try {
+        ensureCoreSheets_(ss);
+        archive = ss.getSheetByName(SHEETS.ARCHIVE);
+      } catch (eHojas) {
+        /* Si ni esto se puede, la app sigue abriendo y enseñando lo que haya.
+         * Entrar a una pantalla vacía es malo; no entrar es peor. */
+        Logger.log('ensureCoreSheets_ en getInitialData: ' + (eHojas && eHojas.message));
+      }
+    }
     var config   = loadConfig();
     // The CONFIG sheet also holds the legacy user list and the admin email. The
     // frontend never reads either one, so strip them instead of shipping the

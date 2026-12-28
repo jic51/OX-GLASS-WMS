@@ -6998,7 +6998,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.26';
+var APP_VERSION = '17.27';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -7023,7 +7023,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'ddb87c09';
+var APP_BUILD = '838acfac';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -38487,6 +38487,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.27',
+    titulo: 'A brand-new copy makes its own tabs \u2014 so your first day is saved',
+    puntos: [
+      '<b>A copy made from the free template had no tabs of its own, and nothing in Acopio Basic could create them.</b> Every movement you recorded died against \u201cArchive sheet not found\u201d, so a whole afternoon of work was gone on the next reload.',
+      '<b>The app now makes its own tabs the first time you open it</b>, in both editions. You do not have to do anything, and a copy you already made repairs itself the next time you open it.',
+      'On a copy that is already set up nothing is written: it only looks, and only creates what is missing.',
+      'The server still refuses to write when there is nowhere to write \u2014 that guard is the thing that keeps your numbers honest. What changed is that there is always somewhere.'
+    ],
+    antes:  'A new copy could not save anything, ever',
+    ahora:  'It makes its own tabs the first time you open it' },
+
   { ver: '17.26',
     titulo: 'Acopio Basic says no before you do the work, not after',
     puntos: [
@@ -38519,17 +38530,6 @@ var NOVEDADES = [
     ],
     antes:  'One list, two spellings',
     ahora:  'One rule, in one place' },
-
-  { ver: '17.23',
-    titulo: 'The category no longer comes pre-chosen',
-    puntos: [
-      '<b>A dropdown with no empty option opens on the first item in the list.</b> So a movement saved without touching that field was filed under whatever came first alphabetically \u2014 and in most warehouses that is BONEYARD, which is exactly the category for leftovers.',
-      'No error, no warning, and the record is wrong for good. Anything that landed there by accident got mixed in with what really belongs there, and nobody goes looking for it later.',
-      '<b>It now opens on \u201cSelect a category\u2026\u201d</b>, and Save stays off until you pick one \u2014 saying so next to the button, before you press it.',
-      'The category <i>filters</i> are unchanged: there an empty choice means \u201call categories\u201d, which is a real answer.'
-    ],
-    antes:  'Saved as BONEYARD without anyone choosing it',
-    ahora:  'Nothing chosen until you choose it' },
 
 
 ];

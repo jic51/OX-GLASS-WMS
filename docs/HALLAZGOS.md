@@ -5832,7 +5832,7 @@ Nada de esto está arreglado. Esto es el análisis y lo que propongo.
 
 ---
 
-## 🔴 MU-44 · La versión gratis NO PUEDE crear sus hojas, así que no guarda nada — nunca
+## 🟢 MU-44 · La versión gratis NO PUEDE crear sus hojas, así que no guarda nada — nunca
 
 > *"AL RECARGAR LA PAGINA SUCEDIO ESTO, NO ES POSIBLE QUE PASE ESTO, INGRESE MIS
 > DATOS OTRA VEZ Y RECARGUE OTRA VEZ Y LA APP NO ESTA GUARDANDO LOS DATOS, Y NO
@@ -5917,6 +5917,64 @@ arranque la app contra una hoja VACÍA —sin una sola pestaña— y exija que s
 pueda guardar un movimiento y volver a leerlo. Hoy no existe ninguna prueba así,
 y por eso esto llegó hasta la plantilla pública. Es exactamente el mismo
 razonamiento que MU-11: no vale repasar, hay que medirlo.
+
+---
+
+### ✅ HECHO EN LA v17.27 (28/12)
+
+Jose, al mirar la plantilla: *"EL SHEET DE ACOPIO TEMPLATE NO TIENE LA PESTAÑA
+QUE TU PREGUNTAS... ES UNA COPIA LIMPIA COMPLETAMENTE, ¿NO SE SUPONE QUE DEBE
+SER ASI?"*
+
+**Sí, debe ser así, y yo me expliqué mal arriba.** Una plantilla vacía es lo
+correcto: el cliente debe recibir una hoja con sus datos, no con los de otro.
+Lo que estaba mal no era la plantilla: era que **crear las pestañas siempre fue
+trabajo de la app** y la app no lo hacía. Su captura lo confirmó: `START HERE`
+y `ERROR_LOG`, nada más.
+
+**El arreglo**, en `getInitialData`, que es por donde entra todo el mundo en las
+dos ediciones:
+
+```js
+if (!archive || !ss.getSheetByName(SHEETS.CONFIG)) {
+  try { ensureCoreSheets_(ss); archive = ss.getSheetByName(SHEETS.ARCHIVE); }
+  catch (eHojas) { Logger.log(...); }
+}
+```
+
+Tres cosas de por qué así y no de otra forma:
+
+- **Sólo si falta alguna.** Esto corre en cada apertura de cada cliente; si se
+  pusiera a repasar pestañas siempre, el arreglo de hoy sería el problema de
+  mañana. En una copia sana no escribe nada.
+- **El muro del servidor no se toca.** `processMovementInner_` sigue muriendo
+  si no hay dónde escribir. Quitarlo habría sido el arreglo equivocado: esa
+  guarda es la que mantiene los números honestos. Lo que se arregla es que
+  llegue a faltar.
+- **Arregla las copias que ya están repartidas.** Desde el 26/12 el enlace
+  `/copy` está en acopio.net. Quien se llevó una se la arregla sola la próxima
+  vez que abra la app, sin pegar nada y sin enterarse. Las otras dos formas que
+  propuse arriba no hacían eso.
+
+Y la mitad barata de MU-53, en la misma versión: `loadConfig()` devolvía `{}`
+sin hoja `CONFIG`, o sea `config.categories === undefined`. Ahora devuelve las
+listas vacías. Hay 147 `.filter(` en la pantalla y ninguna tiene por qué saber
+que esa función tenía dos formas de contestar.
+
+**Lo vigila `tools/test-la-copia-nueva-se-arregla-sola.js`, 17 comprobaciones.
+Y lo que importa de esta prueba no es lo que mide, es dónde empieza:** con un
+archivo **sin una sola pestaña**. Ninguna de las 253 pruebas que había hacía
+eso — todas le daban a la app una hoja ya hecha, que es justo el accesorio que
+el cliente no tiene. Por eso esto llegó hasta la plantilla pública con la suite
+en verde.
+
+Corre `getInitialData` de verdad, en modo gratis y con `Session.getActiveUser()`
+reventando como revienta allí, y la comprobación que cierra el caso no es
+«existe la hoja» sino **que la condición exacta por la que no se guardaba nada
+ya no se cumple**. Verificada en rojo contra el código de antes: **10 fallos**.
+
+**Lo que sigue abierto de esta tanda:** MU-45 (el candado que avisa y no
+cierra), y la otra mitad de MU-53, que necesita la línea de la consola.
 
 ---
 
