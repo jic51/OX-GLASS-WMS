@@ -6915,3 +6915,90 @@ archivada deja de ser una disculpa —*«esto no se puede editar»*— y pasa a 
 un camino: *«Archived — las correcciones se apuntan como un ajuste.
 [Corregir]»*. Por eso creo que esta mitad va **antes** que la otra: si se
 escribe primero el mensaje, hay que reescribirlo después.
+
+### MU-61 ter · Editar por ID y alcanzar el histórico (camino de Jose, 29/12)
+
+**Jose:** *"la edición debería poder alcanzar el archive ya que todos los
+movimientos ahora tienen un id, no debe ser un problema; también… mostrar un
+aviso de que se está editando un movimiento de hace más de 6/12 meses (según el
+archivado activo). ¿No crees que es mejor de esta manera? ¿Qué no impide
+hacerlo así y cuál es el riesgo?"*
+
+**Es mejor, y el terreno ya está puesto.** Fui a mirar antes de contestar:
+
+* **`findMovementById_(ss, movId)` ya existe y ya busca en las DOS hojas.**
+  Devuelve `{sheet, sheetName, rowIdx, row}`. No es nuevo ni es teórico: **el
+  borrado y la restauración ya lo usan.** O sea que *borrar* un movimiento
+  archivado ya funcionaría hoy por debajo; lo único que lo impide es que la
+  tabla no le pinta la casilla.
+* **Los IDs ya son únicos entre las dos hojas, y a propósito.** El relleno
+  (`backfillMovementIds_`) recorre `MASTER_ARCHIVE_V3` y `ARCHIVE_HISTORY` con
+  **una sola lista de nombres**, y su comentario dice por qué: *"una fila en el
+  archivo activo y una en el histórico son dos movimientos, y dos movimientos
+  no pueden compartir nombre"*. Alguien ya pensó en esto.
+* Y el stock se recalcula leyendo **las dos hojas** desde el 8/12
+  (`movementValues_`), así que editar una fila archivada actualiza las cifras
+  correctamente sin tocar nada más.
+
+### Lo único que lo impide, y es pequeño
+
+`modifyMovementLocked_` empieza por `data.rowIdx` y va a `SHEETS.ARCHIVE` a
+pelo. Nada más. El cambio es: **buscar por `movId` con `findMovementById_` y
+trabajar contra la hoja que conteste.**
+
+**Y de paso quita una fragilidad que hoy tiene editar CUALQUIER movimiento,
+archivado o no.** Ahí dentro hay esta defensa:
+
+```js
+// Row numbers shift whenever archiveOldMovements() reconciles the sheet —
+// guard against silently editing the wrong movement if the client's cached
+// rowIdx is now stale… fail loudly instead of overwriting a different movement.
+if (data.expectedCategory !== undefined || data.expectedName !== undefined) { … }
+```
+
+Existe **porque el número de fila no es una identidad**: el archivado nocturno
+mueve filas y el número de ayer apunta a otro movimiento. Hoy eso se tapa
+comparando la categoría y el nombre — dos cosas que tienen que coincidir sin
+que nada lo obligue. **Con el ID, el guardia sobra:** el ID ES la fila, esté
+donde esté. El camino de Jose no añade un riesgo: **cierra uno que ya está
+abierto.**
+
+### Los riesgos de verdad, los cuatro
+
+1. **Filas sin ID.** «Todos los movimientos tienen un id» es verdad **después**
+   de correr el relleno (Settings → System → Movement IDs). La propia tabla lo
+   sabe: una fila sin ID lleva la casilla apagada con *"This movement has no ID
+   yet — run Settings → System → Movement IDs"*. Así que la edición por ID
+   tiene que **convivir** con la de hoy: si llega `movId`, por ID; si no, por
+   número de fila contra el archivo reciente, como ahora. Y si el usuario
+   intenta editar una fila sin ID, decirle que corra el relleno — no quedarse
+   callado.
+2. **Editar lo viejo mueve las cifras de hoy.** Es el riesgo que Jose ya vio, y
+   su aviso por antigüedad es la defensa correcta. Yo lo ataría al corte real
+   (`archiveCutoffMonths`), no a un 6/12 escrito a mano, para que no haya dos
+   números que puedan separarse.
+3. **El rastro mentiría.** El `AUDIT_LOG` y el correo dicen hoy
+   `"Row #N — MASTER_ARCHIVE_V3"`. Con dos hojas en juego tienen que decir
+   **cuál**, y llevar el ID delante. Un registro que señala a la hoja
+   equivocada es peor que no tenerlo.
+4. **La fila no debe cambiar de hoja al editarla.** Si alguien corrige la fecha
+   de un movimiento archivado, que lo mueva el archivado nocturno por su
+   cuenta, no la edición. Mover filas al editar rompería el orden por fecha del
+   que depende «Load older history».
+
+### Lo que NO sustituye
+
+El ajuste y la edición no son lo mismo y hacen falta los dos:
+
+* **Editar** arregla *un movimiento mal escrito* — sabes cuál es y qué debía
+  decir. Es lo de Jose en la imagen 1: esa salida era un traslado.
+* **Ajustar** cuadra *un estante* cuando ya no sabes qué fila fue, o fueron
+  varias. Es lo de las 24 pantallas repartidas en tres nombres.
+
+Y hay un caso que **sólo** la edición puede arreglar: `EXIT` que debía ser
+`TRANSFER` (MU-62). Un ajuste cuadra el número pero deja el movimiento diciendo
+que el material se fue a una obra cuando sólo cambió de estante.
+
+**Orden que propongo:** la edición por ID primero, porque es la que Jose pidió
+y la que arregla el caso con el que vino; el ajuste después, con la mitad del
+servidor ya hecha (`rackTruth`, commit `126e1f7`).
