@@ -19566,7 +19566,7 @@ function modifyMovement(data, auth) {
 
 function modifyMovementLocked_(data, auth) {
   var rowIdx = parseInt(data.rowIdx || 0);
-  if (rowIdx < 2) throw new Error('Invalid row index.');
+  var movId  = String(data.movId || '').trim();
 
   var reason = String(data.reason || '').trim();
   if (!reason) throw new Error('A reason for the modification is required.');
@@ -19575,11 +19575,63 @@ function modifyMovementLocked_(data, auth) {
   var archive = ss.getSheetByName(SHEETS.ARCHIVE);
   if (!archive) throw new Error('MASTER_ARCHIVE_V3 sheet not found.');
 
-  var lastRow = archive.getLastRow();
-  if (rowIdx > lastRow) throw new Error('Row #' + rowIdx + ' does not exist (last row: ' + lastRow + ').');
+  /* ── MU-61 · SE EDITA UN MOVIMIENTO, NO UNA FILA ────────────────────────────
+   *
+   * Jose, 29/12, sobre seis filas que no podía tocar: *"la edición debería
+   * poder alcanzar el archive ya que todos los movimientos ahora tienen un id,
+   * no debe ser un problema"*. Tenía razón, y de más maneras de las que
+   * pensábamos.
+   *
+   * LO QUE HABÍA: el número de fila, contra `MASTER_ARCHIVE_V3` y nada más. Un
+   * movimiento archivado vive en `ARCHIVE_HISTORY`, así que su número apuntaba
+   * a OTRA fila de la otra hoja. Por eso la tabla ni le pintaba la casilla: no
+   * era una regla de negocio, era que no había forma de nombrarlo.
+   *
+   * LO QUE YA ESTABA PUESTO, y es la mitad del trabajo:
+   *
+   *   · `findMovementById_` ya busca en LAS DOS hojas. No es código nuevo: el
+   *     borrado y la restauración llevan meses entrando por ahí.
+   *   · Los ids ya son únicos ENTRE las dos hojas, a propósito —
+   *     `backfillMovementIds_` las recorre con una sola lista de nombres,
+   *     *"una fila en el archivo activo y una en el histórico son dos
+   *     movimientos, y dos movimientos no pueden compartir nombre"*.
+   *   · Y el stock ya se recalcula leyendo las dos (`movementValues_`, 8/12),
+   *     así que editar lo archivado cuadra las cifras sin tocar nada más.
+   *
+   * Y DE PASO CIERRA UN AGUJERO QUE YA ESTABA ABIERTO en editar cualquier
+   * movimiento: el guardia de `expectedCategory`/`expectedName` de más abajo
+   * existe porque un número de fila NO es una identidad —el archivado nocturno
+   * mueve filas y el número de ayer señala a otro movimiento—. Con el id ese
+   * guardia sobra, porque el id ES la fila, esté donde esté.
+   *
+   * LAS DOS PUERTAS SIGUEN ABIERTAS, y no por cortesía: una fila anterior al
+   * relleno de ids no tiene ninguno, y cerrarle la edición sería quitar algo
+   * que hoy funciona. Si viene id, se busca por id; si no, se hace lo de
+   * siempre contra el archivo reciente. Lo que NO se puede es alcanzar el
+   * histórico sin id, y eso la pantalla ya lo sabe decir. */
+  var hoja = archive, hojaNombre = SHEETS.ARCHIVE;
+  if (movId) {
+    var hallado = findMovementById_(ss, movId);
+    if (!hallado) {
+      // Puede estar en la papelera: es una respuesta distinta de «no existe» y
+      // la persona necesita saber cuál de las dos.
+      var enPapelera = null;
+      try { enPapelera = findTrashedById_(ss, movId); } catch (eP) { enPapelera = null; }
+      throw new Error(enPapelera
+        ? 'That movement was deleted. Restore it from Settings → System → Deleted movements before editing it.'
+        : 'That movement is no longer in the archive. Refresh the page and try again.');
+    }
+    hoja       = hallado.sheet;
+    hojaNombre = hallado.sheetName;
+    rowIdx     = hallado.rowIdx;
+  } else {
+    if (rowIdx < 2) throw new Error('Invalid row index.');
+    var lastRow = archive.getLastRow();
+    if (rowIdx > lastRow) throw new Error('Row #' + rowIdx + ' does not exist (last row: ' + lastRow + ').');
+  }
 
   // Read current row (20 cols)
-  var range   = archive.getRange(rowIdx, 1, 1, readWidth_(archive));
+  var range   = hoja.getRange(rowIdx, 1, 1, readWidth_(hoja));
   var rowVals = range.getValues()[0];
 
   /* EL MATERIAL DE ANTES, ANOTADO AHORA. `rowVals` se muta más abajo, así que
@@ -19598,7 +19650,15 @@ function modifyMovementLocked_(data, auth) {
   // rowIdx is now stale (e.g. an archiving pass ran between page load and this
   // edit). The client sends what it expects to find there; if it doesn't match,
   // the row moved — fail loudly instead of overwriting a different movement.
-  if (data.expectedCategory !== undefined || data.expectedName !== undefined) {
+  //
+  /* SALVO QUE SE HAYA ENTRADO POR EL ID, y entonces no se comprueba nada de
+   * esto: no es un atajo, es que la pregunta ya está contestada. Este guardia
+   * existe para detectar que la fila se movió, y `findMovementById_` acaba de
+   * ir a buscarla DONDE ESTÉ. Dejarlo puesto convertiría el caso que viene a
+   * arreglar —un movimiento que el archivado nocturno pasó al histórico— en un
+   * rechazo con el texto exactamente equivocado: *"this row has changed"* sobre
+   * una fila que no ha cambiado, sólo se ha mudado. */
+  if (!movId && (data.expectedCategory !== undefined || data.expectedName !== undefined)) {
     var curCat  = String(rowVals[AC.CATEGORY] || '').trim().toUpperCase();
     var curName = String(rowVals[AC.NAME]     || '').trim().toUpperCase();
     var expCat  = String(data.expectedCategory || '').trim().toUpperCase();
@@ -19734,9 +19794,14 @@ function modifyMovementLocked_(data, auth) {
    * momento —qué tenía delante quien lo hizo—. Una fila sin id, que sólo puede
    * ser anterior al relleno de septiembre, conserva el texto de antes, porque
    * es lo único que se puede decir de ella con verdad. */
+  /* Y DICE EN QUÉ HOJA, desde MU-61. Mientras sólo se podía editar el archivo
+   * reciente, «fila 814» tenía un sitio implícito. Ahora hay dos hojas que
+   * tienen una fila 814 cada una, así que un registro que no la nombra señala
+   * a dos movimientos a la vez — que es no señalar a ninguno. */
   var idEditado = String(rowVals[AC.MOV_ID] || '').trim();
+  var donde     = ' (row ' + rowIdx + ' — ' + hojaNombre + ')';
   auditLog_(ss, 'MODIFY_MOVEMENT', auth.email,
-    (idEditado ? idEditado + ' (row ' + rowIdx + ')' : 'Row ' + rowIdx) + ' | Reason: ' + reason,
+    (idEditado ? idEditado + donde : 'Row ' + rowIdx + ' — ' + hojaNombre) + ' | Reason: ' + reason,
     changes.join(' | '), '');
 
   /* ── EL AVISO POR CORREO, Y POR QUÉ SE SALTA ENTERO EN LA BÁSICA ─────────
@@ -19768,7 +19833,8 @@ function modifyMovementLocked_(data, auth) {
     '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n' +
     'WHO:   ' + auth.email + '\n' +
     'WHEN:  ' + now + '\n' +
-    'WHERE: Row #' + rowIdx + ' — MASTER_ARCHIVE_V3\n' +
+    'WHERE: Row #' + rowIdx + ' — ' + hojaNombre + '\n' +
+    (idEditado ? 'WHICH: ' + idEditado + '\n' : '') +
     'WHAT:  ' + matLabel + ' (' + moveType + ')\n' +
     '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n' +
     'FIELDS CHANGED:\n' +
@@ -19776,11 +19842,11 @@ function modifyMovementLocked_(data, auth) {
     '\n\nWHY (reason given by user):\n  ' + reason + '\n\n' +
     '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n' +
     'This change is logged in AUDIT_LOG and cannot be auto-reverted from the app.\n' +
-    'To revert, go to MASTER_ARCHIVE_V3 row ' + rowIdx + ' and restore the previous values.';
+    'To revert, go to ' + hojaNombre + ' row ' + rowIdx + ' and restore the previous values.';
 
   MailApp.sendEmail(
     recipient,
-    '✏️ WMS — Movement Modified: Row #' + rowIdx + ' by ' + auth.email,
+    '✏️ WMS — Movement Modified: ' + (idEditado || 'Row #' + rowIdx) + ' by ' + auth.email,
     body,
     { name: (companySettings_().name || 'Warehouse') + ' — ' + PRODUCT_NAME }
   );

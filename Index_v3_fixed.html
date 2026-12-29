@@ -1568,6 +1568,11 @@
     .adj-delta.up{background:var(--green-bg);color:var(--green)}
     .adj-delta.same{background:#E2E8F0;color:var(--steel)}
     .adj-delta.idle{background:#F1F5F9;color:var(--muted);font-weight:500}
+    /* MU-61 · El aviso de que se está tocando algo viejo. Amarillo y no rojo a
+       propósito: no se está impidiendo nada, se está diciendo lo que no se ve. */
+    .em-aviso{margin-bottom:.7rem;font-size:.82rem;line-height:1.45;border-radius:6px;
+              padding:.5rem .7rem;background:var(--amber-bg,#FEF3C7);color:var(--amber,#92400E);
+              border:1px solid rgba(146,64,14,.18)}
     /* The header strip above the rows, same in all three. */
     /* Freezes a modal while its save is in flight — blocks EVERY click anywhere in
        the overlay (header, X, click-outside-to-close, a second click on Save) and
@@ -6129,6 +6134,11 @@
       <button class="modal-x" onclick="closeModal('editMovOverlay')" title="Close">✕</button>
     </div>
     <div id="editMovTypeTag" style="margin-bottom:.6rem"></div>
+    <!-- MU-61 · Jose, 29/12: *"si queremos ponerle un poco de seguridad debemos
+         mostrar un aviso de que se está editando un movimiento de hace más de
+         6/12 meses (según el archivado activo)"*. Vacío y sin pintar cuando el
+         movimiento es reciente, que es casi siempre. -->
+    <div id="editMovAviso" class="em-aviso" style="display:none"></div>
 
     <div class="edit-mov-grid">
       <div class="field">
@@ -11450,7 +11460,7 @@ function renderMovements(){
   var tf   = document.getElementById('movTypeFilter').value;
   var cf   = document.getElementById('movCatFilter').value;
 
-  var allMovs = _oldHistoryLoaded ? oldMovements.concat(movements) : movements;
+  var allMovs = _movsTodos();
   var filtered = _movsMasNuevoPrimero(allMovs).filter(function(m){
     var norm = normMT(m.moveType);
     if (tf && norm !== tf) return false;
@@ -11690,8 +11700,31 @@ function renderMovements(){
     // Siempre, para quien puede actuar. Antes venía y se iba con el modo de
     // fila, y esa columna apareciendo y desapareciendo era lo que hacía saltar
     // la tabla entera al pulsar un botón.
+    /* ── MU-61 · UNA FILA ARCHIVADA YA SE PUEDE TOCAR ───────────────────────
+     *
+     * Aquí había un 📜 —«archived movement, read only»— y era verdad, pero por un
+     * motivo técnico que ya no existe: la edición iba por número de fila contra
+     * `MASTER_ARCHIVE_V3`, y un movimiento archivado está en otra hoja. Ahora
+     * se va por `movId`, que es único entre las dos.
+     *
+     * LA CLAVE ES EL ID CUANDO LO HAY, y va entre comillas en el `onclick`
+     * porque es texto. Sin id se manda el número de fila, que es lo único que
+     * identifica a una fila anterior al relleno — y por eso una archivada sin
+     * id sigue sin botón: de ella no hay nada que se pueda decir con verdad.
+     *
+     * Y el 📜 no se va del todo: sigue marcando qué filas vienen del histórico,
+     * que es información útil —son las que mueven cifras de hace meses— sólo que
+     * ya no significa «no se puede». */
+    var claveJs   = m.movId ? ("'" + _escAttr(String(m.movId)) + "'") : m.rowIdx;
+    var sinLlave  = m.archived && !m.movId;
+    var marcaVieja = m.archived
+      ? '<span style="font-size:.68rem;color:var(--muted)" title="This movement is in the archived history">📜</span>'
+      : '';
     var adminCell = isAdmin
-      ? '<td><div style="display:flex;align-items:center;gap:2px">'+(m.archived?'<span style="font-size:.68rem;color:var(--muted)" title="Archived movement — read only">📜</span>':'<button class="btn-icon" data-rowact="edit" title="Edit record" onclick="openEditMovModal('+m.rowIdx+')" style="color:var(--accent)">✏️</button><button class="btn-icon" data-rowact="del" title="Delete record" onclick="deleteMovementRow('+m.rowIdx+')" style="color:var(--red);opacity:.7">🗑</button>')+'</div></td>'
+      ? '<td><div style="display:flex;align-items:center;gap:2px">' + marcaVieja + (sinLlave ? '' :
+          '<button class="btn-icon" data-rowact="edit" title="Edit record" onclick="openEditMovModal(' + claveJs + ')" style="color:var(--accent)">✏️</button>' +
+          '<button class="btn-icon" data-rowact="del" title="Delete record" onclick="deleteMovementRow(' + claveJs + ')" style="color:var(--red);opacity:.7">🗑</button>') +
+        '</div></td>'
       : '';
 
     // A row waiting its turn in the delete queue says so. It is still there
@@ -11700,8 +11733,10 @@ function renderMovements(){
     var esperando = !!(m.movId && _delPending[m.movId]);
     var pendCls   = esperando ? ' row-deleting' : '';
 
-    // La casilla de la fila. Un movimiento archivado no la lleva: no se puede
-    // editar ni borrar, así que ofrecerlo sería ofrecer un callejón sin salida.
+    // La casilla de la fila. Un movimiento archivado SÍ la lleva desde MU-61:
+    // el borrado por lotes ya barría las dos hojas por id —no hubo que tocarlo—
+    // y la edición ya va por id también. Lo que antes era «un callejón sin
+    // salida» era el callejón, no el archivado.
     //
     // Y una fila con el borrado ya en el aire tampoco se puede volver a marcar.
     // El gris lo dice, pero decirlo no basta: si se puede marcar, se marca — y
@@ -11711,7 +11746,7 @@ function renderMovements(){
     /* La casilla va DENTRO de una etiqueta que ocupa la celda: lo que se ve es
      * pequeño y lo que se puede tocar es grande. Ver `.sel-hit`. */
     var selCell = isAdmin
-      ? '<td class="mov-sel-cell">' + (m.archived ? '' :
+      ? '<td class="mov-sel-cell">' + (
           '<label class="sel-hit" onclick="event.stopPropagation()">' +
           '<input type="checkbox" class="mov-select-cb" data-movid="' + _escAttr(m.movId || '') +
           '" data-rowidx="' + m.rowIdx + '"' + (m.movId && _movSelection[m.movId] ? ' checked' : '') +
@@ -12092,8 +12127,8 @@ function _loadMoreMovements(){
   });
 }
 
-function deleteMovementRow(rowIdx){
-  var mov = _movByRowIdx(rowIdx);
+function deleteMovementRow(clave){
+  var mov = _movPorClave(clave);
   var what = mov ? (mov.qty + ' ' + (mov.unit || '') + ' of ' + mov.name).replace(/\s+/g, ' ') : 'This movement';
   _showConfirm({
     icon: '🗑️', danger: true,
@@ -12105,7 +12140,7 @@ function deleteMovementRow(rowIdx){
              'It goes to the trash, so you can put it back from Settings → System.',
     confirmText: 'Yes, Delete',
     onConfirm: function(){
-      if (_doDeleteMovementRow(rowIdx)) _progStart(1, 'Deleting movement');
+      if (_doDeleteMovementRow(clave)) _progStart(1, 'Deleting movement');
     }
   });
 }
@@ -12199,7 +12234,9 @@ function _syncMovSelectAll(){
 // limpiar la selección.
 function _selectedMovements(){
   var out = [];
-  movements.forEach(function(m){ if (m.movId && _movSelection[m.movId]) out.push(m); });
+  /* `_movsTodos`, no `movements`: una fila archivada marcada EXISTE en la
+   * selección, y contarla aquí es lo que enciende Edit y Delete sobre ella. */
+  _movsTodos().forEach(function(m){ if (m.movId && _movSelection[m.movId]) out.push(m); });
   return out;
 }
 
@@ -12527,9 +12564,43 @@ function _quitarMovimientosPorId(ids){
   renderAll();
 }
 
-function _movByRowIdx(rowIdx){
-  for (var i = 0; i < movements.length; i++) {
-    if (movements[i].rowIdx === rowIdx) return movements[i];
+/* ── MU-61 · LOS MOVIMIENTOS QUE HAY EN PANTALLA, EN UN SOLO SITIO ──────────
+ *
+ * Son DOS listas: `movements` (el archivo reciente) y `oldMovements` (lo que
+ * trae «Load older history», que vive en otra hoja). Juntarlas se escribía ya
+ * en dos sitios con la misma línea copiada, y la tercera copia es siempre la
+ * que se olvida de alguna — `_selectedMovements` recorría sólo `movements` y
+ * por eso una fila archivada marcada no encendía Edit ni Delete: la selección
+ * existía y el que la contaba no la veía.
+ *
+ * Aquí es una línea y vale para todos. */
+function _movsTodos(){
+  return _oldHistoryLoaded ? oldMovements.concat(movements) : movements;
+}
+
+/* UN MOVIMIENTO POR SU CLAVE, Y LA CLAVE ES EL ID CUANDO LO HAY.
+ *
+ * Lo de antes buscaba por número de fila, que es lo que la pantalla tenía a
+ * mano. Deja de valer en cuanto el histórico entra en juego: las dos hojas
+ * tienen una fila 814 cada una, así que un número de fila a secas señala a dos
+ * movimientos distintos. Por eso el número SÓLO se compara contra las filas no
+ * archivadas — las únicas de las que ese número dice algo.
+ *
+ * Las dos puertas siguen abiertas por lo mismo que en el servidor: una fila
+ * anterior al relleno de ids no tiene ninguno, y quitarle la edición sería
+ * quitar algo que hoy funciona. */
+function _movPorClave(clave){
+  var todos = _movsTodos();
+  var id = (typeof clave === 'string') ? clave.trim() : '';
+  if (id) {
+    for (var i = 0; i < todos.length; i++) {
+      if (String(todos[i].movId || '').trim() === id) return todos[i];
+    }
+    return null;
+  }
+  var n = Number(clave);
+  for (var j = 0; j < todos.length; j++) {
+    if (!todos[j].archived && todos[j].rowIdx === n) return todos[j];
   }
   return null;
 }
@@ -12610,8 +12681,8 @@ function _delPump(){
    la tanda: si dice "borrando 13" y dos no llegaron a encolarse, la línea de
    progreso se queda en 11 de 13 para siempre, esperando a dos que nunca
    contestan. */
-function _doDeleteMovementRow(rowIdx){
-  var mov = _movByRowIdx(rowIdx);
+function _doDeleteMovementRow(clave){
+  var mov = _movPorClave(clave);
   if (!mov) return false;
   // Pulsar dos veces la misma papelera no encola dos borrados. El segundo
   // recibiría "ya lo borró jose@…", que es verdad y no ayuda a nadie.
@@ -27586,7 +27657,7 @@ function _csvCell(v){
 
 function exportMovementsCSV(){
   var headers = ['MoveType','Date','Category','Name','Project','Qty','Unit','Source','Destination','Received By','Comments','User'];
-  var srcMovs = _oldHistoryLoaded ? oldMovements.concat(movements) : movements;
+  var srcMovs = _movsTodos();
   var rows = srcMovs.slice().reverse().map(function(m){
     return [nt(m.moveType),m.dateRec||m.timestamp,nt(m.category),displayName(m),m.project||'',
             m.qty,m.unit||'',m.sourceLoc||'',m.destLoc||'',m.responsible||'',(m.comments||'').replace(/\n/g,' '),m.userEmail||'']
@@ -39249,6 +39320,11 @@ document.addEventListener('keydown', function(e){
 
 // ── Edit Movement ─────────────────────────────────────────────────────────────
 var _editMovRowIdx = 0;
+/* MU-61 · QUIÉN se está editando, no dónde estaba. El número de fila sigue
+ * viajando —una fila anterior al relleno de ids no tiene otra cosa— pero cuando
+ * hay id manda el id, que es lo único que vale igual en las dos hojas. */
+var _editMovMovId  = '';
+var _editMovArchivado = false;
 var _editMovOrigCategory = '';
 var _editMovOrigName = '';
 
@@ -39336,20 +39412,73 @@ function _fillEditGapsFromHistory(mov) {
   }
 }
 
-function openEditMovModal(rowIdx) {
-  var mov = null;
-  for (var i = 0; i < movements.length; i++) {
-    if (movements[i].rowIdx === rowIdx) { mov = movements[i]; break; }
-  }
+/* ── MU-61 · EL AVISO DE QUE ESTO ES VIEJO ─────────────────────────────────
+ *
+ * Jose, 29/12: *"si queremos ponerle un poco de seguridad debemos mostrar un
+ * aviso de que se está editando un movimiento de hace más de 6/12 meses"*.
+ *
+ * LO QUE DECIDE ES LA EDAD, Y SE DICE LA EDAD. No un umbral copiado del corte
+ * de archivado: ese corte contesta a otra pregunta —«qué filas se mudan de
+ * hoja»— y atar las dos creando un segundo dueño del mismo número es
+ * exactamente el acuerdo frágil que este archivo evita. Aquí sólo hace falta
+ * saber si lo que se va a tocar es de hace mucho, y eso lo dice su fecha.
+ *
+ * Y cuando la fila viene del histórico se avisa SIEMPRE, sea cual sea la
+ * fecha: eso no es una estimación mía, es el servidor diciendo dónde está.
+ *
+ * NO IMPIDE NADA. Es amarillo y no rojo porque no es un rechazo: es lo que no
+ * se ve en un formulario que, por lo demás, se parece al de ayer. */
+var EDAD_QUE_MERECE_AVISO_MESES = 6;
+
+function _mesesDesde(fecha){
+  var d = fecha instanceof Date ? fecha : new Date(fecha);
+  if (!d || isNaN(d.getTime())) return null;
+  var ms = Date.now() - d.getTime();
+  if (ms < 0) return 0;
+  return Math.floor(ms / (1000 * 60 * 60 * 24 * 30.44));
+}
+
+function _avisoDeAntiguedad(mov){
+  var el = document.getElementById('editMovAviso');
+  if (!el) return;
+  var meses = _mesesDesde(mov && (mov.dateRec || mov.timestamp));
+  var viejo = meses !== null && meses >= EDAD_QUE_MERECE_AVISO_MESES;
+
+  if (!mov || (!mov.archived && !viejo)) { el.style.display = 'none'; el.innerHTML = ''; return; }
+
+  var edad = meses === null ? '' :
+             meses < 1  ? 'less than a month old' :
+             meses === 1 ? 'a month old' :
+             meses < 24 ? meses + ' months old' :
+                          Math.floor(meses / 12) + ' years old';
+
+  el.innerHTML =
+    (mov.archived ? '📜 <b>This movement is in the archived history</b>'
+                  : '⚠️ <b>This is an old movement</b>') +
+    (edad ? ' — ' + edad : '') + '.<br>' +
+    'Changing it will change stock figures from back then, and every total built ' +
+    'on top of them. The change is recorded with your name and your reason.';
+  el.style.display = '';
+}
+
+function openEditMovModal(clave) {
+  var mov = _movPorClave(clave);
   if (!mov) { showToast('Movement not found in current view.', 'warn'); return; }
 
-  _editMovRowIdx = rowIdx;
+  _editMovRowIdx       = mov.rowIdx;
+  _editMovMovId        = String(mov.movId || '').trim();
+  _editMovArchivado    = !!mov.archived;
   _editMovOrigCategory = mov.category || '';
   _editMovOrigName     = mov.name     || '';
 
-  // Row tag
-  document.getElementById('editMovRowTag').textContent  = 'Row #' + rowIdx;
-  document.getElementById('em_rowIdx').value            = rowIdx;
+  /* LA ETIQUETA DICE EL MOVIMIENTO, NO LA FILA. Un número de fila cambia
+   * —el archivado nocturno reescribe las dos hojas— así que «fila 814» no
+   * nombra nada que siga ahí mañana. Cuando no hay id no queda más remedio,
+   * y entonces se dice la fila, que es lo único cierto de esa fila. */
+  document.getElementById('editMovRowTag').textContent  =
+    _editMovMovId || ('Row #' + mov.rowIdx);
+  document.getElementById('em_rowIdx').value            = mov.rowIdx;
+  _avisoDeAntiguedad(mov);
 
   // Move type tag
   var typeColors = {ENTRY:'var(--green)',EXIT:'var(--red)',TRANSFER:'var(--accent)',RETURN:'#9CA3AF',WASTE:'#111827',ADJUST:'var(--steel)'};
@@ -39407,6 +39536,9 @@ function saveEditMov() {
   if (!reason) { showToast('Please explain why you are making this change.', 'warn'); return; }
 
   var payload = {
+    // Los dos. El servidor prefiere el id y usa la fila sólo si no hay — ver
+    // `modifyMovementLocked_`, que mantiene las dos puertas por la misma razón.
+    movId:       _editMovMovId,
     rowIdx:      _editMovRowIdx,
     expectedCategory: _editMovOrigCategory,
     expectedName:     _editMovOrigName,
@@ -39458,18 +39590,34 @@ function saveEditMov() {
        *
        * Si el servidor no las mandó, no se inventa nada: manda la recarga,
        * como antes. */
-      if (res && res.movimiento && typeof movements !== 'undefined' && movements){
-        for (var i = 0; i < movements.length; i++){
-          var m = movements[i];
-          // Por id propio cuando lo hay; por posición sólo en las filas viejas
-          // que todavía no lo tienen.
-          var esta = (res.movimiento.movId && m.movId)
-            ? (m.movId === res.movimiento.movId)
-            : (m.rowIdx === payload.rowIdx);
-          if (!esta) continue;
-          movements[i] = res.movimiento;
-          break;
-        }
+      /* EN LA LISTA QUE LA TENGA, que desde MU-61 pueden ser dos. Una fila
+       * archivada vive en `oldMovements`, y buscarla sólo en `movements` la
+       * dejaba en pantalla con los valores viejos hasta que alguien volviera a
+       * cargar el histórico — una edición que dice «guardado» y no se ve es
+       * indistinguible de una que no guardó.
+       *
+       * Y LA MARCA DE ARCHIVADA SE CONSERVA. El servidor devuelve la fila con
+       * `parseArchiveRow`, que no sabe de qué hoja salió, así que la fila nueva
+       * vendría sin `archived`. Perderla la sacaría del histórico a ojos de la
+       * pantalla: dejaría de llevar su 📜 y volvería a entrar en las búsquedas
+       * por número de fila, que es justo lo que no puede hacer. */
+      if (res && res.movimiento){
+        [ (typeof movements    !== 'undefined' && movements)    || [],
+          (typeof oldMovements !== 'undefined' && oldMovements) || [] ].forEach(function(lista){
+          for (var i = 0; i < lista.length; i++){
+            var m = lista[i];
+            // Por id propio cuando lo hay; por posición sólo en las filas viejas
+            // que todavía no lo tienen.
+            var esta = (res.movimiento.movId && m.movId)
+              ? (m.movId === res.movimiento.movId)
+              : (!m.archived && m.rowIdx === payload.rowIdx);
+            if (!esta) continue;
+            var puesta = res.movimiento;
+            if (m.archived) { puesta = Object.assign({}, res.movimiento, { archived: true }); }
+            lista[i] = puesta;
+            break;
+          }
+        });
         renderAll();
       }
       // Y los totales, que es lo que la versión anterior no podía hacer.
