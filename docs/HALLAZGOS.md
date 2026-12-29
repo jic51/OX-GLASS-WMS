@@ -6549,3 +6549,292 @@ que viajen.
 
 **Lo dejo anotado y sin tocar**, porque cambia cómo se construye todo el sitio
 —no sólo la landing— y eso lo decides tú.
+
+---
+
+## 🔴 MU-58 · El botón «Saving…» que no vuelve nunca — y lo causa el arreglo de MU-42
+
+**Jose, 29/12, video 1:** *"en acopio básico la app en settings al guardar el
+nuevo nombre el botón save no cambia y se queda así siempre."*
+
+**No es del básico. Es de las dos ediciones.** Lo medí en el navegador, con el
+servidor contestando «guardado» a la primera, y sale igual con `basic:true` y
+con `basic:false`:
+
+| momento | lo que dice el botón | `_botonesEnVuelo` |
+|---|---|---|
+| antes de pulsar | `Save changes` | `{}` |
+| pulsado | `Save changes` | `{coSave: 'Saving…'}` |
+| **ya contestó el servidor** | `Save changes` | `{coSave: 'Saving…'}` ← la deuda ya está |
+| tras el primer repintado | **`Saving…` girando** | `{coSave: 'Saving…'}` |
+| y a partir de ahí | **`Saving…` girando, para siempre** | — |
+
+O sea: **el nombre se guarda bien y el botón vuelve bien.** Lo que falla llega
+después, en el siguiente repintado —el refresco de cada 20 segundos vale— y por
+eso en el video parece que la app «se quedó pensando»: no se quedó, volvió y
+luego se rompió sola.
+
+### La causa, exacta
+
+`_botonesEnVuelo` (MU-42) es la lista de botones que están girando. Existe para
+que un repintado no se lleve por delante una rueda: después de pintar,
+`_devolverLosQueSiguen()` recorre la lista y **devuelve la rueda** a cada botón
+que siga apuntado.
+
+De esa lista sólo se sale por una puerta: `_btnReset`. Lo dice su propio
+comentario —*"la baja del registro va aquí y en ningún otro sitio"*—.
+
+Y `_saveCompanyProfile`, en su camino de éxito, **no pasa por esa puerta**:
+
+```js
+.withSuccessHandler(function(res){
+  …
+  // Sin aviso: la pestaña se repinta y el logo aparece en la cabecera.
+  _renderCompanyTab();      // ← el botón nuevo nace limpio…
+})                          //   …pero `coSave` sigue apuntado en la lista
+```
+
+Usa **el repintado como forma de terminar la rueda**. Eso era correcto hasta
+que MU-42 hizo que los repintados **devolvieran** las ruedas. Las dos
+decisiones son buenas por separado y se destruyen juntas: una apaga el botón
+pintándolo de nuevo, la otra vuelve a encenderlo porque sigue en la lista.
+
+Es, otra vez, **dos cosas que tienen que coincidir sin que nada lo obligue** —
+pero esta vez la trampa la puso el arreglo anterior, que es lo que la hace
+grave: cada botón que se escriba a partir de ahora puede caer en ella.
+
+### Cuántos más
+
+Hay **52 sitios** que ponen un botón a girar. Miré, uno a uno, si su camino de
+ÉXITO termina en `_btnReset`, `_btnLabel` o `_btnDone`:
+
+* **19** sí.
+* **16** no lo hacen en su propio cuerpo. De esos, los dos que más importan —el
+  Save del formulario de movimientos— están salvados porque `closeModal` tiene
+  escrito a mano `_btnReset(moveSubmit)` y `_btnReset(attachSubmit)`. **Una
+  lista de dos nombres**, que es exactamente la forma de arreglo que este
+  archivo lleva un año desmontando.
+* `coSave` no está en ninguna de las dos listas. Por eso se rompe él.
+* Los **13** restantes tienen la misma forma pero **no los he medido**, y la
+  forma no es prueba. Sólo afirmo el que vi romperse.
+
+### Propongo (y no toco nada)
+
+**Una regla derivable, no una lista más:** que `_devolverLosQueSiguen` sólo
+devuelva la rueda a un botón **cuya petición siga abierta de verdad** —apuntando
+en `_botonesEnVuelo` la llamada, no sólo la etiqueta, y dándola de baja cuando
+el servidor contesta, gane o pierda—. Así da igual que un manejador se acuerde
+o no de soltar el botón: la lista deja de ser una promesa que alguien tiene que
+cumplir a mano.
+
+Y una prueba que lo sostenga: **ningún camino de éxito puede dejar un `id` en
+`_botonesEnVuelo`**. Eso se mide sin abrir el navegador y cubre los 52 sitios,
+incluidos los que todavía no se han escrito.
+
+**Lo que NO propongo:** añadir `_btnReset(btn)` dentro de `_saveCompanyProfile`.
+Arregla el botón que Jose filmó y deja los otros trece esperando.
+
+---
+
+## 🔴 MU-59 · La misma cosa con más de un nombre: de ahí salen los 389 avisos
+
+**Jose, 29/12, imagen 1:** *"son las mismas 24 screens, dime cuál es el problema
+aquí"*, con «Check my data» diciendo que `RIVER MEADOWS 3060 S` está en **−24**
+y que la causa es *el orden de los movimientos, o un movimiento que no se hizo,
+o que la app está borrando movimientos*.
+
+**No es ninguna de las tres.** La app no ha borrado nada y el orden da igual.
+Las seis filas que devuelve la búsqueda **no son un material: son tres**, y
+salen juntas porque el buscador compara por trozo de texto.
+
+| nombre | categoría | movimientos | suma |
+|---|---|---|---|
+| `SCREENS - RIVER MEADOWS 3060 S` | BONEYARD | +5 (01/04) +13 (02/04), TRANSFER 18 C2B→A5C | 18 dentro, 18 movidas ✔ |
+| `SREENS - RIVER MEADOWS 3060 S` | BONEYARD | +6 (02/04), TRANSFER 6 C2B→A5C | 6 dentro, 6 movidas ✔ |
+| `RIVER MEADOWS 3060 S` | **SCREEN** | EXIT −24 (26/08, Adam Allred) | **0 dentro, 24 fuera → −24** ✘ |
+
+**5 + 13 + 6 = 24 entraron. 24 salieron. 18 + 6 = 24 se trasladaron.** La
+aritmética cuadra a la perfección. Lo único que no cuadra es que **entraron con
+dos nombres y salieron con un tercero** — y uno de esos nombres es un dedazo
+(`SREENS`, sin la C).
+
+Y explica la pregunta que Jose se hacía (*"no sé si está correcto que la app me
+dejó moverlas"*): **sí lo estaba.** Bajo los nombres de BONEYARD las 24 seguían
+ahí, porque la salida se apuntó en otro sitio. La app permitió el traslado
+porque, según sus cuentas, el material existía. Y físicamente existía.
+
+La imagen 2 es el mismo cuadro con otro nombre: `ACC STUDENT` y `ACC STUDENT
+HOUSING` conviviendo en la misma búsqueda, con entradas en uno y salidas en el
+otro.
+
+### Lo que esto significa para los 389
+
+«Check my data» dijo **389 cosas que mirar sobre 1.610 movimientos**. Su mensaje
+nombra tres causas posibles y **ninguna de las tres es ésta**, que es la que de
+verdad produjo las dos que hemos mirado. Un diagnóstico que no nombra la causa
+más común manda a Jose a buscar un movimiento borrado que no existe.
+
+### Propongo (y no toco nada)
+
+**Tres cosas, en este orden:**
+
+1. **Que el mensaje nombre esta causa la primera**, con el ejemplo delante:
+   *«`RIVER MEADOWS 3060 S` (SCREEN) está en −24, y hay 24 unidades repartidas
+   entre `SCREENS - RIVER MEADOWS 3060 S` y `SREENS - RIVER MEADOWS 3060 S`
+   (BONEYARD). Puede que sean lo mismo con tres nombres.»* Eso es barato: el
+   revisor ya tiene todas las sumas, sólo le falta buscar nombres parecidos
+   entre los que están en negativo y los que sobran.
+
+2. **Que la app avise al escribir el nombre**, no seis meses después. Cuando
+   alguien teclea un material que no existe y hay uno parecido con existencias,
+   decirlo en el momento: *«No hay nada con ese nombre. ¿Querías decir
+   `SCREENS - RIVER MEADOWS 3060 S` (18 en C2B)?»*. Es el mismo patrón de
+   `_avisarUbicacion` para las locaciones, que ya está escrito y funciona.
+
+3. **Que haya forma de decir «estos dos son el mismo»** y que la app rehaga las
+   cuentas. Hoy existe fusionar categorías y proyectos; materiales no.
+
+**Lo que NO propongo:** prohibir nombres parecidos. `SCREENS - X` y `SCREEN - X`
+pueden ser dos cosas distintas de verdad, y una app que no deja escribir lo que
+hay en el estante se arregla saltándosela.
+
+---
+
+## 🟠 MU-60 · Salidas imposibles: las que la app de hoy ya rechaza, y la que todavía no
+
+**Jose, 29/12, imagen 2:** *"permite una salida de un windows acc student de la
+locación C6A pero no hay nada ahí, sino que está en B6A, también un exit de B6A
+a B6A."*
+
+Lo primero, para no vender un arreglo que ya está hecho: **la versión de hoy
+rechaza las dos primeras.** `addMovementsBatch_` comprueba, antes de escribir,
+tanto el total como el estante:
+
+```
+INSUFFICIENT STOCK for <material>. Available: 0 … Cannot remove 24.
+INSUFFICIENT at C6A for <material>. Available there: 0 …
+```
+
+Sus filas son de abril a septiembre de 2026, de una versión anterior. Por ahí
+ya no entra nada nuevo. **Lo que sigue abierto es lo viejo que quedó dentro**,
+y eso es MU-61.
+
+### Lo que SÍ sigue pasando hoy: origen = destino
+
+`EXIT · B6A → B6A · −1` (13/04). Un movimiento cuyo origen y destino son el
+mismo sitio no significa nada: o es un traslado a ninguna parte, o es un
+destino mal escrito. Y **resta una unidad**, así que no es inofensivo: de las
+tres salidas que dejan `ACC STUDENT HOUSING` en −2, ésta es una.
+
+Busqué la regla que lo impida. **No existe**, ni en el servidor ni en el
+formulario. Hoy se puede volver a guardar.
+
+### Propongo (y no toco nada)
+
+Que un movimiento con **origen igual a destino** se rechace al guardarlo, con
+el mensaje diciendo cuál es el caso: *«El origen y el destino son el mismo sitio
+(B6A). Si lo estás moviendo a otro estante, elige el estante. Si sale de la
+bodega, pon a dónde va.»* Una regla, cuatro líneas, en el mismo sitio donde ya
+viven `INSUFFICIENT STOCK` e `INSUFFICIENT at`.
+
+---
+
+## 🔴 MU-61 · Un movimiento archivado no se puede corregir desde la app — y la app no lo dice
+
+**Jose, 29/12, imagen 1:** *"tampoco me deja corregirlos ni editarlos, ¿por
+qué?"*
+
+**Porque están archivados, y un archivado es de sólo lectura.** Lo medí en el
+código, no lo supongo:
+
+* Los movimientos viejos **viven en otra hoja**: `ARCHIVE_HISTORY`, no
+  `MASTER_ARCHIVE_V3`. `loadOlderHistory` los trae marcados `archived: true`.
+* `modifyMovement` y `deleteMovements` localizan la fila por su número **en
+  `MASTER_ARCHIVE_V3`**. Mandarles el número de un archivado no fallaría: **
+  editaría la fila equivocada de la otra hoja.** El propio comentario del
+  servidor lo dice: *"must never be sent to modifyMovement"*.
+* Por eso la tabla, a una fila archivada, **ni le pinta la casilla**:
+  `m.archived ? '' : <input…>`. No está apagada: no está.
+
+Mirando las capturas se ve: en las dos, **sólo la primera fila tiene cuadrito**;
+las demás tienen la celda vacía. Jose no puede marcar, así que Edit y Delete no
+se encienden nunca. **La app tiene razón y no lo explica.** Una celda vacía no
+es un mensaje.
+
+### Por qué esto es lo más grave de las cinco cosas de hoy
+
+«Check my data» encontró **389 cosas que mirar**. Las de los últimos meses se
+pueden arreglar. Las otras —las 682 que hay que cargar con «Load older
+history», que son justo donde están los líos de abril y mayo— **no se pueden
+tocar desde la app en absoluto.** El único camino es abrir el sheet, y eso
+choca de frente con la regla del producto: *el cliente no debe ir al sheet
+nunca.*
+
+O sea: la app sabe decirle al cliente que tiene 389 problemas y, para la mayor
+parte, no le da ninguna manera de resolverlos.
+
+### Propongo (y no toco nada) — dos partes, y la primera es barata
+
+1. **Que lo diga.** Donde hoy hay una celda vacía, un candadito con su
+   explicación al pasar por encima: *«Archived — movements older than 12 months
+   are read-only.»* Y que Edit, con una fila archivada marcada, diga por qué en
+   vez de quedarse apagado. Esto es media hora y quita la sensación de app rota.
+
+2. **Que se pueda corregir.** La vía honrada **no es** dejar editar el archivo
+   —reescribir el pasado de la bodega sin rastro es peor que no poder—, sino
+   **apuntar la corrección como un movimiento nuevo** (un ajuste con su razón,
+   su autor y su fecha, que apunta al movimiento que corrige). El histórico
+   queda intacto, las cuentas cuadran, y queda escrito quién lo corrigió y por
+   qué. Es más trabajo y es el que yo haría.
+
+---
+
+## 🟠 MU-62 · EXIT usado como TRANSFER antes de que TRANSFER existiera
+
+**Jose, 29/12, imagen 1 nueva:** *"muestra un exit de un rack a un bay, pero eso
+no es exit, es transfer, y fue hecho antes de que creemos ese tipo de
+movimiento."*
+
+Tiene razón, y las cuentas lo confirman solas. `LGI DESERT EDGE TOWNHOMES B1`,
+categoría SCREEN:
+
+* `ENTRY +22 · C2B` (16/04)
+* `EXIT −22 · **C2B → JOE L. BAY**` (23/04) ← esto es una mudanza interna
+* `EXIT −22 · **JOE L. BAY → LGI DESERT EDGE TOWNHOMES**` (14/08) ← ésta sí es
+  la salida de verdad, a la obra
+
+**22 entraron, 44 salieron, quedan −22.** El material salió **una vez** y la app
+lo apuntó **dos**, porque en abril la única forma de decir «lo cambié de sitio»
+era una salida.
+
+Es el mismo −22 que «Check my data» señala, y la causa no es un error de nadie:
+es **historia escrita con un vocabulario que entonces no tenía la palabra**.
+Las entradas de ese tipo tienen una firma reconocible: una salida cuyo destino
+es **una locación de la propia bodega**.
+
+### Propongo (y no toco nada)
+
+Que el revisor **reconozca esa firma y la nombre**: *«Esta salida va a JOE L.
+BAY, que es una locación tuya. Probablemente era un traslado, de antes de que
+existieran los traslados.»* Con eso, un buen puñado de los 389 dejan de ser un
+misterio y pasan a ser una lista de cosas a reclasificar.
+
+Y, si se hace MU-61 punto 2, **ésa es la corrección**: un ajuste que dice «esta
+salida era un traslado», sin tocar la fila vieja.
+
+---
+
+## 🟢 MU-63 · Tres cosas pequeñas que enseñó el video, y que no son de lo anterior
+
+Del mismo video de 85 segundos, apuntadas para no perderlas:
+
+1. **El aviso de reconstruir totales enseña los nombres de las pestañas del
+   sheet:** *"Reconciliation complete. LIVE_STOCK and SITE_STOCK refreshed."*
+   El cliente no sabe qué son ni debe saberlo — la regla es que no va al sheet
+   nunca. Debería decir qué pasó, no dónde.
+2. **En Import, el recuadro `WHAT WILL BE SAVED` sale vacío**: un marco con un
+   título y nada dentro. O se llena o no se pinta.
+3. **Un aviso de abajo a la izquierda** —*"You haven't set up your suppliers,
+   projects yet."*— **se queda los 85 segundos enteros.** Si es permanente no
+   es un aviso, es parte de la pantalla, y entonces va en otro sitio y con un
+   botón que lleve a arreglarlo.
