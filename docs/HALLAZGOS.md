@@ -6888,6 +6888,36 @@ arreglar.**
 Resultado: **el mismo material se lee −24 en el panel y 0 en el ajuste.** Dos
 lecturas de la misma cosa que no están de acuerdo — otra vez.
 
+> #### Corrección al punto 1 — el −24 no sobrevive en `warehouseQty`
+>
+> **Me equivoqué al escribirlo, y conviene dejar escrito en qué.** Dije que el
+> total conserva el −24 «porque se calcula antes». No lo conserva:
+> `totalEnEstantes_` termina en `return Math.max(0, t)`, y el suelo está
+> documentado en su propia cabecera. Los otros lectores por material (el del
+> barrido de calidad, línea 7309) **vuelven a poner el suelo** al devolver. **No
+> hay ningún camino por el que un `warehouseQty` negativo llegue al cliente.**
+>
+> **Y lo que de verdad falla en mi medición es otra cosa, que es peor.** El
+> estado que monté a mano (`warehouseQty: -24`) **el servidor no lo produce
+> nunca**. Así que aquella prueba midió el clamp del cliente —ése sí es real y
+> sigue siendo el fallo— pero *no* midió lo que yo dije que medía. Una medición
+> sobre un estado imposible demuestra lo que yo había supuesto, no lo que hace
+> la app: exactamente el error que este archivo existe para no cometer.
+>
+> **Entonces, ¿de dónde sale el −24 que Jose fotografió?** De **"Check my
+> data"**, y de ningún otro sitio. El −24 existe durante dos líneas —4072 lo
+> apunta como `NEG_TOTAL_WAREHOUSE=-24` y 4083 lo pisa con el total ya con
+> suelo— y lo que queda de él es esa nota en `_errors`, que es justo la que
+> alimenta el informe de calidad. Por eso Jose ve un problema en un sitio y
+> «no hay nada que corregir» en el otro: **no son dos lecturas en desacuerdo,
+> son una lectura y un recibo de que hubo una.**
+>
+> **Lo que no cambia es el arreglo**, y sale reforzado: la deuda tiene que
+> viajar **como número y por estante**, porque es el único dato que ni el total
+> ni el mapa de estantes pueden representar. Ya está hecho en el servidor
+> (`__deudas` + `rackTruth`, 17 comprobaciones). Lo que falta sigue siendo que
+> ⚖ Adjust lo pida.
+
 Y hay que decir que el clamp del servidor **no está mal**: un estante en rojo
 no puede entrar en las sumas como un número negativo, o contamina todos los
 totales. Lo que falta no es quitarlo: es que **la deuda llegue entera a quien
