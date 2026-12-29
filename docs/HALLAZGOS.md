@@ -6838,3 +6838,80 @@ Del mismo video de 85 segundos, apuntadas para no perderlas:
    projects yet."*— **se queda los 85 segundos enteros.** Si es permanente no
    es un aviso, es parte de la pantalla, y entonces va en otro sitio y con un
    botón que lleve a arreglarlo.
+
+### MU-61 bis · La herramienta para corregir ya existe, y una línea la cierra
+
+**Corrijo lo que escribí arriba.** Propuse «apuntar la corrección como un
+movimiento nuevo» como si hubiera que inventarlo. **Ya está inventado y está en
+la app**: el tipo `ADJUST` — la pestaña **⚖ Adjust**, *"Correct the Count"*.
+
+Y es exactamente la herramienta correcta, hasta en los detalles:
+
+* No preguntas cuánto sumar o restar: dices **lo que contaste**, y la app saca
+  la diferencia. (*"el número que una persona tiene en la cabeza delante del
+  estante es «38», no «menos 2»"*.)
+* **Exige una razón**, y su lista ya tiene la de Jose:
+  ***"A movement was never recorded"*.**
+* No lleva proyecto ni coste: corregir una cuenta no es de ninguna obra y no
+  es dinero perdido.
+* Su aritmética ya está en `cuentaComoAjuste_`, en un solo sitio.
+* No toca el histórico. La fila vieja se queda como está, que es lo correcto.
+
+**O sea que MU-61 no necesita un mecanismo nuevo. Necesita que el que hay
+funcione sobre un negativo.** Y hoy no funciona.
+
+### Lo medí
+
+Monté un material en **−24** con la forma exacta que manda el servidor
+(`warehouseQty: -24`, `warehouseLocs: {}`, `_errors: ['NEG@C2B=-24']`), abrí
+⚖ Adjust, puse el estante C2B y conté 0:
+
+```
+la app cree    : {warehouseQty: -24, locs: {}, errores: ["NEG@C2B=-24"]}
+«The app says» : 0
+veredicto      : ✓ The count matches. There is nothing to correct — close this window.
+```
+
+**La única pantalla que puede arreglar el −24 dice que no hay nada que
+arreglar.**
+
+### La causa, y son dos clamps en fila
+
+1. **En el servidor**, `saldarEstantes_` pone a cero todo estante negativo y
+   apunta la deuda aparte (`NEG@C2B=-24`); después se **borran** las entradas
+   ≤ 0 de `warehouseLocs`. El total `warehouseQty` se calcula **antes**, así
+   que el −24 sobrevive ahí — eso es C-02 y es deliberado: *"el cero ya no se
+   traga la prueba"*.
+2. **En el cliente**, `_readAdjust` hace `says = Math.max(0, …)` sobre un
+   estante que además ya no existe.
+
+Resultado: **el mismo material se lee −24 en el panel y 0 en el ajuste.** Dos
+lecturas de la misma cosa que no están de acuerdo — otra vez.
+
+Y hay que decir que el clamp del servidor **no está mal**: un estante en rojo
+no puede entrar en las sumas como un número negativo, o contamina todos los
+totales. Lo que falta no es quitarlo: es que **la deuda llegue entera a quien
+tiene que pagarla**. El servidor ya la escribió; sólo viaja como texto
+(`'NEG@C2B=-24'`), que es un número guardado en una frase y que alguien tendría
+que volver a leer con una expresión regular — justo la forma de acuerdo frágil
+que este archivo lleva un año desmontando.
+
+### Propongo (y no toco nada)
+
+Que el servidor mande las deudas **como números y por estante**, junto a
+`_errors` y sin quitar nada de lo que ya manda, y que ⚖ Adjust las use:
+
+* «The app says» para C2B pasa a ser **−24**, no 0.
+* Contar 0 da **+24**, hacia arriba, con su razón obligatoria.
+* El aviso que ya existe —*"⚠ The app has no X at that rack at all"*— cambia
+  por el que de verdad toca: *«Este estante está en −24: salió más de lo que
+  entró. Contar lo que hay de verdad lo deja a cero.»*
+
+Nada nuevo que calcular, ningún tipo de movimiento nuevo, el histórico
+intacto, y la corrección queda firmada con su autor, su fecha y su razón.
+
+**Y entonces MU-61 primera parte cambia de texto.** El candadito de la fila
+archivada deja de ser una disculpa —*«esto no se puede editar»*— y pasa a ser
+un camino: *«Archived — las correcciones se apuntan como un ajuste.
+[Corregir]»*. Por eso creo que esta mitad va **antes** que la otra: si se
+escribe primero el mensaje, hay que reescribirlo después.
