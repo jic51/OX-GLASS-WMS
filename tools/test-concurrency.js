@@ -161,9 +161,21 @@ function mutatesStock(name) {
   // following that hop the real offenders (modifyMovement, mergeLocations)
   // are invisible while harmless readers still look guilty.
   const hop = /(?:var|const|let)\s+([A-Za-z0-9_]+)\s*=\s*([A-Za-z0-9_]+)\s*\.\s*getRange\(/g;
-  for (let pass = 0; pass < 2; pass++) {
+  /* Step 2b: a plain alias. `var hoja = archive, hojaNombre = SHEETS.ARCHIVE;`
+   * is how modifyMovementLocked_ picks which of the two sheets it is editing
+   * (MU-61), and without this hop the handle is laundered: `hoja.getRange(...)`
+   * then `range.setValues(...)` writes to the archive while this detector sees
+   * a function that never touches it.
+   *
+   * That is the dangerous direction. A blind spot here does not fail loudly —
+   * it reports that an unlocked writer is safe. Found because this check went
+   * red on exactly that aliasing, which is the check doing its job. */
+  const alias = /(?:var|const|let)\s+([A-Za-z0-9_]+)\s*=\s*([A-Za-z0-9_]+)\s*[,;]/g;
+  for (let pass = 0; pass < 3; pass++) {
     hop.lastIndex = 0;
     while ((m = hop.exec(b))) if (handles.has(m[2])) handles.add(m[1]);
+    alias.lastIndex = 0;
+    while ((m = alias.exec(b))) if (handles.has(m[2])) handles.add(m[1]);
   }
 
   return [...handles].some(h =>

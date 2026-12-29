@@ -182,7 +182,8 @@ function navegador(opts) {
 
     // Dobles de todo lo que es pintar o avisar. Lo que se mide es la cola y la
     // línea, no el DOM de la tabla.
-    _movByRowIdx: (r) => movimientos.filter(x => x.rowIdx === r)[0] || null,
+    // MU-61 · se llamaba `_movByRowIdx`; la clave es ahora el id cuando lo hay.
+    _movPorClave: (r) => movimientos.filter(x => x.rowIdx === r || x.movId === r)[0] || null,
     _movRowEl: () => null,
     _rowLeave: (el, done) => { done(); },     // la fila se va al pulsar
     renderAll: () => { pantalla.repintados = (pantalla.repintados || 0) + 1; },
@@ -217,7 +218,7 @@ function navegador(opts) {
   const caja = A.montar(ctx, HTML,
     ['_doDeleteMovementRow', '_delEnqueue', '_delPump',
      '_progStart', '_progStep', '_progPaint', '_progFinish'],
-    { dobles: ['_movByRowIdx', '_movRowEl', '_rowLeave', 'renderAll',
+    { dobles: ['_movPorClave', '_movRowEl', '_rowLeave', 'renderAll',
                '_sysCacheDrop', 'showToast', '_isBusyError', '_isGoneError',
                '_busyDelay', '_stripTags', '_h', 'loadDataFromGoogle',
                // v11.96: la recarga de cierre se cuenta, no se ejecuta — el

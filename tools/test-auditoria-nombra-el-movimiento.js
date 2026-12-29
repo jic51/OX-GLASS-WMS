@@ -75,9 +75,25 @@ const conId    = /idEditado\s*\?/.test(bloque);
 check('el número de fila a secas ya no es la única forma',
   !soloFila || conId, { soloFila: soloFila, conId: conId });
 
+/* El contexto se mira en TODA la función y no sólo en la llamada: desde MU-61
+ * se arma una línea antes (`var donde = …`), porque ahora lleva dos datos. */
 check('la fila se conserva como contexto, entre paréntesis',
-  /\(row\s*'\s*\+\s*rowIdx/.test(bloque) || /row '\s*\+\s*rowIdx/.test(bloque),
+  /\(row\s*'\s*\+\s*rowIdx/.test(src) || /row '\s*\+\s*rowIdx/.test(src),
   bloque.slice(0, 200));
+
+/* ── MU-61 · Y DICE EN QUÉ HOJA ─────────────────────────────────────────────
+ *
+ * Mientras sólo se podía editar el archivo reciente, «fila 814» tenía un sitio
+ * implícito. Desde que la edición alcanza `ARCHIVE_HISTORY` hay dos hojas con
+ * una fila 814 cada una, así que un registro que no la nombra señala a dos
+ * movimientos a la vez — que es no señalar a ninguno. Y el registro de
+ * auditoría es justo el sitio donde eso no puede pasar: se lee meses después
+ * para contestar «¿quién tocó esto?». */
+check('y dice en qué hoja estaba la fila, que desde MU-61 pueden ser dos',
+  /hojaNombre/.test(bloque),
+  bloque.slice(0, 200));
+check('...y esa hoja es la que de verdad se editó, no una escrita a mano',
+  /hojaNombre\s*=\s*hallado\.sheetName/.test(src));
 
 console.log('\n═══ y MOV_ID no es un campo que el usuario pueda editar ═══\n');
 

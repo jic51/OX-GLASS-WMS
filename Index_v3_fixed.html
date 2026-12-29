@@ -1570,7 +1570,7 @@
     .adj-delta.idle{background:#F1F5F9;color:var(--muted);font-weight:500}
     /* MU-61 · El aviso de que se está tocando algo viejo. Amarillo y no rojo a
        propósito: no se está impidiendo nada, se está diciendo lo que no se ve. */
-    .em-aviso{margin-bottom:.7rem;font-size:.82rem;line-height:1.45;border-radius:6px;
+    .em-aviso{margin-bottom:.7rem;font-size:var(--fs-base);line-height:1.45;border-radius:6px;
               padding:.5rem .7rem;background:var(--amber-bg,#FEF3C7);color:var(--amber,#92400E);
               border:1px solid rgba(146,64,14,.18)}
     /* The header strip above the rows, same in all three. */
@@ -7067,7 +7067,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '61e717d8';
+var APP_BUILD = 'c45f3c1c';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -12727,7 +12727,9 @@ function _doDeleteMovementRow(clave){
        * En cada intento y no una vez: si el servidor contestó "ocupado" y esto
        * se reintenta treinta segundos después, la cola pudo vaciarse entre
        * medias y entonces éste ya es el último. */
-      var carga = { op: 'deleteRow', movId: mov.movId || '', rowIdx: rowIdx };
+      // `mov.rowIdx` y no el parámetro: la clave que entra puede ser un id, y
+      // la fila que importa es la del movimiento que se encontró con ella.
+      var carga = { op: 'deleteRow', movId: mov.movId || '', rowIdx: mov.rowIdx };
       _marcarAplazable(carga);
       google.script.run
         .withSuccessHandler(function(res){

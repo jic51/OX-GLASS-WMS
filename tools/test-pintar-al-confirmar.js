@@ -321,6 +321,8 @@ console.log('\n── 4. saveEditMov: la fila editada, en el acto y normalizada 
                    dateRec:'2026-01-01', responsible:'', sourceLoc:'', destLoc:'',
                    project:'', gc:'', supplier:'', po:'', pm:'', comments:'' } ],
     _editMovRowIdx: 12, _editMovOrigCategory:'WINDOW', _editMovOrigName:'OTRA COSA',
+    // MU-61 · la edición viaja con el id del movimiento, no sólo con la fila.
+    _editMovMovId: '', _editMovArchivado: false,
     TOAST_QUICK: 2000,
     renderAll(){ pintados++; },
     // Las cifras de después, nuevas en la v12.50. Se espían para poder afirmar

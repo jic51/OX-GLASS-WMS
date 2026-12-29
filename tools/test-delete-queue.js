@@ -104,6 +104,9 @@ function mundo(){
     // Los toasts de ERROR no pasan por aquí: ésos siguen siendo toasts.
     _progStep: (ok) => { eventos.push('prog:' + (ok ? 'ok' : 'err')); },
     movements: movs,
+    /* MU-61 · la búsqueda por clave alcanza también el histórico. Aquí no hay
+       nada cargado, pero los dos globales existen igual que en la app. */
+    oldMovements: [], _oldHistoryLoaded: false,
     google: { script: { run: runner } },
     _h: (d) => d,
     _stripTags: (e) => String(e && e.message || e),
@@ -128,7 +131,7 @@ function mundo(){
     fnSrc('_delEnqueue'), fnSrc('_delPump'),
     varSrc('ROW_LEAVE_MS'),
     fnSrc('_rowLeave'), fnSrc('_movRowEl'), fnSrc('_isGoneError'),
-    fnSrc('_movByRowIdx'), fnSrc('_doDeleteMovementRow')
+    fnSrc('_movsTodos'), fnSrc('_movPorClave'), fnSrc('_doDeleteMovementRow')
   ].join('\n'), c);
 
   return {

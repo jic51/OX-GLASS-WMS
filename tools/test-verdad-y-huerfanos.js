@@ -136,8 +136,18 @@ check('ese botón reutiliza la carga que ya existía: no es una búsqueda distin
 check('y cuando el archivo SÍ se miró, el «no hay nada» lo dice — para que un ' +
       'resultado vacío signifique lo mismo siempre',
   /The archive was searched too/.test(HTML));
+/* LA MISMA REGLA, Y AHORA ESCRITA UNA SOLA VEZ. Esto comprobaba la línea
+   literal dentro de `renderMovements`; desde MU-61 la respuesta a «cuáles son
+   los movimientos que hay en pantalla» vive en `_movsTodos`, porque la
+   copiaban ya tres sitios y el tercero —`_selectedMovements`— se quedó sin
+   ella: una fila archivada marcada no encendía Edit ni Delete.
+
+   Así que se comprueban las dos mitades, que juntas dicen más que la de
+   antes: que el pintado pregunte, y que la respuesta siga incluyendo el
+   archivo. */
 check('la búsqueda sigue cubriendo el archivo cuando está cargado',
-  /_oldHistoryLoaded \? oldMovements\.concat\(movements\) : movements/.test(render));
+  /_movsTodos\(\)/.test(render) &&
+  /function _movsTodos\(\)\s*\{[\s\S]*?_oldHistoryLoaded \? oldMovements\.concat\(movements\) : movements/.test(HTL));
 
 /* ════════════════════════════════════════════════════════════════════════════
    4 · FUSIONAR MUEVE TAMBIÉN LO QUE NO SE VE

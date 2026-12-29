@@ -87,6 +87,9 @@ function mundo(nMovs){
     Math, Date, String, Number, JSON, Array, Object, RegExp, console,
     movements: movs,
     oldMovements: [],
+    /* MU-61 · desde que `_selectedMovements` cuenta también el histórico, esta
+       marca forma parte de los globales que la tabla necesita. */
+    _oldHistoryLoaded: false,
     userRole: 'ADMIN',
     rolePerms: { canEditMovements: true },
     _movPage: 1,
