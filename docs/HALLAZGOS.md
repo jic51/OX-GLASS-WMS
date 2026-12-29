@@ -6414,7 +6414,7 @@ Verificada en rojo contra el código de antes: **13 fallos**.
 
 ---
 
-## 🟠 MU-56 · El mapa vacío dice qué falta pero no deja hacerlo
+## 🟢 MU-56 · El mapa vacío dice qué falta pero no deja hacerlo
 
 Jose, 28/12: *"POR QUE NO PONEMOS UN BOTON QUE DIGA 'ADD LOCATION' DEBAJO DEL
 TEXTO 'NO LOCATIONS YET' Y EL BOTÓN ABRE LA VENTANA DE SETTINGS EN LA PARTE DE
@@ -6438,3 +6438,36 @@ usuario en la puerta y no dentro.
 El `+ Add` junto al título tiene además una ventaja que el texto vacío no tiene:
 **sigue estando cuando ya hay locaciones**, que es cuando se añade una de
 verdad, y hoy para eso hay que ir a Settings a mano igual.
+
+---
+
+### ✅ HECHO EN LA v17.29 (28/12)
+
+Las dos mitades, y exactamente como las pidió: el botón grande sólo cuando no
+hay ninguna locación, el `+ Add` junto al título cuando ya las hay, y nunca los
+dos a la vez.
+
+**Lo que no estaba en la propuesta y hubo que resolver**, que es lo que anoté
+arriba: abrir Ajustes no es abrir Ajustes en Locations. Ahora hay
+`abrirAjustesEn(seccion)`, y **el atajo de categorías pasa por ella** en vez de
+poner `_settingsTab` por su cuenta como hacía. Dos formas de abrir la misma
+ventana es el principio de que una se quede atrás.
+
+**Y una tercera cosa que tampoco estaba en la propuesta y es la que más me
+importa:** Ajustes es de ADMIN o de WAREHOUSE con permiso de catálogo. Un botón
+que lleva a una puerta cerrada es justo lo que Jose lleva señalando desde la
+mañana — *"AL TOCAR LOS BOTONES DESACTIVADOS... LA APP NO DICE NI HACE NADA"*—
+así que al operario sin permiso se le sigue diciendo qué falta, para que sepa a
+quién pedírselo, pero sin botón. Esa pregunta la contestaba `applyRoleUI` en una
+variable suya; ahora está en `_puedeAbrirAjustes` y la usan las dos.
+
+**`tools/test-el-mapa-vacio-lleva-a-crear.js`, 22 comprobaciones.** Lo que mide
+y no es obvio: no que la ventana se abra, sino **qué pestaña queda marcada**; y
+que el botón **no salga** cuando no se puede usar, incluido llamar a
+`abrirAjustesEn` a mano. Verificada en rojo contra el código de antes: **17
+fallos**.
+
+Me equivoqué una vez escribiéndola, y vale la pena anotarlo porque es un error
+que se repite: pinté el mapa sin abrir su pestaña y pregunté por `offsetParent`.
+La prueba decía «no hay botón» sobre botones que sí estaban. **Medir si algo se
+ve exige que la pantalla esté abierta.**

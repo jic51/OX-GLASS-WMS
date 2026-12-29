@@ -3310,6 +3310,25 @@
     .col-lock{cursor:default;opacity:.6}
     .cat-fix-btn{margin-top:.35rem;background:var(--accent);color:#fff;border:none;border-radius:var(--r-btn);padding:.3rem .55rem;font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit}
     .cat-fix-btn:hover{filter:brightness(1.1)}
+    /* MU-56 · EL `+ Add` QUE VA AL LADO DE UN TÍTULO.
+       Discreto a propósito: el título es lo que se lee, no el botón. Lleva su
+       propia ayuda (`.tip` + `data-tip`), que es lo que pide Jose —*"QUE AL
+       HACER HOVER DIGA ADD LOCATION"*— y no un `title=`, porque ese globo lo
+       pinta el sistema y en esta app ya no se usa para nada que importe.
+       `vertical-align` porque vive dentro de un <h2> y sin eso se sienta en la
+       línea base de un texto el doble de grande. */
+    .titulo-add{margin-left:var(--sp-4);background:none;border:1px solid var(--border);
+      color:var(--accent);border-radius:var(--r-btn);padding:.12rem .4rem;
+      font-size:var(--fs-sm);font-weight:700;cursor:pointer;font-family:inherit;
+      vertical-align:middle;line-height:1.4}
+    .titulo-add:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .titulo-add:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+    /* El botón del centro, cuando no hay NINGUNA locación: ahí sí manda él,
+       porque es lo único que se puede hacer en esa pantalla. */
+    .vacio-accion{margin-top:var(--sp-5);background:var(--accent);color:#fff;border:none;
+      border-radius:var(--r-btn);padding:.4rem .8rem;font-size:var(--fs-sm);
+      font-weight:700;cursor:pointer;font-family:inherit}
+    .vacio-accion:hover{filter:brightness(1.1)}
     /* Own tooltip instead of the browser's title bubble: that one cannot be
        styled at all — its shape, delay, colours and single-line wrapping are
        decided by the operating system, not by the page. */
@@ -5654,7 +5673,16 @@
   <div id="warehouse" class="section">
     <div class="card">
       <div class="card-header">
-        <h2>Warehouse Map</h2>
+        <h2>Warehouse Map
+          <!-- MU-56 · Jose, 28/12: *"EN LA VENTANA CON MÁS LOCACIONES PODEMOS
+               PONERLO AL LADO DEL TÍTULO, WAREHOUSE MAP, Y QUE DIGA +ADD... Y
+               QUE AL HACER HOVER DIGA ADD LOCATION."* Lo pinta o lo esconde
+               `renderWarehouseMap`: sale sólo cuando YA hay locaciones, porque
+               cuando no hay el camino es el botón grande del centro y dos
+               botones para lo mismo en la misma pantalla no ayudan a nadie. -->
+          <button type="button" id="mapAddLoc" class="titulo-add tip" style="display:none"
+                  onclick="abrirAjustesEn('locations')" data-tip="Add location">+ Add</button>
+        </h2>
         <div class="toolbar">
           <input autocomplete="off" type="text" id="mapSearch" placeholder="Search rack or material...">
           <select id="mapCatFilter">
@@ -7004,7 +7032,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.28';
+var APP_VERSION = '17.29';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -7029,7 +7057,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '3fd07ef4';
+var APP_BUILD = '61e717d8';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -7389,9 +7417,41 @@ function _catOptionsElegir(){
 // independent, so the half-filled entry underneath is untouched — and closing
 // it refills the dropdowns and re-checks the form, so the category they just
 // created is selectable without starting over.
-function openCategorySettings(){
-  _settingsTab = 'categories';
+/* ── QUIÉN PUEDE ABRIR AJUSTES, EN UN SOLO SITIO (MU-56) ───────────────────
+ *
+ * Esto lo decidía `applyRoleUI` dentro de sí misma, en una variable suya, y
+ * mientras nadie más lo necesitara estaba bien. Desde MU-56 hay botones en
+ * otras pantallas que llevan a Ajustes, y un botón que lleva a una puerta
+ * cerrada es justo lo que Jose lleva tres capturas señalando: *"AL TOCAR LOS
+ * BOTONES DESACTIVADOS... LA APP NO DICE NI HACE NADA"*.
+ *
+ * Así que la pregunta se hace una vez y la contesta esta función. `applyRoleUI`
+ * la usa también: si mañana cambia el permiso, cambia aquí y cambia en todas
+ * partes, en vez de cambiar aquí y que un botón de otra pantalla siga abierto
+ * sin que nadie se entere. */
+function _puedeAbrirAjustes(){
+  return userRole === 'ADMIN' ||
+         (userRole === 'WAREHOUSE' && !!(rolePerms && rolePerms.canManageCatalog));
+}
+
+/* Abrir Ajustes YA en la sección que hace falta.
+ *
+ * Jose, 28/12: *"EL BOTÓN ABRE LA VENTANA DE SETTINGS EN LA PARTE DE LOCATIONS
+ * PARA QUE EL USUARIO LAS INGRESE"*. Dejarlo en la primera pestaña sería
+ * dejarlo en la puerta, que es media ayuda.
+ *
+ * Esto ya existía para las categorías, escrito a mano en `openCategorySettings`.
+ * Ahora hay una sola forma de hacerlo y aquélla pasa por aquí: dos atajos que
+ * abren la misma ventana de dos maneras distintas es el principio de que uno de
+ * los dos se quede atrás. */
+function abrirAjustesEn(seccion){
+  if (!_puedeAbrirAjustes()) return;
+  _settingsTab = seccion;
   openSettingsModal();
+}
+
+function openCategorySettings(){
+  abrirAjustesEn('categories');
 }
 
 function _catHelperHtml(){
@@ -27623,6 +27683,8 @@ function renderWarehouseMap(){
   // structured map into one 260px column. Force block so aisles use the full width.
   container.style.display = 'block';
 
+  var masAdd = document.getElementById('mapAddLoc');
+
   // Full location list = configured Locations + any seen in stock (so nothing is missed)
   var allNames = (config.locations || []).map(function(l){ return l.name; });
   Object.keys(rackMap).forEach(function(r){ allNames.push(r); });
@@ -27632,10 +27694,33 @@ function renderWarehouseMap(){
     if (u && !seen[u]) { seen[u] = 1; locs.push(u); }
   });
 
+  /* MU-56 · DONDE LA APP DICE QUE FALTA ALGO, TIENE QUE LLEVARTE A HACERLO.
+   *
+   * Jose, 28/12: *"POR QUE NO PONEMOS UN BOTON QUE DIGA 'ADD LOCATION' DEBAJO
+   * DEL TEXTO 'NO LOCATIONS YET' Y EL BOTÓN ABRE LA VENTANA DE SETTINGS EN LA
+   * PARTE DE LOCATIONS PARA QUE EL USUARIO LAS INGRESE."*
+   *
+   * Antes decía *«Add them in ⚙️ Settings → Locations»*, que es una instrucción,
+   * no un camino: hay que leerla, acordarse y buscarlo. Es la misma regla del
+   * atajo de categorías, dicha ahora para esta pantalla.
+   *
+   * El botón sale SÓLO si quien mira puede abrir Ajustes. A un operario sin
+   * permiso se le sigue diciendo qué falta —para que sepa a quién pedírselo—
+   * pero no se le da un botón que no va a poder usar, que es exactamente lo que
+   * Jose viene señalando desde el 28/12 por la mañana. */
   if (!locs.length){
-    container.innerHTML = '<div class="rack-empty">📭 No locations configured. Add them in ⚙️ Settings → Locations.</div>';
+    var puede = _puedeAbrirAjustes();
+    container.innerHTML =
+      '<div class="rack-empty">📭 No locations yet.' +
+      (puede
+        ? '<br><button type="button" class="vacio-accion" ' +
+          'onclick="abrirAjustesEn(\'locations\')">📍 Add Location</button>'
+        : '<br>Ask an admin to add them in Settings → Locations.') +
+      '</div>';
+    if (masAdd) masAdd.style.display = 'none';
     return;
   }
+  if (masAdd) masAdd.style.display = _puedeAbrirAjustes() ? '' : 'none';
 
   // Scale fill bars against the fullest location
   var maxTotal = 1;
@@ -38143,7 +38228,7 @@ function applyRoleUI(){
   // grant nothing here. _filterSettingsSidebar (called when Settings actually
   // opens) is what keeps a catalog-only visitor OUT of Users, Error Log,
   // System and the rest even though the button itself is now visible to them.
-  var canOpenSettings = isAdmin || (userRole === 'WAREHOUSE' && !!rolePerms.canManageCatalog);
+  var canOpenSettings = _puedeAbrirAjustes();   // una sola respuesta, ver su nota
   var st = document.getElementById('btnSettings');
   if (st) st.style.display = canOpenSettings ? '' : 'none';
 
@@ -38575,6 +38660,17 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.29',
+    titulo: 'The Warehouse Map takes you to add a location, instead of telling you where to look',
+    puntos: [
+      '<b>An empty map used to say \u201cAdd them in Settings \u2192 Locations\u201d.</b> That is an instruction, not a route: you had to read it, remember it and go find it.',
+      '<b>Now there is a button right there</b>, and it opens Settings already on Locations \u2014 not on its first page, which would have left you at the door.',
+      'Once you have locations, the same button moves next to the title as <b>+ Add</b>, so adding the next one no longer means going to Settings by hand.',
+      '<b>It only appears if you can actually use it.</b> Someone without permission to manage the catalogue still sees what is missing \u2014 so they know who to ask \u2014 but is not handed a button that would do nothing.'
+    ],
+    antes:  'The empty map told you where to go look',
+    ahora:  'It takes you there, straight to Locations' },
+
   { ver: '17.28',
     titulo: 'The Acopio\u00a0Pro notice can be used, and the name stays in one piece',
     puntos: [
@@ -38607,17 +38703,6 @@ var NOVEDADES = [
     ],
     antes:  'Pick the file, wait, then “not included”',
     ahora:  'The padlock is on the button before you press it' },
-
-  { ver: '17.25',
-    titulo: 'Nothing sits on top of anything else, and two things can run at once',
-    puntos: [
-      '<b>The \u201c<span class="marca-pro">Acopio Pro</span>\u201d label was painted over whatever was in the corner.</b> On the low-stock strip, which is one line tall, that corner is the Monitor button \u2014 so the label covered it. It now takes a line of its own above the box, and reserves its own space, so it cannot land on anything.',
-      '<b>Pressing a second button no longer stops the first one\u2019s spinner.</b> Nothing was being cancelled: when one finished, the screen repainted, and the button that was still working was replaced by a fresh copy carrying its old label. The work carried on \u2014 only the sign that it was happening disappeared.',
-      '<b>Being busy is now remembered outside the screen</b>, so every repaint hands it back. One rule, for every button in the app.',
-      'And a clean result from \u201cCheck my data\u201d stays on screen after a repaint. It used to go back to the button, which reads as \u201cyou have not looked yet\u201d.'
-    ],
-    antes:  'The first one stopped when the second finished',
-    ahora:  'Both finish, and both say so' },
 
 
 ];
