@@ -140,7 +140,7 @@ var APP_VERSION = '17.29';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'c45f3c1c';
+var APP_BUILD = '09e7ad0f';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -4080,8 +4080,43 @@ function applyReservationsAndFinalize_(stock, locksMap) {
      * revés, un estante en rojo se pondría a cero antes de contarlo y la salida
      * de más desaparecería de la cuenta — el total leería ALTO, que es
      * exactamente la dirección del error que la v17.9 vino a cerrar. */
+    /* ── MU-61 · LAS DEUDAS QUE YA VENÍAN, DE VUELTA AL MISMO TUBO ────────
+     *
+     * Esta función la llaman los DOS caminos de stock, y llegan con la deuda
+     * en sitios distintos: el recorrido completo la trae todavía dentro de
+     * `warehouseLocs` (un estante en −24 a secas), y el de las hojas derivadas
+     * la trae ya apartada en `warehouseDebts`, porque al leer LIVE_STOCK hay
+     * que separarla para que no se cuente como una ubicación con existencias.
+     *
+     * Devolverla aquí al mapa de estantes es lo que hace que de aquí abajo
+     * haya UNA sola historia. Lo probé al revés —dejarla aparte y restarla del
+     * total después— y es donde estaba el fallo que cazó la prueba: la línea
+     * de abajo RECALCULA el total desde `warehouseLocs`, así que la deuda del
+     * camino derivado se perdía y un material con +10 y −24 daba 10 por un
+     * lado y 0 por el otro. Dos lectores del mismo historial con dos números
+     * distintos, que es el fallo de siempre.
+     *
+     * Y se suma, no se asigna: un estante puede tener existencias Y deuda en
+     * la misma ficha si la hoja trae las dos filas. */
+    var deudasQueYaVenian = item.warehouseDebts || {};
+    for (var dq in deudasQueYaVenian) {
+      if (!deudasQueYaVenian.hasOwnProperty(dq)) continue;
+      item.warehouseLocs[dq] = (item.warehouseLocs[dq] || 0) + deudasQueYaVenian[dq];
+    }
+
     item.warehouseQty = totalEnEstantes_(item.warehouseLocs);
     item._errors = (item._errors || []).concat(saldarEstantes_(item.warehouseLocs));
+
+    /* Y la deuda sale de donde se la tapa, ya como número y por estante.
+     * `saldarEstantes_` la deja en `__deudas`, que NO se enumera para no
+     * colarse en los veintitantos recorridos de estantes de este archivo; aquí
+     * se copia a un campo de verdad porque tiene que CRUZAR AL CLIENTE, y lo
+     * que no se enumera no sobrevive al viaje: `google.script.run` serializa
+     * la respuesta y una propiedad no enumerable no se serializa.
+     *
+     * Se asigna y no se mezcla, y ahora eso es lo correcto: después del tubo
+     * de arriba, `__deudas` ya tiene las de los dos caminos. */
+    item.warehouseDebts = (item.warehouseLocs && item.warehouseLocs.__deudas) || {};
 
     // Remove zero / negative rack entries
     for (var loc in item.warehouseLocs) {
@@ -4270,50 +4305,6 @@ function saldarEstantes_(locs) {
   return deudas;
 }
 
-/** LO QUE CADA ESTANTE TIENE DE VERDAD, CON SU SIGNO, PARA UN SOLO MATERIAL.
- *
- *  MU-61. Existe porque la pantalla que corrige cuentas no podía ver la que
- *  está mal. Dos tapaderas en fila se lo impedían:
- *
- *    · El servidor salda los estantes en rojo (`saldarEstantes_`) y además
- *      borra del mapa los que quedan en cero o por debajo. Correcto: un
- *      negativo suelto contamina todas las sumas de la app.
- *    · Y lo que llega a la pantalla ni siquiera pasa por ahí. El camino
- *      rápido de `getInitialData` lee LIVE_STOCK, que se escribe ya saldado,
- *      con un `if (qty > 0)` que deja fuera cualquier deuda.
- *
- *  Así que la deuda no viajaba: había que venir a buscarla. Eso es esto.
- *
- *  ES UNA LECTURA DELIBERADA, no algo que se pague en cada carga: la pide la
- *  ventana de ajuste cuando alguien ya ha elegido un material, una vez por
- *  material. Cuesta lo que un guardado —`addMovementsBatch_` hace esta misma
- *  foto dentro del candado en cada movimiento que se escribe.
- *
- *  Y SE CALCULA CON `buildStockSnapshot_`, NO CON UNA SUMA PROPIA. Un quinto
- *  lector de stock con su propia aritmética es exactamente el fallo que este
- *  archivo lleva un año cerrando: lo que esta función conteste tiene que ser,
- *  por construcción, lo mismo que cree el resto de la app. */
-function rackTruth(data, auth) {
-  auth = requireAuth_();   // cualquier usuario registrado: no escribe nada
-  var cat  = normalizeString(String((data && data.category) || ''));
-  var name = normalizeString(String((data && data.name)     || ''));
-  if (!name) throw new Error('A material is required.');
-
-  var ss   = SpreadsheetApp.getActiveSpreadsheet();
-  var snap = buildStockSnapshot_(movementValues_(ss));
-  var s    = snap[getMaterialId(cat, name)];
-  if (!s) return { found: false, locs: {}, deudas: {} };
-
-  var deudas = (s.locs && s.locs.__deudas) || {};
-  var locs   = {};
-  for (var k in s.locs) { if (s.locs.hasOwnProperty(k)) locs[k] = s.locs[k]; }
-  // Lo saldado primero y la deuda encima: el estante que se tapó vuelve a
-  // decir lo que debe. Los demás se quedan como están.
-  for (var d in deudas) { if (deudas.hasOwnProperty(d)) locs[d] = deudas[d]; }
-
-  return { found: true, locs: locs, deudas: deudas };
-}
-
 // Fast path for getInitialData(): builds the same stock shape as calculateStock()
 // but from the small pre-aggregated LIVE_STOCK/SITE_STOCK/WASTED_STOCK sheets
 // (already kept current by refreshDerivedSheets_ on every save) instead of
@@ -4333,7 +4324,7 @@ function buildStockFromDerivedSheets_(ss) {
     if (!stock[matId]) {
       stock[matId] = {
         matId: matId, category: cat, name: name, project: '',
-        warehouseLocs: {}, warehouseQty: 0, siteQty: 0, wastedQty: 0,
+        warehouseLocs: {}, warehouseDebts: {}, warehouseQty: 0, siteQty: 0, wastedQty: 0,
         totalQty: 0, reservedQty: 0, availableQty: 0, unit: unit || 'UNIT', _errors: []
       };
     }
@@ -4349,6 +4340,21 @@ function buildStockFromDerivedSheets_(ss) {
     var s = ensure(cat, name, unit);
     if (proj && proj !== 'GENERIC') s.project = proj; // last row wins, same as calculateStock()
     if (qty > 0) { s.warehouseLocs[loc] = (s.warehouseLocs[loc] || 0) + qty; s.warehouseQty += qty; }
+    /* ── MU-61 · UNA DEUDA TAMBIÉN ES UN DATO, Y ES EL QUE HACÍA FALTA ─────
+     *
+     * Desde hoy `refreshDerivedSheets_` escribe también los estantes en rojo,
+     * así que este lector —el camino NORMAL de arranque— se los encuentra. Van
+     * a `warehouseDebts` y NO a `warehouseLocs`, porque un estante en rojo no
+     * es un sitio donde haya algo: es la prueba de que salió más de lo que
+     * entró.
+     *
+     * El total se acumula igual que en la rama de arriba, por coherencia de
+     * esta función leída sola; quien manda es
+     * `applyReservationsAndFinalize_`, que devuelve la deuda al mapa de
+     * estantes y recalcula desde ahí. Ahí está explicado por qué, y por qué
+     * hacerlo de otra forma hacía que este camino contara un material con +10
+     * y −24 como si tuviera 10 mientras el recorrido completo lo cuenta 0. */
+    else if (qty < 0) { s.warehouseDebts[loc] = (s.warehouseDebts[loc] || 0) + qty; s.warehouseQty += qty; }
   }
 
   if (site) {
@@ -4644,8 +4650,6 @@ function processMovementInner_(ss, action, data, auth) {
   // ── Material management (ADMIN only) ──────────────────────────────────────
   if (action === 'listMaterials')  return listMaterials(auth);
   if (action === 'manageMaterial') return manageMaterial(data, auth);
-  // Lo que un estante debe de verdad, para ⚖ Adjust. Lectura, cualquier rol.
-  if (action === 'rackTruth')      return rackTruth(data, auth);
   // ── Data quality sweep (ADMIN only) ───────────────────────────────────────
   if (action === 'runDataQualityScan')  return runDataQualityScan(data);
   if (action === 'applyDataQualityFix') return applyDataQualityFix(data);
@@ -9914,6 +9918,31 @@ function refreshDerivedSheets_(ss) {
       var q = item.locs[loc];
       // El rótulo, no la clave: esta columna se enseña. Ver `locsParaPantalla_`.
       if (q > 0) { liveRows.push([item.cat, item.name, item.project, (rotulos[loc] || loc), q, item.unit]); puesto = true; }
+      /* ── MU-61 · Y EL ESTANTE EN ROJO TAMBIÉN SE ESCRIBE ──────────────────
+       *
+       * Aquí es donde la deuda moría. `saldarEstantes_` la apunta, el
+       * recorrido completo la lleva en la ficha… y al escribir esta hoja se
+       * tiraba, porque esta línea sólo dejaba pasar lo positivo. Como esta
+       * hoja ES de donde arranca la app (`buildStockFromDerivedSheets_`), la
+       * única pantalla capaz de arreglar un −24 cargaba con un 0 y decía que
+       * no había nada que corregir. Jose, 29/12, con 24 pantallas.
+       *
+       * ES LA MISMA DECISIÓN DE AHÍ ABAJO, un paso más allá: si un material a
+       * cero sigue siendo un material, un material EN DEUDA lo es con más
+       * razón — la deuda es el único registro de lo que salió mal, y es el
+       * dato que alguien tiene que ver para poder arreglarlo.
+       *
+       * `puesto` NO se toca aquí a propósito: un material cuyos estantes son
+       * todos deuda sigue teniendo bodega 0, así que sigue mereciendo su fila
+       * de «existo y no tengo nada», y sigue contando en `SKUs Tracked` y
+       * saliendo en «Zero Stock». Lleva dos filas —la deuda y el cero— y las
+       * dos dicen algo distinto y cierto.
+       *
+       * Los otros dos lectores de esta hoja ya estaban preparados sin saberlo:
+       * `locationUsage_` salta con `if (q <= 0) continue` y
+       * `buildStockFromDerivedSheets_` tenía `if (qty > 0)`. Esa segunda
+       * guarda es la que pasa ahora a separar la deuda en vez de tirarla. */
+      else if (q < 0) { liveRows.push([item.cat, item.name, item.project, (rotulos[loc] || loc), q, item.unit]); }
     }
 
     /* ── UN MATERIAL A CERO SIGUE SIENDO UN MATERIAL ──────────────────────

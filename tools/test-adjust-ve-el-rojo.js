@@ -16,9 +16,13 @@
 //      del mapa los que quedan en cero. Las dos cosas son CORRECTAS: un
 //      negativo suelto contamina todas las sumas de la app, y de hecho
 //      `totalEnEstantes_` suma ANTES de saldar justo para no perderlo.
-//   2. Y lo que llega a la pantalla ni siquiera pasa por ahí: el camino rápido
-//      de `getInitialData` lee LIVE_STOCK, que se escribe ya saldado, con un
-//      `if (qty > 0)` que deja fuera cualquier deuda.
+//   2. Y lo que llega a la pantalla ni siquiera pasaba por ahí: el camino
+//      rápido de `getInitialData` lee LIVE_STOCK, que se escribía con un
+//      `if (q > 0)` que dejaba fuera cualquier deuda. **Esa segunda tapadera
+//      ya no está**: desde MU-61 la fila del estante en rojo se escribe, y el
+//      viaje entero lo mide `test-la-deuda-llega-a-la-pantalla.js`. Este
+//      archivo se queda con la primera mitad — que la deuda EXISTA y sea un
+//      número—, que es sobre la que se apoya todo lo demás.
 //
 // Así que la deuda existía, estaba bien calculada, y no viajaba. Vivía sólo
 // dentro de la cadena `'NEG@C2B=-24'` —un número guardado en una frase— que
@@ -82,9 +86,9 @@ function fila(o){
 
 /** La caja, con los lectores de stock de verdad dentro.
  *
- *  `requireAuth_` va de doble a propósito: `rackTruth` no escribe nada y lo
- *  que se mide aquí es la cuenta, no la puerta. Levantarlo de verdad traería
- *  la sesión, los roles y media app detrás. */
+ *  `requireAuth_` va de doble a propósito: aquí no se escribe nada y lo que se
+ *  mide es la cuenta, no la puerta. Levantarlo de verdad traería la sesión,
+ *  los roles y media app detrás. */
 function caja(filasArchivo, filasHistorico){
   const archive = new Hoja('MASTER_ARCHIVE_V3', [CAB].concat(filasArchivo || []));
   const history = new Hoja('ARCHIVE_HISTORY',   filasHistorico && filasHistorico.length
@@ -103,14 +107,35 @@ function caja(filasArchivo, filasHistorico){
   });
   vm.runInContext(A.constantes(GS, ['SHEETS', 'AC']), ctx);
   vm.runInContext(A.levantar(GS, [
-    'rackTruth', 'movementValues_', 'buildStockSnapshot_', 'saldarEstantes_'
+    'movementValues_', 'buildStockSnapshot_', 'saldarEstantes_', 'getMaterialId',
+    'normalizeString'
   ], { dobles: ['requireAuth_'] }), ctx);
   vm.runInContext('function requireAuth_(){ return { role:"ADMIN", email:"j@x.com" }; }', ctx);
 
   return { corre: (expr) => vm.runInContext(expr, ctx) };
 }
 
-const PIDE = 'rackTruth({ category: "SCREEN", name: "RIVER MEADOWS 3060 S" })';
+/* LO QUE SE PREGUNTA, Y POR QUÉ YA NO ES UN ENDPOINT.
+ *
+ * La primera versión de esto llamaba a `rackTruth`, una acción de servidor que
+ * la pantalla pediría por material. Hoy ya no existe: la deuda viaja con el
+ * stock por el camino normal (ver `test-la-deuda-llega-a-la-pantalla.js`), así
+ * que un endpoint que rehace la foto entera para contestar lo mismo era un
+ * quinto lector de stock esperando a desincronizarse — justo lo que este
+ * archivo lleva un año cerrando.
+ *
+ * Lo que se mide aquí no cambia ni un ápice: sigue siendo que la deuda quede
+ * como NÚMERO donde se la tapa, y que taparla no le añada un estante fantasma
+ * a los veintitantos recorridos del archivo. Sólo se pregunta directamente. */
+const PIDE = '(function(){' +
+  ' var snap = buildStockSnapshot_(movementValues_(__ss, null));' +
+  ' var s = snap[getMaterialId("SCREEN", normalizeString("RIVER MEADOWS 3060 S"))];' +
+  ' if (!s) return { found: false, locs: {}, deudas: {} };' +
+  ' var deudas = (s.locs && s.locs.__deudas) || {};' +
+  ' var locs = {}; for (var k in s.locs) if (s.locs.hasOwnProperty(k)) locs[k] = s.locs[k];' +
+  ' for (var d in deudas) if (deudas.hasOwnProperty(d)) locs[d] = deudas[d];' +
+  ' return { found: true, locs: locs, deudas: deudas };' +
+  '})()';
 
 // ════════════════════════════════════════════════════════════════════════════
 m.seccion('el caso de Jose: 24 salieron de un material que nunca tuvo nada');
@@ -197,17 +222,16 @@ m.seccion('la deuda no se cuela entre los estantes de nadie');
 // ════════════════════════════════════════════════════════════════════════════
 m.seccion('un material que no existe se contesta sin inventar nada');
 {
+  /* Sin historial no hay ficha, y lo que importa es que eso NO se conteste con
+   * un cero inventado: un material que la app no conoce y uno que conoce a
+   * cero son dos cosas distintas, y ⚖ Adjust las tiene que poder distinguir
+   * (es la diferencia entre «no hay nada en ese estante» y «te equivocaste de
+   * estante»). */
   const c = caja([], []);
-  const v = c.corre('rackTruth({ category: "SCREEN", name: "NO EXISTE" })');
+  const v = c.corre(PIDE);
   m.check('dice que no lo encontró', v.found === false, v.found);
   m.check('y no devuelve estantes de mentira',
     Object.keys(v.locs).length === 0 && Object.keys(v.deudas).length === 0, v);
-
-  let err = null;
-  try { c.corre('rackTruth({ category: "SCREEN", name: "" })'); }
-  catch (e) { err = e.message; }
-  m.check('sin material se niega en vez de contestar sobre todo el almacén',
-    /material is required/i.test(err || ''), err);
 }
 
 // ════════════════════════════════════════════════════════════════════════════

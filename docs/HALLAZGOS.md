@@ -7032,3 +7032,66 @@ que el material se fue a una obra cuando sólo cambió de estante.
 **Orden que propongo:** la edición por ID primero, porque es la que Jose pidió
 y la que arregla el caso con el que vino; el ajuste después, con la mitad del
 servidor ya hecha (`rackTruth`, commit `126e1f7`).
+
+---
+
+### MU-61 quater · Dónde moría la deuda, y por qué `rackTruth` sobraba
+
+**Hecho el 29/12.** El ajuste ya ve el rojo. Pero el camino no es el que
+propuse en MU-61 bis, y la diferencia importa más que el arreglo.
+
+#### Lo que medí antes de escribir nada
+
+Propuse que ⚖ Adjust **pidiera** la deuda al servidor, y construí el endpoint
+(`rackTruth`). Antes de conectarlo fui a ver dónde se pierde exactamente, y la
+respuesta estaba en una línea de `refreshDerivedSheets_`:
+
+```js
+if (q > 0) { liveRows.push([...]); puesto = true; }
+```
+
+**Ahí moría.** `saldarEstantes_` la calcula bien, el recorrido completo la lleva
+en la ficha… y al escribir LIVE_STOCK se tiraba, porque esa línea sólo dejaba
+pasar lo positivo. Y LIVE_STOCK **es de donde arranca la app** el 99 % de las
+veces (`buildStockFromDerivedSheets_`), así que la única pantalla capaz de
+arreglar un −24 cargaba con un 0.
+
+#### Por qué el endpoint era el camino equivocado
+
+Con la línea arreglada, la deuda viaja con el stock por el camino de siempre.
+Un endpoint que rehace la foto entera para contestar lo mismo sería **un quinto
+lector de stock**, con su propia aritmética, que tendría que coincidir con los
+otros cuatro sin que nada lo obligue. Es, palabra por palabra, el fallo que este
+archivo lleva un año desmontando — y yo estaba a punto de añadirle una
+instancia nueva mientras cerraba otra.
+
+**Así que `rackTruth` se ha borrado**, con su línea del despachador. Lo que
+sostenía —que la deuda quede como número en `__deudas`— se queda: es la
+cimentación. Sus comprobaciones no se perdieron; preguntan directamente al mapa
+en vez de a través de una acción de servidor.
+
+#### Lo que la prueba cazó y yo no habría visto
+
+`applyReservationsAndFinalize_` **recalcula** el total desde `warehouseLocs`. El
+camino derivado trae las deudas apartadas, así que se le perdían: un material
+con +10 y −24 daba **10 por un lado y 0 por el otro**. Dos lectores del mismo
+historial con dos números distintos, otra vez, y esta vez lo habría metido yo.
+
+Se arregla devolviendo la deuda al mapa de estantes **antes** de sumar. De ahí
+para abajo hay una sola historia y los dos caminos no pueden discrepar, porque
+ya no son dos.
+
+#### Y una corrección de método, que vale más que el arreglo
+
+En MU-61 bis medí la pantalla montando a mano un `warehouseQty: -24` **que el
+servidor no produce nunca**. Esa medición demuestra lo que yo había supuesto,
+no lo que hace la app. La prueba de hoy
+(`test-la-deuda-llega-a-la-pantalla.js`) no monta ningún estado: monta el
+**historial** de Jose —la salida de 24— y deja que el código recorra los cuatro
+tramos él solo. La regla que queda escrita: **se monta la causa, nunca el
+síntoma.**
+
+#### Lo que sigue abierto
+
+El `EXIT B6A → B6A` y el `EXIT` que era traslado (MU-60, MU-62). El ajuste
+cuadra el número; no arregla el movimiento que lo cuenta mal.

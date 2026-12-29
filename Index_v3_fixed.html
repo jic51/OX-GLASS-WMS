@@ -1562,6 +1562,10 @@
                   letter-spacing:.03em;display:block;margin-bottom:var(--sp-1)}
     .adj-says-val{font-size:1.35rem;font-weight:700;color:var(--steel);font-variant-numeric:tabular-nums;
                   line-height:1.5}
+    /* MU-61 · El número en deuda se lee en rojo. El signo menos solo, a este
+       tamaño y en gris, se pierde — y es justo el carácter que cambia lo que
+       hay que hacer con la cifra. */
+    .adj-says-val.deuda{color:var(--red)}
     .adj-delta{margin-top:.55rem;font-size:.85rem;font-weight:600;border-radius:6px;
                padding:.45rem .65rem;line-height:1.45}
     .adj-delta.down{background:var(--red-bg);color:var(--red)}
@@ -7067,7 +7071,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'c45f3c1c';
+var APP_BUILD = '09e7ad0f';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -14036,16 +14040,42 @@ function _readAdjust(){
   // question from whether the number is zero, and the difference is worth
   // showing: a rack the material has never been in also reads 0, and that is
   // much more often a typo in the rack box than a genuine discovery.
-  var knownRack = false, says = 0;
+  var knownRack = false, says = 0, debt = false;
   if (name && rack){
     var st   = stockData[_normKey(cat) + '|||' + _normKey(name)];
     var locs = (st && st.warehouseLocs) || {};
     var key  = rack.toUpperCase();
     knownRack = Object.prototype.hasOwnProperty.call(locs, key);
     says      = Math.max(0, Number(locs[key] || 0));
+
+    /* ── MU-61 · UN ESTANTE EN ROJO NO ES UN ESTANTE VACÍO ──────────────────
+     *
+     * El estante en deuda no está en `warehouseLocs` —el servidor lo quita al
+     * taparlo— así que las dos líneas de arriba contestaban «no lo conozco, y
+     * tiene 0». Las dos cosas falsas a la vez, y la segunda es la que rompía
+     * la pantalla: contar 0 daba delta 0 y ⚖ Adjust decía «✓ The count
+     * matches» sobre un material con 24 unidades de más fuera.
+     *
+     * `warehouseDebts` llega con el stock desde hoy. El `says` pasa a ser el
+     * número negativo de verdad, con lo que `counted − says` da la corrección
+     * entera (0 − (−24) = +24) sin ninguna cuenta nueva: la resta que ya
+     * estaba escrita ahí abajo basta en cuanto `says` dice la verdad.
+     *
+     * Y `knownRack` pasa a ser true, que no es un detalle: su aviso —«the app
+     * has no X at that rack at all»— es correcto para un estante que nunca
+     * tuvo nada y MENTIRA para éste, donde la app sabe perfectamente lo que
+     * pasó. Mandar a alguien a revisar el número de estante cuando el estante
+     * está bien es gastarle el único aviso que esa pantalla tiene. */
+    if (!knownRack){
+      var debts = (st && st.warehouseDebts) || {};
+      if (Object.prototype.hasOwnProperty.call(debts, key)){
+        var d = Number(debts[key]) || 0;
+        if (d < 0){ knownRack = true; debt = true; says = d; }
+      }
+    }
   }
   return {
-    cat: cat, name: name, rack: rack, says: says, knownRack: knownRack,
+    cat: cat, name: name, rack: rack, says: says, knownRack: knownRack, debt: debt,
     counted: hasCount ? counted : 0,
     hasCount: hasCount,
     delta: hasCount ? (counted - says) : 0,
@@ -14059,7 +14089,10 @@ function _syncAdjustCount(){
   var a      = _readAdjust();
   var saysEl = document.getElementById('adjSays');
   var dEl    = document.getElementById('adjDelta');
-  if (saysEl) saysEl.textContent = (a.name && a.rack) ? String(a.says) : '—';
+  if (saysEl){
+    saysEl.textContent = (a.name && a.rack) ? String(a.says) : '—';
+    saysEl.className   = 'adj-says-val' + (a.debt ? ' deuda' : '');
+  }
   if (dEl){
     var cls = 'idle';
     var txt = 'Pick the material and the rack, then type what you counted.';
@@ -14079,9 +14112,16 @@ function _syncAdjustCount(){
         cls = 'up';
         txt = '+ ' + a.delta + ' will be added to ' + a.rack.toUpperCase() +
               '  (' + a.says + ' → ' + a.counted + ').' +
-              (a.knownRack ? '' :
-                '  ⚠ The app has no ' + a.name.toUpperCase() + ' at that rack at all — ' +
-                'check the rack before saving.');
+              /* MU-61 · El estante en rojo tiene su propia frase, y dice lo que
+               * de verdad pasa. El aviso de al lado —«no hay nada de esto en
+               * ese estante»— manda a revisar el número de estante, que aquí
+               * está bien: lo que falta es una entrada que nadie apuntó. */
+              (a.debt
+                ? '  📕 That rack is at ' + a.says + ': more ' + a.name.toUpperCase() +
+                  ' left it than ever arrived. Saving this brings it back to zero.'
+                : (a.knownRack ? '' :
+                  '  ⚠ The app has no ' + a.name.toUpperCase() + ' at that rack at all — ' +
+                  'check the rack before saving.'));
       }
     }
     dEl.className   = 'adj-delta ' + cls;
