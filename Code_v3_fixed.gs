@@ -4236,13 +4236,82 @@ function totalEnEstantes_(locs) {
  *  momentos distintos —uno por fila, otro al final, otro nunca— y por eso los
  *  tres lectores acababan con mapas de estantes distintos del mismo historial. */
 function saldarEstantes_(locs) {
-  var deudas = [];
+  var deudas = [], numeros = {};
   for (var k in locs) {
     if (!locs.hasOwnProperty(k)) continue;
     var q = Number(locs[k]) || 0;
-    if (q < 0) { deudas.push('NEG@' + k + '=' + q); locs[k] = 0; }
+    if (q < 0) { deudas.push('NEG@' + k + '=' + q); numeros[k] = q; locs[k] = 0; }
   }
+  /* ── MU-61 · LA DEUDA TAMBIÉN COMO NÚMERO, Y AQUÍ ───────────────────────
+   *
+   * Lo de arriba —`'NEG@C2B=-24'`— sirve para escribirlo en un informe y para
+   * nada más: es un número guardado dentro de una frase, y el que lo quiera
+   * usar tiene que volver a sacarlo con una expresión regular. O sea, dos
+   * formas del mismo dato que tienen que coincidir sin que nada lo obligue.
+   *
+   * Hacía falta porque ⚖ Adjust —la única pantalla que puede saldar una
+   * deuda— leía el estante YA TAPADO y por eso contestaba *"✓ The count
+   * matches. There is nothing to correct"* sobre un material en −24. Medido
+   * el 29/12 con el material de Jose.
+   *
+   * VA AQUÍ Y NO EN QUIEN LLAMA, por lo mismo que dice el comentario de esta
+   * función: éste es el único sitio donde se tapa un negativo. Colgado del
+   * propio mapa de estantes, el dato viaja con él a los cuatro lectores sin
+   * que ninguno tenga que acordarse de pedirlo.
+   *
+   * NO ENUMERABLE, que es lo que lo hace seguro: los `for (var k in locs)`
+   * repartidos por el archivo —sumas, pintados, exportaciones— siguen viendo
+   * exactamente los mismos estantes que antes. Es la misma forma que ya usan
+   * `__rotulos` y `__imposibles`, por la misma razón. */
+  try {
+    Object.defineProperty(locs, '__deudas',
+      { value: numeros, enumerable: false, configurable: true, writable: true });
+  } catch (e) { /* un mapa sellado no es motivo para tumbar un recuento */ }
   return deudas;
+}
+
+/** LO QUE CADA ESTANTE TIENE DE VERDAD, CON SU SIGNO, PARA UN SOLO MATERIAL.
+ *
+ *  MU-61. Existe porque la pantalla que corrige cuentas no podía ver la que
+ *  está mal. Dos tapaderas en fila se lo impedían:
+ *
+ *    · El servidor salda los estantes en rojo (`saldarEstantes_`) y además
+ *      borra del mapa los que quedan en cero o por debajo. Correcto: un
+ *      negativo suelto contamina todas las sumas de la app.
+ *    · Y lo que llega a la pantalla ni siquiera pasa por ahí. El camino
+ *      rápido de `getInitialData` lee LIVE_STOCK, que se escribe ya saldado,
+ *      con un `if (qty > 0)` que deja fuera cualquier deuda.
+ *
+ *  Así que la deuda no viajaba: había que venir a buscarla. Eso es esto.
+ *
+ *  ES UNA LECTURA DELIBERADA, no algo que se pague en cada carga: la pide la
+ *  ventana de ajuste cuando alguien ya ha elegido un material, una vez por
+ *  material. Cuesta lo que un guardado —`addMovementsBatch_` hace esta misma
+ *  foto dentro del candado en cada movimiento que se escribe.
+ *
+ *  Y SE CALCULA CON `buildStockSnapshot_`, NO CON UNA SUMA PROPIA. Un quinto
+ *  lector de stock con su propia aritmética es exactamente el fallo que este
+ *  archivo lleva un año cerrando: lo que esta función conteste tiene que ser,
+ *  por construcción, lo mismo que cree el resto de la app. */
+function rackTruth(data, auth) {
+  auth = requireAuth_();   // cualquier usuario registrado: no escribe nada
+  var cat  = normalizeString(String((data && data.category) || ''));
+  var name = normalizeString(String((data && data.name)     || ''));
+  if (!name) throw new Error('A material is required.');
+
+  var ss   = SpreadsheetApp.getActiveSpreadsheet();
+  var snap = buildStockSnapshot_(movementValues_(ss));
+  var s    = snap[getMaterialId(cat, name)];
+  if (!s) return { found: false, locs: {}, deudas: {} };
+
+  var deudas = (s.locs && s.locs.__deudas) || {};
+  var locs   = {};
+  for (var k in s.locs) { if (s.locs.hasOwnProperty(k)) locs[k] = s.locs[k]; }
+  // Lo saldado primero y la deuda encima: el estante que se tapó vuelve a
+  // decir lo que debe. Los demás se quedan como están.
+  for (var d in deudas) { if (deudas.hasOwnProperty(d)) locs[d] = deudas[d]; }
+
+  return { found: true, locs: locs, deudas: deudas };
 }
 
 // Fast path for getInitialData(): builds the same stock shape as calculateStock()
@@ -4575,6 +4644,8 @@ function processMovementInner_(ss, action, data, auth) {
   // ── Material management (ADMIN only) ──────────────────────────────────────
   if (action === 'listMaterials')  return listMaterials(auth);
   if (action === 'manageMaterial') return manageMaterial(data, auth);
+  // Lo que un estante debe de verdad, para ⚖ Adjust. Lectura, cualquier rol.
+  if (action === 'rackTruth')      return rackTruth(data, auth);
   // ── Data quality sweep (ADMIN only) ───────────────────────────────────────
   if (action === 'runDataQualityScan')  return runDataQualityScan(data);
   if (action === 'applyDataQualityFix') return applyDataQualityFix(data);

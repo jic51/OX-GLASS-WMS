@@ -126,6 +126,7 @@ node tools/test-incoming.js
 node tools/test-incoming-delete.js
 node tools/test-adjust.js
 node tools/test-adjust-form.js
+node tools/test-adjust-ve-el-rojo.js
 node tools/test-data-quality.js
 node tools/test-landing-i18n.js
 node tools/test-endpoint-auth.js
@@ -1264,6 +1265,7 @@ come back from — is invisible to both. Those get a browser test.
   holds — reported as "the count went stale", never as "insufficient stock",
   which would be nonsense on a correction whose premise is that the stock
   figure is wrong).
+- `test-adjust-ve-el-rojo.js` — **MU-61 · la pantalla que corrige cuentas tenía que poder ver la que está mal.** Jose, 29/12, sobre un material suyo en −24: *«hay que buscar la forma de saber qué es lo que pasa»*. La herramienta para arreglarlo ya existía —⚖ Adjust— y no servía: medido en el navegador ese día, con el −24 delante, el panel decía **«The app says 0»** y **«✓ The count matches. There is nothing to correct»**. Dos tapaderas en fila, las dos correctas por separado: `saldarEstantes_` pone a cero el estante en rojo y después se borra del mapa (un negativo suelto contamina todas las sumas de la app — por eso `totalEnEstantes_` suma *antes* de saldar), y lo que llega a la pantalla ni siquiera pasa por ahí, porque el camino rápido de `getInitialData` lee `LIVE_STOCK` con un `if (qty > 0)`. La deuda existía, estaba bien calculada y **no viajaba**: vivía sólo dentro de la cadena `'NEG@C2B=-24'`, un número guardado en una frase. La prueba mide **dos reglas**: que un estante en rojo deje su deuda **como número** donde se la tapa —y que `rackTruth` la devuelva, leyendo **las dos hojas**, como todo el stock desde el 8/12—, y que taparla **no cambie nada de lo que ya veía el resto de la app**. Esa segunda mitad es la que protege el inventario entero: el dato nuevo va colgado del mapa de estantes, que este archivo recorre en veintitantos sitios con `for (var k in locs)`, así que la prueba comprueba el recorrido, `Object.keys`, `JSON.stringify` —que es como el stock viaja a la pantalla— y la suma, todos idénticos a antes. Y comprueba lo contrario del fallo: un estante que se queda corto a mitad de la historia y se repone después **no** es una deuda, porque si lo fuera ⚖ Adjust empezaría a ofrecer correcciones sobre inventarios que están bien
 - `test-adjust-form.js` — the same screen's live arithmetic in a real
   browser: type a count, and on every keystroke it has to say which way the
   correction goes, how big it is, and what it is NOT. The delta line has
