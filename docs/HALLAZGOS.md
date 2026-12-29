@@ -6184,6 +6184,44 @@ la imagen 11 se ve la versión aún peor del mismo defecto: *"Not available on
 this version. Error: Archive sheet not found."* — dos respuestas pegadas que se
 contradicen, porque una dice que es de Pro y la otra que algo reventó.
 
+### El censo, hecho el 29/12 (Jose: *"anota los loading"*)
+
+Barrí los **trece sitios** de `Index_v3_fixed.html` que escriben «Loading…» y
+miré, uno por uno, **si el camino del fallo escribe en el MISMO sitio donde se
+escribió la palabra**. Ése es el único criterio que importa: un `withFailureHandler`
+que existe no sirve de nada si pone el error en otro lado.
+
+**Los cinco que se quedan colgados:**
+
+| Dónde | Línea | Qué pasa cuando la respuesta no llega |
+|---|---|---|
+| **El panel de Ajustes** (`settingsTabContent`, en `_loadSettings`) | 18371 | El fallo llama a `_settingMsg('Error: …')`, que escribe **en la barra de mensajes, no en el panel**. El panel se queda diciendo «Loading…» con el error debajo. **Esto es exactamente la imagen 10 de Jose**, y confirma el punto 2 desde el código: el `'Error: '` de esa línea es además el segundo «Error:» del punto 3. |
+| **La lista de usuarios activos** (`activeUsersList`) | 5195 | Se pinta sólo con `if (data.activeUsers) renderActiveUsers(...)`. Sin esa clave —o con la carga caída— no hay `else`, no hay nada: «Loading…» para siempre. Se cruza con MU-52(b): en Básico no hay usuarios, así que es el caso **normal**, no el raro. |
+| **El nombre de la cuenta** (`acctName`) | 5189 | Lo escribe `_setAccountIdentity`, al que sólo se llega desde el éxito de `getInitialData` (o desde la caché). Carga caída = la tarjeta de la cuenta diciendo «Loading…». |
+| **La semana de llegadas** (`incomingWeekGrid`) | 5709 | Lo pinta `renderIncomingWeekGrid`, que cuelga de `renderAll()` en el éxito. Igual. |
+| **La tabla de usuarios** (`usersTableBody`) | 5412 | `_loadUsersTable` **sí** escribe el error en su sitio. Se queda colgado sólo si esa función no llega a correr. Es el menos grave de los cinco. |
+
+**Y los ocho que están bien**, que es la otra mitad del hallazgo, porque enseñan
+cómo se hace: `_renderPmDirectoryTab`, `_loadMatList` (y por él
+`_renderMaterialsTab`), `_loadUsersTable`, `_refrescarErrorLog` (y por él
+`_renderErrorLogTab`), `openMediaPreview` —que además dice *"Could not load this
+file"* en vez de un error de programador—, y los dos botones que se ponen en
+«Loading…» (`_loadOlderHistoryClicked` y `_spotMovementRows`), que restauran su
+rótulo con `_rotuloHistorico(btn)` pase lo que pase. **Ocho de trece ya tienen
+la regla.** Esto no es rehacer nada: es terminar lo empezado.
+
+**La regla, dicha para que se pueda vigilar sola:** *quien escribe «Loading…»
+se queda con la obligación de escribir en ese mismo sitio cuando la respuesta
+no llegue.* Con eso se puede hacer una prueba que barra el archivo, encuentre
+cada escritura de «Loading…», y exija que el camino del fallo toque el mismo
+contenedor. Hoy esa pareja —la palabra y quien la borra— son dos cosas que
+tienen que coincidir sin que nada lo obligue, y por eso llevan cinco sitios
+descoincidiendo.
+
+**Los dos primeros son los que de verdad ve el cliente**, y los dos salen en
+las capturas que ya mandó: el panel de Ajustes (imagen 10) y la tarjeta de la
+cuenta con su lista (imágenes 11 y 12).
+
 ---
 
 ## 🟠 MU-52 · Tras «Skip for now» la cuenta se queda sin nombre, y la lista de usuarios confunde
@@ -6471,3 +6509,43 @@ Me equivoqué una vez escribiéndola, y vale la pena anotarlo porque es un error
 que se repite: pinté el mapa sin abrir su pestaña y pregunté por `offsetParent`.
 La prueba decía «no hay botón» sobre botones que sí estaban. **Medir si algo se
 ve exige que la pantalla esté abierta.**
+
+---
+
+## 🟠 MU-57 · Los comentarios del CSS de la landing se publican tal cual
+
+**Encontrado solo, el 29/12, por una prueba que se puso roja.** Al escribir las
+tres tarjetas de precio puse en un comentario del `<style>` la palabra
+«margen», y `test-site-privacy` cantó: *"margin talk — found in: es/index.html,
+index.html"*. La palabra estaba sólo en un comentario. O sea que el comentario
+**está en la página publicada**.
+
+Lo medí: **35 comentarios y 10.162 caracteres** —unos 10 KB, el 12 % del
+archivo— de notas internas en español viajando en `www.acopio.net/index.html`,
+donde cualquiera que abra el código fuente las lee. Y no son notas neutras: la
+más larga de la sección de ediciones empieza citando a Jose con fecha —*"Jose,
+24/10: en la landing y en todos los documentos sólo se habla de Acopio…"*—.
+Hay varias así.
+
+**La causa, exacta:** `build-site.js` quita los comentarios **de HTML**
+(`<!-- … -->`). Los de CSS (`/* … */`) van dentro de un `<style>`, que para el
+que quita comentarios de HTML es texto normal. Nadie lo decidió: simplemente
+nadie miró ahí.
+
+**No es un agujero de seguridad** —no hay claves ni datos de nadie— pero sí dos
+cosas de verdad: enseña cómo trabajamos a quien mire, y la prueba de privacidad
+que nos protege está mirando **el idioma de las notas**, no el de la página; va
+a volver a ponerse roja cada vez que un comentario use una palabra de su lista,
+que es un guardia que se dispara por el motivo equivocado.
+
+**Propongo** que `build-site.js` quite también los comentarios de CSS al
+publicar. Los comentarios siguen enteros en `landing/acopio.html`, que es donde
+sirven; lo que se publica es la hoja sin ellos. Pesa menos y no cuenta nada.
+Es un cambio en el constructor, no en la página.
+
+**Qué NO propongo:** escribir los comentarios en inglés, ni acortarlos, ni
+quitarlos del archivo. El sitio donde están es el correcto; lo que está mal es
+que viajen.
+
+**Lo dejo anotado y sin tocar**, porque cambia cómo se construye todo el sitio
+—no sólo la landing— y eso lo decides tú.

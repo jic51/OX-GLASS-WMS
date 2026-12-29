@@ -194,24 +194,95 @@
   .price { background: var(--rack); color: #fff; }
   .price .eyebrow { color: rgba(255,255,255,.6); }
   .price h2 { font-size: var(--step-2); font-weight: 800; }
-  .price-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.2rem, 3vw, 2rem); margin-top: 2.4rem; }
-  @media (max-width: 720px) { .price-grid { grid-template-columns: 1fr; } }
-  .card { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.14); border-radius: var(--radius); padding: 1.8rem; }
-  .card .k { font: 500 var(--step--1)/1 "IBM Plex Mono", monospace; letter-spacing: .13em; text-transform: uppercase; color: rgba(255,255,255,.62); }
-  .card .v { font: 800 var(--step-3)/1 Archivo, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.03em; margin-top: .9rem; }
+  /* TRES TARJETAS, EN FILA, Y LA GRATIS LA PRIMERA.
+     Jose, 28/12: *"vamos a mejorar toda esta sección haciendo 3 tarjetas para
+     los precios y poniendo el básico como primero… debemos hacer más
+     profesional como lo harían las empresas grandes, y lo de contact us al
+     abajo como una opción final."*
+
+     Antes eran CUATRO cajas de tres formas distintas (una ancha, dos
+     estrechas, otra ancha) y las dos del medio eran el MISMO producto partido
+     en dos facturas, así que el lector tenía que sumarlas él. Ahora cada
+     tarjeta es una decisión: gratis, Pro, o más de una bodega. */
+  .price-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: clamp(1rem, 2vw, 1.5rem); margin-top: 2.6rem; align-items: stretch; }
+  @media (max-width: 940px) { .price-grid { grid-template-columns: 1fr; } }
+  .card { display: flex; flex-direction: column; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.14); border-radius: var(--radius); padding: 1.8rem; }
+  /* DOS LÍNEAS RESERVADAS, SIEMPRE. «More than one warehouse» ocupa dos
+     líneas y «Acopio Basic» una, así que sin esto el precio de una tarjeta
+     cae medio renglón por debajo del de su vecina — y en español, donde los
+     tres títulos caben en una línea, el defecto NO se ve. Lo medí primero en
+     español y daba cuadrado; la pantalla en inglés es la que lo enseñó.
+     `2.2em` no es un número a ojo: es exactamente dos renglones a
+     `line-height:1.1`. Lo mismo abajo con `2.6em` a 1.3. */
+  .card .k { font: 700 var(--step-1)/1.1 Archivo, sans-serif; letter-spacing: -.02em; color: #fff;
+             min-height: 2.2em; }
+  /* Para quién es, en mono: es la jerga de lo que se vende —códigos de rack,
+     números de PO, conteos— y aquí dice la única diferencia que de verdad
+     separa las tres tarjetas. */
+  .card .who { font: 500 var(--step--1)/1.3 "IBM Plex Mono", ui-monospace, monospace;
+               letter-spacing: .1em; text-transform: uppercase;
+               color: rgba(255,255,255,.6); margin-top: .6rem; min-height: 2.6em; }
+  .card .v { font: 800 var(--step-3)/1 Archivo, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.03em; margin-top: 1.1rem; }
   .card .v small { font: 500 var(--step-0)/1 Inter, "DM Sans", sans-serif; color: rgba(255,255,255,.62); letter-spacing: 0; }
-  .card .d { color: rgba(255,255,255,.74); margin-top: .9rem; font-size: var(--step-0); }
-  /* The multi-warehouse card is an invitation, not a third price, so it spans
-     the full row instead of squeezing the two real prices into thirds. On one
-     column (below 720px) grid-column:1/-1 is already the whole row, so this
-     needs no separate mobile rule. */
-  .card-wide { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem 1.4rem; }
-  .card-wide .k { flex: 0 0 auto; }
-  .card-wide .v-sm { font: 800 var(--step-1)/1 Archivo, sans-serif; letter-spacing: -.02em; }
-  .card-wide .d { flex: 1 1 32ch; margin-top: 0; }
-  .card-wide a { color: #fff; text-underline-offset: .2em; }
+  /* La segunda cifra de Pro. Va DENTRO de la tarjeta y pegada a la primera,
+     que es justo lo que pidió: las dos cifras del mismo producto juntas, no
+     en dos tarjetas que el lector tiene que sumar. */
+  .card .plus { font: 500 var(--step-0)/1.4 Inter, "DM Sans", sans-serif; color: rgba(255,255,255,.82);
+                font-variant-numeric: tabular-nums; margin-top: .55rem; }
+  .card .d { color: rgba(255,255,255,.74); margin-top: 1.1rem; font-size: var(--step-0); }
+  .card .d + .d { margin-top: .7rem; }
+  /* La acción, abajo del todo. Con tres tarjetas en fila, tres botones a tres
+     alturas distintas es lo primero que se ve y lo que hace que una página
+     parezca hecha a mano. `margin-top:auto` se la lleva al fondo sin tener
+     que cuadrar las alturas del texto de arriba. */
+  .card .act { margin-top: auto; padding-top: 1.5rem; }
+  /* La advertencia del teléfono va ENCIMA del botón, no debajo. Debajo, su
+     altura empujaba el botón de la gratis tres renglones por encima de los
+     otros dos, y tres botones a tres alturas distintas es justo lo que hace
+     que una página parezca hecha a mano. Encima, además, se lee antes de
+     pulsar, que es cuando sirve. */
+  .card .act .dl-note { margin: 0 0 .7rem; }
+  /* LA DEL MEDIO VA LEVANTADA. Es la que recomendamos, y el realce es la
+     recomendación dicha en forma. Levantarla también la libera de cuadrar
+     fila por fila con sus vecinas: sólo las dos de fuera tienen que
+     coincidir entre sí, y coinciden solas. En una columna no hay nada que
+     levantar, así que el `margin-block` negativo sólo existe en fila.
+
+     Y OJO AL ESCRIBIR AQUÍ: los comentarios de este `<style>` se publican tal
+     cual. `build-site.js` quita los comentarios de HTML, no los de CSS, así
+     que esto lo puede leer cualquiera que abra el código fuente de la página.
+     `test-site-privacy` se puso roja por esta misma línea, que decía esa
+     palabra en español y está en su lista de cosas que no pueden salir. */
+  .card-pro { background: rgba(255,255,255,.1); border-color: var(--accent);
+              box-shadow: 0 18px 40px rgba(0,0,0,.3); }
+  @media (min-width: 941px) { .card-pro { margin-block: -1.1rem; } }
+  /* La etiqueta va DENTRO de la tarjeta y en el flujo, no flotando sobre su
+     borde: es la queja de Jose del 27/12 —*"hay partes donde 2 cosas se ponen
+     una sobre la otra; no debemos dejar que eso pase"*— y una insignia
+     posicionada encima del borde es exactamente eso esperando a que cambie el
+     tamaño de letra. */
+  .pick { align-self: start; font: 600 var(--step--1)/1 "IBM Plex Mono", ui-monospace, monospace;
+          letter-spacing: .12em; text-transform: uppercase;
+          background: var(--accent); color: #fff; border-radius: 999px;
+          padding: .42rem .85rem; margin-bottom: 1.1rem; }
+  /* Tres botones, tres pesos, y el orden es la recomendación: blanco sólido
+     para Pro, azul para la gratis, contorno para «hablemos».
+     `.price` DELANTE no es decoración: `.dl` se define más abajo en esta misma
+     hoja y, a igual especificidad, gana la última. Escritos como `.dl-strong`
+     a secas, los tres botones salían azules —lo vi en la pantalla, no en el
+     código— porque `.dl` los pisaba sin que nada avisara. */
+  .price .dl-strong { background: #fff; color: var(--rack); }
+  .price .dl-ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.45); }
+  .price .dl-ghost:hover, .price .dl-ghost:focus-visible { background: rgba(255,255,255,.12); filter: none; }
   .price-note { margin-top: 2rem; color: rgba(255,255,255,.74); max-width: 60ch; }
   .price-note strong { color: #fff; }
+  /* «Contact us» abajo, como la última opción y no como una cuarta tarjeta:
+     quien no se ve en ninguna de las tres no quiere otra caja que comparar,
+     quiere preguntar. */
+  .price-final { margin-top: 2.2rem; padding-top: 1.6rem; border-top: 1px solid rgba(255,255,255,.16);
+                 color: rgba(255,255,255,.78); max-width: 60ch; }
+  .price-final a { color: #fff; font-weight: 600; text-underline-offset: .22em; }
 
   /* ── Contact ──────────────────────────────────────────────────────── */
   .contact-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
@@ -697,10 +768,14 @@
          Tenía razón: la página vendía UNA cosa y el producto son dos
          ediciones desde hace semanas.
 
-         La gratis va arriba y a lo ancho porque es por donde se entra: se
-         instala en tu propia hoja, sin tarjeta y sin llamada. Las dos de
-         pago son lo que cuesta Pro, y ahora lo dicen en su propio título
-         en vez de dejar que el lector suponga a qué se refiere el $500.
+         La gratis va la primera porque es por donde se entra: se instala en
+         tu propia hoja, sin tarjeta y sin llamada.
+
+         Y LAS DOS CIFRAS DE PRO VAN JUNTAS, en su tarjeta. Estuvieron en dos
+         tarjetas separadas —«instalación, una vez» y «soporte y
+         actualizaciones»— y eso dejaba el trabajo de sumar al lector: para
+         saber qué cuesta Pro tenía que leer dos cajas y juntarlas de cabeza.
+         Un producto, una tarjeta, las dos cifras dentro.
 
          Las claves nuevas empiezan en t212, no en t82: t82–t85 ya estaban
          ocupadas por «Palabras del fundador» y los párrafos que le siguen.
@@ -710,14 +785,17 @@
            grep -o 'data-i18n="t[0-9]*"' landing/acopio.html | grep -o '[0-9]*' | sort -n | tail -1
       -->
     <div class="price-grid">
-      <div class="card rise card-wide">
-        <div class="k" data-i18n="t212">Acopio Basic &mdash; free</div>
-        <!-- Sin clave de traducción, igual que el $500 de abajo: un precio no
-             se traduce. `test-landing-i18n` exige que TODO elemento marcado
-             cambie al cambiar de idioma, así que un «$0» marcado lo pone
-             rojo — y con razón: una clave cuyo español es idéntico al inglés
-             no es una traducción, es ruido en el diccionario. -->
-        <div class="v-sm">$0</div>
+      <div class="card rise">
+        <div class="k" data-i18n="t212">Acopio Basic</div>
+        <p class="who" data-i18n="t242">One person &middot; one warehouse</p>
+        <!-- El «$0» sin clave de traducción, igual que las cifras de Pro: un
+             precio no se traduce. `test-landing-i18n` exige que TODO elemento
+             marcado cambie al cambiar de idioma, así que un «$0» marcado lo
+             pone rojo — y con razón: una clave cuyo español es idéntico al
+             inglés no es una traducción, es ruido en el diccionario. Lo que sí
+             se traduce es la palabra de al lado, y por eso va en su propio
+             `<small>`. -->
+        <div class="v">$0 <small data-i18n="t243">forever</small></div>
         <p class="d" data-i18n="t213">The whole warehouse in your own Google spreadsheet: what you have, where it is, what came in and what went out. One person, no card, no call &mdash; you install it yourself in about ten minutes. It is not a trial and it does not expire.</p>
         <!-- ── EL ENLACE DE VERDAD ───────────────────────────────────────────
              Decía «Ask for the link» mientras la frase de arriba prometía que
@@ -734,23 +812,40 @@
              desde el teléfono. Alguien que pulsa y recibe «no se pudo abrir el
              archivo» no vuelve. Decirlo ANTES cuesta una frase; no decirlo
              cuesta la visita. -->
-        <p class="d"><a class="dl" href="https://docs.google.com/spreadsheets/d/1kZdo7Vgydzlw4hyVecoOvl65P5q0NUxHMYnyZ8vJsFY/copy" rel="noopener" data-i18n="t240">Get your free copy &rarr;</a>
-          <span class="dl-note" data-i18n="t241">Open this one on a computer &mdash; Google&rsquo;s &ldquo;make a copy&rdquo; is unreliable on phones and tablets.</span></p>
+        <p class="act"><span class="dl-note" data-i18n="t241">Open this one on a computer &mdash; Google&rsquo;s &ldquo;make a copy&rdquo; is unreliable on phones and tablets.</span>
+          <a class="dl" href="https://docs.google.com/spreadsheets/d/1kZdo7Vgydzlw4hyVecoOvl65P5q0NUxHMYnyZ8vJsFY/copy" rel="noopener" data-i18n="t240">Get your free copy &rarr;</a></p>
       </div>
-      <div class="card rise">
-        <div class="k" data-i18n="t73">Acopio Pro &mdash; setup, once</div>
-        <div class="v">$500</div>
-        <p class="d" data-i18n="t74">Installation, configuration on your own categories and racks, your team loaded, and training. Done with you on a call.</p>
-      </div>
-      <div class="card rise">
-        <div class="k" data-i18n="t75">Acopio Pro &mdash; support &amp; updates</div>
+      <div class="card rise card-pro">
+        <!-- ── POR QUÉ LA ETIQUETA DICE «RECOMMENDED» Y NO ALGO MÁS VENDEDOR ──
+             Lo primero que escribí aquí fue «Most companies start here», que es
+             lo que pone una empresa grande. No se puede: Acopio todavía no
+             tiene clientes, y tres secciones más arriba esta misma página deja
+             el hueco de los testimonios VACÍO a propósito, porque *"las frases
+             inventadas son la forma más rápida de perder a un comprador que
+             comprueba"*. Una insignia que inventa una estadística es esa misma
+             mentira en doce caracteres. «Recommended» es nuestro consejo, y un
+             consejo sí lo podemos firmar. -->
+        <span class="pick" data-i18n="t244">Recommended</span>
+        <!-- SIN CLAVE DE TRADUCCIÓN, y la prueba me lo dijo: «Acopio Pro» se
+             escribe igual en los dos idiomas, así que una clave aquí sería una
+             entrada del diccionario cuyo español es idéntico al inglés — lo
+             mismo que el «$0». Es el nombre del producto, no una frase; en la
+             app ese nombre vive en una sola variable (`MARCA_PRO`) por la
+             misma razón. «Acopio Básico» sí lleva clave: lleva tilde. -->
+        <div class="k">Acopio Pro</div>
+        <p class="who" data-i18n="t245">Your team &middot; one warehouse</p>
         <div class="v" data-i18n="t76">$49 <small>/ month</small></div>
+        <p class="plus" data-i18n="t75">Plus $500 setup, once.</p>
+        <p class="d" data-i18n="t74">Installation, configuration on your own categories and racks, your team loaded, and training. Done with you on a call.</p>
         <p class="d" data-i18n="t77">Or $490 a year — two months free. Every improvement and fix is included; there's no upgrade to buy later.</p>
+        <p class="act"><a class="dl dl-strong" href="#contact" data-i18n="t246">Book your setup call &rarr;</a></p>
       </div>
-      <div class="card rise card-wide">
-        <div class="k" data-i18n="t78">More than one warehouse?</div>
-        <div class="v-sm" data-i18n="t79">Let's talk.</div>
-        <p class="d" data-i18n="t80">If you run two or more warehouses or locations, get in touch before you sign up: there is a rate for each additional warehouse, and we can usually do better on the whole. <a href="#contact">Tell us how many.</a></p>
+      <div class="card rise">
+        <div class="k" data-i18n="t78">More than one warehouse</div>
+        <p class="who" data-i18n="t247">Two or more warehouses</p>
+        <div class="v" data-i18n="t79">Let&rsquo;s talk.</div>
+        <p class="d" data-i18n="t80">If you run two or more warehouses or locations, get in touch before you sign up: there is a rate for each additional warehouse, and we can usually do better on the whole.</p>
+        <p class="act"><a class="dl dl-ghost" href="#contact" data-i18n="t248">Tell us how many &rarr;</a></p>
       </div>
     </div>
     <!-- UNA SOLA LISTA DE LO QUE AÑADE PRO, y está arriba. Aquí tenía su
@@ -760,6 +855,12 @@
          sin que nada lo obligue; la segunda se borra en vez de vigilarse. -->
     <p class="price-note" data-i18n="t214"><strong>What Pro adds</strong> is listed feature by feature <a href="#pro">further up this page</a>, and everything in Basic stays in Pro &mdash; nothing is taken away.</p>
     <p class="price-note" data-i18n="t81"><strong>No charge per user, ever.</strong> A crew of two and a crew of twenty pay the same. Comparable systems bill $30–$150 per person per month, which is where the cost quietly stops being small.</p>
+    <!-- LA ÚLTIMA OPCIÓN, Y VA LA ÚLTIMA. Jose: *"lo de contact us al abajo
+         como una opción final."* Quien no se reconoce en ninguna de las tres
+         no quiere una cuarta caja que comparar: quiere preguntar. Por eso es
+         una línea y no una tarjeta — una cuarta tarjeta volvería a ser lo que
+         acabamos de quitar. -->
+    <p class="price-final" data-i18n="t249">Not sure which one is yours? <a href="#contact">Tell us about your warehouse</a> and we&rsquo;ll say which &mdash; including when the answer is the free one.</p>
   </div>
 </section>
 
@@ -1013,19 +1114,26 @@ var ACOPIO_ES = {
   "t70": "Esta sección se queda vacía hasta que clientes reales digan algo real. Los testimonios inventados son la forma más rápida de perder a un comprador que verifica, y no valen el riesgo.",
   "t71": "Precio",
   "t72": "Claro, y todo.",
-  "t212": "Acopio Básico — gratis",
+  "t212": "Acopio Básico",
+  "t242": "Una persona · una bodega",
+  "t243": "para siempre",
   "t213": "Toda la bodega en tu propia hoja de Google: qué tienes, dónde está, qué entró y qué salió. Una persona, sin tarjeta y sin llamada — la instalas tú en unos diez minutos. No es una prueba y no caduca.",
   "t240": "Llévate tu copia gratis →",
   "t241": "Éste ábrelo en una computadora — el «hacer una copia» de Google falla en teléfonos y tabletas.",
   "t214": "<strong>Lo que añade Pro</strong> está listado función por función <a href=\"#pro\">más arriba en esta página</a>, y todo lo de Básico sigue en Pro — no se quita nada.",
-  "t73": "Acopio Pro — instalación, una vez",
+  "t244": "Recomendado",
+  "t245": "Tu equipo · una bodega",
   "t74": "Instalación, configuración con tus propias categorías y racks, tu equipo cargado, y capacitación. Contigo, en una llamada.",
-  "t75": "Acopio Pro — soporte y actualizaciones",
+  "t75": "Más $500 de instalación, una sola vez.",
   "t76": "$49 <small>/ mes</small>",
   "t77": "O $490 al año — dos meses gratis. Cada mejora y arreglo va incluido; no hay una versión superior que comprar después.",
-  "t78": "¿Más de una bodega?",
+  "t246": "Agenda tu instalación →",
+  "t78": "Más de una bodega",
+  "t247": "Dos o más bodegas",
   "t79": "Hablemos.",
-  "t80": "Si manejas dos o más bodegas o sucursales, escríbenos antes de contratar: hay precio por bodega adicional y casi siempre podemos mejorar la oferta. <a href=\"#contact\">Cuéntanos cuántas son</a>.",
+  "t80": "Si manejas dos o más bodegas o sucursales, escríbenos antes de contratar: hay precio por bodega adicional y casi siempre podemos mejorar la oferta.",
+  "t248": "Cuéntanos cuántas son →",
+  "t249": "¿No sabes cuál es la tuya? <a href=\"#contact\">Cuéntanos de tu bodega</a> y te decimos cuál — incluso cuando la respuesta es la gratis.",
   "t81": "<strong>Sin cobro por usuario, nunca.</strong> Un equipo de dos y uno de veinte pagan lo mismo. Los sistemas comparables cobran entre $30 y $150 por persona al mes, y ahí es donde el costo deja de ser chico sin que te des cuenta.",
   "t82": "Palabras del fundador",
   "t83": "Por qué existe esto.",
