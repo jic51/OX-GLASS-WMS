@@ -312,3 +312,85 @@ cada mañana, que es peor que la llamada que acaba de parar.
 2. **clasp**, como lo que es: quitarle el pegar-en-cinco-copias. Lo corre Jose,
    la credencial no sale de su máquina.
 3. **El panel**, un oficio por sesión, empezando por Receiving.
+
+---
+
+## 30/12 · La pregunta de la cadena de evaluación, y por qué casi ninguno de sus eslabones es un agente
+
+Jose, al dar luz verde al robot:
+
+> *«¿cómo sabremos qué es lo que el robot encontró mal y por qué dice que está
+> mal? Debe haber alguien que haga una segunda evaluación del error, ¿verdad?
+> Alguien que proponga una respuesta y alguien que evalúe si la corrección es
+> correcta.»*
+
+La pregunta es la correcta, y la respuesta es que **los cuatro eslabones que
+describe ya existen — y tres de ellos son máquinas, no opiniones.** Eso no es un
+atajo: es que en estos tres trabajos una máquina es mejor, porque **no se deja
+convencer**.
+
+### 1 · Quién dice que algo está mal → la invariante, no el robot
+
+**El robot no opina nunca.** No tiene ni una línea que diga «esto está mal»: sólo
+hace cosas. Quien lo dice son las invariantes, y lo dicen porque se rompió una
+regla escrita **antes** de la tanda: *«las dos formas de contar las existencias
+tienen que dar lo mismo»*. Eso no es un juicio. Son dos números que deben ser
+iguales y no lo son, y de una resta no hace falta una segunda opinión.
+
+Es la diferencia entera entre esto y un agente que «revisa la app»: un agente
+dice *«creo que esto está mal»* y hay que creerle o discutirle. Una invariante
+dice *«0 y −10»*.
+
+### 2 · La segunda evaluación → la reducción, no un segundo revisor
+
+Cuando salta algo después de mil operaciones, la pregunta de Jose —*¿por qué
+dices que está mal?*— **no se contesta razonando: se contesta quitando cosas.**
+El robot repite la misma semilla con la mitad de los pasos, y con la mitad de esa
+mitad, hasta quedarse con la secuencia más corta que todavía rompe.
+
+Lo que se entrega entonces no es «creo que hay un fallo». Son **tres operaciones
+y un número que no cuadra**. El primer hallazgo de verdad (MU-64) bajó de 150
+pasos a 15, y de 15 a tres escritos a mano.
+
+Y la reducción tiene un efecto que no se ve venir y que contesta la mitad de la
+preocupación de Jose: **los falsos hallazgos se mueren solos ahí.** Lo que no se
+reproduce al repetirlo no era un fallo; era ruido, y se ha ido sin que nadie
+tuviera que debatirlo. Un panel de agentes discutiendo si un hallazgo es real
+gasta en conversación lo que esto resuelve repitiendo.
+
+### 3 · Quién propone la corrección → yo, y viene con una prueba
+
+Éste sí es el eslabón humano (o de IA), y es el único que lo es. Pero no entrega
+una opinión: entrega **un cambio y una prueba que falla sin él**.
+
+### 4 · Quién evalúa si la corrección es correcta → la prueba, no un revisor
+
+La regla de este proyecto, escrita aquí antes de que existiera el robot:
+
+> Es un ERROR (V1) si se puede escribir una prueba que falle hoy y pase después.
+> Si no se puede, es una MEJORA (V2).
+
+Una corrección es correcta cuando **la prueba que fallaba pasa y las otras 265
+siguen pasando**. No es la opinión de nadie: es una medida, y es la única parte
+de la cadena que no se puede convencer de nada.
+
+Y funciona de verdad, medido este mes: de las invariantes, **cuatro cosas las
+cazaron las pruebas y no yo** — que comparaban sólo la bodega y no la obra, que
+el disparador era un global público o sea una puerta, que la gratis no puede
+instalarlo, y que la pestaña nueva salía sin formato ni nota.
+
+### Lo único que sigue siendo de Jose
+
+**Decidir si lo encontrado merece arreglarse ahora, y cómo.** MU-64 es justo eso:
+las dos mitades del desacuerdo están escritas a propósito, y cuál de los dos
+números es el verdadero para el total de la bodega es una decisión de producto,
+no de código. Ninguna máquina de esta cadena debería quitársela.
+
+### Lo que el robot NO cubre, y conviene no olvidarlo
+
+Corre contra el código de verdad pero sobre un libro de mentira, así que **no
+mide nada de Google**: ni cuotas, ni el tiempo de ejecución, ni el candado con
+dos personas guardando a la vez (eso lo mide `test-concurrency`), ni los
+permisos, ni lo que pasa cuando Sheets reparsea una celda. Para eso sigue
+haciendo falta correr en una copia de verdad — con la cuenta aparte y sólo con
+datos de demostración.

@@ -7338,3 +7338,78 @@ planearlo y encajan.
 El `EXIT B6A → B6A` **ya escrito** sigue ahí: la regla impide los nuevos, no
 limpia los viejos. Ésos se corrigen a mano con la edición por ID, o se cuadran
 con ⚖ Adjust.
+
+---
+
+### MU-64 🔴 · `warehouseQty` significa dos cosas distintas según quién la calcule
+
+**Lo encontró el robot solo**, en su primera tanda útil: 150 operaciones al azar
+con semilla 11, y uno de los nueve inspectores saltó.
+
+> `WINDOW|||ACC STUDENT @ C6A: movements say 0, derived sheets say -2`
+
+Reducido a 15 pasos y reproducido a mano, el caso mínimo es de tres líneas:
+
+```
+ENTRY  SCREEN / X  x10  →  A1B
+EXIT   SCREEN / X  x10  A1B →  OBRA
+DELETE la entrada            (la salida sigue viva)
+```
+
+Medido con los dos lectores puestos uno al lado del otro sobre ese mismo
+archivo:
+
+| | barrido completo | hojas derivadas |
+|---|---|---|
+| **bodega (total)** | **0** | **−10** |
+| estante A1B | 0 | *(en deudas: −10)* |
+| obra | 10 | 10 |
+
+Coinciden en el estante y coinciden en la obra. **Discrepan en el total de la
+bodega, y por una razón escrita a propósito en los dos sitios:**
+
+- `buildStockFromDerivedSheets_`, línea 4364:
+  `else if (qty < 0) { s.warehouseDebts[loc] += qty; s.warehouseQty += qty; }`
+  — la deuda se aparta **y además se suma al total**.
+- `totalEnEstantes_`, en el barrido completo: cada estante **se pisa a 0** antes
+  de sumar, así que la deuda no llega al total.
+
+Las dos mitades son deliberadas. **Su desacuerdo no lo es.** `warehouseQty`
+quiere decir *«lo que se puede sacar»* por un camino y *«lo que dicen los
+libros, deudas incluidas»* por el otro, y cada pantalla pregunta a uno solo: es
+exactamente la misma forma del fallo del 29/12, un piso más abajo.
+
+**POR QUÉ NO SALIÓ ANTES.** Hizo falta llegar hasta aquí, y llegar costó cuatro
+hallazgos del propio robot:
+
+1. La app de hoy **no deja** dejar un estante en negativo por ninguna vía
+   normal: la salida sin existencias se rechaza (`INSUFFICIENT STOCK`), el ajuste
+   hacia abajo también (`COUNT CHANGED`). Comprobado, no supuesto.
+2. Así que una deuda sólo nace de **reescribir el pasado** — y eso es lo que
+   hizo falta añadirle al robot. Sin la operación de borrar no habría llegado
+   nunca, hiciera las operaciones que hiciera.
+3. Las deudas de Jose vienen de versiones viejas que sí permitían la salida. Por
+   eso están en sus datos y no se reproducen tecleando.
+4. Y por eso ninguna prueba lo tenía: todas construyen el archivo a mano o
+   guardan movimientos válidos. Ninguna **borraba** uno.
+
+**QUÉ NO SE HA HECHO, Y POR QUÉ.** No se ha tocado. Jose decide: *«NO ARREGLES
+NADA ANTES DE DECIRME LA SUGERENCIA»*. Y hay una decisión de producto de por
+medio, no sólo de código — cuál de los dos números es el verdadero para el total
+de la bodega:
+
+- **que el total no incluya la deuda** (el barrido completo gana) es coherente
+  con «disponible para sacar», y deja la deuda viva en su sitio, que es el
+  estante;
+- **que sí la incluya** (las hojas derivadas ganan) es coherente con «lo que
+  dicen los libros», y hace que el total cuadre con la suma de los estantes.
+
+Mi sugerencia es la primera, y separar el otro número con su propio nombre en
+vez de meterlo en `warehouseQty`, porque un campo con dos significados vuelve a
+separarse en cuanto se toque otra cosa.
+
+**EFECTO SECUNDARIO QUE HAY QUE SABER.** Mientras esto siga así, `--sabotaje` no
+da señal limpia: `stock-paths` salta con **cualquier** deuda, con el código bueno
+y con el fallo del 29/12 plantado. O sea que hoy el robot encuentra esto antes de
+poder demostrar que encontraría otra cosa. Está escrito en `test-robot.js` para
+que no se lea como un verde.
