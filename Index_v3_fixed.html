@@ -7114,7 +7114,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'dc888fec';
+var APP_BUILD = 'e7fc4f82';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -24727,8 +24727,13 @@ function _renderMatFiltro(){
       ops = '<select onchange="_matFiltroOp(' + i + ',this.value)">' +
         '<option value="ge"' + (f.op === 'ge' ? ' selected' : '') + '>is at least</option>' +
         '<option value="le"' + (f.op === 'le' ? ' selected' : '') + '>is at most</option></select>';
+      /* `step="any"`, y no es formalismo: las cantidades de esta app pueden ser
+       * fraccionarias (2.5 láminas), así que un filtro que sólo admitiera
+       * enteros no podría buscar justo las que más raro se ven. Lo cazó
+       * `test-fractional-qty`, que exige que TODA casilla numérica declare su
+       * paso — porque el valor por omisión del navegador es 1 y no se ve. */
       cuerpo = '<input autocomplete="off" type="number" class="matf-inp" value="' +
-               _escAttr(f.num || '') + '" min="0" ' +
+               _escAttr(f.num || '') + '" min="0" step="any" ' +
                'oninput="_matFiltroNum(' + i + ',this.value)">';
 
     } else {
