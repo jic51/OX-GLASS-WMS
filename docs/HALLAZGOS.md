@@ -6636,7 +6636,7 @@ Arregla el botón que Jose filmó y deja los otros trece esperando.
 
 ---
 
-## 🔴 MU-59 · La misma cosa con más de un nombre: de ahí salen los 389 avisos
+## 🟡 MU-59 · La misma cosa con más de un nombre: de ahí salen los 389 avisos
 
 **Jose, 29/12, imagen 1:** *"son las mismas 24 screens, dime cuál es el problema
 aquí"*, con «Check my data» diciendo que `RIVER MEADOWS 3060 S` está en **−24**
@@ -6697,6 +6697,98 @@ más común manda a Jose a buscar un movimiento borrado que no existe.
 **Lo que NO propongo:** prohibir nombres parecidos. `SCREENS - X` y `SCREEN - X`
 pueden ser dos cosas distintas de verdad, y una app que no deja escribir lo que
 hay en el estante se arregla saltándosela.
+
+### ✅ MU-59 bis · Hechas las dos primeras — y la segunda ya estaba escrita
+
+Jose eligió las dos primeras el 30/12. La primera se construyó. **La segunda ya
+existía, y por triplicado.**
+
+Antes de escribir el aviso al teclear fui a ver dónde ponerlo, y la app ya tenía
+tres ayudantes que podían habérselo enseñado a Jose aquel día:
+
+| dónde | qué hace |
+|---|---|
+| `_checkExitMatSuggest` | la caja flotante de cada línea de EXIT |
+| `_checkStockSuggest` | la caja del campo único (TRANSFER, WASTE, ADJUST) |
+| `_findSimilarMaterial` | la tarjeta «💡 Similar material exists» |
+
+Los tres se callaron. **Y los tres por la misma línea, copiada tres veces:**
+
+```js
+(!cat || nt(s.category) === cat) && s.<algo>Qty > 0 &&
+s.name.toLowerCase().indexOf(typed) !== -1
+```
+
+El filtro por categoría no está mal en general: un material **es** categoría +
+nombre, y enseñar BONEYARD mientras alguien trabaja bien en SCREEN sería ruido
+casi siempre. Lo que está mal es que **la categoría era justo el dato
+equivocado**, así que filtrar por ella garantizaba el silencio exactamente
+cuando hacía falta hablar. *Un ayudante que sólo funciona cuando ya lo tienes
+bien no es un ayudante.*
+
+La regla pasa a ser **su categoría primero y, sólo si ahí no hay nada, las demás
+diciendo cuál**, y un resultado cruzado viaja marcado: es una afirmación
+distinta —«puede que te hayas equivocado de categoría», no «puede que hayas
+escrito mal el nombre»— y la cabecera de la caja lo dice. Las cuatro copias del
+predicado son ahora una, `_materialesParecidos`; lo que decide cada pantalla
+—qué cantidad mira y cuántas enseña— sigue siendo suyo, porque eso **sí** es
+distinto de verdad: una entrada mira la bodega y una salida mira lo disponible.
+
+#### La tarjeta fallaba por 0,033
+
+Medido con los nombres de verdad, no supuesto:
+
+| | nota | umbral |
+|---|---|---|
+| `RIVER MEADOWS 3060 S` vs `SCREENS - RIVER MEADOWS 3060 S` | **0.667** | 0.70 |
+| `ACC STUDENT` vs `ACC STUDENT HOUSING` | **0.667** | 0.70 |
+
+**Los dos casos reales caen justo debajo**, por dos motivos distintos:
+
+1. **El guion contaba como palabra.** `split(' ')` sobre `SCREENS - RIVER…` da
+   seis trozos, uno de ellos `-`. Sin él la nota sale 0.8 y la tarjeta salta. Y
+   la forma `PREFIJO - NOMBRE` es la que usa media bodega de Jose, así que el
+   fallo pegaba donde más material hay.
+2. **La fórmula castiga al subconjunto.** `ACC STUDENT` comparte **todas** sus
+   palabras con `ACC STUDENT HOUSING` y aun así puntúa 2/3, porque el divisor es
+   el nombre más largo. El comentario de encima decía *«both directions checked
+   to handle subsets»*: **la intención estaba escrita, la fórmula no la
+   cumplía** — y nadie lo había medido.
+
+#### Lo que el arreglo abrió, y hubo que cerrar
+
+Al dejar que la tarjeta cruce categorías, el botón «Use this name» pasó a estar
+mal: ponía sólo el nombre. Un material es categoría + nombre, así que el
+formulario se quedaba apuntando a algo que **sigue sin existir** y el guardado
+volvería a fallar por lo mismo — después de que la app dijera que lo arreglaba.
+Ahora pone también la categoría, y si esa categoría ya no está en el catálogo
+(se quitó después de apuntar sus movimientos) lo dice en vez de dejar un
+formulario con pinta de arreglado.
+
+#### Y el revisor
+
+La tarjeta del rojo nombraba tres causas —algo salió dos veces, una entrada sin
+apuntar, o mirar la papelera— y **ninguna de las tres era**. Ahora, cuando hay
+materiales con nombre parecido que tienen justo lo que al rojo le falta, eso va
+**primero**, con los nombres y las cifras delante; lo de la papelera se queda
+detrás, que es donde le toca cuando hay una explicación mejor.
+
+Dos decisiones que importan:
+
+- **La relación es contención, no parecido.** `SCREENS - RIVER MEADOWS 3060 S` y
+  `RIVER MEADOWS 3060 S` se llevan trece caracteres: la distancia de edición
+  (familia 3) no los vería nunca. Que uno **contenga** al otro es justo la razón
+  por la que a Jose le salieron juntos al buscar.
+- **Cruza categorías a propósito**, porque ahí vive media causa: el rojo es
+  SCREEN y los que tienen las unidades son BONEYARD.
+
+Y dice en voz alta lo que convierte una pista en una respuesta: **faltan 24 y
+entre los dos nombres sobran exactamente 24.** Eso no afirma nada que no esté ya
+en las sumas.
+
+**Queda sin hacer la tercera**, la de fusionar dos materiales, que es la única
+que arregla las filas ya escritas. Las dos de hoy evitan el próximo caso y
+explican los que hay.
 
 ---
 

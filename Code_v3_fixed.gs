@@ -140,7 +140,7 @@ var APP_VERSION = '17.29';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'ed90736c';
+var APP_BUILD = '930f820f';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -19027,13 +19027,72 @@ function runDataQualityScan(data) {
     else if (mt === 'EXIT' || mt === 'DISPATCH' || mt === 'WASTE'){ n.neto -= qty; n.fuera  += qty; }
   });
 
+  /* ── MU-59 · Y QUIÉN TIENE LAS UNIDADES QUE A ÉSTE LE FALTAN ───────────────
+   *
+   * Jose, 29/12: *"son las mismas 24 screens, dime cuál es el problema aquí"*.
+   * El informe le decía que `RIVER MEADOWS 3060 S` estaba en −24 y que la causa
+   * era *el orden de los movimientos, o un movimiento que no se hizo, o que la
+   * app está borrando movimientos*. **No era ninguna de las tres**, y mandarle
+   * a buscar un borrado que no existe le costó una tarde.
+   *
+   * Lo que pasaba: entraron 5 + 13 bajo `SCREENS - RIVER MEADOWS 3060 S` y 6
+   * bajo `SREENS - RIVER MEADOWS 3060 S` (las dos en BONEYARD, la segunda con
+   * un dedazo), y los 24 salieron bajo `RIVER MEADOWS 3060 S` en SCREEN. **La
+   * aritmética cuadra perfecta**: 24 entraron, 24 salieron. Lo único que no
+   * cuadra es que entraron con dos nombres y salieron con un tercero.
+   *
+   * EL REVISOR YA TENÍA TODAS LAS SUMAS. Lo único que le faltaba era cruzar los
+   * que están en rojo con los que tienen de más y se llaman casi igual. Eso es
+   * esto, y es barato porque `netos` ya está calculado arriba.
+   *
+   * LA RELACIÓN ES CONTENCIÓN, NO PARECIDO. `SCREENS - RIVER MEADOWS 3060 S` y
+   * `RIVER MEADOWS 3060 S` no son un error de dedo: uno **contiene** al otro, y
+   * esa es exactamente la razón por la que a Jose le salieron juntos al buscar.
+   * La distancia de edición (familia 3) no los vería nunca: se llevan trece
+   * caracteres. Son dos preguntas distintas y se contestan por separado.
+   *
+   * Y CRUZA CATEGORÍAS A PROPÓSITO. Aquí está la mitad del caso de Jose: el que
+   * está en rojo es SCREEN y los que tienen las unidades son BONEYARD. Un
+   * cruce que respetara la categoría —que es lo que hacen los ayudantes de la
+   * pantalla, y por eso se callaron— se perdería justo esto.
+   *
+   * El guardarraíl: seis caracteres mínimo en el nombre corto. Sin él, un
+   * material llamado `SCREEN` estaría contenido en medio almacén. */
+  function dqParecidosConExistencias_(matIdRojo, nombreRojo) {
+    var cortoRojo = squashKey_(nombreRojo);
+    if (!cortoRojo || cortoRojo.length < 6) return [];
+    var fuera = [];
+    Object.keys(netos).forEach(function (otroId) {
+      if (otroId === matIdRojo) return;
+      var o = netos[otroId];
+      if (o.neto <= 0) return;                     // éste no tiene de más
+      var k = squashKey_(o.name);
+      if (!k || k.length < 6) return;
+      var contiene = k.indexOf(cortoRojo) !== -1 || cortoRojo.indexOf(k) !== -1;
+      if (!contiene) return;
+      fuera.push({ category: o.category, name: o.name, qty: o.neto });
+    });
+    fuera.sort(function (a, b) { return b.qty - a.qty; });
+    return fuera.slice(0, 5);
+  }
+
   Object.keys(netos).forEach(function (matId) {
     var n = netos[matId];
     if (n.neto >= 0) return;
+    var parecidos = dqParecidosConExistencias_(matId, n.name);
+    var suman = parecidos.reduce(function (a, p) { return a + p.qty; }, 0);
     findings.push({
       id: dqId_(['negative', matId]), kind: 'negative',
       matId: matId, category: n.category, name: n.name,
-      value: n.neto, rows: 0, inQty: n.dentro, outQty: n.fuera
+      value: n.neto, rows: 0, inQty: n.dentro, outQty: n.fuera,
+      parecidos: parecidos,
+      /* QUE LA SUMA CUADRE EXACTA es lo que separa «puede que esté
+       * relacionado» de «es esto casi seguro». En el caso de Jose faltan 24 y
+       * entre los dos nombres parecidos sobran exactamente 24. Que la app diga
+       * esa coincidencia en voz alta es la diferencia entre una pista y una
+       * respuesta — y sigue sin afirmar nada que no se vea en las sumas. */
+      cuadra: parecidos.length > 0 && suman === Math.abs(n.neto),
+      sobran: suman
     });
   });
 

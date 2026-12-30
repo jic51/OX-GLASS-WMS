@@ -7074,7 +7074,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'ed90736c';
+var APP_BUILD = '930f820f';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -16357,18 +16357,82 @@ function _initMultiMatSection(){
 }
 
 // ── Incoming → ENTRY auto-suggest ────────────────────────────────────────────
+/* ── MU-59 · UN SOLO SITIO QUE CONTESTA «QUÉ MATERIALES SE PARECEN A ESTO» ───
+ *
+ * Jose, 29/12, con 24 pantallas en −24: entraron bajo `SCREENS - RIVER MEADOWS
+ * 3060 S` y `SREENS - RIVER MEADOWS 3060 S` (BONEYARD) y la salida se apuntó
+ * bajo `RIVER MEADOWS 3060 S` (SCREEN). Tres nombres para la misma cosa.
+ *
+ * LA APP TENÍA TRES SITIOS QUE PODÍAN HABÉRSELO ENSEÑADO Y LOS TRES SE
+ * CALLARON, por la misma línea copiada tres veces:
+ *
+ *     (!cat || nt(s.category) === cat) && s.<algo>Qty > 0 &&
+ *     s.name.toLowerCase().indexOf(typed) !== -1
+ *
+ * El filtro por categoría no está mal: un material ES categoría + nombre, y
+ * enseñar BONEYARD mientras alguien trabaja en SCREEN sería ruido casi
+ * siempre. Lo que está mal es que **la categoría era justo el dato
+ * equivocado**, así que filtrar por ella garantizaba el silencio exactamente
+ * cuando hacía falta hablar. Un ayudante que sólo funciona cuando ya lo tienes
+ * bien no es un ayudante.
+ *
+ * Así que la regla pasa a ser: **primero la categoría que hay puesta y, si ahí
+ * no hay nada, las demás, diciendo cuál.** Un resultado de otra categoría es
+ * una afirmación distinta —«puede que te hayas equivocado de categoría», no
+ * «puede que hayas escrito mal el nombre»— y por eso viaja marcado.
+ *
+ * Y LAS DOS DIRECCIONES. `indexOf` sólo encontraba el nombre que CONTIENE lo
+ * tecleado. El caso de Jose va así, pero el de vuelta pasa igual de a menudo:
+ * teclear `SCREENS - RIVER MEADOWS 3060 S` cuando lo que hay guardado es
+ * `RIVER MEADOWS 3060 S`. Una sola dirección contesta a la mitad de las veces.
+ *
+ * Esta función es la CUARTA copia de este predicado que encuentro en el
+ * archivo; las otras tres la llaman ahora. Lo que decide cada pantalla —qué
+ * cantidad mira y cuántos enseña— sigue siendo suyo, porque eso sí es distinto
+ * de verdad: una entrada mira la bodega y una salida mira lo disponible. */
+function _materialesParecidos(tecleado, cat, opc){
+  var t = String(tecleado || '').trim().toLowerCase();
+  if (t.length < 2) return [];
+  opc = opc || {};
+  var campo = opc.campo || 'availableQty';
+  var tope  = opc.tope  || 7;
+
+  function coinciden(s){
+    var n = String(s.name || '').toLowerCase();
+    if (!n) return false;
+    // Las dos direcciones: lo tecleado dentro del nombre, o el nombre dentro
+    // de lo tecleado. Ver la nota de arriba.
+    return n.indexOf(t) !== -1 || t.indexOf(n) !== -1;
+  }
+  function conExistencias(s){ return Number(s[campo] || 0) > 0; }
+
+  var todos = Object.keys(stockData).map(function(k){ return stockData[k]; });
+  var mismos = todos.filter(function(s){
+    return (!cat || nt(s.category) === cat) && conExistencias(s) && coinciden(s);
+  });
+  mismos.sort(function(a,b){ return Number(b[campo]||0) - Number(a[campo]||0); });
+  if (mismos.length || !cat) return mismos.slice(0, tope);
+
+  /* NADA EN SU CATEGORÍA. Sólo entonces se miran las demás, y van marcadas:
+   * sin la marca, una fila de BONEYARD en una pantalla de SCREEN parece un
+   * fallo de la app en vez de la pista que es. */
+  var otros = todos.filter(function(s){
+    return nt(s.category) !== cat && conExistencias(s) && coinciden(s);
+  });
+  otros.sort(function(a,b){ return Number(b[campo]||0) - Number(a[campo]||0); });
+  return otros.slice(0, tope).map(function(s){
+    var copia = {};
+    for (var k2 in s) { if (s.hasOwnProperty(k2)) copia[k2] = s[k2]; }
+    copia.__otraCategoria = true;
+    return copia;
+  });
+}
+
 // Existing-stock matches for an ENTRY name field — lets the user see, before
 // saving, that this material (possibly under a slightly different project) is
 // already sitting somewhere in the warehouse, with how much and where.
 function _stockMatchesFor(typed, cat){
-  return Object.values(stockData)
-    .filter(function(s){
-      return (!cat || nt(s.category) === cat) &&
-             s.warehouseQty > 0 &&
-             s.name.toLowerCase().indexOf(typed) !== -1;
-    })
-    .sort(function(a,b){ return b.warehouseQty - a.warehouseQty; })
-    .slice(0, 5);
+  return _materialesParecidos(typed, cat, { campo: 'warehouseQty', tope: 5 });
 }
 
 // "This supplier charged 18% more than last time" — cheap to compute (the
@@ -17247,16 +17311,15 @@ function _checkStockSuggest(inputEl){
   var typed = (inputEl.value || '').trim().toLowerCase();
   if (typed.length < 2) { box.style.display = 'none'; return; }
   var cat = nt((document.getElementById('mType') || {}).value || '');
-  var matches = Object.values(stockData)
-    .filter(function(s){
-      return (!cat || nt(s.category) === cat) &&
-             s.availableQty > 0 &&
-             s.name.toLowerCase().indexOf(typed) !== -1;
-    })
-    .sort(function(a,b){ return b.availableQty - a.availableQty; })
-    .slice(0, 7);
+  var matches = _materialesParecidos(typed, cat);
   if (!matches.length) { box.style.display = 'none'; _ayudaDeNombres(inputEl, true); return; }
-  box.innerHTML = '<div class="inc-suggest-hdr">📦 In Warehouse</div>' +
+  /* MU-59 · la cabecera dice CUÁL es la pregunta que se contesta. Si lo que
+   * sale es de otra categoría, la fila no es «esto también sirve» sino «esto
+   * está guardado en otro sitio», que es una pista sobre la categoría. */
+  box.innerHTML = '<div class="inc-suggest-hdr">' +
+      (matches[0] && matches[0].__otraCategoria
+        ? '📦 Nothing in this category — found under another one'
+        : '📦 In Warehouse') + '</div>' +
     matches.map(function(s){
       return '<div class="inc-suggest-item" data-action="stock-suggest" data-name="' + _he(s.name) + '">' +
         '<span class="inc-tag">' + _he(nt(s.category)) + '</span>' +
@@ -17666,16 +17729,15 @@ function _checkExitMatSuggest(n, inputEl){
   var typed = (inputEl.value || '').trim().toLowerCase();
   if (typed.length < 2) { box.style.display = 'none'; return; }
   var cat = nt((document.getElementById('exit-cat-'+n)||{}).value||'');
-  var matches = Object.values(stockData)
-    .filter(function(s){
-      return (!cat || nt(s.category) === cat) &&
-             s.availableQty > 0 &&
-             s.name.toLowerCase().indexOf(typed) !== -1;
-    })
-    .sort(function(a,b){ return b.availableQty - a.availableQty; })
-    .slice(0, 7);
+  var matches = _materialesParecidos(typed, cat);
   if (!matches.length) { box.style.display = 'none'; return; }
-  box.innerHTML = '<div class="inc-suggest-hdr">📦 In Warehouse</div>' +
+  /* MU-59 · la cabecera dice CUÁL es la pregunta que se contesta. Si lo que
+   * sale es de otra categoría, la fila no es «esto también sirve» sino «esto
+   * está guardado en otro sitio», que es una pista sobre la categoría. */
+  box.innerHTML = '<div class="inc-suggest-hdr">' +
+      (matches[0] && matches[0].__otraCategoria
+        ? '📦 Nothing in this category — found under another one'
+        : '📦 In Warehouse') + '</div>' +
     matches.map(function(s){
       var safeCat  = _he(nt(s.category));
       return '<div class="inc-suggest-item" data-action="exit-suggest" data-n="'+n+'" data-name="'+_he(s.name)+'" data-cat="'+_he(s.category)+'">' +
@@ -20163,9 +20225,45 @@ function _dqCard(f, i){
            '<strong style="color:var(--red)">' + _he(String(f.value)) + '</strong>. ' +
            'That cannot have happened, so one of its movements is wrong — either something went out ' +
            'twice, or something that came in was never recorded. ' +
-           '<em>Every stock figure for this material is wrong until it is sorted.</em><br><br>' +
-           'Search its name in Movement History and compare the entries against the exits. ' +
-           'Also worth a look: Settings → System → Deleted movements.';
+           '<em>Every stock figure for this material is wrong until it is sorted.</em>';
+
+    /* ── MU-59 · LA CAUSA MÁS COMÚN, NOMBRADA LA PRIMERA Y CON EL EJEMPLO ────
+     *
+     * Jose, 29/12, con este mismo aviso delante: *"son las mismas 24 screens,
+     * dime cuál es el problema aquí"*. Las tres causas que la tarjeta nombraba
+     * —algo salió dos veces, una entrada sin apuntar, o mirar la papelera— no
+     * eran ninguna de las tres, y le costaron una tarde buscando un movimiento
+     * borrado que no existía.
+     *
+     * Cuando el servidor encuentra materiales con nombre parecido que tienen
+     * justo lo que a éste le falta, ESO va primero, con los nombres y las
+     * cifras delante. Lo otro se queda detrás, que es donde le toca cuando hay
+     * una explicación mejor. */
+    if (f.parecidos && f.parecidos.length){
+      body += '<br><br><strong>Probably the same thing under more than one name.</strong> ' +
+              'There ' + (f.parecidos.length === 1 ? 'is a material' : 'are materials') +
+              ' with almost the same name holding ' +
+              (f.cuadra ? '<strong>exactly the ' + _he(String(Math.abs(f.value))) + ' that are missing</strong>'
+                        : '<strong>' + _he(String(f.sobran)) + '</strong>') + ':' +
+              '<ul style="margin:.4rem 0 0 1.1rem;padding:0">' +
+              f.parecidos.map(function(p){
+                return '<li><strong>' + _he(p.name) + '</strong> ' +
+                       '<span style="color:var(--muted);font-size:.78rem">' + _he(p.category) + '</span> ' +
+                       '&mdash; ' + _he(String(p.qty)) + '</li>';
+              }).join('') +
+              '</ul>' +
+              (f.cuadra
+                ? '<em>The numbers add up exactly, which usually means it went in under one name and ' +
+                  'out under another.</em> '
+                : '<em>Worth comparing before looking for a missing movement.</em> ') +
+              'Note the categories: a material is its category <em>and</em> its name, so the same thing ' +
+              'filed under two categories is two materials to the app.' +
+              '<br><br>If they are the same thing, merge them in Settings → Materials. ' +
+              'If they are not, the exits were filed against the wrong one and belong on the other.';
+    } else {
+      body += '<br><br>Search its name in Movement History and compare the entries against the exits. ' +
+              'Also worth a look: Settings → System → Deleted movements.';
+    }
 
   } else if (f.kind === 'sinentrada'){
     /* LLEGÓ Y NADIE HIZO SU ENTRADA. Sin botón: hacer la entrada es escribir en
@@ -26110,35 +26208,83 @@ function resetAttachDocBuilder() {
 // Returns the most similar existing material name (or null) using word-overlap.
 // Threshold: 70% of words must match (both directions checked to handle subsets).
 var _similarHintSuggested = '';
+// MU-59 · la categoría del parecido, cuando no es la que hay puesta.
+var _similarHintCat = '';
+
+/* ── MU-59 · POR QUÉ ESTA TARJETA NO SALTÓ, Y FALLABA POR 0,033 ──────────────
+ *
+ * Medido con los nombres de verdad de Jose, no supuesto:
+ *
+ *     RIVER MEADOWS 3060 S  vs  SCREENS - RIVER MEADOWS 3060 S  →  0.667
+ *     ACC STUDENT           vs  ACC STUDENT HOUSING             →  0.667
+ *
+ * El umbral es 0.70. **Los dos casos reales caen justo debajo**, y por dos
+ * motivos distintos que conviene separar:
+ *
+ *   1. EL GUION CUENTA COMO PALABRA. `split(' ')` sobre `SCREENS - RIVER…` da
+ *      seis trozos, uno de ellos `-`. Sin él la cuenta sale 0.8 y la tarjeta
+ *      salta. Y la forma `PREFIJO - NOMBRE` es justo la que usa su bodega en
+ *      medio catálogo, así que el fallo pegaba donde más material hay.
+ *
+ *   2. LA FÓRMULA CASTIGA AL SUBCONJUNTO. `ACC STUDENT` dentro de `ACC STUDENT
+ *      HOUSING` comparte TODAS sus palabras, y aun así puntúa 2/3 porque el
+ *      divisor es el nombre más largo. El comentario de antes decía «both
+ *      directions checked to handle subsets»; la intención estaba, la fórmula
+ *      no la cumplía. Que un nombre esté entero dentro de otro es una señal
+ *      fuerte **por sí sola**, sin importar cuántas palabras sobren.
+ *
+ * Y la tercera razón, la de las otras tres copias: el filtro por categoría. La
+ * categoría era el dato equivocado, así que filtrar por ella garantizaba el
+ * silencio. Aquí se hace lo mismo que en `_materialesParecidos`: la suya
+ * primero, y si ahí no hay nada, las demás diciendo cuál.
+ *
+ * El guardarraíl del subconjunto: dos palabras y seis caracteres mínimo. Sin
+ * él, `SCREEN` estaría dentro de medio almacén y la tarjeta saldría siempre
+ * — que es la forma de que deje de leerse. */
+function _tokensDeNombre(v){
+  return nt(v).split(/[^A-Z0-9]+/).filter(Boolean);
+}
 
 function _findSimilarMaterial(typedName, typedCat) {
   var normalTyped = nt(typedName);
   if (!normalTyped || normalTyped.length < 3) return null;
-  var typedWords = normalTyped.split(' ').filter(Boolean);
-  var best = null, bestScore = 0;
+  var typedWords = _tokensDeNombre(normalTyped);
+  if (!typedWords.length) return null;
 
-  Object.keys(stockData).forEach(function(key) {
-    var parts = key.split('|||');
-    var existCat  = (parts[0] || '').toUpperCase().trim();
-    var existName = (parts[1] || '').toUpperCase().trim();
+  function mejorEntre(soloSuCategoria){
+    var best = null, bestScore = 0;
+    Object.keys(stockData).forEach(function(key) {
+      var parts = key.split('|||');
+      var existCat  = (parts[0] || '').toUpperCase().trim();
+      var existName = (parts[1] || '').toUpperCase().trim();
 
-    // Only compare within the same category (if category is known)
-    if (typedCat && existCat !== nt(typedCat)) return;
-    // Skip exact matches — nothing to warn about
-    if (existName === normalTyped) return;
+      var misma = !typedCat || existCat === nt(typedCat);
+      if (soloSuCategoria ? !misma : misma) return;
+      // Skip exact matches — nothing to warn about
+      if (existName === normalTyped) return;
 
-    var existWords = existName.split(' ').filter(Boolean);
-    // Word overlap: shared words / max(both lengths)
-    var shared = typedWords.filter(function(w){ return existWords.indexOf(w) !== -1; }).length;
-    var maxLen = Math.max(typedWords.length, existWords.length);
-    var score  = maxLen > 0 ? shared / maxLen : 0;
+      var existWords = _tokensDeNombre(existName);
+      if (!existWords.length) return;
 
-    if (score > bestScore && score >= 0.70) {
-      bestScore = score;
-      best = existName;
-    }
-  });
-  return best;
+      var shared = typedWords.filter(function(w){ return existWords.indexOf(w) !== -1; }).length;
+      var maxLen = Math.max(typedWords.length, existWords.length);
+      var score  = maxLen > 0 ? shared / maxLen : 0;
+
+      /* EL SUBCONJUNTO, con su guardarraíl. Si el más corto cabe ENTERO en el
+       * más largo, se puntúa sobre el más corto: eso es contención, no
+       * parecido, y es más fuerte que cualquier porcentaje. */
+      var corto = typedWords.length <= existWords.length ? typedWords : existWords;
+      var largo = corto === typedWords ? existWords : typedWords;
+      var cabeEntero = corto.length >= 2 && corto.join('').length >= 6 &&
+                       corto.every(function(w){ return largo.indexOf(w) !== -1; });
+      if (cabeEntero) score = Math.max(score, 1);
+
+      if (score > bestScore && score >= 0.70) { bestScore = score; best = existName; }
+    });
+    return best;
+  }
+
+  return mejorEntre(true) || mejorEntre(false);
 }
 
 // Called ~600ms after the user stops typing in mName
@@ -26169,7 +26315,20 @@ function triggerSimilarCheck() {
     var similar = _findSimilarMaterial(typed, cat);
     if (similar && similar !== nt(typed)) {
       _similarHintSuggested = similar;
-      label.textContent = similar;
+      /* MU-59 · SI ES DE OTRA CATEGORÍA, SE DICE. Desde hoy la búsqueda cruza
+       * categorías cuando en la suya no hay nada, y entonces el nombre solo no
+       * basta: «Similar material exists: RIVER MEADOWS 3060 S» mientras tienes
+       * SCREEN puesto no deja ver que lo que hay está en BONEYARD, que es toda
+       * la información. */
+      _similarHintCat = '';
+      Object.keys(stockData).forEach(function(k){
+        var p2 = k.split('|||');
+        if (!_similarHintCat && (p2[1] || '').toUpperCase().trim() === similar){
+          var c2 = (p2[0] || '').toUpperCase().trim();
+          if (c2 && c2 !== nt(cat)) _similarHintCat = c2;
+        }
+      });
+      label.textContent = similar + (_similarHintCat ? '  (' + _similarHintCat + ')' : '');
       hint.classList.add('show');
     } else {
       hint.classList.remove('show');
@@ -26181,8 +26340,36 @@ function triggerSimilarCheck() {
 function applySimilarHint() {
   if (_similarHintSuggested) {
     document.getElementById('mName').value = _similarHintSuggested;
+    /* MU-59 · Y LA CATEGORÍA TAMBIÉN, O EL BOTÓN NO ARREGLA NADA. Un material
+     * es categoría + nombre: poner sólo el nombre del parecido de otra
+     * categoría deja el formulario apuntando a un material que sigue sin
+     * existir, y el guardado volvería a fallar por lo mismo — después de que
+     * la app te haya dicho que lo arreglaba. */
+    if (_similarHintCat){
+      var sel = document.getElementById('mType');
+      if (sel){
+        var hay = false;
+        for (var i = 0; i < sel.options.length; i++){
+          if (nt(sel.options[i].value) === _similarHintCat) hay = true;
+        }
+        if (hay){
+          sel.value = _similarHintCat;
+          try { sel.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+        } else {
+          /* ESA CATEGORÍA NO ESTÁ EN LA LISTA. Pasa cuando se quitó del
+           * catálogo después de que se apuntaran sus movimientos: el material
+           * sigue en el stock con ella, pero el desplegable ya no la ofrece.
+           * Poner el nombre y callarse dejaría el formulario con pinta de
+           * arreglado apuntando a algo que sigue sin existir, y el guardado
+           * fallaría por lo mismo. Mejor decirlo. */
+          showToast('Name filled in, but ' + _similarHintCat + ' is not in your categories ' +
+                    'any more — add it in Settings → Categories before saving this.', 'warn', 9000);
+        }
+      }
+    }
     document.getElementById('similarHint').classList.remove('show');
     _similarHintSuggested = '';
+    _similarHintCat = '';
     checkStock(); updateNotifyPreview();
   }
 }
