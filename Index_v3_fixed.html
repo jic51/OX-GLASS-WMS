@@ -7074,7 +7074,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '930f820f';
+var APP_BUILD = 'b85ca717';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -24419,7 +24419,12 @@ function _matMarcados(){
 /* La categoría del material marcado. Hace falta porque el servidor identifica
  * un material por su par (nombre, categoría), no sólo por el nombre. */
 function _matCatDe(nombre){
-  var cb = document.querySelector('.mat-pick[data-val="' + String(nombre).replace(/"/g, '\\"') + '"]');
+  var sel = '.mat-pick[data-val="' + String(nombre).replace(/"/g, '\\"') + '"]';
+  /* EL MARCADO PRIMERO. Dos materiales pueden llamarse igual en categorías
+   * distintas —es justo el lío de MU-59—, y entonces `querySelector` devolvía
+   * el que estuviera antes en la lista, no el que la persona había marcado. En
+   * una fusión eso manda las filas de un material a la categoría de otro. */
+  var cb = document.querySelector(sel + ':checked') || document.querySelector(sel);
   return cb ? cb.getAttribute('data-cat') : '';
 }
 
@@ -24441,20 +24446,41 @@ function _matBarra(){
      * fusión reescribe las filas del archivo y rehace las existencias, así que
      * mandarlas a la vez dejaría media tanda aplicada si una fallara. */
     fusionar: { hacer: function(from, into, btn){
+      /* MU-59 · LA CATEGORÍA VIAJA CON LA FUSIÓN. Un material es categoría +
+       * nombre: mandar sólo el nombre dejaba las filas en su categoría vieja con
+       * el nombre nuevo, o sea un material más que antes — y la app contestaba
+       * «success». Medido sobre el caso de Jose: tres materiales antes, tres
+       * después, el −24 intacto bajo un nombre que nadie había tecleado. */
+      var catInto = _matCatDe(into);
+      var cruzan  = from.filter(function(n){
+        var c = _matCatDe(n);
+        return c && catInto && c.toUpperCase() !== catInto.toUpperCase();
+      });
       _showConfirm({
-        icon: '🔀', danger: true,
+        icon: '\ud83d\udd00', danger: true,
         title: 'Merge into "' + into + '"?',
         message: from.join('\n') + '\n\nEvery row recorded under ' +
                  (from.length === 1 ? 'that name becomes' : 'those names becomes') +
-                 ' "' + into + '". This cannot be undone.',
+                 ' "' + into + '". This cannot be undone.' +
+                 /* Y SE DICE, porque cambiar de categoría es más que cambiar de
+                  * nombre: mueve el material de sitio en toda la app. */
+                 (cruzan.length
+                   ? '\n\n\u26a0 ' +
+                     (cruzan.length === 1
+                       ? (from.length === 1 ? 'It is' : 'One of them is') +
+                         ' in a different category. Its rows move'
+                       : 'They are in different categories. Their rows move') +
+                     ' to ' + catInto + ' as well.'
+                   : ''),
         confirmText: 'Merge',
         onConfirm: function(){
-          _btnBusy(btn, 'Merging…');
+          _btnBusy(btn, 'Merging\u2026');
           var pend = from.slice();
           (function siguiente(){
             if (!pend.length) return;
             var n = pend.shift();
-            _matCall({ op: 'merge', name: n, category: _matCatDe(n), targetName: into }, siguiente);
+            _matCall({ op: 'merge', name: n, category: _matCatDe(n),
+                       targetName: into, targetCategory: catInto }, siguiente);
           })();
         }
       });
@@ -24616,10 +24642,23 @@ function _applyMatChangeLocally(p){
     var moved  = 0;
     list.forEach(function(m){ if (sameRow(m)) moved = m.count || 0; });
     _matListAll = list.filter(function(m){ return !sameRow(m); });
+    /* AL DESTINO DE VERDAD, no al primero que se llame igual. Dos materiales
+     * pueden compartir nombre en categorías distintas —el lío de MU-59—, y
+     * entonces las unidades fusionadas se le sumaban al que no era. */
+    var targetCat = String(p.targetCategory || '').toUpperCase();
     _matListAll.forEach(function(m){
-      if (String(m.name).toUpperCase() === target) m.count = (m.count || 0) + moved;
+      if (String(m.name).toUpperCase() !== target) return;
+      if (targetCat && String(m.category || '').toUpperCase() !== targetCat) return;
+      m.count = (m.count || 0) + moved;
     });
-    movements.forEach(function(m){ if (sameRow(m)) m.name = p.targetName; });
+    /* LA CATEGORÍA TAMBIÉN, o la pantalla miente hasta la siguiente recarga: el
+     * servidor acaba de mover estas filas de categoría y aquí se quedaban en la
+     * vieja, que es el «dos cosas que tienen que coincidir» de siempre. */
+    movements.forEach(function(m){
+      if (!sameRow(m)) return;
+      m.name = p.targetName;
+      if (p.targetCategory) m.category = p.targetCategory;
+    });
   }
 
   _filterMatList();     // just this list, in place — no round trip to redraw it

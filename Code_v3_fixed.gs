@@ -140,7 +140,7 @@ var APP_VERSION = '17.29';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '930f820f';
+var APP_BUILD = 'b85ca717';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -18048,19 +18048,91 @@ function manageMaterialLocked_(data, auth) {
     return { status: 'success', updated: countC, dependencias: depC };
 
   } else if (op === 'merge') {
-    // Rename all rows of sourceName → targetName (same category)
+    /* ── MU-59 · LA FUSIÓN QUE DECÍA «SUCCESS» SIN FUSIONAR NADA ──────────────
+     *
+     * Esto renombraba las filas de `srcNm` a `tgtNm` **dejándoles su categoría**,
+     * y el comentario lo decía: *«same category»*. Mientras las dos puntas
+     * estuvieran en la misma categoría, bien. Cruzándolas, no.
+     *
+     * Medido sobre el caso de Jose antes de tocar nada — fusionar
+     * `RIVER MEADOWS 3060 S` (SCREEN) en `SCREENS - RIVER MEADOWS 3060 S`
+     * (BONEYARD), que es la fusión que su lío pide:
+     *
+     *     antes:  BONEYARD ||| SCREENS - RIVER MEADOWS 3060 S
+     *             BONEYARD ||| SREENS - RIVER MEADOWS 3060 S
+     *             SCREEN   ||| RIVER MEADOWS 3060 S            ← el −24
+     *
+     *     después (status: success, merged: 1):
+     *             BONEYARD ||| SCREENS - RIVER MEADOWS 3060 S
+     *             BONEYARD ||| SREENS - RIVER MEADOWS 3060 S
+     *             SCREEN   ||| SCREENS - RIVER MEADOWS 3060 S  ← el −24, intacto
+     *
+     * **Seguían siendo tres materiales**, y el tercero pasó a llamarse como algo
+     * que nadie había tecleado nunca. El −24 no se movió: cambió de nombre. Y la
+     * app contestó `success`. Una herramienta que informa de un trabajo que no
+     * hizo es peor que no tenerla: Jose la habría dado por arreglada.
+     *
+     * `moverDependencias_` se llevaba el mismo error —recibía `catNuevo: SCREEN`,
+     * así que movía envases, coste medio y mínimos a un material inexistente.
+     *
+     * Un material ES categoría + nombre. Fusionar dos es, por fuerza, escribir
+     * las dos columnas. */
     var srcNm  = nm;
     var tgtNm  = String(data.targetName || '').trim();
     if (!tgtNm) throw new Error('Target name required.');
-    var hitM = matches(cat, srcNm), storedTgt = tgtNm; // crudo: cita rewriteArchiveColumn_
-    var countM = rewriteBoth(AC.NAME, function (row) { return hitM(row) ? storedTgt : null; });
+
+    /* Sin `targetCategory` se sigue comportando como antes: la pantalla vieja
+     * no la manda, y una fusión dentro de la misma categoría era —y sigue
+     * siendo— correcta. Lo que no puede es seguir siendo la única que hay. */
+    var tgtCat = String(data.targetCategory || '').trim().toUpperCase() || cat;
+
+    if (tgtCat === cat && tgtNm.toUpperCase() === srcNm) {
+      throw new Error('Those are the same material. Pick two different ones to merge.');
+    }
+
+    var hitM = matches(cat, srcNm);
+    var storedTgt = tgtNm, storedTgtCat = tgtCat;      // crudo: cita rewriteArchiveColumn_
+    var countM;
+
+    if (tgtCat === cat) {
+      countM = rewriteBoth(AC.NAME, function (row) { return hitM(row) ? storedTgt : null; });
+    } else {
+      /* DOS COLUMNAS, UNA DECISIÓN. `rewriteArchiveColumn_` escribe una columna
+       * por pasada y recibe la fila entera, así que la coincidencia se calcula
+       * UNA sola vez —en la pasada del nombre, contra los valores originales— y
+       * la pasada de la categoría reusa esa lista por POSICIÓN.
+       *
+       * Por posición y no por contenido a propósito: después de la primera
+       * pasada las filas ya no coinciden con `(cat, srcNm)`, y volver a buscar
+       * por `(cat, tgtNm)` arrastraría cualquier material que YA se llamara así
+       * en la categoría de origen. Las dos pasadas leen el mismo rango de la
+       * misma hoja dentro del mismo candado, así que la fila número i es la
+       * misma fila en las dos. */
+      countM = 0;
+      [archive, ensureArchiveHistorySheet_(ss)].forEach(function (sheet) {
+        var marcadas = [], n = -1;
+        countM += rewriteArchiveColumn_(sheet, AC.NAME, function (row) {
+          n++;
+          if (!hitM(row)) return null;
+          marcadas[n] = true;
+          return storedTgt;
+        });
+        var k = -1;
+        rewriteArchiveColumn_(sheet, AC.CATEGORY, function () {
+          k++; return marcadas[k] ? storedTgtCat : null;
+        });
+      });
+    }
+
     // fusionando: true — el destino YA EXISTE y lo suyo manda. Ver el comentario
     // de moverDependencias_: en una fusión, el que sobrevive gana.
-    var depM   = moverDependencias_(ss, cat, srcNm, cat, tgtNm, true);
+    var depM   = moverDependencias_(ss, cat, srcNm, tgtCat, tgtNm, true);
     if (countM) refreshOrDefer_(ss, data);
     auditLog_(ss, 'MERGE_MATERIAL', auth.email, cat, srcNm,
-              tgtNm + ' (' + countM + ' rows' + depM.resumen + ')');
-    return { status: 'success', merged: countM, dependencias: depM };
+              (tgtCat === cat ? tgtNm : tgtCat + ' / ' + tgtNm) +
+              ' (' + countM + ' rows' + depM.resumen + ')');
+    return { status: 'success', merged: countM, dependencias: depM,
+             into: tgtNm, intoCategory: tgtCat, movedCategory: tgtCat !== cat };
 
   } else if (op === 'deleteRow') {
     // BY NAME, NOT BY POSITION. A row number is what made this dangerous:

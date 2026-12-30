@@ -6636,7 +6636,7 @@ Arregla el botón que Jose filmó y deja los otros trece esperando.
 
 ---
 
-## 🟡 MU-59 · La misma cosa con más de un nombre: de ahí salen los 389 avisos
+## ✅ MU-59 · La misma cosa con más de un nombre: de ahí salen los 389 avisos
 
 **Jose, 29/12, imagen 1:** *"son las mismas 24 screens, dime cuál es el problema
 aquí"*, con «Check my data» diciendo que `RIVER MEADOWS 3060 S` está en **−24**
@@ -6786,9 +6786,89 @@ Y dice en voz alta lo que convierte una pista en una respuesta: **faltan 24 y
 entre los dos nombres sobran exactamente 24.** Eso no afirma nada que no esté ya
 en las sumas.
 
-**Queda sin hacer la tercera**, la de fusionar dos materiales, que es la única
-que arregla las filas ya escritas. Las dos de hoy evitan el próximo caso y
-explican los que hay.
+### ✅ MU-59 ter · La tercera — y la fusión decía «success» sin fusionar nada
+
+Jose eligió la tercera el 30/12: la única que arregla **las filas ya escritas**.
+
+**Y también existía ya.** `manageMaterial` tiene `op: 'merge'` desde hace
+tiempo, con su pantalla en Settings → Materials («Tick two or more to merge them
+into one»). Lo que no existía era **la fusión que su lío pide: la que cruza
+categorías**. El comentario del servidor lo decía en voz alta:
+
+```js
+// Rename all rows of sourceName → targetName (same category)
+```
+
+y escribía sólo la columna del NOMBRE.
+
+#### Medido antes de tocar nada
+
+Fusionando `RIVER MEADOWS 3060 S` (SCREEN) en `SCREENS - RIVER MEADOWS 3060 S`
+(BONEYARD), que es exactamente la fusión que hace falta:
+
+| | antes | después |
+|---|---|---|
+| | `BONEYARD ||| SCREENS - RIVER MEADOWS 3060 S` | `BONEYARD ||| SCREENS - RIVER MEADOWS 3060 S` |
+| | `BONEYARD ||| SREENS - RIVER MEADOWS 3060 S` | `BONEYARD ||| SREENS - RIVER MEADOWS 3060 S` |
+| | `SCREEN ||| RIVER MEADOWS 3060 S` ← el −24 | `SCREEN ||| SCREENS - RIVER MEADOWS 3060 S` ← el −24 |
+
+**Tres materiales antes y tres después.** El −24 no se movió: cambió de nombre,
+a uno que nadie había tecleado nunca. Respuesta:
+`{status:'success', merged:1}`.
+
+*Una herramienta que informa de un trabajo que no hizo es peor que no tenerla.*
+Jose habría pulsado Merge, leído «success», y su −24 seguiría ahí bajo un cuarto
+nombre.
+
+`moverDependencias_` se llevaba el mismo error: recibía `catNuevo: SCREEN`, así
+que movía envases, coste medio y mínimos a un material inexistente.
+
+#### Por qué la cuenta de filas no lo detectaba
+
+`merged: 1` era cierto —una fila se reescribió— y **daba 1 tanto cuando
+funcionaba como cuando no**. Por eso la prueba nueva mide **qué materiales
+quedan**, que es la pregunta de verdad, y no cuántas filas se tocaron. Un
+contador que no distingue el éxito del fracaso es un contador que tranquiliza.
+
+#### Lo que hubo que resolver
+
+Un material es categoría + nombre, así que fusionar dos es por fuerza escribir
+**las dos columnas**, y `rewriteArchiveColumn_` escribe una por pasada.
+
+La coincidencia se calcula **una sola vez** —en la pasada del nombre, contra los
+valores originales— y la pasada de la categoría reusa esa lista **por
+posición**. Por posición y no por contenido a propósito: después de la primera
+pasada las filas ya no coinciden con `(cat, nombreViejo)`, y volver a buscar por
+`(cat, nombreNuevo)` arrastraría cualquier material que ya se llamara así en la
+categoría de origen. Las dos pasadas leen el mismo rango de la misma hoja dentro
+del mismo candado, así que la fila número *i* es la misma fila en las dos.
+
+No hizo falta una función nueva, que habría sido otra copia del cuidado que
+`rewriteArchiveColumn_` ya tiene con la comilla de `textCell_`.
+
+#### Lo que NO hace, a propósito
+
+- **El dedazo no se toca.** `SREENS - …` es otro material y nadie ha dicho que
+  sea el mismo; fusionarlo de regalo sería decidir por Jose.
+- **La fusión dentro de la misma categoría se comporta igual que siempre**, y
+  una pantalla vieja que no mande `targetCategory` también. Era correcta; lo que
+  no podía era ser la única que hay.
+- **Fusionar un material consigo mismo ahora se niega.** Antes contestaba
+  `success` después de reescribir la columna entera para nada.
+
+#### Dos cosas del lado de la pantalla
+
+- `_matCatDe(nombre)` buscaba por nombre con `querySelector`, así que con dos
+  materiales del mismo nombre en categorías distintas —**el lío de MU-59**—
+  devolvía el primero de la lista y no el marcado. En una fusión eso manda las
+  filas de un material a la categoría de otro. Ahora prefiere el marcado.
+- Al pintar en local se cambiaba sólo el nombre, así que la lista decía la
+  categoría vieja hasta la siguiente recarga: el «dos cosas que tienen que
+  coincidir» de siempre. Y las unidades fusionadas se le sumaban al primero que
+  se llamara igual, no al destino de verdad.
+
+El cuadro de confirmación **dice que las filas cambian de categoría**, porque
+eso es más que un renombrado: mueve el material de sitio en toda la app.
 
 ---
 
