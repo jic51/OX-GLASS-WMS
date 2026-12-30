@@ -140,7 +140,7 @@ var APP_VERSION = '17.29';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '3484af10';
+var APP_BUILD = 'dc888fec';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -17756,24 +17756,101 @@ function updateConfig(data, auth) {
 // ─── MATERIAL MANAGEMENT ──────────────────────────────────────────────────────
 // Admin-only. Rename, merge, change category, or delete individual rows.
 
+/* ═══ LA LISTA DE MATERIALES, CON LO QUE HACE FALTA PARA FILTRARLA ═══════════
+ *
+ * Jose, 2026-12-30: necesita crear DOOR SCREENS y pasar a esa categoría sólo
+ * las screens que están en P1C…P4C. No hay regla que escribir: el estante es
+ * donde él ha venido guardando una información que la app no guarda — que el
+ * mismo nombre (ACC STUDENT HOUSING) es cuatro cosas físicas distintas, ventana,
+ * door screen, window screen y herraje, y que no pueden compartir estante porque
+ * las ventanas pesan y dañarían las screens. Él sabe cuál es cuál; lo que le
+ * falta es poder ELEGIRLAS y cambiarlas de golpe.
+ *
+ * DOS COSAS CAMBIAN AQUÍ, Y LA SEGUNDA ES UN FALLO QUE NADIE HABÍA VISTO.
+ *
+ * 1 · Se devuelve lo que hace falta para filtrar: en qué estantes tiene
+ *     existencias, cuánto hay, qué tipos de movimiento tiene, cuándo entró por
+ *     primera vez y cuándo salió por última. Todo sale de la misma pasada que
+ *     ya se hacía, salvo el stock, que se lee de las hojas derivadas.
+ *
+ * 2 · SE MIRA TAMBIÉN EL HISTÓRICO. Hasta ahora esta función leía SÓLO
+ *     `MASTER_ARCHIVE_V3`, así que **un material cuyas filas ya se archivaron
+ *     desaparecía de Settings → Materials**: no se podía renombrar, ni cambiar
+ *     de categoría, ni fusionar. Nadie lo había visto porque hace falta que el
+ *     archivado nocturno se lleve TODAS las filas de un material, y eso tarda
+ *     meses. Con el cambio en lote importa mucho más: un material que falta de
+ *     la lista se saltaría en silencio, y un resultado parcial que se presenta
+ *     como completo es peor que un error. `movementValues_` es el que ya sabe
+ *     juntar las dos hojas, y devuelve las filas SIN cabecera.
+ *
+ * LAS EXISTENCIAS SE LEEN DE LAS DERIVADAS a propósito: es el camino rápido, y
+ * para lo que hace falta aquí —en qué estantes HAY algo— los dos caminos
+ * coinciden. Donde no coinciden es en el total con deudas (MU-64), y ese número
+ * no se usa para filtrar. Si las derivadas nunca se han refrescado se devuelve
+ * la lista sin stock en vez de inventarlo: filtrar por un estante equivocado
+ * sería peor que no poder filtrar.
+ */
 function listMaterials(auth) {
   auth = requireAuth_('ADMIN');   // ignores any caller-supplied `auth` — see requireAuth_
-  var archive = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.ARCHIVE);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var archive = ss.getSheetByName(SHEETS.ARCHIVE);
   if (!archive) return [];
-  var rows = archive.getDataRange().getValues();
+
+  /* `movementValues_` deja UNA cabecera delante —la del histórico— y cuando no
+   * hay histórico deja una fila vacía en su sitio. En los dos casos el índice 0
+   * no es un movimiento, y leerlo daría un material llamado «Name». */
+  var rows = movementValues_(ss, archive.getDataRange().getValues());
   var seen = {};
   for (var i = 1; i < rows.length; i++) {
-    var n = String(rows[i][AC.NAME]     || '').trim();
-    var c = String(rows[i][AC.CATEGORY] || '').trim().toUpperCase();
+    var row = rows[i];
+    var n = String(row[AC.NAME]     || '').trim();
+    var c = String(row[AC.CATEGORY] || '').trim().toUpperCase();
     if (!n) continue;
     var k = c + '|||' + n.toUpperCase();
-    if (!seen[k]) seen[k] = { name: n, category: c, count: 0 };
-    seen[k].count++;
+    if (!seen[k]) {
+      seen[k] = { name: n, category: c, count: 0, tipos: [],
+                  primeraEntrada: null, ultimaSalida: null,
+                  qty: null, locs: [] };
+    }
+    var m = seen[k];
+    m.count++;
+
+    var mt = String(row[AC.MOVETYPE] || '').trim().toUpperCase();
+    if (mt && m.tipos.indexOf(mt) === -1) m.tipos.push(mt);
+
+    /* LA FECHA SE MIRA ANTES DE USARLA. Una celda que Sheets reparseó, o una
+     * fila vieja con el campo vacío, daría `Invalid Date` y envenenaría el
+     * mínimo y el máximo sin decir nada. */
+    var t = row[AC.DATE] || row[AC.TIMESTAMP];
+    var ms = (t instanceof Date) ? t.getTime() : NaN;
+    if (!isNaN(ms)) {
+      if (mt === 'ENTRY' && (m.primeraEntrada === null || ms < m.primeraEntrada)) {
+        m.primeraEntrada = ms;
+      }
+      if ((mt === 'EXIT' || mt === 'DISPATCH') &&
+          (m.ultimaSalida === null || ms > m.ultimaSalida)) {
+        m.ultimaSalida = ms;
+      }
+    }
   }
+
+  var stock = null;
+  try { stock = buildStockFromDerivedSheets_(ss); } catch (e) { stock = null; }
+  if (stock) {
+    Object.keys(seen).forEach(function (k) {
+      var s = stock[k];
+      if (!s) { seen[k].qty = 0; return; }
+      seen[k].qty = Math.max(0, Number(s.warehouseQty) || 0);
+      seen[k].locs = Object.keys(s.warehouseLocs || {}).filter(function (r) {
+        return Number(s.warehouseLocs[r]) > 0;
+      });
+    });
+  }
+
   return Object.values(seen).sort(function(a, b){ return a.name.localeCompare(b.name); });
 }
 
-// data.op values: 'rename' | 'changeCategory' | 'merge' | 'deleteRow'
+// data.op values: 'rename' | 'changeCategory' | 'changeCategoryBatch' | 'merge' | 'deleteRow'
 // Every op here changes what the stock numbers come out as, so the whole thing
 // runs behind the stock lock (step 2 of the concurrency fix).
 //
@@ -18055,6 +18132,88 @@ function manageMaterialLocked_(data, auth) {
     auditLog_(ss, 'CHANGE_CAT', auth.email, nm, cat,
               newCat + ' (' + countC + ' rows' + depC.resumen + ')');
     return { status: 'success', updated: countC, dependencias: depC };
+
+  } else if (op === 'changeCategoryBatch') {
+    /* ── CAMBIAR DE CATEGORÍA VARIOS A LA VEZ, EN UNA SOLA PASADA ─────────────
+     *
+     * Pedido por Jose el 30/12 con el caso delante: crear DOOR SCREENS y pasar
+     * a ella las screens de P1C…P4C. Con `changeCategory` de uno en uno son
+     * veinte reescrituras del archivo entero y veinte reconstrucciones del
+     * stock — minutos, y veinte oportunidades de quedarse a medias.
+     *
+     * CAMBIA LA CATEGORÍA Y NADA MÁS, que es exactamente como lo pidió: ni
+     * nombres, ni cantidades, ni locaciones, ni una sola unidad se mueve. Sólo
+     * reetiqueta. Es la operación más segura de esta pantalla, y conviene que
+     * siga siéndolo: no se le añade nada.
+     *
+     * UNA PASADA PARA TODOS. `rewriteArchiveColumn_` le da a `decide` la FILA
+     * ENTERA, así que una sola decisión puede atender a los veinte materiales
+     * mirando su categoría y su nombre. Una lectura y una escritura por hoja,
+     * pase lo que pase — igual que si fuera uno.
+     *
+     * LO QUE NO SE HACE EN LA MISMA PASADA, Y POR QUÉ. `moverDependencias_`
+     * (envases, candados, fotos) va material por material después, porque toca
+     * hojas distintas con formas distintas; y `refreshOrDefer_` va UNA VEZ al
+     * final, no veinte, que es justo lo que lo hacía lento.
+     *
+     * SI DOS DE LOS ELEGIDOS SE CONVIERTEN EN EL MISMO MATERIAL —dos nombres
+     * iguales en categorías distintas, los dos mandados a DOOR SCREENS— el
+     * resultado es una fusión que nadie pidió, y una fusión no se deshace. Se
+     * refusa entera antes de tocar nada y se dice cuál es el choque. */
+    var destino = String(data.newCategory || '').trim().toUpperCase();
+    if (!destino) throw new Error('New category required.');
+
+    var lista = Array.isArray(data.materials) ? data.materials : [];
+    if (!lista.length) throw new Error('No materials selected.');
+
+    var quiero = {}, cuales = [], llegan = {};
+    for (var iB = 0; iB < lista.length; iB++) {
+      var catB = String(lista[iB].category || '').trim().toUpperCase();
+      var nmB  = String(lista[iB].name     || '').trim();
+      if (!catB || !nmB) throw new Error('Every material needs a category and a name.');
+      if (catB === destino) continue;                 // ya está donde va
+      var kB = catB + '|||' + nmB.toUpperCase();
+      if (quiero[kB]) continue;                       // repetido en la selección
+      /* EL CHOQUE: dos materiales distintos que al llegar serían el mismo. */
+      var destinoK = destino + '|||' + nmB.toUpperCase();
+      if (llegan[destinoK]) {
+        throw new Error('"' + nmB + '" is in both ' + llegan[destinoK] + ' and ' + catB +
+          '. Moving both to ' + destino + ' would merge them into one material, and that ' +
+          'cannot be undone. Move one of them, then decide about the other.');
+      }
+      llegan[destinoK] = catB;
+      quiero[kB] = true;
+      cuales.push({ category: catB, name: nmB });
+    }
+    if (!cuales.length) {
+      return { status: 'success', updated: 0, materials: 0, into: destino,
+               message: 'Those are already in ' + destino + '. Nothing to do.' };
+    }
+
+    var countB = rewriteBoth(AC.CATEGORY, function (row) {
+      var k2 = String(row[AC.CATEGORY] || '').trim().toUpperCase() + '|||' +
+               String(row[AC.NAME]     || '').trim().toUpperCase();
+      return quiero[k2] ? destino : null;
+    });
+
+    var depsB = { movidas: 0, fallos: 0, resumen: '' };
+    cuales.forEach(function (mB) {
+      var d = moverDependencias_(ss, mB.category, mB.name, destino, mB.name);
+      depsB.movidas += (d.movidas || 0);
+      depsB.fallos  += (d.fallos  || 0);
+    });
+    if (depsB.movidas) depsB.resumen = ', ' + depsB.movidas + ' moved with them';
+
+    if (countB) refreshOrDefer_(ss, data);
+    auditLog_(ss, 'CHANGE_CAT_BATCH', auth.email,
+              cuales.length + ' material(s)', destino,
+              countB + ' rows' + depsB.resumen + ' — ' +
+              cuales.map(function (mB) { return mB.category + '|' + mB.name; })
+                    .join('; ').slice(0, 900));
+
+    return { status: 'success', updated: countB, materials: cuales.length,
+             into: destino, dependencias: depsB,
+             moved: cuales.map(function (mB) { return mB.name; }) };
 
   } else if (op === 'merge') {
     /* ── MU-59 · LA FUSIÓN QUE DECÍA «SUCCESS» SIN FUSIONAR NADA ──────────────

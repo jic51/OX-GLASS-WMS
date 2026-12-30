@@ -7413,3 +7413,46 @@ da señal limpia: `stock-paths` salta con **cualquier** deuda, con el código bu
 y con el fallo del 29/12 plantado. O sea que hoy el robot encuentra esto antes de
 poder demostrar que encontraría otra cosa. Está escrito en `test-robot.js` para
 que no se lea como un verde.
+
+---
+
+### MU-65 🔴 · Fusionar dos materiales que se llaman IGUAL enseña «ACC STUDENT becomes ACC STUDENT»
+
+Encontrado el 30/12 al construir el cambio de categoría en lote, midiendo en el
+navegador el mismo fallo un función más allá.
+
+`_matCatDe(nombre)` busca la casilla por `data-val`, o sea **por nombre**. Con el
+mismo nombre marcado en dos categorías devuelve la misma para las dos. En la
+acción de categoría eso ya está arreglado —se leen `data-val` y `data-cat` de la
+casilla—, pero **`fusionar` sigue deduciendo por el nombre**, y es justo el caso
+real de Jose: `ACC STUDENT` es una screen y también una ventana.
+
+Medido en el navegador con los dos marcados y quedándose con el de WINDOW:
+
+```
+ACC STUDENT
+
+Every row recorded under that name becomes "ACC STUDENT". This cannot be undone.
+```
+
+Dos daños:
+
+1. **El aviso no dice nada.** «ACC STUDENT se convierte en ACC STUDENT» no deja
+   distinguir cuál se va y cuál se queda, que es la única decisión que hay ahí.
+2. **No sale el aviso de categorías cruzadas** que MU-59 ter añadió —*«⚠ It is in
+   a different category. Its rows move to WINDOW as well»*— porque `cruzan` se
+   calcula con la categoría deducida, y las dos salieron SCREEN.
+
+Después, el servidor contesta *«Those are the same material»*, que es correcto
+para lo que le llegó y desconcertante para lo que Jose pidió.
+
+**NO SE HA TOCADO**, y la razón es de tamaño, no de pereza: arreglarlo de verdad
+es cambiar el contrato de `_barraMarcados` para materiales —hoy `marcadas()`
+devuelve **nombres**, y el desplegable de «keep which name?» también— y ese mismo
+contrato lo usan otras tres pantallas. Un arreglo en caliente ahí tocaría cosas
+que nadie ha pedido tocar.
+
+Sugerencia: que `marcadas()` pueda devolver `{name, category}` donde la pantalla
+lo declare, y que el desplegable muestre `CATEGORÍA — NOMBRE` cuando dos marcadas
+compartan nombre. Está vigilado en `test-filtro-materiales.js`, que comprueba por
+separado el trozo arreglado para que arreglar uno no tape el otro.

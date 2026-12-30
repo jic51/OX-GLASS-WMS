@@ -2453,6 +2453,46 @@
     .mat-item{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-bottom:1px solid var(--border);font-size:.82rem;flex-wrap:wrap}
     .mat-item-name{flex:1;min-width:120px;font-weight:500}
     .mat-item-cat{font-size:.72rem;color:var(--muted)}
+    /* ── EL FILTRO DE MATERIALES ──
+     *
+     * Las dos piezas que de verdad importan del diseño que trajo Jose son el
+     * número de cada valor (`.matf-val-c`) y el recuento de abajo
+     * (`.matf-pie`): los dos dicen CUÁNTO vas a tocar antes de tocarlo. Todo lo
+     * demás es colocación.
+     *
+     * La lista de valores lleva tope de alto y su propio scroll: con cincuenta
+     * y nueve estantes, sin tope el panel empuja la lista fuera de la pantalla
+     * y hay que bajar para ver lo que se está filtrando. */
+    .matf-caja{border:1px solid var(--border);border-radius:8px;padding:var(--sp-3);
+               margin-bottom:var(--sp-4);background:var(--card);font-size:.82rem}
+    .matf-hdr{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3)}
+    .matf-hdr strong{flex:1;font-size:.85rem}
+    .matf-row{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;
+              margin-bottom:var(--sp-2)}
+    .matf-where{color:var(--muted);font-size:.78rem;min-width:3.2rem}
+    .matf-op{color:var(--muted);font-size:.78rem}
+    .matf-row select{padding:.25rem .4rem;border:1px solid var(--border);border-radius:5px;
+                     font-size:.8rem;font-family:inherit;background:var(--card);color:var(--text)}
+    .matf-x{background:none;border:none;color:var(--muted);cursor:pointer;
+            font-size:.9rem;padding:.1rem .3rem;line-height:1}
+    .matf-x:hover{color:var(--text)}
+    .matf-inp{padding:.3rem .5rem;border:1px solid var(--border);border-radius:5px;
+              font-size:.8rem;font-family:inherit;background:var(--card);color:var(--text);
+              margin-bottom:var(--sp-3);min-width:12rem}
+    .matf-vals{max-height:11rem;overflow-y:auto;border:1px solid var(--border);
+               border-radius:6px;margin-bottom:var(--sp-3)}
+    .matf-val{display:flex;align-items:center;gap:var(--sp-2);padding:.3rem .5rem;
+              cursor:pointer;border-bottom:1px solid var(--border)}
+    .matf-val:last-child{border-bottom:none}
+    .matf-val.on{background:var(--hover)}
+    .matf-val-n{flex:1;font-size:.8rem}
+    .matf-val-c{color:var(--muted);font-size:.74rem;font-variant-numeric:tabular-nums}
+    .matf-vacio{color:var(--muted);font-size:.78rem;margin-bottom:var(--sp-3)}
+    .matf-add{background:none;border:none;color:var(--accent);cursor:pointer;
+              font-size:.8rem;padding:.2rem 0;font-family:inherit}
+    .matf-pie{border-top:1px solid var(--border);padding-top:var(--sp-2);
+              margin-top:var(--sp-2);color:var(--muted);font-size:.78rem;
+              font-variant-numeric:tabular-nums}
     /* ── CHARTS ── */
     .charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--sp-8);margin-bottom:var(--sp-8)}
     /* ── COL TOGGLE ── */
@@ -7074,7 +7114,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '3484af10';
+var APP_BUILD = 'dc888fec';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -24150,8 +24190,10 @@ function _renderMaterialsTab() {
     '<p style="font-size:.8rem;color:var(--muted);margin-bottom:.75rem">Search, rename, merge, or move materials between categories. All changes update every row in the archive.</p>' +
     '<div class="mat-search-row">' +
       '<input autocomplete="off" type="text" id="matSearchInp" placeholder="Search material name…" oninput="_filterMatList()">' +
+      '<button class="btn btn-ghost btn-sm" id="matFiltroChip" onclick="_matFiltroToggle()">⚙ Filter</button>' +
       '<button class="btn btn-ghost btn-sm" onclick="_loadMatList()">↺ Refresh</button>' +
     '</div>' +
+    '<div class="matf-caja" id="matFiltroCaja" style="display:none"></div>' +
     '<div class="cfg-pickbar" id="matPickBar"></div>' +
     '<div class="mat-list" id="matListContainer"><p style="color:var(--muted);font-size:.82rem">Loading…</p></div>';
   // Already prefetched in _loadSettings() (fired the moment the modal opened) —
@@ -24468,18 +24510,268 @@ function _loadMatList(opts) {
  * Ahora se marcan los dos y se dice cuál se queda, que es lo que de verdad se
  * está decidiendo.
  */
+/* ═══ EL FILTRO DE MATERIALES · P-03 ═════════════════════════════════════════
+ *
+ * Jose, 30/12, con un vídeo de una tabla de transacciones: *«me gusta la forma
+ * y el orden en el que lo hace»*. El vídeo es una librería de 63 componentes de
+ * React y aquí no hay React ni compilador, así que la librería no entra — pero
+ * el ORDEN sí, y el orden es lo que valía:
+ *
+ *     Where [campo ▾] [es alguno de ▾] [valores ▾]
+ *       ┌ buscar entre los valores ──────── Clear ┐
+ *       │ ☑ P1C   14                              │   ← CADA VALOR CON SU NÚMERO
+ *       │ ☐ A4B   32                              │
+ *       └─────────────────────────────────────────┘
+ *     + Add condition
+ *     23 matches                          [Apply]     ← ANTES DE TOCAR NADA
+ *
+ * **Lo que más vale de ese diseño es el número.** Ver «23 matches» antes de
+ * aplicar, y el recuento al lado de cada valor, convierte una acción a ciegas
+ * sobre veinte materiales en una que se mira primero. Para una operación que
+ * reescribe miles de filas y no se deshace, eso no es un adorno.
+ *
+ * LO QUE **NO** SE COPIA DEL VÍDEO, y es la mitad del trabajo: agrupar por
+ * columna, elegir y reordenar columnas, totales por columna y paginación. Esa
+ * tabla tiene 376 transacciones y una docena de columnas; ésta tiene una lista
+ * de materiales con tres datos y un nombre. Copiar aquello sería traer la forma
+ * sin el problema que la justifica.
+ *
+ * ── LOS CAMPOS SE PARTEN EN DOS, Y LA DIFERENCIA HAY QUE DECIRLA ────────────
+ *
+ * Esta lista son MATERIALES, y un material no tiene fecha ni tipo de
+ * movimiento: los tienen sus movimientos. Así que «entró en diciembre» quiere
+ * decir *«material que TIENE una entrada de diciembre»*, no *«filas de
+ * diciembre»* — y como la acción cambia el material ENTERO, todas sus filas y
+ * no sólo las que casaron, los tres campos de movimiento llevan esa frase en el
+ * nombre. Sin eso, el filtro parece elegir filas y la acción cambia materiales:
+ * dos cosas distintas con la misma pinta, que es el fallo que este proyecto
+ * lleva el año cerrando. */
+var _matFiltros = [];        // [{campo, op, valores:[], texto, num}]
+var _matFiltroAbierto = false;
+
+function _matCampos(){
+  return {
+    category: { etiqueta: 'Category', tipo: 'lista',
+                de: function(m){ return [m.category]; } },
+    loc:      { etiqueta: 'Location (has stock there)', tipo: 'lista',
+                de: function(m){ return m.locs || []; } },
+    name:     { etiqueta: 'Name', tipo: 'texto',
+                de: function(m){ return [m.name]; } },
+    qty:      { etiqueta: 'Quantity in warehouse', tipo: 'numero',
+                de: function(m){ return [m.qty]; } },
+    entrada:  { etiqueta: 'Has an ENTRY dated…', tipo: 'fecha',
+                de: function(m){ return [m.primeraEntrada]; } },
+    salida:   { etiqueta: 'Has an EXIT dated…', tipo: 'fecha',
+                de: function(m){ return [m.ultimaSalida]; } },
+    tipo:     { etiqueta: 'Has a movement of type…', tipo: 'lista',
+                de: function(m){ return m.tipos || []; } }
+  };
+}
+
+/** Los valores que existen de verdad, con cuántos materiales tiene cada uno.
+ *  Se cuentan sobre lo que las OTRAS condiciones ya dejaron pasar, que es lo
+ *  que hace útil el número: dice cuántos quedarían, no cuántos hay en total. */
+function _matValoresDe(campo, menos){
+  var def = _matCampos()[campo];
+  if (!def || def.tipo !== 'lista') return [];
+  var cuenta = {};
+  (_matListAll || []).forEach(function(m){
+    if (!_matPasa(m, menos)) return;
+    def.de(m).forEach(function(v){
+      v = String(v == null ? '' : v).trim();
+      if (!v) return;
+      cuenta[v] = (cuenta[v] || 0) + 1;
+    });
+  });
+  return Object.keys(cuenta).sort().map(function(v){ return { valor: v, n: cuenta[v] }; });
+}
+
+/** ¿Pasa este material TODAS las condiciones? `menos` deja una fuera, que es
+ *  como se cuentan los valores de la que se está editando. */
+function _matPasa(m, menos){
+  var campos = _matCampos();
+  for (var i = 0; i < _matFiltros.length; i++){
+    if (i === menos) continue;
+    var f = _matFiltros[i], def = campos[f.campo];
+    if (!def) continue;
+    var vals = def.de(m);
+
+    if (def.tipo === 'lista'){
+      if (!f.valores || !f.valores.length) continue;      // sin elegir, no filtra
+      var alguno = vals.some(function(v){
+        return f.valores.indexOf(String(v == null ? '' : v).trim()) !== -1;
+      });
+      if (!alguno) return false;
+
+    } else if (def.tipo === 'texto'){
+      var t = String(f.texto || '').trim().toLowerCase();
+      if (!t) continue;
+      if (!vals.some(function(v){ return String(v || '').toLowerCase().indexOf(t) !== -1; })) return false;
+
+    } else if (def.tipo === 'numero'){
+      if (f.num === '' || f.num == null || isNaN(Number(f.num))) continue;
+      var n = Number(vals[0]);
+      /* `qty` es null cuando las hojas derivadas nunca se han refrescado. No se
+       * cuenta como 0: un material sin dato no es un material con cero, y
+       * tratarlos igual escondería justo los que habría que mirar. */
+      if (vals[0] == null || isNaN(n)) return false;
+      if (f.op === 'ge' && !(n >= Number(f.num))) return false;
+      if (f.op === 'le' && !(n <= Number(f.num))) return false;
+
+    } else if (def.tipo === 'fecha'){
+      if (!f.texto) continue;
+      var lim = Date.parse(f.texto + 'T00:00:00');
+      if (isNaN(lim)) continue;
+      var ms = vals[0];
+      if (ms == null) return false;                       // no tiene ese movimiento
+      if (f.op === 'after'  && !(ms >= lim)) return false;
+      if (f.op === 'before' && !(ms <= lim + 86399999)) return false;
+    }
+  }
+  return true;
+}
+
+function _matFiltrados(){
+  var q  = ((document.getElementById('matSearchInp') || {}).value || '').toLowerCase();
+  return (_matListAll || []).filter(function(m){
+    if (q && m.name.toLowerCase().indexOf(q) === -1 &&
+             m.category.toLowerCase().indexOf(q) === -1) return false;
+    return _matPasa(m, -1);
+  });
+}
+
+function _matFiltroAdd(){
+  _matFiltros.push({ campo: 'loc', op: 'any', valores: [], texto: '', num: '' });
+  _renderMatFiltro();
+}
+function _matFiltroQuitar(i){ _matFiltros.splice(i, 1); _renderMatFiltro(); _filterMatList(); }
+function _matFiltroReset(){ _matFiltros = []; _renderMatFiltro(); _filterMatList(); }
+function _matFiltroToggle(){
+  _matFiltroAbierto = !_matFiltroAbierto;
+  if (_matFiltroAbierto && !_matFiltros.length) _matFiltros.push(
+    { campo: 'loc', op: 'any', valores: [], texto: '', num: '' });
+  _renderMatFiltro();
+}
+
+function _matFiltroCampo(i, v){
+  _matFiltros[i].campo = v;
+  _matFiltros[i].valores = []; _matFiltros[i].texto = ''; _matFiltros[i].num = '';
+  var t = _matCampos()[v].tipo;
+  _matFiltros[i].op = t === 'lista' ? 'any' : (t === 'numero' ? 'ge' : 'after');
+  _renderMatFiltro(); _filterMatList();
+}
+function _matFiltroOp(i, v){ _matFiltros[i].op = v; _renderMatFiltro(); _filterMatList(); }
+function _matFiltroTexto(i, v){ _matFiltros[i].texto = v; _filterMatList(); _matContador(); }
+function _matFiltroNum(i, v){ _matFiltros[i].num = v; _filterMatList(); _matContador(); }
+function _matFiltroVal(i, v, on){
+  var a = _matFiltros[i].valores;
+  var k = a.indexOf(v);
+  if (on && k === -1) a.push(v);
+  if (!on && k !== -1) a.splice(k, 1);
+  _renderMatFiltro(); _filterMatList();
+}
+
+function _matContador(){
+  var el = document.getElementById('matFiltroCuenta');
+  if (!el) return;
+  var n = _matFiltrados().length;
+  el.textContent = n + (n === 1 ? ' material' : ' materials');
+}
+
+function _renderMatFiltro(){
+  var caja = document.getElementById('matFiltroCaja');
+  var chip = document.getElementById('matFiltroChip');
+  if (!caja) return;
+
+  var activos = _matFiltros.filter(function(f){
+    return (f.valores && f.valores.length) || String(f.texto || '').trim() ||
+           String(f.num || '').trim();
+  }).length;
+  if (chip) chip.innerHTML = '\u2699 Filter' +
+    (activos ? ' <span class="num">' + activos + '</span>' : '');
+
+  if (!_matFiltroAbierto){ caja.style.display = 'none'; return; }
+  caja.style.display = 'block';
+
+  var campos = _matCampos();
+  var filas = _matFiltros.map(function(f, i){
+    var def = campos[f.campo] || campos.loc;
+    var sel = '<select onchange="_matFiltroCampo(' + i + ',this.value)">' +
+      Object.keys(campos).map(function(k){
+        return '<option value="' + k + '"' + (k === f.campo ? ' selected' : '') + '>' +
+               _he(campos[k].etiqueta) + '</option>';
+      }).join('') + '</select>';
+
+    var ops, cuerpo = '';
+    if (def.tipo === 'lista'){
+      ops = '<span class="matf-op">is any of</span>';
+      var vals = _matValoresDe(f.campo, i);
+      cuerpo = vals.length
+        ? '<div class="matf-vals">' + vals.map(function(v){
+            var on = f.valores.indexOf(v.valor) !== -1;
+            return '<label class="matf-val' + (on ? ' on' : '') + '">' +
+              '<input type="checkbox"' + (on ? ' checked' : '') +
+              ' onchange="_matFiltroVal(' + i + ',' + _escAttr(JSON.stringify(v.valor)).replace(/"/g, '&quot;') + ',this.checked)">' +
+              '<span class="matf-val-n">' + _he(v.valor) + '</span>' +
+              '<span class="matf-val-c">' + v.n + '</span></label>';
+          }).join('') + '</div>'
+        : '<p class="matf-vacio">Nothing to pick here yet.</p>';
+
+    } else if (def.tipo === 'texto'){
+      ops = '<span class="matf-op">contains</span>';
+      cuerpo = '<input autocomplete="off" type="text" class="matf-inp" value="' +
+               _escAttr(f.texto || '') + '" placeholder="part of the name\u2026" ' +
+               'oninput="_matFiltroTexto(' + i + ',this.value)">';
+
+    } else if (def.tipo === 'numero'){
+      ops = '<select onchange="_matFiltroOp(' + i + ',this.value)">' +
+        '<option value="ge"' + (f.op === 'ge' ? ' selected' : '') + '>is at least</option>' +
+        '<option value="le"' + (f.op === 'le' ? ' selected' : '') + '>is at most</option></select>';
+      cuerpo = '<input autocomplete="off" type="number" class="matf-inp" value="' +
+               _escAttr(f.num || '') + '" min="0" ' +
+               'oninput="_matFiltroNum(' + i + ',this.value)">';
+
+    } else {
+      ops = '<select onchange="_matFiltroOp(' + i + ',this.value)">' +
+        '<option value="after"'  + (f.op === 'after'  ? ' selected' : '') + '>on or after</option>' +
+        '<option value="before"' + (f.op === 'before' ? ' selected' : '') + '>on or before</option></select>';
+      cuerpo = '<input autocomplete="off" type="date" class="matf-inp" value="' +
+               _escAttr(f.texto || '') + '" oninput="_matFiltroTexto(' + i + ',this.value)">';
+    }
+
+    return '<div class="matf-row">' +
+      '<span class="matf-where">' + (i ? 'and' : 'Where') + '</span>' + sel + ops +
+      '<button class="matf-x" title="Remove this condition" ' +
+              'onclick="_matFiltroQuitar(' + i + ')">\u2715</button>' +
+      '</div>' + cuerpo;
+  }).join('');
+
+  caja.innerHTML =
+    '<div class="matf-hdr"><strong>Filter materials</strong>' +
+      '<button class="btn btn-ghost btn-sm" onclick="_matFiltroReset()">Reset</button>' +
+      '<button class="matf-x" onclick="_matFiltroToggle()" title="Close">\u2715</button></div>' +
+    filas +
+    '<button class="matf-add" onclick="_matFiltroAdd()">+ Add condition</button>' +
+    '<div class="matf-pie"><span id="matFiltroCuenta"></span></div>';
+  _matContador();
+}
+
 function _filterMatList() {
-  var q    = (document.getElementById('matSearchInp') || {}).value || '';
-  var ql   = q.toLowerCase();
   var cont = document.getElementById('matListContainer');
   if (!cont) return;
-  var filtered = ql ? _matListAll.filter(function(m){ return m.name.toLowerCase().indexOf(ql) !== -1 || m.category.toLowerCase().indexOf(ql) !== -1; }) : _matListAll;
+  var filtered = _matFiltrados();
+  _matContador();
   if (!filtered.length) {
     cont.innerHTML = '<p style="color:var(--muted);font-size:.82rem;padding:.5rem">No materials found.</p>';
     _matBarra();
     return;
   }
 
+  /* LAS 80 SON UN TOPE DE PINTADO, Y AHORA IMPORTA MÁS QUE ANTES. La barra sólo
+   * ve las casillas que están EN PANTALLA, así que «Select all» con 120
+   * resultados marcaría 80 y diría 80 — un resultado parcial con cara de
+   * completo. Por eso el aviso de abajo dice cuántas quedan fuera y qué hacer,
+   * en vez del viejo «Showing first 80». */
   cont.innerHTML = filtered.slice(0, 80).map(function(m, i) {
     return '<div class="mat-item" id="mat-'+i+'" data-name="'+_he(m.name)+'" data-cat="'+_he(m.category)+'">' +
       '<input type="checkbox" class="mat-pick" data-val="'+_he(m.name)+'" data-cat="'+_he(m.category)+'" ' +
@@ -24488,7 +24780,12 @@ function _filterMatList() {
       '<span class="mat-item-name">'+_he(m.name)+'</span>' +
       '<span style="color:var(--muted);font-size:.7rem">'+m.count+' rows</span>' +
     '</div>';
-  }).join('') + (filtered.length > 80 ? '<p style="font-size:.75rem;color:var(--muted);padding:.5rem">Showing first 80. Type to filter.</p>' : '');
+  }).join('') + (filtered.length > 80
+    ? '<p style="font-size:.75rem;color:var(--amber);padding:.5rem">' +
+      'Showing the first 80 of ' + filtered.length + '. The other ' +
+      (filtered.length - 80) + ' are not on screen, so they will not be ' +
+      'included — narrow the filter until they all fit.</p>'
+    : '');
 
   /* FILTRAR NO DESMARCA, pero lo que deja de verse deja de contar: la barra
    * lee las casillas que hay EN PANTALLA, igual que en las demás listas. Un
@@ -24522,8 +24819,8 @@ function _matBarra(){
   _barraMarcados({
     barId: 'matPickBar', prefijo: 'matPick',
     marcadas: _matMarcados,
-    instruccion: 'Tick a material to rename it or move it to another category. ' +
-                 'Tick two or more to merge them into one.',
+    instruccion: 'Tick a material to rename it, or tick any number to move them ' +
+                 'to another category. Tick two or more to merge them into one.',
     limpiar: function(){
       document.querySelectorAll('.mat-pick:checked').forEach(function(cb){ cb.checked = false; });
       _matBarra();
@@ -24575,25 +24872,97 @@ function _matBarra(){
         }
       });
     }},
+    /* ── MOVER DE CATEGORÍA, UNA O VEINTE ────────────────────────────────────
+     *
+     * `conVarias` es el cambio entero. Este botón existía desde siempre pero
+     * sólo aparecía con UNA marcada: al marcar la segunda, la barra pasaba a
+     * fusionar y mover de categoría desaparecía. Jose, 30/12: *«ya existe el
+     * cambio de categoría pero tendría que ir y cambiar uno por uno; lo bueno y
+     * rápido sería seleccionar y cambiar, pero la ventana de edit no me deja»*.
+     *
+     * UN SOLO CAMINO para una y para varias. Dos caminos serían dos cosas que
+     * tienen que coincidir sin que nada lo obligue, y ya sabemos cómo acaba eso.
+     * Lo único que cambia es el texto, porque mover veinte pide decir cuáles. */
     acciones: [{
-      id: 'CatBtn', clase: 'btn-ghost', texto: '↕ Category',
+      id: 'CatBtn', clase: 'btn-ghost', texto: '\u2195 Category', conVarias: true,
       hacer: function(sel){
-        var name = sel[0];
-        var cat  = _matCatDe(name);
         var cats = (config.categories || []);
         if (!cats.length){ showToast('Add categories in Settings first.', 'warn'); return; }
-        // Las categorías se ofrecen como fichas: teclear una exacta de memoria
-        // nunca fue razonable pedirlo.
+
+        /* SE LEEN LAS CASILLAS, NO LOS NOMBRES, y esto es un arreglo medido en
+         * el navegador, no una precaución. `_matCatDe(nombre)` busca la casilla
+         * por `data-val`, o sea POR NOMBRE — y con ACC STUDENT marcado en
+         * SCREEN y en WINDOW devuelve la misma categoría para los dos. El aviso
+         * salía diciendo «is in both SCREEN and SCREEN», pero el daño de verdad
+         * estaba un paso más allá: el lote habría mandado SCREEN dos veces y la
+         * ventana no se habría movido NUNCA, sin decir nada.
+         *
+         * Es el fallo de siempre, otra vez: un material es categoría + nombre,
+         * y aquí yo estaba usando el nombre solo. La casilla ya trae las dos. */
+        var items = Array.prototype.map.call(
+          document.querySelectorAll('.mat-pick:checked'),
+          function(cb){
+            return { name: cb.getAttribute('data-val'),
+                     category: cb.getAttribute('data-cat') };
+          });
+        if (!items.length) return;
+        var desde = {};
+        items.forEach(function(it){ if (it.category) desde[it.category] = 1; });
+        var origenes = Object.keys(desde);
+
+        var lista = items.length === 1
+          ? '"' + items[0].name + '" is in ' + items[0].category + '. Pick where it belongs.'
+          : items.length + ' materials, from ' +
+            (origenes.length === 1 ? origenes[0] : origenes.length + ' categories') +
+            '. Pick where they belong.\n\n' +
+            items.slice(0, 12).map(function(it){
+              return '\u2022 ' + it.category + ' \u2014 ' + it.name;
+            }).join('\n') +
+            (items.length > 12 ? '\n\u2026 and ' + (items.length - 12) + ' more' : '') +
+            '\n\nOnly the category changes. Nothing moves rack, nothing changes ' +
+            'name, and not one unit moves.';
+
         _showPrompt({
-          icon: '↕', title: 'Move to another category',
-          message: '"' + name + '" is in ' + cat + '. Pick where it belongs.',
-          value: cat, choices: cats, confirmText: 'Move',
+          icon: '\u2195', title: items.length === 1
+            ? 'Move to another category'
+            : 'Move ' + items.length + ' materials to another category',
+          message: lista,
+          value: items.length === 1 ? items[0].category : '',
+          choices: cats, confirmText: 'Move',
           onOk: function(nv){
             nv = String(nv).trim().toUpperCase();
-            if (!nv || nv === cat) return;
+            if (!nv) return;
             if (cats.map(function(c){ return String(c).toUpperCase(); }).indexOf(nv) === -1)
               return 'There is no category called ' + nv + '.';
-            _matCall({ op: 'changeCategory', name: name, category: cat, newCategory: nv });
+
+            var mover = items.filter(function(it){
+              return String(it.category || '').toUpperCase() !== nv;
+            });
+            if (!mover.length) return 'Those are already in ' + nv + '.';
+
+            /* EL CHOQUE, DICHO ANTES DE PULSAR. Dos materiales con el mismo
+             * nombre en categorías distintas, mandados los dos a la misma, se
+             * convierten en UNO: una fusión que nadie pidió y que no se
+             * deshace. El servidor lo refusa igual —ahí está la guarda de
+             * verdad—, pero enterarse después de haber pulsado no sirve. */
+            var vistos = {};
+            for (var i = 0; i < mover.length; i++){
+              var k = String(mover[i].name).toUpperCase();
+              if (vistos[k]) {
+                return '"' + mover[i].name + '" is in both ' + vistos[k] + ' and ' +
+                       mover[i].category + '. Moving both to ' + nv + ' would merge them ' +
+                       'into one material, and that cannot be undone. Move one, then ' +
+                       'decide about the other.';
+              }
+              vistos[k] = mover[i].category;
+            }
+
+            if (mover.length === 1) {
+              _matCall({ op: 'changeCategory', name: mover[0].name,
+                         category: mover[0].category, newCategory: nv });
+            } else {
+              _matCall({ op: 'changeCategoryBatch', materials: mover, newCategory: nv });
+            }
           }
         });
       }
@@ -24726,6 +25095,23 @@ function _applyMatChangeLocally(p){
   } else if (p.op === 'changeCategory'){
     list.forEach(function(m){ if (sameRow(m)) m.category = p.newCategory; });
     movements.forEach(function(m){ if (sameRow(m)) m.category = p.newCategory; });
+
+  } else if (p.op === 'changeCategoryBatch'){
+    /* VEINTE DE GOLPE, con la misma regla que uno: se compara categoría Y
+     * nombre, nunca el nombre solo. Un material es las dos cosas, y mover por
+     * nombre arrastraría el homónimo de otra categoría — que es exactamente
+     * el fallo que la fusión tuvo hasta el 30/12. */
+    var quiero = {};
+    (p.materials || []).forEach(function(it){
+      quiero[String(it.category || '').toUpperCase() + '|||' +
+             String(it.name || '').toUpperCase()] = true;
+    });
+    function marcado(m){
+      return quiero[String(m.category || '').toUpperCase() + '|||' +
+                    String(m.name || '').toUpperCase()] === true;
+    }
+    list.forEach(function(m){ if (marcado(m)) m.category = p.newCategory; });
+    movements.forEach(function(m){ if (marcado(m)) m.category = p.newCategory; });
 
   } else if (p.op === 'merge'){
     var target = String(p.targetName || '').toUpperCase();
