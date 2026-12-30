@@ -1525,6 +1525,9 @@
      * en ámbar: resta de un disponible, no de una cuenta. */
     .dq-kind.dq-negative,.dq-kind.dq-sinentrada{background:var(--red-bg);color:var(--red)}
     .dq-kind.dq-reservahuerfana{background:var(--yellow-bg);color:var(--yellow)}
+    /* MU-62 · ámbar como la reserva huérfana y no rojo: la fila no está rota,
+       está escrita con el vocabulario de antes. Lo que pide es reclasificar. */
+    .dq-kind.dq-salidaacasa{background:var(--yellow-bg);color:var(--yellow)}
     .dq-head{font-size:.86rem;margin-bottom:.2rem;word-break:break-word}
     .dq-body{font-size:.78rem;color:var(--muted);line-height:1.45}
     .dq-act{margin-top:var(--sp-3)}
@@ -7071,7 +7074,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '09e7ad0f';
+var APP_BUILD = 'ed90736c';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -14819,8 +14822,32 @@ function _errorConocido(err, reintentar){
   if (_gemeloConfundible(err, reintentar)) return true;
   if (_ubicacionDesconocida(err, reintentar)) return true;
   if (_reservaImpide(err)) return true;
+  if (_mismoSitio(err)) return true;
   if (_shortStockFix(err)) return true;
   return false;
+}
+
+/* ── MU-60 · «DE B6A A B6A» ES UNA RESPUESTA, NO UNA AVERÍA ─────────────────
+ *
+ * El servidor rechaza desde hoy un movimiento cuyas dos puntas son el mismo
+ * sitio. Sin pasar por aquí, ese rechazo llegaría como los otros cuatro
+ * llegaban antes: un toast ROJO con «✕ Error:» delante, que es lo que hace que
+ * una app parezca rota cuando en realidad acaba de hacer su trabajo.
+ *
+ * NO LLEVA DIÁLOGO NI BOTÓN, y es la diferencia con `_reservaImpide` y con
+ * `_shortStockFix`. Aquéllos tienen UNA salida que la app puede ofrecer
+ * —soltar la reserva, bajar la cantidad—; aquí la salida es una decisión que
+ * sólo sabe quien lo está guardando: o quería otro estante, o quería una obra.
+ * Un botón tendría que adivinar cuál de las dos, y adivinar por alguien es
+ * peor que preguntarle. La frase del servidor ya dice las dos opciones.
+ *
+ * Así que lo único que cambia es el color y el tiempo: ámbar, nueve segundos,
+ * y sin la palabra «Error» delante de algo que no lo es. */
+function _mismoSitio(err){
+  var msg = (err && err.message) ? err.message : String(err || '');
+  if (msg.indexOf('SAME PLACE:') === -1) return false;
+  showToast(_stripTags(err).replace(/^SAME PLACE:\s*/i, '📍 '), 'warn', 9000);
+  return true;
 }
 
 /* ── «RESERVED: …» DEJA DE SER UN ERROR ROJO ───────────────────────────────
@@ -20176,6 +20203,28 @@ function _dqCard(f, i){
            '<br><br>Release it from the material\u2019s own row if the job no longer needs it, ' +
            'or find out where its movements went: Settings &rarr; System &rarr; Deleted movements.';
 
+  } else if (f.kind === 'salidaacasa'){
+    /* UNA SALIDA QUE IBA A TU PROPIA BODEGA. MU-62, y lo que la hace distinta
+     * de las otras sin botón es que aquí la app SÍ sabe qué pasó — sólo no
+     * puede afirmar qué se quería escribir. Así que no ofrece el arreglo, pero
+     * sí dice el ID del movimiento, porque desde hoy ese ID alcanza las dos
+     * hojas: la corrección es ir a esa fila y cambiarle el tipo. */
+    head = '<strong>' + _he(f.name) + '</strong> <span style="color:var(--muted);font-size:.78rem">' +
+           _he(f.category) + (f.qty ? ' · ' + _he(String(f.qty)) : '') + '</span>';
+    body = 'This exit goes to <strong>' + _he(f.to) + '</strong>, which is one of your own ' +
+           'locations' + (f.from ? ' (it left <strong>' + _he(f.from) + '</strong>)' : '') + '. ' +
+           'Material that moves between your own locations has not left the warehouse, so counting ' +
+           'it as an exit takes it out of the stock twice: <strong>once here, and again when it ' +
+           'really went out.</strong>' +
+           '<br><br>This is almost always history written before <strong>TRANSFER</strong> existed, ' +
+           'when the only way to say &ldquo;I moved it&rdquo; was an exit. ' +
+           '<em>The app cannot be sure what was meant, so it changes nothing.</em>' +
+           (f.movId
+             ? '<br><br>Find <strong>' + _he(f.movId) + '</strong> in Movement History and, if it was ' +
+               'a move, edit it to TRANSFER with the reason. Load older history first if it is not there.'
+             : '<br><br>This movement has no ID yet &mdash; run Settings → System → Movement IDs, ' +
+               'then it can be edited.');
+
   } else {
     // No Apply button, on purpose. The app is not confident enough to offer
     // one, and saying so is worth more than a button that is wrong one time in
@@ -20193,6 +20242,7 @@ function _dqCard(f, i){
           : f.kind === 'negative' ? 'Less than nothing'
           : f.kind === 'sinentrada' ? 'Arrived, never entered'
           : f.kind === 'reservahuerfana' ? 'Holding nothing'
+          : f.kind === 'salidaacasa' ? 'Left, but never left'
           : 'Have a look') +
       '</div>' +
       '<div class="dq-head">' + head + '</div>' +

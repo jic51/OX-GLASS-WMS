@@ -6700,7 +6700,7 @@ hay en el estante se arregla saltándosela.
 
 ---
 
-## 🟠 MU-60 · Salidas imposibles: las que la app de hoy ya rechaza, y la que todavía no
+## ✅ MU-60 · Salidas imposibles: las que la app de hoy ya rechaza, y la que todavía no
 
 **Jose, 29/12, imagen 2:** *"permite una salida de un windows acc student de la
 locación C6A pero no hay nada ahí, sino que está en B6A, también un exit de B6A
@@ -6789,7 +6789,7 @@ parte, no le da ninguna manera de resolverlos.
 
 ---
 
-## 🟠 MU-62 · EXIT usado como TRANSFER antes de que TRANSFER existiera
+## ✅ MU-62 · EXIT usado como TRANSFER antes de que TRANSFER existiera
 
 **Jose, 29/12, imagen 1 nueva:** *"muestra un exit de un rack a un bay, pero eso
 no es exit, es transfer, y fue hecho antes de que creemos ese tipo de
@@ -7095,3 +7095,74 @@ síntoma.**
 
 El `EXIT B6A → B6A` y el `EXIT` que era traslado (MU-60, MU-62). El ajuste
 cuadra el número; no arregla el movimiento que lo cuenta mal.
+
+---
+
+### MU-60 y MU-62 · Hechos, y por qué uno se impide y el otro sólo se nombra
+
+**29/12.** Las dos cosas que Jose encontró en su registro de todo el año tienen
+la misma forma —**una salida que no sale**— y han necesitado arreglos de clase
+distinta. La diferencia es la parte que vale la pena dejar escrita.
+
+#### MU-60 es una regla, porque se puede impedir
+
+`EXIT B6A → B6A`. Busqué la regla que lo impidiera y **no existía**: se podía
+volver a guardar el mismo día. Ahora se rechaza al guardar, antes de tocar la
+foto del stock.
+
+**No mira el tipo de movimiento, y es deliberado.** Da igual si es una salida,
+un traslado o un retorno: si las dos puntas son el mismo sitio, la fila no dice
+nada que pueda ser cierto. Atarlo a una lista de tipos sería otra lista que
+mantener al día — y **esa lista ya creció una vez**, cuando nació `TRANSFER`,
+que es exactamente el origen de MU-62. El arreglo de uno es la causa del otro,
+y por eso no se repite el patrón.
+
+Compara **claves normalizadas**, no el texto: `B6A`, `b6a` y `B-6-A` son el
+mismo estante para el resto de la app, así que colarla con un guion era lo
+fácil.
+
+Y el rechazo **no se pinta de rojo**. Entra por la puerta única de
+`_errorConocido`, en ámbar, sin la palabra «Error» delante de algo que no lo es
+— la lección del 13/10, cuando `UNKNOWN_LOCATION|P|B` apareció en un toast rojo
+y la app pareció rota mientras hacía su trabajo. No lleva botón: la salida es
+una decisión que sólo sabe quien lo está guardando —o quería otro estante, o
+quería una obra— y adivinar por alguien es peor que preguntarle.
+
+#### MU-62 sólo se nombra, porque afirmarlo sería inventar
+
+`EXIT C2B → JOE L. BAY` está escrito desde abril, y «esto era un traslado» es
+una afirmación sobre la **intención** de quien lo escribió hace ocho meses. Eso
+no se deduce de una hoja.
+
+Así que el revisor **reconoce la firma y la nombra**: *«Left, but never left»*,
+en ámbar, diciendo el daño —el material se cuenta fuera dos veces, aquí y
+cuando salió de verdad— y **sin botón**, igual que la familia 4 y por la misma
+razón.
+
+**De dónde sale «es una locación mía», que es la única parte difícil:** del
+catálogo de ubicaciones, más **las dos puntas de los traslados**. Lo segundo
+porque un traslado sólo va de estante a estante, así que sus puntas son tuyas
+por construcción; sin eso, una ubicación que alguien retiró del catálogo
+volvería invisible justo el lío más viejo, que es el que más falta hace
+encontrar.
+
+**Y lo que decidí NO usar como fuente**, que parecía la tercera obvia: «aparece
+como origen de una salida». El origen de un **retorno** es una **obra**, no un
+estante, así que tomarlo por locación propia metería nombres de clientes en la
+lista — y entonces cada salida normal a esa obra se señalaría como si fuera una
+mudanza. Una fuente de datos que parece razonable y produce falsos positivos en
+masa.
+
+#### Lo que une esto con MU-61
+
+El hallazgo lleva el **`movId`**. Hasta esta mañana eso no habría servido de
+nada: un movimiento archivado no se podía editar. Desde MU-61 el ID alcanza las
+dos hojas, así que el informe ya no señala un problema sin salida — señala una
+fila a la que se puede ir. Las dos mitades se hicieron el mismo día sin
+planearlo y encajan.
+
+#### Lo que sigue abierto
+
+El `EXIT B6A → B6A` **ya escrito** sigue ahí: la regla impide los nuevos, no
+limpia los viejos. Ésos se corrigen a mano con la edición por ID, o se cuadran
+con ⚖ Adjust.

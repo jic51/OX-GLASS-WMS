@@ -140,7 +140,7 @@ var APP_VERSION = '17.29';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '09e7ad0f';
+var APP_BUILD = 'ed90736c';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -5491,6 +5491,39 @@ function addMovementsBatch_(ss, archive, movements, auth, opciones) {
       var dest    = String(d.destLoc   || '').toUpperCase().trim();
       var srcKey  = normalizeString(src);
       var destKey = normalizeString(dest);
+
+      /* ── MU-60 · DE UN SITIO AL MISMO SITIO NO ES UN MOVIMIENTO ────────────
+       *
+       * Jose, 29/12, mirando su propio registro: *"también un exit de B6A a
+       * B6A"*. Busqué la regla que lo impidiera y NO EXISTÍA, ni en el
+       * servidor ni en el formulario. Se podía volver a guardar hoy mismo.
+       *
+       * Y no es inofensivo: aquella fila **restó una unidad**, y es una de las
+       * tres salidas que dejan `ACC STUDENT HOUSING` en −2. Un movimiento que
+       * no significa nada mueve números igual.
+       *
+       * LA REGLA NO MIRA EL TIPO, y es a propósito. Da igual si es una salida,
+       * un traslado o un retorno: si las dos puntas son el mismo sitio, la
+       * fila no dice nada que pueda ser cierto. Atarlo a una lista de tipos
+       * sería otra lista que mantener al día — y la lista de tipos ya creció
+       * una vez, cuando llegó TRANSFER, que es justo el origen de MU-62.
+       *
+       * Se comparan las CLAVES y no el texto: `B6A`, `b6a` y `B-6-A` son el
+       * mismo estante para el resto de la app, así que tienen que serlo
+       * también para esto. Comparar el texto crudo dejaría pasar la misma fila
+       * escrita con un guion.
+       *
+       * Un lado vacío no entra: una entrada no tiene origen y una merma no
+       * tiene destino, y ahí no hay nada que comparar. */
+      if (srcKey && destKey && srcKey === destKey) {
+        /* Mayúscula después de la etiqueta: la pantalla le quita el «SAME PLACE:»
+         * antes de enseñarla (ver `_mismoSitio`), y sin esto el aviso empezaba
+         * en minúscula. La frase tiene que leerse bien con la etiqueta y sin
+         * ella, porque se usa de las dos formas. */
+        throw new Error('SAME PLACE: The source and the destination are both ' + src +
+          '. If you are moving it to another rack, pick that rack. ' +
+          'If it is leaving the warehouse, say where it is going.');
+      }
       /* Y CÓMO SE ESCRIBEN, para la foto que vuelve al navegador. Un estante al
        * que este lote acaba de mandar material puede no existir todavía en la
        * foto —nadie había guardado nada ahí— así que su rótulo no está entre
@@ -19140,6 +19173,81 @@ function runDataQualityScan(data) {
         resId: String(r[0] || ''), category: cat, name: nom,
         rack: String(r[4] || ''), motivo: String(r[6] || ''),
         quien: String(r[7] || ''), rows: 0
+      });
+    });
+  }
+
+  /* ── Family 7: una salida que iba a tu propia bodega ───────────────────────
+   *
+   * Jose, 29/12: *"muestra un exit de un rack a un bay, pero eso no es exit, es
+   * transfer, y fue hecho antes de que creemos ese tipo de movimiento."*
+   *
+   * Las cuentas le dan la razón solas. `LGI DESERT EDGE TOWNHOMES B1`, SCREEN:
+   * entraron 22 en C2B, «salieron» 22 de C2B a JOE L. BAY —que es un sitio
+   * suyo— y después salieron 22 de verdad a la obra. **22 dentro, 44 fuera,
+   * −22.** El material salió una vez y la app lo apuntó dos, porque en abril la
+   * única forma de decir «lo cambié de sitio» era una salida.
+   *
+   * No es un error de nadie: es historia escrita con un vocabulario que
+   * entonces no tenía la palabra. Y tiene una firma que se puede reconocer sin
+   * adivinar nada: **el destino de la salida es una locación de la bodega.**
+   *
+   * DE DÓNDE SALE «ES UNA LOCACIÓN MÍA», y son dos fuentes a propósito:
+   *
+   *   · El catálogo de ubicaciones, que es la respuesta autorizada.
+   *   · Y las dos puntas de los TRASLADOS, porque un traslado sólo va de
+   *     estante a estante: si algo aparece ahí, es tuyo aunque alguien haya
+   *     borrado la ubicación del catálogo después. Sin esta segunda, una
+   *     locación retirada volvería invisible justo el lío más viejo, que es el
+   *     que más falta hace encontrar.
+   *
+   * No se usa «aparece como origen de una salida», que parecía la tercera
+   * fuente obvia: el origen de un RETORNO es una OBRA, no un estante, y eso
+   * metería nombres de clientes en la lista de locaciones propias.
+   *
+   * NO SE OFRECE ARREGLO AUTOMÁTICO, igual que en la familia 4 y por la misma
+   * razón: «esto era un traslado» es una afirmación sobre la INTENCIÓN de quien
+   * lo escribió, y eso no se deduce de una hoja. Lo que sí hace es llevar el
+   * `movId`, para que quien lo lea pueda ir derecho a ese movimiento y
+   * reclasificarlo — que es exactamente lo que la edición por ID abrió hoy. */
+  {
+    var mias = {};
+    try {
+      var cfgLoc = (loadConfig() || {}).locations || [];
+      for (var cl = 0; cl < cfgLoc.length; cl++) {
+        var nomLoc = normalizeString(String((cfgLoc[cl] && cfgLoc[cl].name) || ''));
+        if (nomLoc) mias[nomLoc] = true;
+      }
+    } catch (eCfg) { /* sin catálogo se sigue con lo que digan los traslados */ }
+    rows.forEach(function (row) {
+      if (tipoDeMovimiento_(row[AC.MOVETYPE], row[AC.QTY], row[AC.STATUS]) !== 'TRANSFER') return;
+      var a = normalizeString(String(row[AC.SRC_LOC]  || ''));
+      var b = normalizeString(String(row[AC.DEST_LOC] || ''));
+      if (a) mias[a] = true;
+      if (b) mias[b] = true;
+    });
+
+    rows.forEach(function (row) {
+      var mt = tipoDeMovimiento_(row[AC.MOVETYPE], row[AC.QTY], row[AC.STATUS]);
+      if (mt !== 'EXIT' && mt !== 'DISPATCH') return;
+      var destino = String(row[AC.DEST_LOC] || '').trim();
+      var dKey    = normalizeString(destino);
+      if (!dKey || !mias[dKey]) return;
+      var origen = String(row[AC.SRC_LOC] || '').trim();
+      /* El `EXIT B6A → B6A` de MU-60 también encaja aquí, y es un hallazgo
+       * distinto: aquél no es un traslado mal escrito, es una fila que no dice
+       * nada. Se deja fuera para no contarlo dos veces con dos explicaciones. */
+      if (origen && normalizeString(origen) === dKey) return;
+      findings.push({
+        id:   dqId_(['salidaacasa', String(row[AC.MOV_ID] || ''), dKey]),
+        kind: 'salidaacasa',
+        movId:    String(row[AC.MOV_ID] || ''),
+        category: String(row[AC.CATEGORY] || '').trim(),
+        name:     String(row[AC.NAME]     || '').trim(),
+        from:     origen,
+        to:       destino,
+        qty:      Math.abs(Number(row[AC.QTY] || 0)),
+        rows:     1
       });
     });
   }
