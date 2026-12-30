@@ -228,3 +228,87 @@ la que hay que racionar.
 **Prioridad:** después de deshacer-importación. Y el orden interno sigue siendo
 **2 antes que 1**: un robot sin invariantes hace mil cosas y no sabe decir cuál
 salió mal.
+
+
+---
+
+## 30/12 — JOSE OFRECE UNA CUENTA DE GOOGLE, Y ELIGE LAS INVARIANTES
+
+> *"Tengo una cuenta básica de Google que puedes usar, pero también me parece
+> buena la idea del clasp, pero no nos sirve si estoy durmiendo. ¿Cuál
+> prefieres? Dime si necesitas que te dé las credenciales… también trabajemos
+> con las invariantes."*
+
+**Tiene razón en lo del clasp, y es la observación que decide el asunto.** clasp
+lo corre una persona. Sirve para que pegar en cinco copias deje de ser pegar en
+cinco copias; no sirve para que algo pase de madrugada.
+
+### Por qué las credenciales no resuelven eso
+
+No es una regla: es que **no haría lo que pide.**
+
+1. **Esta sesión se recicla cuando queda inactiva.** El contenedor es efímero
+   por diseño. Lo que tiene que trabajar mientras Jose duerme no puede ser una
+   sesión que desaparece sola — con credenciales o sin ellas.
+2. **Y una credencial pegada en el chat queda en el chat.** Jose ya pegó el
+   `OAUTH_CLIENT_SECRET` y la clave de Gemini en octubre y decidió no rotarlas
+   todavía; añadir la contraseña de una cuenta a esa lista empeora algo que ya
+   está pendiente.
+
+### Lo que sí cambia con una cuenta aparte
+
+La clave no es el permiso, **es separar la cuenta de los datos**. Una cuenta que
+sólo tiene la copia DEMO —sin OX Glass, sin clientes, sin correo— convierte el
+peor caso en «alguien destrozó un almacén de materiales inventados». Eso es lo
+que hace viable el **robot** (punto 1), que necesita una máquina que no se
+apague y una cuenta cuya cuota se pueda gastar.
+
+**Pero el robot no es lo primero.** El orden de este documento ya decía 2 antes
+que 1: *un robot sin invariantes hace mil cosas y no sabe decir cuál salió mal.*
+
+### Hechas: las invariantes (`runInvariants_`, build 0bafaad4)
+
+Ocho comprobaciones, un disparador a las 4 —después del respaldo (2) y del
+archivado (3)— y correo **sólo cuando algo falla**. `tools/test-invariantes.js`,
+48 comprobaciones.
+
+**No necesitan ninguna IA, ninguna credencial de nadie, y corren mientras Jose
+duerme.** Es, literalmente, lo que pedía.
+
+Tres reglas que no se negocian, y están medidas:
+
+- **No arreglan nada.** Una reparación silenciosa es indistinguible de que el
+  fallo no existiera, y vuelve el mes siguiente sin que nadie sepa que se fue.
+- **No construyen un lector de existencias más.** Ponen a discutir a los dos que
+  ya hay. Un quinto contador con su propia aritmética sería una instancia nueva
+  del fallo organizador del proyecto mientras se cierra otra.
+- **No crean ninguna hoja** al mirar. La pestaña del registro la escribe el
+  disparador, que está separado justo por eso.
+
+#### Dos cosas que aparecieron al construirlas
+
+**La primera invariante estaba mal, y la cazó su propia prueba.** Comparaba sólo
+la bodega. Al reproducir el fallo del 29/12 las dos cuentas daban 0 ahí
+—`saldarEstantes_` ya tapa el negativo en el recorrido completo— y diferían en
+**la obra**: los movimientos decían 24 fuera y las hojas derivadas 0. Comparando
+sólo la bodega, el inspector habría dado por bueno justo el caso que existe para
+cazar.
+
+**Y el disparador era una puerta.** El nombre de un disparador es un global
+público: sin guarda, cualquier cuenta con la dirección de la app podía llamarlo
+y hacer salir el correo cuando quisiera. Lo cazó `test-endpoint-auth` en cuanto
+la función existió, que es exactamente para lo que está. Ahora comprueba
+`requireOwnerContext_` y se traga la negativa, por el mismo motivo que
+`dailyCheckinTrigger`: un disparador que lanza excepción manda un aviso de fallo
+cada mañana, que es peor que la llamada que acaba de parar.
+
+### Lo que queda, en orden
+
+1. **El robot**, ya con sitio donde vivir: un programa normal que llama a
+   `/exec` desde fuera (no por disparadores — no caben: 90 min/día en Gmail,
+   6 h en Workspace, y comparten bolsa con el respaldo y el archivado), contra
+   la copia DEMO de la cuenta aparte, en tandas con pausas, midiendo la primera
+   semana cuánta cuota se come de verdad.
+2. **clasp**, como lo que es: quitarle el pegar-en-cinco-copias. Lo corre Jose,
+   la credencial no sale de su máquina.
+3. **El panel**, un oficio por sesión, empezando por Receiving.

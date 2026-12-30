@@ -140,7 +140,7 @@ var APP_VERSION = '17.29';
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'b85ca717';
+var APP_BUILD = '3484af10';
 
 // ═══ ACOPIO BASIC — EL INTERRUPTOR DE LA VERSIÓN GRATIS ══════════════════════
 //
@@ -399,6 +399,8 @@ var SHEETS = {
   // row genuinely is not there any more. It is the same shape as
   // ARCHIVE_HISTORY, which already moves rows between sheets safely.
   TRASH: 'MOVEMENT_TRASH',
+  // MU-59 · el registro de las invariantes. Ver runInvariants_.
+  INVARIANTS: 'DATA_CHECK_LOG',
   // Only ever created inside a BACKUP COPY, never in the live file — see
   // writeConfigSnapshot_.
   CONFIG_SNAPSHOT: 'ACOPIO_CONFIG_SNAPSHOT',
@@ -1092,7 +1094,12 @@ function gruposDeFormato_() {
     { grupo: 'registro', color: '#9CA3AF', proteger: true,
       nota: 'A record of what happened. Rows are only ever added.\n' +
             'Correcting one here does not correct anything else.',
-      hojas: [SHEETS.AUDIT, SHEETS.ERRORS, SHEETS.ARCHIVE_HISTORY, SHEETS.TRASH] }
+      /* `INVARIANTS` va en «registro» y no en «calculada», aunque la escriba
+       * la app: su nota dice la verdad de esta hoja. Sólo se añaden filas, nada
+       * la reconstruye, y corregir una línea aquí no corrige nada — que es
+       * justo lo que hay que entender de un registro de comprobaciones. */
+      hojas: [SHEETS.AUDIT, SHEETS.ERRORS, SHEETS.ARCHIVE_HISTORY, SHEETS.TRASH,
+              SHEETS.INVARIANTS] }
   ];
 }
 
@@ -4652,6 +4659,8 @@ function processMovementInner_(ss, action, data, auth) {
   if (action === 'manageMaterial') return manageMaterial(data, auth);
   // ── Data quality sweep (ADMIN only) ───────────────────────────────────────
   if (action === 'runDataQualityScan')  return runDataQualityScan(data);
+  if (action === 'runInvariants')       return runInvariants(data, auth);
+  if (action === 'installInvariantsTrigger') return installInvariantsTrigger();
   if (action === 'applyDataQualityFix') return applyDataQualityFix(data);
   if (action === 'adminAction') {
     return adminAction_(ss, data, requireAuth_('ADMIN'));
@@ -18866,6 +18875,467 @@ function deleteIncoming(id, sessionToken) {
     }
     throw new Error('Incoming item not found: ' + id);
   });
+}
+
+// ═══ LAS INVARIANTES ═════════════════════════════════════════════════════════
+//
+// Idea de Jose, 28/09 y otra vez el 27/10: *"alguien que supervise que los datos
+// sean coherentes y que no cambien porque sí, y alguien que anote las anomalías
+// y las estudie"*. Y el 30/12, cuando le dije que un agente mío no puede
+// trabajar mientras él duerme: *"trabajemos con las invariantes"*.
+//
+// QUÉ SON, Y EN QUÉ SE DIFERENCIAN DE «CHECK MY DATA». El revisor de datos mira
+// **el registro**: busca cosas que una persona apuntó mal —salidas imposibles,
+// nombres parecidos, locaciones que no existen—. Las invariantes miran **la
+// app**: comprueban lo que tiene que ser verdad *pase lo que pase*, y lo que
+// encuentran no son errores de nadie, son fallos del programa.
+//
+// Un ejemplo de este mismo mes, y es el que justifica la primera de todas: el
+// 29/12 una deuda de estante (−24) valía 0 por un camino y −24 por el otro,
+// porque `refreshDerivedSheets_` no escribía la fila negativa. La app no se
+// quejó: simplemente contestaba dos números distintos según a quién le
+// preguntaras. **La invariante 1 habría gritado esa noche.**
+//
+// TRES REGLAS QUE NO SE NEGOCIAN:
+//
+//   1. NO ARREGLA NADA. Ni una celda. Una reparación silenciosa es
+//      indistinguible de que el fallo no existiera, y entonces vuelve el mes que
+//      viene sin que nadie sepa que se fue. Esta función lee y cuenta.
+//   2. NO CONSTRUYE UN LECTOR DE EXISTENCIAS MÁS. El fallo organizador de este
+//      proyecto es «dos cosas que tienen que coincidir sin que nada lo obligue»,
+//      y un quinto contador con su propia aritmética sería una instancia nueva
+//      del mismo problema mientras se cierra otra. Lo que hace es **poner a
+//      discutir a los dos que ya hay**, que es justo donde vivió el fallo del 29.
+//   3. NO CREA NINGUNA HOJA. Como `dqReadRows_`: un inspector que crea cosas ha
+//      cambiado lo que venía a mirar. Si una hoja no está, eso **es** un
+//      hallazgo, no un motivo para fabricarla.
+//
+// Devuelve `{ ok, checked, findings: [...] }`. Cada hallazgo lleva `invariant`
+// (cuál se rompió), `severity` ('data' pierde o deforma datos, 'drift' las dos
+// cuentas no coinciden, 'shape' la hoja no tiene la forma que debe) y `detail`
+// con ejemplos acotados — nunca la lista entera, porque un informe de nueve mil
+// líneas no se lee y entonces da igual lo que diga.
+var INV_EJEMPLOS = 5;        // cuántos ejemplos acompañan a cada hallazgo
+var INV_TOLERANCIA = 0.001;  // dos totales que difieren menos que esto son iguales
+
+function runInvariants(data, auth) {
+  auth = requireAuth_('ADMIN');
+  return runInvariants_(SpreadsheetApp.getActiveSpreadsheet());
+}
+
+function runInvariants_(ss) {
+  var findings = [];
+  var checked  = 0;
+
+  function fallo(invariant, severity, resumen, ejemplos) {
+    findings.push({
+      invariant: invariant, severity: severity, summary: resumen,
+      examples: (ejemplos || []).slice(0, INV_EJEMPLOS),
+      more: Math.max(0, (ejemplos || []).length - INV_EJEMPLOS)
+    });
+  }
+  function comprobar(){ checked++; }
+
+  var archive = ss.getSheetByName(SHEETS.ARCHIVE);
+  var history = ss.getSheetByName(SHEETS.ARCHIVE_HISTORY);
+
+  // ── 0 · LA FORMA ──────────────────────────────────────────────────────────
+  comprobar();
+  if (!archive) {
+    fallo('sheets', 'shape', 'The archive sheet is missing: ' + SHEETS.ARCHIVE, []);
+    return { ok: false, checked: checked, findings: findings };
+  }
+
+  var filasArchivo = archive.getLastRow() > 1
+    ? archive.getRange(2, 1, archive.getLastRow() - 1,
+        Math.min(Math.max(archive.getLastColumn(), AC_WIDTH), archive.getMaxColumns())).getValues()
+    : [];
+  var filasHist = (history && history.getLastRow() > 1)
+    ? history.getRange(2, 1, history.getLastRow() - 1,
+        Math.min(Math.max(history.getLastColumn(), AC_WIDTH), history.getMaxColumns())).getValues()
+    : [];
+  var todas = [];
+  filasArchivo.forEach(function (r) { todas.push({ row: r, hoja: SHEETS.ARCHIVE }); });
+  filasHist.forEach(function (r) { todas.push({ row: r, hoja: SHEETS.ARCHIVE_HISTORY }); });
+
+  function viva(e){
+    return String(e.row[AC.CATEGORY] || '').trim() || String(e.row[AC.NAME] || '').trim();
+  }
+  var vivas = todas.filter(viva);
+
+  // ── 1 · LAS DOS FORMAS DE CONTAR TIENEN QUE DAR LO MISMO ──────────────────
+  //
+  // LA PRINCIPAL, y la que habría cazado el fallo del 29/12. La app cuenta las
+  // existencias por dos caminos: el recorrido completo de los movimientos
+  // (`buildStockSnapshot_`) y las hojas derivadas, que es el camino rápido que
+  // usa `getInitialData` (`buildStockFromDerivedSheets_`). Los dos tienen que
+  // decir lo mismo siempre; cuando no, uno de los dos está mintiéndole a
+  // alguien y nadie se entera, porque cada pantalla pregunta a uno solo.
+  //
+  // No se refresca nada antes de comparar: refrescar y comparar después mide si
+  // el refresco funciona, no si las hojas que la app está usando AHORA son
+  // correctas, que es la pregunta.
+  comprobar();
+  try {
+    var derivadas = buildStockFromDerivedSheets_(ss);
+    if (derivadas === null) {
+      // Nunca refrescadas. No es un fallo: es una app recién puesta.
+      fallo('stock-paths', 'shape',
+        'The derived sheets have never been refreshed, so the two ways of counting ' +
+        'cannot be compared yet. Run Reconciliation once.', []);
+    } else {
+      var completo = buildStockSnapshot_(movementValues_(ss, [[]].concat(filasArchivo)));
+      var difs = [];
+
+      // Un material que está en un lado y no en el otro cuenta en las DOS
+      // direcciones: sobrar y faltar son fallos distintos con la misma pinta.
+      var claves = {};
+      Object.keys(completo).forEach(function (k) { claves[k] = true; });
+      Object.keys(derivadas).forEach(function (k) { claves[k] = true; });
+
+      Object.keys(claves).forEach(function (matId) {
+        var c = completo[matId];
+        var d = derivadas[matId];
+        if (!c && d) {
+          if (Math.abs(Number(d.warehouseQty || 0)) > INV_TOLERANCIA)
+            difs.push(matId + ': the derived sheets hold ' + d.warehouseQty +
+                      ' but the movements say this material does not exist');
+          return;
+        }
+        if (c && !d) {
+          if (Math.abs(Number(c.wh || 0)) > INV_TOLERANCIA)
+            difs.push(matId + ': the movements say ' + c.wh +
+                      ' but it is missing from the derived sheets');
+          return;
+        }
+        var totalCompleto = Number(c.wh || 0);
+        var totalDerivado = Number(d.warehouseQty || 0);
+        if (Math.abs(totalCompleto - totalDerivado) > INV_TOLERANCIA) {
+          difs.push(matId + ': in the warehouse, movements say ' + totalCompleto +
+                    ', derived sheets say ' + totalDerivado);
+          return;
+        }
+
+        /* Y LO QUE ESTÁ FUERA, que se me escapó en la primera versión de esto y
+         * lo encontró la propia prueba. Al reproducir el fallo del 29/12 las
+         * dos cuentas decían 0 en la bodega —`saldarEstantes_` ya tapa el
+         * negativo ahí— y diferían en la obra: el recorrido completo decía 24
+         * fuera y las hojas derivadas 0. Comparar sólo la bodega habría dado
+         * por bueno justo el caso que esto existe para cazar. */
+        var fueraCompleto = Number(c.site || 0);
+        var fueraDerivado = Number(d.siteQty || 0);
+        if (Math.abs(fueraCompleto - fueraDerivado) > INV_TOLERANCIA) {
+          difs.push(matId + ': out on site, movements say ' + fueraCompleto +
+                    ', derived sheets say ' + fueraDerivado);
+          return;
+        }
+        // Y ESTANTE POR ESTANTE, no sólo el total. Dos errores que se compensan
+        // dan el mismo total y son dos errores: dieciocho en el estante que no
+        // es sigue siendo material que nadie encuentra.
+        var estantes = {};
+        Object.keys(c.locs || {}).forEach(function (l) { estantes[String(l).toUpperCase()] = true; });
+        Object.keys(d.warehouseLocs || {}).forEach(function (l) { estantes[String(l).toUpperCase()] = true; });
+        Object.keys(d.warehouseDebts || {}).forEach(function (l) { estantes[String(l).toUpperCase()] = true; });
+        Object.keys(estantes).forEach(function (loc) {
+          var a = Number((c.locs || {})[loc] || 0);
+          var b = Number((d.warehouseLocs || {})[loc] || 0) +
+                  Number((d.warehouseDebts || {})[loc] || 0);
+          if (Math.abs(a - b) > INV_TOLERANCIA) {
+            difs.push(matId + ' @ ' + loc + ': movements say ' + a + ', derived sheets say ' + b);
+          }
+        });
+      });
+
+      if (difs.length) {
+        fallo('stock-paths', 'drift',
+          difs.length + ' place(s) where the two ways of counting stock disagree. ' +
+          'Every screen asks only one of them, so each is telling somebody a different number.',
+          difs);
+      }
+    }
+  } catch (e) {
+    fallo('stock-paths', 'shape', 'Could not compare the two ways of counting: ' + e.message, []);
+  }
+
+  // ── 2 · TODO MOVIMIENTO TIENE NOMBRE PROPIO ───────────────────────────────
+  //
+  // Sin `MOV_ID` un movimiento no se puede editar ni borrar con seguridad: la
+  // app vuelve a los números de fila, que es lo que el 7/09 hizo que dos cuentas
+  // borraran cosas distintas de las que creían. Y sigue sin causa conocida (ver
+  // BACKLOG.md, el caso de `josephl`), así que medirlo cada noche es lo que
+  // convierte «pasó una vez» en «pasa cuando ocurre esto».
+  comprobar();
+  var sinId = [];
+  vivas.forEach(function (e, i) {
+    if (!String(e.row[AC.MOV_ID] || '').trim()) {
+      sinId.push(e.hoja + ' · ' + String(e.row[AC.CATEGORY] || '') + ' / ' +
+                 String(e.row[AC.NAME] || ''));
+    }
+  });
+  if (sinId.length) {
+    fallo('mov-id-missing', 'data',
+      sinId.length + ' movement(s) have no ID, so they cannot be edited or deleted safely. ' +
+      'Settings → System → Movement IDs fills them in.', sinId);
+  }
+
+  // ── 3 · Y ESE NOMBRE ES ÚNICO EN LAS DOS HOJAS ────────────────────────────
+  //
+  // Único entre las dos por diseño: `findMovementById_` busca en ambas y se
+  // queda con la primera, así que un id repetido hace que editar o borrar actúe
+  // sobre una fila que no es la que se eligió. `dedupeMovementIds_` lo repara al
+  // guardar, pero sólo cuando pasa por ahí: una fila pegada a mano en la hoja
+  // —y Jose trabaja en la hoja— no pasa por ningún sitio.
+  comprobar();
+  var vistos = {}, repes = [];
+  vivas.forEach(function (e) {
+    var id = String(e.row[AC.MOV_ID] || '').trim();
+    if (!id) return;
+    if (vistos[id]) repes.push(id + ' (' + vistos[id] + ' and ' + e.hoja + ')');
+    else vistos[id] = e.hoja;
+  });
+  if (repes.length) {
+    fallo('mov-id-duplicate', 'data',
+      repes.length + ' movement ID(s) appear more than once. Editing or deleting one of ' +
+      'them acts on whichever copy is found first, which may not be the one picked.', repes);
+  }
+
+  // ── 4 · LO QUE SE ESCRIBIÓ COMO TEXTO SIGUE SIENDO TEXTO ──────────────────
+  //
+  // El fallo que Jose vio en septiembre: el PO `07-6329` se volvió una fecha, y
+  // `safeStr_` devuelve '' ante un Date — el material desaparecía del stock. En
+  // el código lo protegen `textSafeRow_` y `test-text-stays-text.js`; esto lo
+  // comprueba **en los datos**, que es donde queda si alguna vez se escapa.
+  comprobar();
+  var COLS_TEXTO = [
+    { c: AC.NAME, q: 'name' }, { c: AC.CATEGORY, q: 'category' },
+    { c: AC.PO, q: 'PO' }, { c: AC.SOURCE_LOC, q: 'source' }, { c: AC.DEST_LOC, q: 'destination' }
+  ];
+  var deformados = [];
+  vivas.forEach(function (e) {
+    COLS_TEXTO.forEach(function (col) {
+      if (col.c === undefined) return;
+      var v = e.row[col.c];
+      if (v instanceof Date) {
+        deformados.push(String(e.row[AC.MOV_ID] || e.hoja) + ': the ' + col.q +
+                        ' is stored as a date (' + v + ')');
+      }
+    });
+  });
+  if (deformados.length) {
+    fallo('text-became-date', 'data',
+      deformados.length + ' cell(s) that should hold text are stored as dates. ' +
+      'Anything that reads them sees nothing, so the material drops out of stock.', deformados);
+  }
+
+  // ── 5 · TODA FILA TIENE UNA CANTIDAD QUE ES UN NÚMERO ─────────────────────
+  comprobar();
+  var malaQty = [];
+  vivas.forEach(function (e) {
+    var raw = e.row[AC.QTY];
+    if (raw === '' || raw === null || raw === undefined ||
+        (typeof raw !== 'number' && !isFinite(Number(raw)))) {
+      malaQty.push(String(e.row[AC.MOV_ID] || e.hoja) + ': quantity is "' + raw + '"');
+    }
+  });
+  if (malaQty.length) {
+    fallo('qty-not-a-number', 'data',
+      malaQty.length + ' movement(s) have a quantity that is not a number. They count as ' +
+      'zero everywhere, so the material they moved is unaccounted for.', malaQty);
+  }
+
+  // ── 6 · UNA FILA ESTÁ EN UNA HOJA O EN LA OTRA, NUNCA EN LAS DOS ──────────
+  //
+  // El archivado nocturno MUEVE filas: copia al histórico y borra del archivo.
+  // Si se parase entre las dos mitades, la fila quedaría en los dos sitios y
+  // **contaría dos veces**. Es la clase de fallo del 26/09 —el que se llevó el
+  // archivo a las 3:19— y es exactamente lo que no se ve sin mirar a propósito.
+  // La invariante 3 ya lo caza por el id; ésta lo dice por su nombre, porque la
+  // causa y el remedio son otros.
+  comprobar();
+  var enArchivo = {}, dobles = [];
+  filasArchivo.forEach(function (r) {
+    var id = String(r[AC.MOV_ID] || '').trim();
+    if (id) enArchivo[id] = true;
+  });
+  filasHist.forEach(function (r) {
+    var id = String(r[AC.MOV_ID] || '').trim();
+    if (id && enArchivo[id]) dobles.push(id);
+  });
+  if (dobles.length) {
+    fallo('row-in-both-sheets', 'data',
+      dobles.length + ' movement(s) are in both the archive and the history, so they are ' +
+      'counted twice. A nightly archive run that stopped half way does this.', dobles);
+  }
+
+  // ── 7 · LO BORRADO ESTÁ BORRADO ──────────────────────────────────────────
+  //
+  // La papelera guarda una copia ANTES de quitar la fila, a propósito: así un
+  // fallo deja el movimiento donde estaba en vez de destruirlo sin sitio de
+  // vuelta. El precio es que, si falla justo después de copiar, el movimiento
+  // está en los dos sitios — en la papelera y vivo— y sigue contando.
+  comprobar();
+  var trash = ss.getSheetByName(SHEETS.TRASH);
+  if (trash && trash.getLastRow() > 1) {
+    var tr = trash.getRange(2, 1, trash.getLastRow() - 1,
+      Math.min(Math.max(trash.getLastColumn(), TRASH_WIDTH), trash.getMaxColumns())).getValues();
+    var zombis = [];
+    tr.forEach(function (r) {
+      var id = String(r[AC.MOV_ID] || '').trim();
+      if (id && vistos[id]) zombis.push(id);
+    });
+    if (zombis.length) {
+      fallo('deleted-but-alive', 'data',
+        zombis.length + ' movement(s) are in the trash and still in the archive, so they ' +
+        'still count towards stock while showing as deleted.', zombis);
+    }
+  }
+
+  // ── 8 · TODO MOVIMIENTO TIENE UN TIPO QUE LA APP ENTIENDE ────────────────
+  //
+  // Una fila con un tipo que nadie reconoce no se suma ni se resta: desaparece
+  // de las cuentas sin desaparecer de la vista, que es la peor forma de
+  // perderse. Pasa al pegar filas de una versión antigua o de otra copia.
+  comprobar();
+  var CONOCIDOS = { ENTRY:1, EXIT:1, DISPATCH:1, TRANSFER:1, RETURN:1, WASTE:1, ADJUST:1 };
+  var tiposRaros = {};
+  vivas.forEach(function (e) {
+    var t = String(e.row[AC.MOVETYPE] || '').toUpperCase().trim();
+    if (!t) { tiposRaros['(blank)'] = (tiposRaros['(blank)'] || 0) + 1; return; }
+    if (!CONOCIDOS[t]) tiposRaros[t] = (tiposRaros[t] || 0) + 1;
+  });
+  var listaRaros = Object.keys(tiposRaros).map(function (t) {
+    return t + ' × ' + tiposRaros[t];
+  });
+  if (listaRaros.length) {
+    fallo('unknown-move-type', 'data',
+      'Movement type(s) the app does not recognise. Those rows are neither added nor ' +
+      'subtracted anywhere, so the material they moved is simply missing from the count.',
+      listaRaros);
+  }
+
+  return {
+    ok: findings.length === 0,
+    checked: checked,
+    rows: vivas.length,
+    findings: findings
+  };
+}
+
+// El que corre de noche. Separado a propósito: `runInvariants_` sólo lee, y
+// **esto** es lo único que escribe —el registro y el correo—, así que el
+// inspector se puede llamar cuando se quiera sin dejar rastro ni mandar nada.
+//
+// AVISA SÓLO CUANDO ALGO FALLA. Un correo cada mañana diciendo «todo bien» se
+// convierte en un correo que no se abre, y entonces el que importa tampoco se
+// abre. El registro sí se escribe siempre, porque «llevaba 40 noches bien» es
+// la mitad de la información cuando por fin falla una.
+function invariantsNightlyTrigger() {
+  // En la gratis no hay forma de instalarlo (ver installInvariantsTrigger), así
+  // que aquí no llega nunca. Se declara igual: código inalcanzable que parece
+  // alcanzable es código que alguien mantiene sin motivo.
+  if (basicApagado_()) return { ok: true, checked: 0, rows: 0, findings: [] };
+
+  /* EL NOMBRE DE UN DISPARADOR ES UN GLOBAL PÚBLICO, O SEA UNA PUERTA. Lo cazó
+   * `test-endpoint-auth` en cuanto escribí esta función, que es exactamente
+   * para lo que existe: sin esto, cualquier cuenta con la dirección de la app
+   * podía llamarla y hacer que el correo de aviso saliera cuando quisiera, las
+   * veces que quisiera. Nada se estropea —el inspector sólo lee—, pero la
+   * bandeja de Jose no es un servicio gratuito para desconocidos.
+   *
+   * El disparador corre COMO el dueño, así que usuario efectivo y activo son la
+   * misma cuenta y esto pasa. Bajo «Execute as: Me» no coinciden nunca para
+   * nadie más, así que toda llamada por `google.script.run` de otro se cae aquí.
+   *
+   * Y la negativa se traga con lo demás, por el mismo motivo que
+   * `dailyCheckinTrigger`: un disparador que lanza excepción le manda a Jose un
+   * aviso de fallo cada mañana, que es peor que la llamada que acaba de parar. */
+  try { requireOwnerContext_(); } catch (eDueno) {
+    Logger.log('invariantsNightlyTrigger: ' + eDueno.message);
+    return { ok: true, checked: 0, rows: 0, findings: [] };
+  }
+
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var res;
+  try {
+    res = runInvariants_(ss);
+  } catch (e) {
+    // Que el inspector se caiga ES un hallazgo, y de los gordos: significa que
+    // algo de la forma de las hojas ya no es lo que el código cree.
+    res = { ok: false, checked: 0, rows: 0, findings: [{
+      invariant: 'inspector', severity: 'shape',
+      summary: 'The nightly check could not finish: ' + e.message, examples: [], more: 0 }] };
+  }
+
+  try { invariantsLog_(ss, res); } catch (e2) {}
+
+  if (res.ok) return res;
+
+  var para = adminNotifyEmail_();
+  if (!para) return res;
+
+  var lineas = res.findings.map(function (f) {
+    return '── ' + f.invariant + '  [' + f.severity + ']\n' + f.summary +
+           (f.examples.length ? '\n' + f.examples.map(function (x) { return '   • ' + x; }).join('\n') : '') +
+           (f.more ? '\n   … and ' + f.more + ' more' : '');
+  }).join('\n\n');
+
+  try {
+    MailApp.sendEmail(para,
+      'Warehouse: ' + res.findings.length + ' thing(s) to look at',
+      'The nightly data check found something.\n\n' +
+      'These are not mistakes somebody made while using the app — they are things that ' +
+      'should be true no matter what anybody did, and tonight one of them was not.\n\n' +
+      lineas +
+      '\n\nNothing was changed. The check only looks.\n');
+  } catch (e3) {}
+
+  return res;
+}
+
+// El registro, en su propia pestaña. Se crea si no está — es el ÚNICO sitio
+// donde se permite, y por eso vive aquí y no dentro del inspector.
+function invariantsLog_(ss, res) {
+  var hoja = ss.getSheetByName(SHEETS.INVARIANTS);
+  if (!hoja) {
+    hoja = ss.insertSheet(SHEETS.INVARIANTS);
+    hoja.getRange(1, 1, 1, 5)
+        .setValues([['When', 'Rows checked', 'Invariants', 'Result', 'Detail']])
+        .setFontWeight('bold');
+    hoja.setFrozenRows(1);
+  }
+  var detalle = res.ok ? '' : res.findings.map(function (f) {
+    return f.invariant + ': ' + f.summary;
+  }).join(' | ');
+  hoja.appendRow([new Date(), res.rows || 0, res.checked || 0,
+                  res.ok ? 'OK' : (res.findings.length + ' finding(s)'),
+                  textCell_(detalle.slice(0, 40000))]);
+}
+
+function installInvariantsTrigger() {
+  /* LA GRATIS NO INSTALA DISPARADORES, y lo dice ella misma aquí en vez de
+   * dejar que lo deduzca el constructor: `ScriptApp.newTrigger` necesita un
+   * permiso que su manifiesto no pide. Lo cazó `test-gratis-escribe-igual`, que
+   * lleva la cuenta de las funciones todavía sin apagar y falla si sube — y
+   * subir el techo habría sido tapar la medida en vez de atender lo que mide.
+   *
+   * La comprobación a mano (`runInvariants`) SÍ se queda en la gratis: es leer
+   * la hoja de uno mismo, que es justo para lo que está, y es lo más útil que
+   * se le puede dar a alguien con los datos revueltos. */
+  if (basicApagado_()) {
+    return { status: 'basic',
+             message: 'Running the check every night is part of Acopio Pro. ' +
+                      'You can still press Check now whenever you like.' };
+  }
+  requireAuth_('ADMIN');
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'invariantsNightlyTrigger') ScriptApp.deleteTrigger(t);
+  });
+  /* A LAS 4, DESPUÉS DEL RESPALDO (2) Y DEL ARCHIVADO (3). Comprobar antes de
+   * que acaben de moverse las filas mediría un estado a medias y daría falsos
+   * hallazgos cada noche — y una alarma que suena sin motivo deja de escucharse
+   * en una semana. */
+  ScriptApp.newTrigger('invariantsNightlyTrigger').timeBased().everyDays(1).atHour(4).create();
+  return { status: 'success', message: 'The nightly data check will run at 4am.' };
 }
 
 // ═══ DATA QUALITY SWEEP ══════════════════════════════════════════════════════

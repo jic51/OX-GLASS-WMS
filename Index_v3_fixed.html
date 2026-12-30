@@ -7074,7 +7074,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'b85ca717';
+var APP_BUILD = '3484af10';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -19451,6 +19451,30 @@ function _renderSystemTab() {
         '</div>' +
       '</div>' +
     '</div>' +
+    /* ── LAS INVARIANTES, JUSTO DEBAJO DE «CHECK MY DATA» ──────────────────
+     *
+     * Van pegadas a propósito, porque la pregunta de Jose al verlas va a ser
+     * «para qué dos», y la respuesta se lee mejor con las dos juntas:
+     * «Check my data» mira **el registro** y busca cosas que una persona
+     * apuntó mal; esto mira **la app** y comprueba lo que tiene que ser verdad
+     * pase lo que pase. Lo que encuentra el primero son errores de alguien; lo
+     * que encuentra el segundo son fallos del programa. */
+    '<div class="field" style="margin-bottom:1.25rem">' +
+      '<label style="display:flex;align-items:center;gap:.4rem">Nightly data check ' +
+        _infoIc('Checks the things that must be true no matter what anybody did — for ' +
+                'example, that the two ways the app counts stock give the same answer, and ' +
+                'that every movement has an ID of its own. It only looks: nothing is ever ' +
+                'changed. Turn it on and it runs at 4am and only writes to you when ' +
+                'something is wrong.') +
+      '</label>' +
+      '<div id="invBox" style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">' +
+        '<button id="btnInvNow" class="btn btn-ghost btn-sm" onclick="_runInvariants()">\ud83e\uddea Check now</button>' +
+        '<button id="btnInvNightly" class="btn btn-ghost btn-sm" onclick="_turnOnInvariants()">\ud83c\udf19 Run it every night</button>' +
+      '</div>' +
+      '<div id="invOut" style="font-size:.76rem;color:var(--muted);margin-top:.4rem">' +
+        'Unlike Check my data, this one is about the app, not about what was typed.' +
+      '</div>' +
+    '</div>' +
     '<div class="field">' +
       '<label style="display:flex;align-items:center;gap:.4rem">Stock totals ' +
         _infoIc('Recalculates every stock total from the current movement history. Use this if a deleted or edited movement left stale numbers behind.') +
@@ -20164,6 +20188,72 @@ var _dqFindings = [];
 // necesita `total` y `scannedRows` para decir "los N mayores de M". Sin esto,
 // repintar al reabrir la ventana perdía justo la frase que dice que hay más.
 var _dqLast = null;
+
+/* ── LAS INVARIANTES, DESDE LA PANTALLA ──────────────────────────────────────
+ *
+ * Dos botones y nada más. El de «ahora» es para mirar hoy; el de «cada
+ * noche» es el que de verdad importa, porque es el único de toda la app que
+ * trabaja mientras Jose duerme — que es literalmente lo que pidió el 30/12:
+ * *«no nos sirve si estoy durmiendo»*.
+ *
+ * NO HAY BOTÓN DE ARREGLAR, y no es un olvido. Lo que esto encuentra no son
+ * errores de quien usó la app: son fallos del programa, y el remedio es
+ * cambiar el código, no la celda. Un botón que «arregla» un desacuerdo entre
+ * las dos cuentas lo único que hace es tapar el fallo hasta la próxima vez. */
+function _runInvariants(){
+  var btn = document.getElementById('btnInvNow');
+  var out = document.getElementById('invOut');
+  _btnBusy(btn, 'Checking\u2026');
+  google.script.run
+    .withSuccessHandler(function(res){
+      _btnLabel(btn, '\ud83e\uddea Check now');
+      if (!res){ out.textContent = 'No answer came back. Try again.'; return; }
+      if (res.ok){
+        out.innerHTML = '<span style="color:var(--green);font-weight:700">\u2713 All ' +
+          _he(String(res.checked)) + ' checks passed</span> over ' +
+          _he(String(res.rows)) + ' movement(s). Nothing was changed \u2014 this one only looks.';
+        return;
+      }
+      /* CADA HALLAZGO CON SU CONSECUENCIA, no sólo su nombre. «stock-paths» no
+       * le dice nada a nadie; «cada pantalla pregunta a una de las dos cuentas,
+       * así que cada una le está diciendo a alguien un número distinto» sí. */
+      out.innerHTML = '<div style="color:var(--red);font-weight:700;margin-bottom:.4rem">' +
+          res.findings.length + ' thing(s) to look at</div>' +
+        res.findings.map(function(f){
+          return '<div style="margin-bottom:.5rem;padding-left:.6rem;border-left:2px solid var(--red)">' +
+            '<strong>' + _he(f.invariant) + '</strong> ' +
+            '<span style="opacity:.7">[' + _he(f.severity) + ']</span><br>' + _he(f.summary) +
+            ((f.examples || []).length
+              ? '<ul style="margin:.3rem 0 0 1rem;padding:0">' +
+                f.examples.map(function(x){ return '<li>' + _he(x) + '</li>'; }).join('') +
+                (f.more ? '<li style="opacity:.7">\u2026 and ' + f.more + ' more</li>' : '') +
+                '</ul>'
+              : '') +
+          '</div>';
+        }).join('') +
+        '<div style="margin-top:.4rem;opacity:.8">Nothing was changed. This check only looks.</div>';
+    })
+    .withFailureHandler(function(e){
+      _btnLabel(btn, '\ud83e\uddea Check now');
+      out.textContent = 'Could not run it: ' + (e && e.message ? e.message : e);
+    })
+    .handleRequest({ action: 'runInvariants' });
+}
+
+function _turnOnInvariants(){
+  var btn = document.getElementById('btnInvNightly');
+  _btnBusy(btn, 'Turning it on\u2026');
+  google.script.run
+    .withSuccessHandler(function(res){
+      _btnLabel(btn, '\ud83c\udf19 Run it every night');
+      showToast((res && res.message) || 'The nightly data check is on.', 'ok', 6000);
+    })
+    .withFailureHandler(function(e){
+      _btnLabel(btn, '\ud83c\udf19 Run it every night');
+      showToast('Could not turn it on: ' + (e && e.message ? e.message : e), 'err', 7000);
+    })
+    .handleRequest({ action: 'installInvariantsTrigger' });
+}
 
 function _runDataCheck(){
   var btn = document.getElementById('btnDataCheck');
