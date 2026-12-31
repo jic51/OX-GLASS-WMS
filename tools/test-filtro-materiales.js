@@ -343,12 +343,28 @@ m.seccion('4. El lado del navegador');
   m.check('el pintado local del lote compara categoría Y nombre',
     /changeCategoryBatch/.test(local) && /\|\|\|/.test(local), local.slice(-500));
 
-  /* EL TOPE DE 80 FILAS. La barra sólo ve lo que está en pantalla, así que con
-   * 120 resultados marcarlas todas marcaría 80 y diría 80: un resultado parcial
-   * con cara de completo. El aviso tiene que decir cuántas quedan fuera. */
+  /* YA NO HAY TOPE DE 80, Y ESTA COMPROBACIÓN ERA LA CONTRARIA.
+   *
+   * Cuando escribí esto, el tope existía y lo que se podía exigir era que al
+   * menos AVISARA: la barra sólo ve las casillas que están en pantalla, así
+   * que con 120 resultados marcarlas todas marcaba 80 y decía 80 — parcial con
+   * cara de completo. Jose, 31/12: *"en la demo que sí muestra la lista sólo
+   * muestra 80 materiales"*. Medido, pintarlos todos costaba 66 ms con 2.000,
+   * o sea que el tope no compraba nada; se quitó, y con él el aviso.
+   *
+   * Dejo escrito por qué una prueba cambia de bando, que no es lo normal: el
+   * aviso era correcto y estaba bien redactado, y aun así era el síntoma. Una
+   * regla que la persona tiene que sostener en la cabeza mientras trabaja
+   * —«acuérdate de estrechar el filtro o se quedan fuera»— es la misma forma
+   * de fallo que este proyecto persigue en todas partes, sólo que escrita en
+   * la pantalla en vez de escondida en el código.
+   *
+   * Que se pinten TODOS se mide en `test-lista-materiales-visible.js`, con el
+   * navegador abierto y contando filas de verdad. Aquí sólo se cierra la
+   * puerta a que el tope vuelva por descuido. */
   const lista = A.fnSrc(html, '_filterMatList') || '';
-  m.check('avisa de las que quedan fuera del tope',
-    /not on screen/.test(lista) && /narrow the filter/.test(lista), lista.slice(-400));
+  m.check('ya no hay tope de pintado en la lista de materiales',
+    !/slice\(0,\s*80\)/.test(lista) && !/not on screen/.test(lista), lista.slice(-400));
 }
 
 m.fin();

@@ -1485,7 +1485,40 @@
     .packs-count{font-size:.75rem;font-weight:700;background:#DBEAFE;color:var(--accent2);border-radius:var(--r-pildora);padding:var(--pad-pildora)}
     .packs-note,.packs-empty{font-size:.78rem;color:var(--muted);margin:0 0 var(--sp-3);line-height:1.45}
     .packs-empty{margin-bottom:0}
-    .packs-list{display:flex;flex-direction:column;gap:.3rem}
+    /* ── POR QUÉ ESTE PANEL TIENE TOPE Y SCROLL PROPIO ──
+     *
+     * Jose, 31/12, con dos capturas: en su cuenta demo la lista de materiales
+     * se ve y en OX no se ve NADA, y la única diferencia entre las dos es que
+     * en OX hay más packs. Medido en el navegador, con sus dos casos:
+     *
+     *     2 packs (demo) → panel 168 px, lista 205 px   se ve
+     *    17 packs (OX)   → panel 753 px, lista   0 px   no se ve
+     *    30 packs        → panel 1260 px, lista  0 px   no se ve
+     *
+     * La lista SÍ se pintaba —las 80 filas estaban en el HTML— con cero
+     * píxeles de alto. Por eso no había ni barra de scroll que diera la pista:
+     * no faltaban los materiales, estaba aplastada la caja que los contiene.
+     *
+     * La causa: `#settingsTabContent` es una columna flexible y `.mat-list`
+     * dice `flex:1;min-height:0` para quedarse con lo que sobre. Pero el
+     * tamaño mínimo automático de una pieza flexible es el de SU CONTENIDO, y
+     * este panel no tenía tope: con 17 packs su mínimo eran 753 px, no cedía
+     * un píxel, y lo que sobraba era nada.
+     *
+     * `min-height:0` en el panel le quita ese suelo; el tope y el scroll van en
+     * la lista de dentro, para que el título y el botón de añadir no se vayan
+     * nunca con el scroll.
+     *
+     * El tope es `min(7rem, 20vh)`, que son dos medidas y hacen falta las dos:
+     * `7rem` fija CUÁNTOS packs se ven —unos tres— y no deja que en una
+     * pantalla grande el panel crezca a costa de los materiales, que es a lo
+     * que se viene a esta pestaña; `20vh` lo recorta más todavía en una ventana
+     * baja, donde siete rem serían casi todo lo que hay. Los valores salen de
+     * medir, no de elegir: con 7rem el reparto en OX queda en 207 px de packs y
+     * 166 px de lista, que es prácticamente lo mismo que ve la demo (168 y
+     * 205). Y 17 packs o 30 dan ya el mismo resultado, que era el objetivo. */
+    .packs-panel{min-height:0}
+    .packs-list{display:flex;flex-direction:column;gap:.3rem;max-height:min(7rem,20vh);overflow-y:auto}
     .packs-row{display:flex;align-items:center;gap:var(--sp-3);background:var(--card);border:1px solid var(--border);
                border-radius:6px;padding:.35rem var(--sp-3);flex-wrap:wrap}
     .packs-name{font-weight:600;font-size:.84rem;flex:1;min-width:8rem}
@@ -3255,7 +3288,7 @@
     /* ── Phone/tablet: bell in the topbar instead of the hover deck ── */
     .cfg-bell{display:none;position:relative;background:rgba(255,255,255,.12);border:none;color:#fff;border-radius:8px;width:38px;height:34px;font-size:1rem;cursor:pointer;align-items:center;justify-content:center}
     .cfg-bell-count{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#fff;font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--navy)}
-    .cfg-bell-panel{display:none;position:fixed;top:60px;right:12px;left:12px;max-width:380px;margin-left:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh-3);z-index:var(--z-bell);max-height:70vh;overflow-y:auto}
+    .cfg-bell-panel{display:none;position:fixed;top:60px;right:12px;left:12px;max-width:380px;margin-left:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh-3);z-index:var(--z-bell);max-height:min(7rem,20vh);overflow-y:auto}
     .cfg-bell-panel.show{display:block}
     .cfg-bell-hdr{display:flex;justify-content:space-between;align-items:center;padding:var(--sp-4) .8rem;border-bottom:1px solid var(--border);font-size:.8rem;font-weight:700;color:var(--text);position:sticky;top:0;background:var(--card)}
     .cfg-bell-hdr button{background:none;border:none;color:var(--muted);font-size:var(--fs-xl);cursor:pointer}
@@ -7114,7 +7147,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'e7fc4f82';
+var APP_BUILD = '27ebd92a';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -24772,12 +24805,29 @@ function _filterMatList() {
     return;
   }
 
-  /* LAS 80 SON UN TOPE DE PINTADO, Y AHORA IMPORTA MÁS QUE ANTES. La barra sólo
-   * ve las casillas que están EN PANTALLA, así que «Select all» con 120
-   * resultados marcaría 80 y diría 80 — un resultado parcial con cara de
-   * completo. Por eso el aviso de abajo dice cuántas quedan fuera y qué hacer,
-   * en vez del viejo «Showing first 80». */
-  cont.innerHTML = filtered.slice(0, 80).map(function(m, i) {
+  /* SE PINTAN TODOS. NO HAY TOPE, Y NO LO HAY A PROPÓSITO.
+   *
+   * Había uno de 80 que heredé y di por bueno sin medirlo. Jose, 31/12: «en la
+   * demo que sí muestra la lista sólo muestra 80 materiales». Lo medí entonces,
+   * en el navegador, pintando la lista entera de golpe:
+   *
+   *     200 materiales →  6 ms      800 →  26 ms
+   *     400 materiales → 12 ms    2.000 →  66 ms
+   *
+   * Sesenta y seis milisegundos para dos mil. El tope no compraba nada.
+   *
+   * Y costaba algo que no se ve: la barra lee las casillas que están EN
+   * PANTALLA, así que con 120 resultados «Select all» marcaba 80, decía 80, y
+   * movía 80 — un resultado parcial con cara de completo. Había un aviso
+   * escrito explicándolo, que es la señal de que algo está mal: un aviso bien
+   * redactado sigue siendo una regla que la persona tiene que sostener en la
+   * cabeza mientras trabaja. Lo que marcas es lo que se mueve, y ya no hay
+   * número a partir del cual eso deje de ser verdad.
+   *
+   * Si algún día una lista crece hasta que esto se note, lo que toca es pintar
+   * sólo lo visible —no cortar en seco—, porque cortar cambia lo que la acción
+   * hace, y eso es lo que no puede volver a pasar. */
+  cont.innerHTML = filtered.map(function(m, i) {
     return '<div class="mat-item" id="mat-'+i+'" data-name="'+_he(m.name)+'" data-cat="'+_he(m.category)+'">' +
       '<input type="checkbox" class="mat-pick" data-val="'+_he(m.name)+'" data-cat="'+_he(m.category)+'" ' +
              'title="Tick to rename, move or merge">' +
@@ -24785,12 +24835,7 @@ function _filterMatList() {
       '<span class="mat-item-name">'+_he(m.name)+'</span>' +
       '<span style="color:var(--muted);font-size:.7rem">'+m.count+' rows</span>' +
     '</div>';
-  }).join('') + (filtered.length > 80
-    ? '<p style="font-size:.75rem;color:var(--amber);padding:.5rem">' +
-      'Showing the first 80 of ' + filtered.length + '. The other ' +
-      (filtered.length - 80) + ' are not on screen, so they will not be ' +
-      'included — narrow the filter until they all fit.</p>'
-    : '');
+  }).join('');
 
   /* FILTRAR NO DESMARCA, pero lo que deja de verse deja de contar: la barra
    * lee las casillas que hay EN PANTALLA, igual que en las demás listas. Un
