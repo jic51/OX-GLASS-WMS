@@ -407,6 +407,149 @@
        screens; a phone stacks the same three lines too now. */
     .topbar-brand{flex-direction:column;align-items:flex-start;gap:3px}
     .brand-mark{align-items:flex-start}
+    /* ══════════════════════════════════════════════════════════════════════
+       EL MENÚ LATERAL  ·  Jose, 31/12, con una captura: «menú lateral
+       izquierdo con el nombre de la bodega arriba y al final el nombre del
+       usuario, exactamente así, que se pueda desplegar y volver a guardar».
+
+       ── POR QUÉ ESTO ES SÓLO CSS Y CASI NADA DE MARCADO ──
+
+       La barra de arriba ya tenía las tres piezas en el orden bueno: la marca,
+       las pestañas y la cuenta. Un menú lateral es LO MISMO puesto en
+       vertical. Así que no se ha escrito una navegación nueva: se gira la que
+       hay. Eso importa porque `showTab` pinta el activo buscando
+       `.nav button`, y `_syncBrandWidth` mide esos mismos botones — si la
+       navegación fuera otra, esos dos se quedarían hablando de la vieja, que
+       es exactamente «dos cosas que tienen que coincidir sin que nada lo
+       obligue».
+
+       ── POR QUÉ 1024 Y NO 769 ──
+
+       Porque un menú lateral de 212 px en una ventana de 800 deja 580 para la
+       tabla de movimientos, que tiene doce columnas. A 1024 sobra. Por debajo
+       de eso la app se queda EXACTAMENTE como estaba, con su barra arriba: el
+       teléfono no entra en este cambio, y su pantalla se decide aparte.
+
+       ── LO QUE SE PLIEGA ──
+
+       Al plegar se va el texto y queda el icono. El ancho lo lleva una
+       variable (`--side-w`) que usan el menú y el hueco del contenido a la
+       vez, así que no hay dos números que mantener iguales a mano. */
+    :root{--side-w:212px;--side-w-mini:58px}
+
+    /* ESTO VA ANTES DEL BLOQUE, Y NO DESPUÉS. Lo escribí detrás la primera vez
+     * y el menú salió sin botón de plegar y sin nombre de usuario: una regla
+     * `@media` NO suma especificidad, así que un `display:none` posterior con
+     * la misma especificidad gana dentro del bloque igual que fuera. Aquí
+     * delante, lo de dentro del `@media` lo pisa, que es lo que se quiere. */
+    .side-burger,.side-user,.nav-grp{display:none}
+    /* Y LOS ICONOS TAMPOCO EXISTEN FUERA DEL MENÚ LATERAL. Se me olvidó
+     * esconderlos y `test-header-merge` lo cazó a 769 y 768 px: en la barra
+     * horizontal cada icono ensanchaba su pestaña, las cinco se iban a una
+     * segunda línea y la última acababa encima del avatar. En una fila de
+     * pestañas el icono no añade nada; en una columna es lo que queda al
+     * plegar. */
+    .nav-ic{display:none}
+
+    @media (min-width:1024px){
+      body{padding-left:var(--side-w);transition:padding-left .16s ease}
+      body.side-mini{padding-left:var(--side-w-mini)}
+
+      .topbar{position:fixed;left:0;top:var(--tb-alto);bottom:0;
+              width:var(--side-w);padding:0;gap:0;
+              border-bottom:0;border-right:1px solid rgba(255,255,255,.1);
+              /* `overflow:visible` Y NO `hidden`. Lo puse en `hidden` para que
+               * el texto no asomara durante la animación de plegado, y con eso
+               * recorté la ventana del menú de cuenta entera: mide 320 px de
+               * ancho y vive dentro de una columna de 212, así que cualquier
+               * recorte en el padre se la come. Medido en el navegador: salía
+               * con 2 px de alto y fuera de la pantalla. El texto ya se va solo
+               * con `display:none`, que no necesita recorte. */
+              overflow:visible;transition:width .16s ease}
+      body.side-mini .topbar{width:var(--side-w-mini)}
+
+      /* La marca arriba, con el botón de plegar a su derecha. */
+      .topbar-row1{flex-wrap:nowrap;gap:6px;padding:.7rem .7rem;
+                   border-bottom:1px solid rgba(255,255,255,.1);min-height:58px}
+      .topbar-brand{min-width:0;flex:1}
+      #appTitle{font-size:var(--fs-xl);line-height:1.2;overflow:hidden;
+                text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+      .side-burger{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;
+                   border:1px solid rgba(255,255,255,.18);background:transparent;
+                   color:rgba(255,255,255,.72);border-radius:var(--r-btn);cursor:pointer;
+                   font-size:var(--fs-md);line-height:1;padding:0;font-family:inherit}
+      .side-burger:hover{background:rgba(255,255,255,.1);color:#fff}
+
+      /* La fila de pestañas deja de ser una rejilla de tres columnas y pasa a
+         ser la columna entera: navegación arriba, cuenta empujada al fondo. */
+      .topbar-row2{display:flex;flex-direction:column;align-items:stretch;
+                   flex:1;min-height:0;gap:0;padding:0}
+      .topbar-row2 .nav{grid-column:auto;justify-self:auto;
+                        flex-direction:column;flex-wrap:nowrap;gap:1px;
+                        background:transparent;padding:.45rem .4rem;
+                        flex:1;min-height:0;overflow-y:auto;max-width:none}
+      .nav-grp{display:block;font-size:var(--fs-2xs);font-weight:700;letter-spacing:.09em;
+               text-transform:uppercase;color:rgba(255,255,255,.38);
+               padding:.75rem .55rem .25rem;white-space:nowrap}
+      .nav button{display:flex;align-items:center;gap:.6rem;width:100%;
+                  text-align:left;padding:.46rem .55rem;font-size:var(--fs-base);
+                  border-radius:var(--r-btn);white-space:nowrap;min-height:0}
+      .nav-ic{display:block;flex:0 0 18px;text-align:center;font-size:var(--fs-xl);opacity:.8}
+      .nav button.active .nav-ic{opacity:1}
+      .nav-tx{overflow:hidden;text-overflow:ellipsis}
+
+      /* La cuenta, al fondo. El círculo de siempre sigue ahí —es el avatar— y
+         a su lado aparecen el nombre y el rol, que en la barra de arriba
+         están escritos pero escondidos. */
+      .topbar-tools{grid-column:auto;justify-self:auto;
+                    flex-direction:column;align-items:stretch;gap:0;
+                    border-top:1px solid rgba(255,255,255,.1);padding:.5rem .5rem}
+      .tools-primary{gap:.5rem}
+      .acct-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:.5rem}
+      .side-user{display:flex;align-items:center;gap:.4rem;flex:1;min-width:0;
+                 background:transparent;border:0;padding:.2rem .1rem;cursor:pointer;
+                 color:inherit;font-family:inherit;text-align:left}
+      .side-user-tx{flex:1;min-width:0;display:block}
+      .side-user-nm{display:block;font-size:var(--fs-md);font-weight:650;color:#fff;
+                    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .side-user-rl{display:block;font-size:var(--fs-xs);color:rgba(255,255,255,.5);
+                    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .side-user-ch{color:rgba(255,255,255,.45);font-size:var(--fs-xs);flex:0 0 auto}
+      .side-user:hover .side-user-ch{color:#fff}
+
+      /* El menú de cuenta abre HACIA ARRIBA. Abajo del todo no hay sitio
+         debajo, y el de siempre se colocaba a `top:calc(100% + 12px)` — o sea,
+         fuera de la pantalla.
+         `.topbar .acct-menu` y no `.acct-menu` a secas: la regla base vive
+         1.400 líneas MÁS ABAJO en esta misma hoja, y a igual especificidad
+         gana la última, esté o no dentro de un `@media`. Lo medí: salía con
+         `top:46px` y `bottom:44px` a la vez, que entre los dos dejaban el menú
+         en DOS píxeles de alto. Dos clases le ganan a una, venga de donde
+         venga. */
+      .topbar .acct-menu{top:auto;bottom:calc(100% + 10px);left:0;right:auto}
+
+      /* PLEGADO: se va el texto, queda el icono, todo al centro. */
+      body.side-mini .nav-tx,
+      body.side-mini .nav-grp,
+      body.side-mini .side-user,
+      body.side-mini .topbar-brand,
+      body.side-mini .brand-mark{display:none}
+      body.side-mini .topbar-row1{justify-content:center;padding:.7rem .3rem}
+      body.side-mini .nav button{justify-content:center;padding:.5rem 0}
+      body.side-mini .nav-ic{flex:0 0 auto}
+      body.side-mini .topbar-tools{padding:.5rem .3rem}
+      body.side-mini .tools-primary{flex-direction:column;gap:.4rem}
+      body.side-mini .acct-wrap{flex:0 0 auto;justify-content:center}
+      body.side-mini .topbar .acct-menu{left:calc(100% + 8px)}
+
+      /* La barra superior tenía una variante «fundida» que coloca la marca en
+         absoluto. Aquí no aplica nunca — y además _syncBrandWidth deja de
+         ponerla, ver su comentario. Esta regla es el cinturón por si alguien
+         la añade a mano. */
+      .topbar.merged .topbar-row1{position:static;transform:none}
+      .container{max-width:1500px}
+    }
+
     @media (min-width:769px){
       /* Jose (v9.89, image reference): the brand block used to sit in its own
          full-width row above the tabs, leaving that whole row mostly empty
@@ -5240,14 +5383,31 @@
       <span id="jsVersionTag" class="ver-tag ver-bad">JS NOT LOADED</span>
     </div>
   </div>
+  <!-- PLEGAR Y DESPLEGAR. Va AQUÍ, hermano de `.topbar-brand` y no dentro: el
+       bloque de la marca es una columna —nombre, luego la insignia de Acopio—,
+       así que metido ahí el botón salía DEBAJO del nombre en vez de a su
+       derecha. Lo vi en la primera captura del navegador, no leyendo el CSS.
+       Sólo existe en el menú lateral; en la barra de arriba el CSS lo esconde,
+       porque ahí no hay nada que plegar. Lo que se recuerda es la decisión, no
+       el estado: ver _sideToggle. -->
+  <button class="side-burger" id="sideBurger" onclick="_sideToggle()"
+          aria-label="Collapse menu" title="Collapse menu">☰</button>
   </div>
  <div class="topbar-row2">
   <div class="nav">
-   <button id="btn-dashboard" class="active">Stock Dashboard</button>
-   <button id="btn-movements">Movements &amp; History</button>
-   <button id="btn-projects">Project View</button>
-   <button id="btn-warehouse">Warehouse Map</button>
-   <button id="btn-incoming">📦 Incoming</button>
+   <!-- LOS TÍTULOS DE GRUPO SÓLO EXISTEN EN EL MENÚ LATERAL.
+        En la barra de arriba están ahí pero el CSS los esconde, porque en una
+        fila horizontal no significan nada. Van DENTRO de `.nav` a propósito:
+        `showTab` busca `.nav button` para pintar el activo, y un `<div>` no es
+        un `<button>`, así que añadirlos no toca ese contrato. Lo mismo vale
+        para `_syncBrandWidth`, que mide los mismos botones. -->
+   <div class="nav-grp">General</div>
+   <button id="btn-dashboard" class="active"><span class="nav-ic">▦</span><span class="nav-tx">Stock Dashboard</span></button>
+   <button id="btn-movements"><span class="nav-ic">⇅</span><span class="nav-tx">Movements &amp; History</span></button>
+   <button id="btn-projects"><span class="nav-ic">▤</span><span class="nav-tx">Project View</span></button>
+   <div class="nav-grp">Warehouse</div>
+   <button id="btn-warehouse"><span class="nav-ic">◉</span><span class="nav-tx">Warehouse Map</span></button>
+   <button id="btn-incoming"><span class="nav-ic">📦</span><span class="nav-tx">Incoming</span></button>
   </div>
   <div class="topbar-tools">
    <div class="tools-primary">
@@ -5260,6 +5420,17 @@
     <div class="acct-wrap" id="acctWrap">
       <button class="acct-btn tip" id="acctBtn" onclick="toggleAccountMenu(event)" data-tip="Your account">
         <span id="acctInitials">·</span>
+      </button>
+      <!-- El nombre y el rol que van al final del menú lateral. Sólo se ven
+           ahí; en la barra de arriba el CSS los esconde y queda el círculo de
+           siempre. Van dentro de `.acct-wrap` para que pulsarlos abra el mismo
+           menú de cuenta que el círculo — son la misma puerta, más ancha. -->
+      <button class="side-user" id="sideUserBtn" onclick="toggleAccountMenu(event)">
+        <span class="side-user-tx">
+          <span class="side-user-nm" id="sideUserName">Loading…</span>
+          <span class="side-user-rl" id="sideUserRole"></span>
+        </span>
+        <span class="side-user-ch">⌃</span>
       </button>
       <div class="acct-menu" id="acctMenu">
         <div class="acct-head">
@@ -7147,7 +7318,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '27ebd92a';
+var APP_BUILD = '83903ebe';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -9719,10 +9890,56 @@ function _syncCabecera(){
   window.addEventListener('resize', alScroll, { passive: true });
 })();
 
+/* EL ANCHO A PARTIR DEL CUAL LA NAVEGACIÓN ES UN MENÚ LATERAL.
+ *
+ * Está escrito UNA vez, aquí, y el CSS lo repite en su `@media`. Son dos
+ * sitios y no hay forma de que el navegador los ate, así que lo que los
+ * mantiene iguales es `test-menu-lateral`, que mide los dos y falla si se
+ * separan. Es la única manera honesta: una constante de JavaScript no puede
+ * entrar en una regla `@media`. */
+var SIDE_MIN = 1024;
+function _sideOn(){ return window.innerWidth >= SIDE_MIN; }
+
+/* PLEGAR Y DESPLEGAR.
+ *
+ * Lo que se guarda es LA DECISIÓN de Jose, no el estado de la pantalla: si
+ * plegó el menú, sigue plegado mañana. Se guarda en `localStorage`, que en el
+ * iframe de Apps Script puede estar capado —pasa en algunos navegadores con
+ * cookies de terceros bloqueadas—, así que todo va dentro de un `try`: si no
+ * se puede guardar, el menú sigue funcionando y sólo se olvida. Un menú que
+ * revienta por no poder recordar sería peor que uno que no recuerda. */
+function _sideToggle(){
+  var mini = document.body.classList.toggle('side-mini');
+  try { localStorage.setItem('acopio.side', mini ? 'mini' : 'full'); } catch (e) {}
+  var b = document.getElementById('sideBurger');
+  if (b){
+    b.setAttribute('title', mini ? 'Expand menu' : 'Collapse menu');
+    b.setAttribute('aria-label', mini ? 'Expand menu' : 'Collapse menu');
+  }
+  /* El mapa y las gráficas se dibujan contra el ancho que había. Se les avisa
+   * cuando la animación ha terminado, no antes, o se redibujan contra un ancho
+   * a medio camino. */
+  setTimeout(function(){
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  }, 200);
+}
+
+function _sideRestore(){
+  try {
+    if (localStorage.getItem('acopio.side') === 'mini') document.body.classList.add('side-mini');
+  } catch (e) {}
+}
+
 function _syncBrandWidth(){
   var brandEl = document.querySelector('.topbar-brand');
   var topbarEl = document.querySelector('.topbar');
   if (!brandEl || !topbarEl) return;
+  /* CON MENÚ LATERAL NO HAY NADA QUE FUNDIR. La variante «merged» junta la
+   * marca con las pestañas en una sola fila horizontal; en una columna eso no
+   * quiere decir nada, y su `position:absolute` sacaría la marca de su sitio.
+   * Se sale antes de medir: medir para nada cuesta un reflujo por cada cambio
+   * de tamaño de ventana. */
+  if (_sideOn()) { topbarEl.classList.remove('merged'); return; }
   var box = brandEl.getBoundingClientRect();
   document.documentElement.style.setProperty('--brand-w', box.width + 'px');
   // Height as well as width, and for the same reason: the merged bar reserves
@@ -38107,6 +38324,11 @@ document.addEventListener('DOMContentLoaded', function(){
   // window may be clicked, tabbed into or scrolled.
   _initModalShield();
 
+  /* ANTES de _syncBrandWidth, no después: plegado y desplegado son anchos
+   * distintos, y medir la marca antes de saber cuál de los dos toca es medir
+   * la de la otra forma. */
+  _sideRestore();
+
   // Before the real company name arrives, so the header-merge decision
   // (see _syncBrandWidth) already has something to measure instead of
   // defaulting to "not merged" for the first paint.
@@ -39958,6 +40180,20 @@ function _setAccountIdentity(name, email, role, stale){
 
   var nm = document.getElementById('acctName');
   if (nm) nm.textContent = (name && String(name).trim()) ? name : (email || '');
+
+  /* EL MISMO NOMBRE, ABAJO DEL MENÚ LATERAL.
+   *
+   * Jose pidió el nombre del usuario al final del menú, como en su imagen. Se
+   * escribe AQUÍ, en la misma función y de la misma variable que el del menú
+   * de cuenta, y no en un sitio aparte: dos sitios que escriben el nombre son
+   * dos sitios que pueden decir cosas distintas, que es el fallo que este
+   * proyecto persigue en todas partes. En la barra de arriba estos elementos
+   * existen igual y el CSS los esconde; no hay una rama para cada forma. */
+  var sdN = document.getElementById('sideUserName');
+  if (sdN) sdN.textContent = (name && String(name).trim()) ? name : (email || '');
+  var sdR = document.getElementById('sideUserRole');
+  if (sdR) sdR.textContent = role ? _displayRole(role) : '';
+
   var em = document.getElementById('acctEmail');
   if (em) em.textContent = (name && String(name).trim()) ? (email || '') : '';
 

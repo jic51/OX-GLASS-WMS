@@ -40,6 +40,7 @@ node tools/test-account-tooltip-delay.js
 node tools/test-bell-tooltip-collision.js
 node tools/test-rowmode-stable.js
 node tools/test-header-merge.js
+node tools/test-menu-lateral.js
 node tools/test-sysactivity-dismiss.js
 node tools/test-morning-arrived.js
 node tools/test-legal-sync.js
@@ -1223,6 +1224,7 @@ come back from — is invisible to both. Those get a browser test.
   that the deck's limit is still spent on live cards instead of being
   starved by old dismissals, and that the two consumers genuinely disagree
   — deck filters on `dismissed`, Settings does not.
+- `test-menu-lateral.js` — **mide píxeles en un navegador a cinco anchos, y no lee el CSS.** Jose, 31/12: *"menú lateral izquierdo con el nombre de la bodega arriba y al final el nombre del usuario, exactamente así, que se pueda desplegar y volver a guardar"*. Existe porque los tres fallos que tuve escribiéndolo no estaban en ninguna línea que se pudiera leer: el `display:none` de las piezas nuevas puesto DETRÁS del bloque `@media` (una `@media` no suma especificidad, así que ganaba la de detrás y el menú salía sin botón de plegar ni nombre de usuario); un `overflow:hidden` que recortaba la ventana del menú de cuenta, de 320 px de ancho dentro de una columna de 212; y la regla base de `.acct-menu`, que vive 1.400 líneas más abajo y le ganaba a mi `bottom:`, dejando `top:` y `bottom:` puestos a la vez y el menú en DOS píxeles de alto, fuera de la pantalla. Comprueba la columna, el orden marca→navegación→usuario, que el contenido no se solape, que el menú de cuenta abra hacia arriba y quepa entero, que se pliegue y se desplegue y que la decisión se recuerde — y, lo que más importa, **que por debajo de 1024 px la app siga exactamente como estaba**, que es lo que un cambio así rompe de verdad: el primer intento dejaba los iconos nuevos visibles en la barra horizontal, las pestañas se iban a una segunda línea y la última acababa encima del avatar. También ata los tres sitios donde está escrito el ancho de corte (esta prueba, el `@media` y `SIDE_MIN`), que el navegador no puede atar solo. Verificada al revés: con el menú sin `position:fixed` da 4 rojas
 - `test-header-merge.js` — the topbar header compaction (v9.89, from Jose's
   annotated screenshot): on a wide screen the brand block (logo/company name/
   Acopio badge) sits beside the tabs instead of in its own mostly-empty row
