@@ -76,6 +76,23 @@ function check(label, cond) {
     await page.goto('file://' + f);
     await page.waitForTimeout(400);
 
+    /* ESTA PRUEBA ES SOBRE EL HEADER, ASÍ QUE SE MIDE DONDE HAY HEADER.
+     *
+     * Desde la pantalla Home del teléfono no hay barra de arriba: Home trae su
+     * propia cabecera —nombre, rol y campana— y la de siempre encima serían
+     * dos navegaciones y dos campanas a la vez. Y en el teléfono la app ABRE
+     * en Home, así que sin esta línea los dos anchos de teléfono medían una
+     * barra escondida y daban top=0 contra los 46 y 91 px que reservaban los
+     * avisos. No es que la barra se hubiera despegado: es que no estaba.
+     *
+     * Que Home no tenga barra lo comprueba `test-telefono-home`, que es su
+     * sitio. Aquí se va a Stock, que es la pantalla con barra más parecida a
+     * la que esta prueba medía antes de que Home existiera. */
+    await page.evaluate(() => {
+      try { showTab('dashboard', 'btn-dashboard'); } catch (e) {}
+    });
+    await page.waitForTimeout(150);
+
     // La página de prueba no trae movimientos, así que no es lo bastante alta
     // para hacer scroll. Se le añade alto de verdad — no se falsea el scroll
     // con scrollTo sobre un documento corto, que no probaría nada.

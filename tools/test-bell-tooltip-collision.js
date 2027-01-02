@@ -65,6 +65,14 @@ function check(label, cond) {
     const page = await browser.newPage({ viewport: { width: 375, height: 700 } });
     page.on('pageerror', e => pageErrors.push(e.message));
     await page.goto('file://' + f);
+    /* LA APP ABRE EN HOME EN EL TELÉFONO, y Home esconde la barra de arriba:
+     * trae su propia cabecera con nombre, rol y campana. El avatar de la barra
+     * deja de existir a 375 px y esta prueba se quedaba esperándolo. Se va a
+     * Stock, que es la pantalla con barra. Que Home no la tenga lo comprueba
+     * `test-telefono-home`. */
+    await page.evaluate(() => { try { showTab('dashboard','btn-dashboard'); } catch(e){} });
+    await page.waitForTimeout(150);
+
     await page.waitForTimeout(300);
     // give the bell something to badge, so it actually renders (otherwise it's visibility:hidden)
     await page.evaluate(() => {
@@ -105,6 +113,14 @@ function check(label, cond) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     page.on('pageerror', e => pageErrors.push('1280px: ' + e.message));
     await page.goto('file://' + f);
+    /* LA APP ABRE EN HOME EN EL TELÉFONO, y Home esconde la barra de arriba:
+     * trae su propia cabecera con nombre, rol y campana. El avatar de la barra
+     * deja de existir a 375 px y esta prueba se quedaba esperándolo. Se va a
+     * Stock, que es la pantalla con barra. Que Home no la tenga lo comprueba
+     * `test-telefono-home`. */
+    await page.evaluate(() => { try { showTab('dashboard','btn-dashboard'); } catch(e){} });
+    await page.waitForTimeout(150);
+
     await page.waitForTimeout(300);
     await page.hover('#acctBtn');
     await page.waitForTimeout(300);

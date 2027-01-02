@@ -70,6 +70,20 @@ function medir(pagina, ancho, alto) {
       marca: r('.topbar-row1'), cuenta: r('.topbar-tools'),
       caja: r('.container'),
       burger: rid('sideBurger'), usuario: rid('sideUserBtn'),
+      /* El punto de conexión medido CONTRA el avatar, no en coordenadas de la
+       * pantalla: lo que Jose pidió es una relación entre dos cosas («pegado
+       * al avatar»), y un par de números absolutos daría verde con el menú
+       * entero movido de sitio. */
+      punto: (() => {
+        const c = document.getElementById('connBtn');
+        const a = document.getElementById('acctBtn');
+        if (!c || !a) return null;
+        const p = c.getBoundingClientRect(), v = a.getBoundingClientRect();
+        return { dcho: Math.round(p.right - v.right),
+                 abajo: Math.round(p.bottom - v.bottom),
+                 ancho: Math.round(p.width),
+                 dentro: p.left > v.left && p.top > v.top };
+      })(),
       nBotones: botones.length,
       /* Vertical de verdad: el segundo botón EMPIEZA más abajo que el primero.
        * Comparar sólo `flex-direction` sería leer el CSS otra vez. */
@@ -115,6 +129,25 @@ function medir(pagina, ancho, alto) {
   m.check('los títulos de grupo se ven sólo aquí',
     g.grupos >= 2, g.grupos + ' grupos');
 
+  /* ── 1b · EL PUNTO DE CONEXIÓN ─────────────────────────────────────────── */
+  m.seccion('1b · el punto de conexión va pegado al avatar');
+
+  /* Jose, 02/01, con la captura y los dos círculos rodeados a mano: lo quiere
+   * en la esquina de abajo a la derecha del avatar, no suelto a su izquierda.
+   * Se mide la relación entre los dos, no la posición del punto: «pegado al
+   * avatar» es una relación, y dos coordenadas absolutas darían verde aunque
+   * el menú entero se hubiera movido de sitio. */
+  m.check('el punto existe y cae DENTRO de la caja del avatar, no a su lado',
+    g.punto && g.punto.dentro === true, JSON.stringify(g.punto));
+  m.check('…y a ras de la esquina de abajo a la derecha',
+    g.punto && Math.abs(g.punto.dcho) <= 2 && Math.abs(g.punto.abajo) <= 2,
+    g.punto ? ('derecha ' + g.punto.dcho + ' · abajo ' + g.punto.abajo) : '—');
+  m.check('…y lleva su anillo: sin él se confunde con el color del avatar',
+    await p1.evaluate(() => {
+      const b = getComputedStyle(document.getElementById('connBtn')).borderTopWidth;
+      return parseFloat(b) >= 1.5;
+    }), 'borde');
+
   /* ── 2 · EL MENÚ DE CUENTA, QUE ABAJO DEL TODO NO TIENE SITIO DEBAJO ───── */
   m.seccion('2 · el menú de cuenta abre hacia arriba y cabe entero');
 
@@ -153,6 +186,13 @@ function medir(pagina, ancho, alto) {
     'icono ' + gp.iconoAncho + ' px · ' + gp.nBotones + ' botones');
   m.check('…y el nombre del usuario desaparece',
     !gp.usuario || gp.usuario.w === 0, JSON.stringify(gp.usuario));
+  /* Plegado el avatar queda CENTRADO en vez de pegado a la izquierda, así que
+   * el punto se mide desde otro sitio. Es la parte que se rompe sola si algún
+   * día cambia el ancho plegado, y por eso se comprueba en los dos estados. */
+  m.check('…y el punto de conexión sigue pegado a la misma esquina',
+    gp.punto && gp.punto.dentro === true &&
+    Math.abs(gp.punto.dcho) <= 2 && Math.abs(gp.punto.abajo) <= 2,
+    JSON.stringify(gp.punto));
 
   await p1.click('#sideBurger');
   await p1.waitForTimeout(400);

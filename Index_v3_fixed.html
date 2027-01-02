@@ -435,7 +435,13 @@
        Al plegar se va el texto y queda el icono. El ancho lo lleva una
        variable (`--side-w`) que usan el menú y el hueco del contenido a la
        vez, así que no hay dos números que mantener iguales a mano. */
-    :root{--side-w:212px;--side-w-mini:58px}
+    :root{--side-w:212px;--side-w-mini:58px;
+          /* EL DIÁMETRO DEL AVATAR, UNA VEZ. Lo lee `.acct-btn` para su
+           * tamaño y lo lee el punto de conexión para saber dónde está la
+           * esquina de abajo a la derecha del círculo. Escrito dos veces
+           * serían dos números que se separan el día que uno cambie, y el
+           * punto se iría flotando a un lado sin que nadie lo tocara. */
+          --avatar:34px}
 
     /* ESTO VA ANTES DEL BLOQUE, Y NO DESPUÉS. Lo escribí detrás la primera vez
      * y el menú salió sin botón de plegar y sin nombre de usuario: una regla
@@ -506,6 +512,47 @@
                     border-top:1px solid rgba(255,255,255,.1);padding:.5rem .5rem}
       .tools-primary{gap:.5rem}
       .acct-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:.5rem}
+
+      /* EL PUNTO DE CONEXIÓN, PEGADO AL AVATAR.
+       *
+       * Jose, con una captura y los dos círculos rodeados: lo quiere en la
+       * esquina de abajo a la derecha del avatar, no suelto a su izquierda.
+       * Tiene razón y no es gusto: suelto, el punto es un objeto más que hay
+       * que aprender; pegado, es el estado DE esa persona, que es lo que
+       * significa. Es además como lo pintan todas las apps donde ya se sabe
+       * leer sin que nadie lo explique.
+       *
+       * Sale del flujo y se ancla al círculo. El horizontal se mide desde el
+       * borde izquierdo del contenedor, donde empieza el avatar. El vertical
+       * NO: se mide desde el centro, porque el contenedor es tan alto como el
+       * nombre y el rol juntos, que no siempre miden lo que el círculo.
+       * Anclado al centro, el punto queda a ras del borde de abajo del avatar
+       * mida lo que mida el texto de al lado.
+       *
+       * El contenedor es `.tools-primary` y no `.acct-wrap`: el punto es
+       * HERMANO del avatar, no hijo suyo, y un `position:absolute` se ancla al
+       * antepasado colocado más cercano, que sería el menú entero. Sacando el
+       * punto del flujo, el bloque de la cuenta se queda como único hijo y
+       * empieza justo en el borde izquierdo de `.tools-primary` — así que medir
+       * desde ahí es medir desde el avatar. No se mueve el HTML a propósito:
+       * meterlo dentro cambiaría también la barra de abajo de 1024, que en
+       * esta tanda no se toca.
+       *
+       * El anillo va en `border` y no en `box-shadow`, y eso sí es obligado:
+       * los estados «sin conexión» y «datos viejos» laten con `box-shadow`, y
+       * un anillo puesto ahí o se comería el latido o el latido se comería el
+       * anillo. `box-sizing:border-box` para que el borde no engorde el punto,
+       * sino que se coma 2px de su propio color. */
+      .tools-primary{position:relative}
+      .topbar #connBtn{position:absolute;margin:0;z-index:2;
+                       left:calc(var(--avatar) - 13px);
+                       top:50%;margin-top:calc(var(--avatar) / 2 - 13px);
+                       width:13px;height:13px;box-sizing:border-box;
+                       border:2px solid var(--navy)}
+      /* PLEGADO, EL AVATAR ESTÁ CENTRADO, no pegado a la izquierda, así que el
+       * punto se mide desde el centro. Es la misma esquina del mismo círculo;
+       * lo único que cambia es desde dónde se cuenta. */
+      body.side-mini .topbar #connBtn{left:calc(50% + var(--avatar) / 2 - 13px)}
       .side-user{display:flex;align-items:center;gap:.4rem;flex:1;min-width:0;
                  background:transparent;border:0;padding:.2rem .1rem;cursor:pointer;
                  color:inherit;font-family:inherit;text-align:left}
@@ -573,6 +620,180 @@
       body .setup-nudge{left:calc(var(--side-w) + 22px)}
       body.side-mini .setup-nudge{left:calc(var(--side-w-mini) + 22px)}
       .container{max-width:1500px}
+    }
+
+    /* ══ LA PANTALLA HOME Y LA BARRA DE ABAJO — SÓLO TELÉFONO ═══════════════
+     *
+     * Jose, 31/12: *"quiero que la app se vea así en el teléfono… sin tantos
+     * colores diferentes pero que cada parte se vea separada con una sombra y
+     * con líneas de 1 píxel"*.
+     *
+     * DE 769 PX PARA ARRIBA NADA DE ESTO EXISTE. No es que se vea distinto:
+     * la pantalla Home y la barra de abajo se esconden enteras, y por eso las
+     * reglas van aquí como valores por omisión y no al revés. Una `@media` no
+     * suma especificidad, así que lo que esconde tiene que estar ANTES de lo
+     * que enseña — es el mismo fallo que tuve con el menú lateral, y lo
+     * escribo aquí porque este bloque está escrito al lado. */
+    #home,.tabbar{display:none}
+
+    @media (max-width:768px){
+      #home.active{display:block}
+      /* Sólo en el teléfono y sólo en Home. De 769 para arriba Home no existe,
+       * así que esta regla no puede dejar a nadie sin barra en la
+       * computadora. */
+      body.en-home .topbar{display:none}
+      /* PERO LA FRANJA DE AVISOS SÍ SIGUE AHÍ, y era la barra la que le hacía
+       * sitio. Sin esto, «You're offline» se pinta ENCIMA del saludo, que es
+       * exactamente el momento en que uno necesita leer las dos cosas. Se
+       * reserva con la misma variable que escribe `_barraArriba` al medir la
+       * pila: vale 0px cuando no hay ningún aviso, así que en el caso normal
+       * no añade ni un píxel. */
+      body.en-home #home{padding-top:var(--tb-alto)}
+      .tabbar{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;
+              position:fixed;left:0;right:0;bottom:0;z-index:var(--z-topbar);
+              background:var(--card);border-top:1px solid var(--border);
+              /* El hueco de abajo de los teléfonos sin botón. Sin esto, en un
+               * iPhone la fila de iconos queda medio tapada por la barra gris
+               * del sistema y «Incoming» se pulsa mal. */
+              padding-bottom:env(safe-area-inset-bottom,0px);
+              /* Por token, como todo lo demás. `test-escala` cuenta las sombras
+               * sueltas y sólo las deja bajar: cinco nuevas a pelo la habrían
+               * subido de 22 a 26, y el tope está en 21. */
+              box-shadow:var(--sh-1)}
+
+      /* Y SITIO PARA ELLA AL FINAL DE LA PÁGINA. Una barra fija no ocupa
+       * espacio, así que sin este hueco tapa la última fila de cualquier lista
+       * — y la última fila de una lista de movimientos es justo la que se mira
+       * cuando acabas de guardar uno. */
+      body{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+
+      .tb-it{display:flex;flex-direction:column;align-items:center;gap:2px;
+             background:transparent;border:0;padding:.42rem 0 .38rem;
+             cursor:pointer;color:var(--muted);font-family:inherit;
+             min-height:52px;justify-content:center}
+      .tb-ic{font-size:var(--fs-xl);line-height:1}
+      .tb-tx{font-size:var(--fs-2xs);font-weight:600;letter-spacing:.01em}
+      .tb-it.active{color:var(--accent)}
+      .tb-add{display:grid;place-items:center;justify-self:center;
+              width:46px;height:46px;border-radius:50%;border:0;
+              background:var(--accent);color:#fff;font-size:var(--fs-4xl);
+              line-height:1;cursor:pointer;font-family:inherit;
+              box-shadow:var(--sh-2)}
+
+      /* ── La cabecera: tu nombre a un lado, la campana al otro ── */
+      .hm-hdr{display:flex;align-items:center;gap:var(--sp-3);
+              padding:var(--sp-2) 0 var(--sp-5)}
+      .hm-me{display:flex;align-items:center;gap:.55rem;flex:1;min-width:0;
+             background:transparent;border:0;padding:0;cursor:pointer;
+             text-align:left;font-family:inherit;color:inherit}
+      .hm-ava{flex:0 0 var(--avatar);width:var(--avatar);height:var(--avatar);
+              border-radius:50%;background:var(--accent);color:#fff;
+              display:grid;place-items:center;font-weight:800;
+              font-size:var(--fs-md)}
+      .hm-who{min-width:0}
+      .hm-hi{display:block;font-size:var(--fs-lg);font-weight:700;
+             color:var(--text);overflow:hidden;text-overflow:ellipsis;
+             white-space:nowrap}
+      .hm-rl{display:block;font-size:var(--fs-2xs);color:var(--muted);
+             overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .hm-bell{position:relative;flex:0 0 auto;width:38px;height:38px;
+               border-radius:50%;border:1px solid var(--border);
+               background:var(--card);cursor:pointer;display:grid;
+               place-items:center;font-size:var(--fs-base);padding:0}
+      .hm-bell-n{position:absolute;top:-2px;right:-2px;min-width:17px;height:17px;
+                 border-radius:999px;background:var(--bad,#B91C1C);color:#fff;
+                 font-size:var(--fs-2xs);font-weight:700;display:grid;
+                 place-items:center;padding:0 4px;border:2px solid var(--card)}
+
+      /* ── Lo que llega hoy: UNA tarjeta, y por dentro se desliza ── */
+      .hm-today{background:var(--navy);color:#fff;border-radius:14px;
+                padding:var(--sp-5);margin-bottom:var(--sp-5);
+                box-shadow:var(--sh-2)}
+      .hm-today-t{font-size:var(--fs-2xs);letter-spacing:.09em;
+                  text-transform:uppercase;color:rgba(255,255,255,.55);
+                  font-weight:700}
+      .hm-today-n{font-size:var(--fs-4xl);font-weight:800;margin-top:2px}
+      .hm-today-acts{display:flex;gap:var(--sp-3);margin:var(--sp-4) 0}
+      .hm-act{flex:1;min-width:0;min-height:var(--h-btn-md);border-radius:10px;
+              border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);
+              color:#fff;font-size:var(--fs-md);font-weight:650;cursor:pointer;
+              font-family:inherit;white-space:nowrap}
+      .hm-act-in{background:var(--accent);border-color:var(--accent)}
+      /* EL DESLIZADO DE LADO, que es lo que hace que esto quepa. Con cuatro
+       * entregas apiladas esta tarjeta sola llegaría al final de la pantalla y
+       * el buscador quedaría debajo del doblez. `scroll-snap` para que cada
+       * entrega pare entera y no a medias. */
+      .hm-today-list{display:flex;gap:var(--sp-3);overflow-x:auto;
+                     scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+                     padding-bottom:2px}
+      .hm-del{flex:0 0 78%;scroll-snap-align:start;min-width:0;
+              background:rgba(255,255,255,.07);border-radius:10px;
+              padding:.6rem .7rem}
+      .hm-del-s{font-size:var(--fs-md);font-weight:700;overflow:hidden;
+                text-overflow:ellipsis;white-space:nowrap}
+      .hm-del-m{font-size:var(--fs-2xs);color:rgba(255,255,255,.6);
+                overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .hm-del-q{font-size:var(--fs-xs);color:rgba(255,255,255,.85);margin-top:3px}
+      .hm-today-none{font-size:var(--fs-md);color:rgba(255,255,255,.6)}
+
+      /* ── El buscador grande ── */
+      .hm-search{display:flex;align-items:center;gap:.5rem;
+                 background:var(--card);border:1px solid var(--border);
+                 border-radius:12px;padding:0 .8rem;margin-bottom:var(--sp-5);
+                 box-shadow:var(--sh-1)}
+      .hm-search-ic{color:var(--muted);font-size:var(--fs-2xl)}
+      .hm-search-inp{flex:1;min-width:0;border:0;background:transparent;
+                     min-height:46px;font-size:var(--fs-lg);color:var(--text);
+                     font-family:inherit;outline:none}
+      .hm-res{background:var(--card);border:1px solid var(--border);
+              border-radius:12px;margin:calc(var(--sp-5) * -1) 0 var(--sp-5);
+              overflow:hidden}
+
+      /* ── Los tres bloques de adelanto ── */
+      .hm-blk{background:var(--card);border:1px solid var(--border);
+              border-radius:12px;margin-bottom:var(--sp-5);overflow:hidden;
+              box-shadow:var(--sh-1)}
+      .hm-blk-hd{display:flex;align-items:center;justify-content:space-between;
+                 padding:.7rem .85rem .55rem;font-size:var(--fs-md);
+                 font-weight:700;color:var(--text)}
+      .hm-all{background:transparent;border:0;color:var(--accent);
+              font-size:var(--fs-xs);font-weight:650;cursor:pointer;
+              font-family:inherit;padding:.2rem .1rem}
+      .hm-list{display:flex;flex-direction:column}
+      /* La línea de 1 píxel que pidió, y sólo ENTRE filas: una última línea
+       * pegada al borde de la tarjeta se ve como un borde doble. */
+      .hm-row{display:flex;align-items:center;gap:var(--sp-3);
+              padding:.6rem .85rem;border-top:1px solid var(--border)}
+      .hm-list .hm-row:first-child,.hm-res .hm-row:first-child{border-top:0}
+      .hm-row-tx{flex:1;min-width:0}
+      .hm-cat{font-size:var(--fs-2xs);letter-spacing:.07em;text-transform:uppercase;
+              color:var(--muted);font-weight:700}
+      .hm-t-entry{color:var(--ok,#15803D)}
+      .hm-t-exit{color:var(--bad,#B91C1C)}
+      .hm-t-transfer{color:var(--warn,#B45309)}
+      .hm-nm{font-size:var(--fs-base);font-weight:600;color:var(--text);
+             overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .hm-sub{font-size:var(--fs-2xs);color:var(--muted);overflow:hidden;
+              text-overflow:ellipsis;white-space:nowrap}
+      /* La cantidad y la ubicación A LA VISTA, que es lo que pidió con todas
+       * las letras. Van juntas y alineadas a la derecha para que la columna de
+       * números se lea de arriba abajo de un vistazo. */
+      .hm-qty{flex:0 0 auto;text-align:right;display:flex;flex-direction:column;
+              align-items:flex-end;line-height:1.15}
+      .hm-qty b{font-size:var(--fs-2xl);font-weight:800;color:var(--text);
+                font-variant-numeric:tabular-nums}
+      .hm-rack{font-size:var(--fs-2xs);color:var(--muted);font-weight:650}
+      .hm-none{padding:.85rem;font-size:var(--fs-md);color:var(--muted)}
+
+      /* ── El adelanto del mapa ── */
+      .hm-map{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3);
+              padding:0 .85rem .85rem}
+      .hm-cell{border:1px solid var(--border);border-radius:9px;
+               padding:.5rem .4rem;text-align:center;background:var(--bg)}
+      .hm-cell b{display:block;font-size:var(--fs-md);font-weight:700;
+                 color:var(--text)}
+      .hm-cell span{font-size:var(--fs-2xs);color:var(--muted);
+                    font-variant-numeric:tabular-nums}
     }
 
     @media (min-width:769px){
@@ -2038,7 +2259,7 @@
        link and a bug button side by side, which is a lot of furniture to read
        past before getting to the inventory. */
     .acct-wrap{position:relative}
-    .acct-btn{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:var(--accent);color:#fff;font-size:var(--fs-md);font-weight:800;letter-spacing:.02em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:box-shadow .15s,transform .15s;font-family:inherit}
+    .acct-btn{width:var(--avatar);height:var(--avatar);border-radius:50%;border:2px solid rgba(255,255,255,.28);background:var(--accent);color:#fff;font-size:var(--fs-md);font-weight:800;letter-spacing:.02em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:box-shadow .15s,transform .15s;font-family:inherit}
     .acct-btn:hover{transform:scale(1.05)}
     .acct-btn.open{box-shadow:0 0 0 4px rgba(255,255,255,.16)}
     .acct-menu{display:none;position:absolute;right:0;top:calc(100% + 12px);background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--sh-4);width:320px;max-width:calc(100vw - 24px);z-index:600;overflow:hidden;animation:acct-in .16s ease}
@@ -5755,6 +5976,91 @@
 <!-- ══ MAIN CONTENT ══════════════════════════════════════════════════════════ -->
 <div class="container">
 
+  <!-- ══ HOME — SÓLO TELÉFONO ═══════════════════════════════════════════════
+       Jose, 31/12, con una captura de una app de repartos: *"quiero que la app
+       se vea así en el teléfono"*, y luego la lista de qué va en qué orden —
+       arriba su nombre y su rol, al otro lado la campana, una sola tarjeta de
+       lo que llega hoy que se desplaza, un buscador grande, los materiales con
+       la cantidad y la ubicación A LA VISTA, los movimientos, el mapa, y abajo
+       la barra de pestañas.
+
+       ES UNA PANTALLA NUEVA, NO UNA PESTAÑA MÁS. Vive dentro del mismo
+       `.section` de siempre para que `showTab` la abra y la cierre igual que a
+       las otras, sin aprenderse un caso especial; lo único que la distingue es
+       que el CSS la esconde entera de 769 px para arriba. En la computadora no
+       aporta nada: lo que aquí son seis adelantos, allí caben todos a la vez.
+
+       NO SE COPIAN DATOS A NINGÚN SITIO. Cada bloque es un adelanto de una
+       pestaña que ya existe y se pinta de las MISMAS variables (`movements`,
+       `stockData`, `incoming`), así que no hay dos listas que puedan decir
+       cosas distintas. Lo único que añade esta pantalla es el orden. ── -->
+  <div id="home" class="section">
+
+    <div class="hm-hdr">
+      <button class="hm-me" onclick="toggleAccountMenu(event)" aria-label="Your account">
+        <span class="hm-ava" id="hmInitials">·</span>
+        <span class="hm-who">
+          <span class="hm-hi" id="hmHello">Hello</span>
+          <span class="hm-rl" id="hmRole"></span>
+        </span>
+      </button>
+      <button class="hm-bell" id="hmBell" onclick="_hmCampana(event)" aria-label="Notifications">
+        <span class="hm-bell-ic">🔔</span>
+        <span class="hm-bell-n" id="hmBellN" hidden></span>
+      </button>
+    </div>
+
+    <!-- LO QUE LLEGA HOY. Una sola tarjeta, oscura, y las entregas dentro se
+         desplazan de lado: es lo que pidió, y además es lo que hace que quepa.
+         Con cuatro entregas apiladas esta tarjeta sola ocuparía la pantalla
+         entera y el buscador quedaría debajo del doblez. -->
+    <div class="hm-today" id="hmToday">
+      <div class="hm-today-top">
+        <div>
+          <div class="hm-today-t">Arriving today</div>
+          <div class="hm-today-n" id="hmTodayN">—</div>
+        </div>
+      </div>
+      <div class="hm-today-acts">
+        <button class="hm-act hm-act-in"  onclick="_hmNuevo('ENTRY')">↓ New entry</button>
+        <button class="hm-act hm-act-out" onclick="_hmNuevo('EXIT')">↑ New exit</button>
+      </div>
+      <div class="hm-today-list" id="hmTodayList"></div>
+    </div>
+
+    <div class="hm-search">
+      <span class="hm-search-ic">⌕</span>
+      <input autocomplete="off" type="search" id="hmSearch" class="hm-search-inp"
+             placeholder="Search material, rack, PO…" oninput="_hmBuscar()">
+    </div>
+    <div class="hm-res" id="hmRes" hidden></div>
+
+    <div class="hm-blk">
+      <div class="hm-blk-hd">
+        <span>In the warehouse</span>
+        <button class="hm-all" onclick="showTab('dashboard','btn-dashboard')">See all</button>
+      </div>
+      <div class="hm-list" id="hmStock"></div>
+    </div>
+
+    <div class="hm-blk">
+      <div class="hm-blk-hd">
+        <span>Latest movements</span>
+        <button class="hm-all" onclick="showTab('movements','btn-movements')">See all</button>
+      </div>
+      <div class="hm-list" id="hmMovs"></div>
+    </div>
+
+    <div class="hm-blk">
+      <div class="hm-blk-hd">
+        <span>Warehouse map</span>
+        <button class="hm-all" onclick="showTab('warehouse','btn-warehouse')">Open</button>
+      </div>
+      <div class="hm-map" id="hmMap"></div>
+    </div>
+
+  </div>
+
   <!-- ── DASHBOARD ── -->
   <div id="dashboard" class="section active">
     <div id="alertBanner" class="alert-banner" onclick="toggleStockPanel()" style="display:flex;align-items:flex-start;flex-wrap:wrap;gap:.4rem">
@@ -6018,6 +6324,40 @@
   </div>
 
 </div><!-- /container -->
+
+<!-- ══ LA BARRA DE ABAJO — SÓLO TELÉFONO ══════════════════════════════════════
+     Jose: *"abajo la barra del menú que muestra home, esta ventana con tarjetas
+     que dan un preview, y botones de movimientos para ir a ver sólo los
+     movimientos, luego el mapa, incomings"*. Y el mockup B1, que es el que
+     eligió, la dibuja con cinco sitios: Home · Stock · (+) · Map · Incoming.
+
+     LLAMA A `showTab`, NO A OTRA COSA. Es la misma puerta que usan los botones
+     de arriba, con los mismos identificadores; si algún día una pestaña cambia
+     de nombre, cambia en un sitio y las dos barras se enteran. La alternativa
+     —una barra con su propia idea de qué pestañas hay— es otra lista a mano que
+     nadie obliga a coincidir.
+
+     Movements y Project View no están aquí y no es un olvido: se llega a ellas
+     por los «See all» de la pantalla Home, que es donde uno las busca. Cinco
+     sitios es lo que cabe en un pulgar sin que dos se toquen; el sexto se
+     pagaría en aciertos, no en espacio.
+
+     El (+) del medio no es una pestaña: es la acción. Abre el mismo formulario
+     de entrada que el botón de Movements. ── -->
+<nav class="tabbar" id="tabbar" aria-label="Sections">
+  <!-- `data-tab` Y NO UNA CLASE `active` PUESTA A MANO. Quién está encendido
+       aquí lo decide `showTab` leyendo este atributo, así que pulsar un «See
+       all», volver con el botón de atrás o abrir la app en la pestaña que
+       quedó guardada encienden el sitio correcto igual que un toque. Una barra
+       que se encendiera sola al pulsarla sería una segunda opinión sobre dónde
+       estás, y las dos opiniones se separan el día que se llega por otro
+       camino. -->
+  <button class="tb-it" id="tb-home"     data-tab="home"      onclick="showTab('home')"><span class="tb-ic">▦</span><span class="tb-tx">Home</span></button>
+  <button class="tb-it" id="tb-stock"    data-tab="dashboard" onclick="showTab('dashboard','btn-dashboard')"><span class="tb-ic">▣</span><span class="tb-tx">Stock</span></button>
+  <button class="tb-add" id="tb-add" onclick="_hmNuevo('ENTRY')" aria-label="New movement">+</button>
+  <button class="tb-it" id="tb-map"      data-tab="warehouse" onclick="showTab('warehouse','btn-warehouse')"><span class="tb-ic">◉</span><span class="tb-tx">Map</span></button>
+  <button class="tb-it" id="tb-incoming" data-tab="incoming"  onclick="showTab('incoming','btn-incoming')"><span class="tb-ic">↓</span><span class="tb-tx">Incoming</span></button>
+</nav>
 
 <!-- ══ READ AN EMAIL INTO EXPECTED DELIVERIES ═══════════════════════════════
      Paste, read, check, save. Nothing is written until a person has looked at
@@ -7343,7 +7683,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'db769367';
+var APP_BUILD = 'a8526de2';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -9925,6 +10265,30 @@ function _syncCabecera(){
 var SIDE_MIN = 1024;
 function _sideOn(){ return window.innerWidth >= SIDE_MIN; }
 
+/* DÓNDE ACABA EL TELÉFONO. Está escrito aquí y en el `@media (max-width:768px)`
+ * que esconde la pantalla Home y la barra de abajo. Son dos sitios y el
+ * navegador no puede atarlos —una constante de JavaScript no entra en una
+ * regla `@media`— así que lo que los mantiene iguales es `test-telefono-home`,
+ * que lee los dos y falla si se separan. El 768 no es nuevo: es el corte que
+ * la app ya usaba para la barra de arriba. */
+var TEL_MAX = 768;
+function _enTelefono(){ return window.innerWidth <= TEL_MAX; }
+
+/* Y SI LA VENTANA CRECE ESTANDO EN HOME, HAY QUE SALIR DE HOME.
+ *
+ * El cortafuegos de `showTab` sólo actúa cuando alguien cambia de pestaña, y
+ * girar una tablet no cambia de pestaña: cambia el ancho. Sin esto, girar a
+ * horizontal desde Home deja la pantalla en blanco —la sección sigue marcada
+ * como activa y el CSS ya no la dibuja— hasta que uno toque algo. Se sale a
+ * Stock, que es donde habría estado de haber abierto la app en ese ancho.
+ *
+ * No hace falta el camino de vuelta: al estrechar, la barra de abajo aparece
+ * y Home está a un toque. Volver solo sería mover a alguien de pantalla sin
+ * que lo haya pedido. */
+window.addEventListener('resize', function(){
+  if (!_enTelefono() && _activeTab() === 'home') showTab('dashboard', 'btn-dashboard');
+}, { passive: true });
+
 /* PLEGAR Y DESPLEGAR.
  *
  * Lo que se guarda es LA DECISIÓN de Jose, no el estado de la pantalla: si
@@ -9953,6 +10317,249 @@ function _sideRestore(){
   try {
     if (localStorage.getItem('acopio.side') === 'mini') document.body.classList.add('side-mini');
   } catch (e) {}
+}
+
+/* ══ LA PANTALLA HOME DEL TELÉFONO ═════════════════════════════════════════
+ *
+ * Seis adelantos de cosas que ya existen. Ninguno guarda nada ni calcula nada
+ * por su cuenta: todos leen `movements`, `stockData` e `incoming`, las mismas
+ * variables que pintan las pestañas de verdad. Es la regla que hace que esta
+ * pantalla no pueda mentir — si dijera algo distinto de la pestaña que adelanta
+ * sería porque alguien copió los datos, y aquí no hay copia que desincronizar.
+ *
+ * Cuántas filas se enseñan de cada cosa está escrito UNA vez, aquí. */
+var HM_FILAS = 3;
+
+function _hmEsc(t){
+  return String(t == null ? '' : t)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* LA MISMA PUERTA QUE EL BOTÓN DE MOVEMENTS. El (+) de la barra de abajo y los
+ * dos botones de la tarjeta oscura no abren un formulario suyo: llaman a
+ * `openMoveModal`, que es lo que ya hace el botón Entry de la pestaña. Un
+ * segundo formulario que hiciera lo mismo sería un segundo sitio donde
+ * arreglar cada cosa. */
+function _hmNuevo(tipo){
+  try { openMoveModal(tipo); }
+  catch (e) { showTab('movements', 'btn-movements'); }
+}
+
+function _hmCampana(ev){
+  /* La campana de la pantalla Home es la MISMA campana de la barra, no una
+   * copia: se le pasa el clic al botón que ya existe. Si algún día cambia lo
+   * que hace, cambia una vez. */
+  var b = document.getElementById('cfgBellBtn');
+  if (b) { b.click(); return; }
+  if (ev) ev.preventDefault();
+}
+
+function _hmHoy(){
+  /* QUÉ CUENTA COMO «LLEGA HOY». Una entrega esperada cuya fecha estimada cae
+   * hoy, en la fecha del navegador de quien mira — que es la suya, no la del
+   * servidor. `estDate` viene como 'YYYY-MM-DD', así que se compara en texto y
+   * no se construyen fechas: construirlas mete husos horarios en una pregunta
+   * que no los tiene, y una entrega de las 8 de la mañana se iría al día de
+   * antes en cuanto el navegador estuviera una hora por detrás de UTC. */
+  var h = new Date();
+  var hoy = h.getFullYear() + '-' +
+            String(h.getMonth() + 1).padStart(2, '0') + '-' +
+            String(h.getDate()).padStart(2, '0');
+  return (incoming || []).filter(function(it){
+    if (!it || !it.estDate) return false;
+    if (String(it.status || '').toUpperCase() === 'RECEIVED') return false;
+    return String(it.estDate).slice(0, 10) === hoy;
+  });
+}
+
+function renderHome(){
+  var sec = document.getElementById('home');
+  if (!sec) return;
+
+  /* ── Lo que llega hoy ── */
+  var hoy = _hmHoy();
+  var nEl = document.getElementById('hmTodayN');
+  if (nEl) nEl.textContent = hoy.length === 0 ? 'Nothing expected'
+         : (hoy.length + (hoy.length === 1 ? ' delivery' : ' deliveries'));
+  var lista = document.getElementById('hmTodayList');
+  if (lista) {
+    lista.innerHTML = hoy.length === 0
+      ? '<div class="hm-today-none">No deliveries expected today</div>'
+      : hoy.map(function(it){
+          var ref = it.po ? ('PO ' + it.po) : (it.name || '');
+          return '<div class="hm-del">' +
+                 '<div class="hm-del-s">' + _hmEsc(it.supplier || 'Supplier') + '</div>' +
+                 '<div class="hm-del-m">' + _hmEsc(ref) + '</div>' +
+                 '<div class="hm-del-q">' + _hmEsc(it.qty != null ? it.qty : '') + ' ' +
+                 _hmEsc(it.unit || 'units') + '</div></div>';
+        }).join('');
+  }
+
+  /* ── En la bodega ──
+   * Jose pidió la cantidad y la ubicación A LA VISTA, y eso manda en el orden:
+   * se enseñan los de MÁS cantidad, que son los que uno busca de un vistazo.
+   * Los que están a cero no salen: un adelanto de tres filas gastado en
+   * material que no está es un adelanto gastado. */
+  var st = Object.values(stockData || {})
+    .filter(function(s){ return s && Number(s.warehouseQty) > 0; })
+    .sort(function(a, b){ return Number(b.warehouseQty) - Number(a.warehouseQty); })
+    .slice(0, HM_FILAS);
+  var cS = document.getElementById('hmStock');
+  if (cS) {
+    cS.innerHTML = st.length === 0
+      ? '<div class="hm-none">Nothing in the warehouse yet</div>'
+      : st.map(function(s){
+          /* La ubicación es el estante donde hay MÁS de ese material. Un
+           * material puede estar repartido en varios; enseñar el primero que
+           * devuelva el objeto sería enseñar uno al azar. */
+          var locs = s.warehouseLocs || {};
+          var rack = Object.keys(locs).sort(function(a, b){
+            return (Number(locs[b]) || 0) - (Number(locs[a]) || 0);
+          })[0] || '—';
+          var otros = Object.keys(locs).filter(function(r){
+            return (Number(locs[r]) || 0) > 0;
+          }).length;
+          return '<div class="hm-row">' +
+                 '<div class="hm-row-tx">' +
+                 '<div class="hm-cat">' + _hmEsc(s.category || '') + '</div>' +
+                 '<div class="hm-nm">' + _hmEsc(s.name || '') + '</div></div>' +
+                 '<div class="hm-qty"><b>' + _hmEsc(s.warehouseQty) + '</b>' +
+                 '<span class="hm-rack">' + _hmEsc(rack) +
+                 (otros > 1 ? ' +' + (otros - 1) : '') + '</span></div></div>';
+        }).join('');
+  }
+
+  /* ── Últimos movimientos ──
+   * `movements` llega del servidor con el más reciente el primero, igual que
+   * lo pinta la pestaña. No se reordena aquí: reordenar sería tener una
+   * opinión propia sobre qué es «último», y entonces esta lista y la de
+   * Movements podrían discrepar. */
+  var mv = (movements || []).slice(0, HM_FILAS);
+  var cM = document.getElementById('hmMovs');
+  if (cM) {
+    cM.innerHTML = mv.length === 0
+      ? '<div class="hm-none">No movements yet</div>'
+      : mv.map(function(m){
+          var t = String(m.moveType || '').toUpperCase();
+          var signo = t === 'ENTRY' ? '+' : (t === 'EXIT' ? '−' : '');
+          var de = m.sourceLoc || m.supplier || '';
+          var a  = m.destLoc || m.project || '';
+          return '<div class="hm-row">' +
+                 '<div class="hm-row-tx">' +
+                 '<div class="hm-cat hm-t-' + _hmEsc(t.toLowerCase()) + '">' + _hmEsc(t) + '</div>' +
+                 '<div class="hm-nm">' + _hmEsc(signo + (m.qty != null ? m.qty : '')) + ' ' +
+                 _hmEsc(m.name || '') + '</div>' +
+                 '<div class="hm-sub">' + _hmEsc(de) + (de && a ? ' → ' : '') + _hmEsc(a) + '</div>' +
+                 '</div></div>';
+        }).join('');
+  }
+
+  /* ── El mapa ──
+   * Un adelanto, no el mapa: los estantes con más ocupación, como fichas. El
+   * mapa de verdad está a un toque en «Open», y dibujarlo entero aquí sería
+   * pintar dos veces la misma pantalla en un teléfono. */
+  var porEstante = {};
+  Object.values(stockData || {}).forEach(function(s){
+    var locs = (s && s.warehouseLocs) || {};
+    Object.keys(locs).forEach(function(r){
+      var q = Number(locs[r]) || 0;
+      if (q > 0) porEstante[r] = (porEstante[r] || 0) + q;
+    });
+  });
+  var cMap = document.getElementById('hmMap');
+  if (cMap) {
+    var top = Object.keys(porEstante)
+      .sort(function(a, b){ return porEstante[b] - porEstante[a]; })
+      .slice(0, 6);
+    cMap.innerHTML = top.length === 0
+      ? '<div class="hm-none">The map fills in as material comes in</div>'
+      : top.map(function(r){
+          return '<div class="hm-cell"><b>' + _hmEsc(r) + '</b>' +
+                 '<span>' + _hmEsc(porEstante[r]) + '</span></div>';
+        }).join('');
+  }
+
+  _hmQuienSoy();
+}
+
+function _hmQuienSoy(){
+  /* EL MISMO NOMBRE Y EL MISMO ROL QUE EL MENÚ DE CUENTA, leídos de los
+   * elementos que ya los tienen escritos en vez de volver a pedirlos. Dos
+   * sitios que PIDEN el nombre pueden recibir respuestas distintas si uno
+   * pregunta antes de que la sesión esté lista; dos sitios que LEEN el mismo
+   * elemento, no. */
+  var ini = document.getElementById('acctInitials');
+  var nm  = document.getElementById('acctName');
+  var rl  = document.getElementById('sideUserRole');
+  var a = document.getElementById('hmInitials');
+  var h = document.getElementById('hmHello');
+  var r = document.getElementById('hmRole');
+  if (a && ini) a.textContent = ini.textContent || '·';
+  if (h) {
+    var n = (nm && nm.textContent || '').trim();
+    /* Sólo el primer nombre: «Hello, JOSE ISRAEL CASTRO RODRIGUEZ» no cabe en
+     * un teléfono, y recortarlo con puntos suspensivos saluda a medias. */
+    h.textContent = n ? ('Hello, ' + n.split(/\s+/)[0]) : 'Hello';
+  }
+  if (r) {
+    var partes = [];
+    if (rl && rl.textContent) partes.push(rl.textContent);
+    var w = document.getElementById('appTitle');
+    if (w && w.textContent) partes.push(w.textContent.trim());
+    r.textContent = partes.join(' · ');
+  }
+}
+
+/* EL BUSCADOR GRANDE. Busca en lo que hay en la bodega, por nombre, categoría
+ * y estante — las tres cosas que Jose nombró («material, rack, PO»). El PO no
+ * está en `stockData`, así que se busca además en lo que llega. */
+function _hmBuscar(){
+  var inp = document.getElementById('hmSearch');
+  var caja = document.getElementById('hmRes');
+  if (!inp || !caja) return;
+  var q = String(inp.value || '').trim().toLowerCase();
+  if (q.length < 2) { caja.hidden = true; caja.innerHTML = ''; return; }
+
+  var enStock = Object.values(stockData || {}).filter(function(s){
+    if (!s || !(Number(s.warehouseQty) > 0)) return false;
+    var locs = Object.keys(s.warehouseLocs || {}).join(' ');
+    return (String(s.name || '') + ' ' + String(s.category || '') + ' ' + locs)
+           .toLowerCase().indexOf(q) !== -1;
+  }).slice(0, 8);
+
+  var enCamino = (incoming || []).filter(function(it){
+    if (!it) return false;
+    return (String(it.po || '') + ' ' + String(it.name || '') + ' ' +
+            String(it.supplier || '')).toLowerCase().indexOf(q) !== -1;
+  }).slice(0, 4);
+
+  if (enStock.length === 0 && enCamino.length === 0) {
+    caja.hidden = false;
+    caja.innerHTML = '<div class="hm-none">Nothing matches “' + _hmEsc(inp.value) + '”</div>';
+    return;
+  }
+  var html = enStock.map(function(s){
+    var locs = s.warehouseLocs || {};
+    var rack = Object.keys(locs).sort(function(a, b){
+      return (Number(locs[b]) || 0) - (Number(locs[a]) || 0);
+    })[0] || '—';
+    return '<div class="hm-row"><div class="hm-row-tx">' +
+           '<div class="hm-cat">' + _hmEsc(s.category || '') + '</div>' +
+           '<div class="hm-nm">' + _hmEsc(s.name || '') + '</div></div>' +
+           '<div class="hm-qty"><b>' + _hmEsc(s.warehouseQty) + '</b>' +
+           '<span class="hm-rack">' + _hmEsc(rack) + '</span></div></div>';
+  }).join('');
+  html += enCamino.map(function(it){
+    return '<div class="hm-row"><div class="hm-row-tx">' +
+           '<div class="hm-cat hm-t-entry">INCOMING</div>' +
+           '<div class="hm-nm">' + _hmEsc(it.name || '') + '</div>' +
+           '<div class="hm-sub">' + _hmEsc(it.supplier || '') +
+           (it.po ? ' · PO ' + _hmEsc(it.po) : '') + '</div>' +
+           '</div></div>';
+  }).join('');
+  caja.hidden = false;
+  caja.innerHTML = html;
 }
 
 function _syncBrandWidth(){
@@ -10378,6 +10985,11 @@ function rowClass(mt){
 // ── Tab Navigation ────────────────────────────────────────────────────────────
 // ── Tab Lazy-Render system ────────────────────────────────────────────────────
 var _TAB_RENDERS = {
+  /* Home va aquí dentro como una más, y eso es lo que la ata al resto: la
+   * recarga silenciosa marca las pestañas como sucias y `showTab` repinta la
+   * que se abre. Sin esta línea, Home sería la única pantalla de la app que
+   * enseña lo que había cuando se cargó la página. */
+  home: function(){ renderHome(); },
   dashboard: function(){ renderStats(); renderStock(); drawInventoryCharts(); },
   /* NO SE VUELVE A LA PÁGINA 1 AQUÍ, Y ÉSE ERA EL FALLO.
    *
@@ -10405,10 +11017,10 @@ var _TAB_RENDERS = {
   warehouse: function(){ renderWarehouseMap(); },
   incoming:  function(){ renderIncoming(); }
 };
-var _dirtyTabs = { dashboard:true, movements:true, projects:true, warehouse:true, incoming:true };
+var _dirtyTabs = { home:true, dashboard:true, movements:true, projects:true, warehouse:true, incoming:true };
 
 function _activeTab() {
-  var tabs = ['dashboard','movements','projects','warehouse','incoming'];
+  var tabs = ['home','dashboard','movements','projects','warehouse','incoming'];
   for (var i=0;i<tabs.length;i++){
     if (document.getElementById(tabs[i]).classList.contains('active')) return tabs[i];
   }
@@ -10420,6 +11032,17 @@ function showTab(tab, btnId){
    * pestaña activa sobrevive en `sessionStorage`, así que sin esto se puede
    * llegar a una sección cuyo botón ya no existe y quedarse ahí. */
   if (_basicPestanaFuera(tab)) { tab = 'movements'; btnId = 'btn-movements'; }
+
+  /* HOME NO EXISTE FUERA DEL TELÉFONO, y sin esto se podía llegar igual.
+   *
+   * La pestaña activa sobrevive en `sessionStorage`, así que basta con dejar
+   * la app abierta en Home en el teléfono y abrirla después en la computadora
+   * —o girar una tablet— para pedir una sección que el CSS esconde entera. El
+   * resultado no sería un error: sería una pantalla EN BLANCO, con la barra
+   * de arriba puesta y nada debajo, que es la clase de fallo que parece que la
+   * app se rompió. Es el mismo razonamiento que `_basicPestanaFuera` de la
+   * línea de arriba, y por eso va pegado a él. */
+  if (tab === 'home' && !_enTelefono()) { tab = 'dashboard'; btnId = 'btn-dashboard'; }
   _clearRowModes();     // Edit / Delete never survive leaving the screen they were armed on
   // Y la selección de movimientos tampoco, por el mismo motivo y con las mismas
   // palabras. Es la línea que faltaba: en la v11.59 las casillas SUSTITUYERON a
@@ -10434,7 +11057,31 @@ function showTab(tab, btnId){
   document.querySelectorAll('.section').forEach(function(s){ s.classList.remove('active'); });
   document.getElementById(tab).classList.add('active');
   document.querySelectorAll('.nav button').forEach(function(b){ b.classList.remove('active'); });
-  document.getElementById(btnId).classList.add('active');
+  /* `btnId` PUEDE NO EXISTIR, y desde la pantalla Home del teléfono no existe
+   * nunca: Home no tiene botón en el menú de arriba, porque arriba no hace
+   * falta. Antes esto era `getElementById(btnId).classList` a pelo y habría
+   * reventado la función entera en la primera llamada sin botón —dejando la
+   * sección cambiada y todo lo de abajo sin ejecutar, que es la peor forma de
+   * fallar: a medias y en silencio. */
+  var botonArriba = btnId ? document.getElementById(btnId) : null;
+  if (botonArriba) botonArriba.classList.add('active');
+
+  /* LA BARRA DE ABAJO SE ENCIENDE SOLA, leyendo `data-tab`. No se le pasa qué
+   * botón encender, se deduce de a dónde se fue. Así un «See all», el botón de
+   * atrás del teléfono o la pestaña que quedó guardada de la sesión anterior
+   * encienden el sitio correcto sin que nadie se acuerde de decírselo. */
+  document.querySelectorAll('.tabbar .tb-it').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+  });
+
+  /* EN HOME NO HAY BARRA DE ARRIBA, y es la marca que lo dice. La pantalla
+   * Home trae su propia cabecera —tu nombre, tu rol y la campana, que es lo
+   * que Jose pidió— así que la barra de siempre encima sería la segunda
+   * navegación visible a la vez, con su propia campana al lado de la otra.
+   * Se pone en `body` y no en la sección porque lo que hay que esconder está
+   * FUERA de la sección; una clase derivada de a dónde se fue, no un
+   * `style.display` puesto a mano en dos sitios que luego se olvidan. */
+  document.body.classList.toggle('en-home', tab === 'home');
   if (_dirtyTabs[tab] && _TAB_RENDERS[tab]) {
     _TAB_RENDERS[tab]();
     _dirtyTabs[tab] = false;
@@ -10452,12 +11099,23 @@ function showTab(tab, btnId){
 function _restoreTab() {
   try {
     var saved = sessionStorage.getItem('oxwms_tab');
-    if (!saved) return;
+
+    /* EN EL TELÉFONO SE EMPIEZA EN HOME. Es para lo que existe esa pantalla:
+     * Jose la pidió para abrir la app y ver de un vistazo qué llega, qué hay y
+     * qué se movió. Sólo la primera vez de la sesión — después manda lo que se
+     * estuviera mirando, porque volver siempre a Home borraría dónde estabas
+     * cada vez que la app se recarga sola. */
+    if (!saved) { if (_enTelefono()) showTab('home'); return; }
+
     var parts = saved.split('|');
     var tab = parts[0]; var btnId = parts[1];
-    if (tab && btnId && document.getElementById(tab) && document.getElementById(btnId)) {
-      showTab(tab, btnId);
-    }
+    if (!tab || !document.getElementById(tab)) return;
+    /* `btnId` ya no es obligatorio, porque Home no tiene botón arriba. Esta
+     * condición pedía los dos, así que una sesión que se hubiera quedado en
+     * Home habría vuelto a abrir en Stock sin decir nada. */
+    var hayBoton = btnId && btnId !== 'undefined' && document.getElementById(btnId);
+    if (btnId && btnId !== 'undefined' && !hayBoton) return;
+    showTab(tab, hayBoton ? btnId : undefined);
   } catch(e) {}
 }
 
@@ -27887,6 +28545,17 @@ function _syncCfgBell(){
   var total = _pendingCfgAdds.length + _sysCards.length + _todoDeckTotal;
   cnt.textContent = total;
   btn.style.visibility = total ? '' : 'hidden';
+
+  /* LA CAMPANA DEL TELÉFONO LLEVA EL MISMO NÚMERO, y se escribe AQUÍ, en la
+   * función que ya lo calcula. La alternativa —que la pantalla Home lo sumara
+   * por su cuenta al pintarse— es la forma más fácil de acabar con dos
+   * campanas diciendo cosas distintas: ésta se actualiza cada vez que algo
+   * cambia, y un recuento propio sólo se actualizaría al entrar en Home. */
+  var hn = document.getElementById('hmBellN');
+  if (hn){
+    hn.textContent = total > 9 ? '9+' : String(total);
+    hn.hidden = !total;
+  }
   if (!total){
     var panel = document.getElementById('cfgBellPanel');
     if (panel) panel.classList.remove('show');

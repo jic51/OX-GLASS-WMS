@@ -64,6 +64,15 @@ function check(label, cond) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     page.on('pageerror', e => pageErrors.push(e.message));
     await page.goto('file://' + f);
+    /* LA APP ABRE EN HOME EN EL TELÉFONO, y Home no tiene barra de arriba.
+     * Desde la pantalla Home la cabecera es la suya —nombre, rol y campana—,
+     * así que los botones de la barra de siempre no existen y esta prueba se
+     * quedaba esperándolos hasta agotar el tiempo. Se va a Stock, que es la
+     * pantalla con barra. Que Home no tenga barra es correcto y lo comprueba
+     * `test-telefono-home`, que es su sitio. */
+    await page.evaluate(() => { try { showTab('dashboard','btn-dashboard'); } catch(e){} });
+    await page.waitForTimeout(150);
+
     await page.waitForTimeout(700);
     check('topbar-brand is a column, not a row', await page.evaluate(() =>
       getComputedStyle(document.querySelector('.topbar-brand')).flexDirection) === 'column');
@@ -96,6 +105,15 @@ function check(label, cond) {
     const page = await browser.newPage({ viewport: { width: 375, height: 700 } });
     page.on('pageerror', e => pageErrors.push(e.message));
     await page.goto('file://' + f);
+    /* LA APP ABRE EN HOME EN EL TELÉFONO, y Home no tiene barra de arriba.
+     * Desde la pantalla Home la cabecera es la suya —nombre, rol y campana—,
+     * así que los botones de la barra de siempre no existen y esta prueba se
+     * quedaba esperándolos hasta agotar el tiempo. Se va a Stock, que es la
+     * pantalla con barra. Que Home no tenga barra es correcto y lo comprueba
+     * `test-telefono-home`, que es su sitio. */
+    await page.evaluate(() => { try { showTab('dashboard','btn-dashboard'); } catch(e){} });
+    await page.waitForTimeout(150);
+
     await page.waitForTimeout(700);
     check('topbar-brand stacks on a phone too, not a row', await page.evaluate(() =>
       getComputedStyle(document.querySelector('.topbar-brand')).flexDirection) === 'column');
