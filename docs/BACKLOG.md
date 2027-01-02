@@ -13339,3 +13339,213 @@ la lista ha crecido**. Plegar no alarga nada, así que plegar sigue desmarcando.
 - **`test-text-stays-text`**: lo mismo, funciones que faltaban en su contexto.
 
 **191 verdes, 0 rojas** al terminar.
+
+---
+
+## 02/01 — TODO LO ABIERTO, POR TAMAÑO Y EN ORDEN
+
+Jose, 02/01: *"anota que quiero t1 y d1. pero no empieces nada aun, busca las
+cosas grandes, medianas y pequeñas que hay que hacer y dame el orden que
+sugieres."* Y después: *"anota todo en el backlog."*
+
+**Decidido y anotado: T1 en el teléfono y D1 en la computadora** — los mockups
+de la ventana de movimiento, en `entrega/mockups/ventana-movimiento.html`.
+
+> **Esta lista llevaba parada desde el 2/11.** Todo lo de noviembre y diciembre
+> se fue anotando en `HALLAZGOS.md`, que es donde va el análisis, no el orden de
+> trabajo. Por eso esta sección existe: para que vuelva a haber UN sitio donde
+> se mire qué sigue.
+
+### 🔍 Y LO PRIMERO: LA LISTA ROJA DE `HALLAZGOS.md` NO ES DE FIAR
+
+Tiene **38 marcas rojas**. Comprobé una muestra contra el código:
+
+- **MU-61** («un movimiento archivado no se puede corregir») sigue en rojo y
+  **ya salió** — existen `test-editar-alcanza-el-historico.js` y
+  `test-editar-lo-archivado.js`.
+- **MU-58** sigue en rojo y **sí está roto**. Verificado hoy, línea a línea.
+
+Una lista de pendientes en la que no se puede confiar no sirve para decidir el
+orden. Es el fallo de siempre de este proyecto —dos cosas que tienen que
+coincidir sin que nada lo obligue— aplicado a nuestra propia planificación.
+
+**Por eso, abajo, de cada cosa se dice si está verificada hoy o leída del
+documento.** Un orden construido sobre cosas que a lo mejor ya están hechas no
+vale nada.
+
+---
+
+### GRANDES — tocan el centro de la app y pueden romper el guardado
+
+#### 🔴 G1 · D1 — la ventana de movimiento en la computadora
+Dos columnas: los materiales a la izquierda, los datos compartidos en una
+columna fija a la derecha.
+
+**Por qué es la más peligrosa:** es el formulario por el que pasan los seis
+tipos de movimiento y las dos ediciones. Si se rompe, no se guarda nada.
+
+**Lo que nos protege:** **26 pruebas** abren esa ventana (medido). El plan es no
+tocar ni los nombres de los campos ni el camino de guardado — sólo dónde se
+dibuja cada cosa.
+
+**Medido hoy en 1440×900:** la ventana ocupa 1275 px de ancho y los campos usan
+poco más de la mitad; Supplier, GC, Project y PM quedan fuera de pantalla,
+debajo de «Add another material».
+
+#### 🔴 G2 · T1 — la misma ventana en el teléfono
+El mismo formulario para 390 px. Menos riesgo que D1 —es sobre todo CSS y mover
+bloques— pero el mismo sitio.
+
+**Medido hoy en 390×844:** 370 px desde que abre hasta el primer campo
+escribible; seis botones en dos filas; 86 px en blanco; media ficha de material
+a la vista.
+
+#### 🔴 G3 · La línea de tiempo del material
+Mockup **C5**. Necesita `AUDIT_LOG`, que toca **71 sitios donde se escribe**, y
+una decisión sin tomar: el tope de filas (hoy ~1500) y qué pasa al llenarse.
+*Del documento, no verificado hoy.*
+
+#### 🔴 G4 · Los agentes
+El panel de un oficio por sesión, empezando por Receiving, y el disparador
+nocturno dentro de la copia DEMO de Jose. Hablado, no empezado.
+
+---
+
+### MEDIANAS
+
+#### 🔴 M1 · El menú lateral: suave, el ☰ fuera, y el logo al plegar
+Jose, 02/01, con dos capturas: *"debemos hacer que todo cambio se vea smooth,
+actualmente el cambio es brusco y no tiene sentido porque se mueve no sólo hacia
+la izquierda sino hacia arriba también, y el botón de mover el menú puede estar
+afuera en la parte blanca de la pantalla y en donde esté actualmente cuando está
+cerrado dejamos la imagen del logo de la bodega o por defecto el de Acopio."*
+
+**Medido hoy con el navegador, a 1440 px:**
+
+| | abierto | cerrado | ¿se anima? |
+|---|---|---|---|
+| primer botón del menú | y = 99 | y = **65** | **no** — salta 34 px |
+| el ☰ | x = 172 | x = **15** | **no** — salta 157 px |
+| el bloque del nombre | 155 × 39 | **desaparece** | **no** |
+| ancho de la barra | 212 | 58 | sí, 0,16 s |
+
+Tenía razón en las dos cosas. **Sólo se anima el ancho** (`transition:width .16s`
+en `.topbar` y `padding-left` en `body`); lo demás cambia por `display:none`, que
+no se puede animar en absoluto. Y el salto hacia arriba son esos **34 px**: la
+marca de la bodega desaparece entera y todo lo de abajo sube a su hueco.
+
+**Y su solución ataca la causa, no el síntoma:** si el logo se queda puesto al
+plegar, el hueco no se abre y el salto vertical desaparece solo.
+
+Tres piezas:
+1. El ☰ sale a la parte blanca y se mueve con el borde — su posición SÍ se puede
+   animar; donde está hoy, no, porque salta por recolocación.
+2. El logo se queda en el sitio del ☰ cuando está plegado: el de la bodega, o el
+   de Acopio si no hay.
+3. El texto de los botones deja de desaparecer de golpe.
+
+#### 🔴 M2 · MU-45 — el candado de Básico tiene agujeros
+Sólo cierra los botones que tienen `onclick`; los demás siguen abiertos.
+**Esto es dinero:** cosas de Pro alcanzables desde la edición gratuita. Va entre
+las medianas por eso, aunque el arreglo sea corto. *Del documento.*
+
+#### 🔵 M3 · Las listas: Settings → Materials y los movimientos guardados
+Jose eligió **C4** para Settings → Materials. Falta decidir si la lista de
+movimientos guardados lleva lo mismo o algo distinto — son dos listas y no
+tienen por qué ir juntas.
+
+---
+
+### PEQUEÑAS
+
+#### 🔴 P1 · MU-58 — el botón «Saving…» que no vuelve nunca
+**Verificado hoy en el código.** En `_saveCompanyProfile`, el camino de éxito
+llama a `_renderCompanyTab()` y **nunca pasa por `_btnReset`**, que es la única
+puerta por la que se sale de `_botonesEnVuelo`. El botón vuelve bien; al
+siguiente repintado —el refresco de cada 20 segundos vale— se le devuelve la
+rueda y ahí se queda para siempre.
+
+Jose lo grabó el 29/12. Es de **las dos ediciones**, no sólo del básico. Una
+línea.
+
+#### 🔵 P2 · La marca de versión
+Las dos ramas dicen hoy `v17.30` con contenidos distintos: `estable` build
+`064bd51b` (sólo la caché), `apariencia` build `38edd827` (la caché más todo el
+aspecto nuevo). El build las distingue pero no se ve en la app.
+
+Sugerencia: que la nueva diga **`v17.30 · new look`**. Una cadena de texto.
+
+#### 🔴 P3 · MU-65 — fusionar dos materiales que se llaman igual
+Enseña «ACC STUDENT becomes ACC STUDENT», que no dice nada. Necesita el visto
+bueno de Jose para cambiar el contrato de `_barraMarcados`. *Del documento.*
+
+#### 🔴 P4 · MU-57 — comentarios CSS publicados en acopio.net
+Propuesto el 29/12, sin contestar. *Del documento.*
+
+#### 🔴 P5 · Limpiar `docs/HALLAZGOS.md`
+Repasar las 38 marcas rojas contra el código y dejar sólo las que son verdad.
+Aburrido, y es lo que hace que todo lo demás se pueda ordenar.
+
+---
+
+### 🔵 DECISIONES DE JOSE — no son trabajo, son respuestas que desbloquean
+
+| | qué decidir | recomendación |
+|---|---|---|
+| **MU-64** | ¿el total de la bodega incluye la deuda de los estantes? | **No.** Hoy tapa todo lo que el robot podría encontrar |
+| **MU-65** | ¿cambio el contrato de `_barraMarcados`? | Sí |
+| **MU-57** | los comentarios CSS en la web | Quitarlos |
+| **versión** | `v17.30 · new look` en la rama nueva | Sí |
+| **listas** | ¿los movimientos guardados llevan C4 también? | Decidir al llegar a M3 |
+
+### ⏸ LO QUE DEPENDE DE JOSE
+
+- **MU-22 en su teléfono** — se envía desde el 24/12 y nunca se ha probado.
+- **La prueba de las casillas** en Movements: marcar cinco filas, guardar una
+  entrada, y decir si se limpian las cinco o sólo algunas.
+- El video de 60–90 s, el asistente de instalación de punta a punta, restaurar
+  un respaldo de punta a punta.
+
+---
+
+### EL ORDEN SUGERIDO
+
+| | qué | por qué aquí |
+|---|---|---|
+| **1** | P1 · MU-58 | una línea, verificada hoy, y quita un fallo que él grabó |
+| **2** | M1 · el menú lateral | lo que acaba de pedir, y ya está medido |
+| **3** | G2 · T1, el teléfono | donde trabaja la bodega, y el menos arriesgado de los dos |
+| **4** | G1 · D1, la computadora | con T1 probado, el formulario ya demostró que aguanta |
+| **5** | M2 · MU-45 | antes de empezar nada grande: es dinero |
+| **6** | P5 · limpiar la lista roja | aquí, porque a partir de aquí el orden sí depende de ella |
+| **7** | P2, P3, P4 | las pequeñas, en cuanto conteste |
+| **8** | G3 y G4 | las dos más grandes, y ninguna bloquea nada |
+
+**El criterio:** lo barato y verificado primero, para que cada sesión deje algo
+que se puede probar; lo que pidió justo después; lo arriesgado en el medio,
+cuando todavía hay margen para equivocarse; y lo grande que no bloquea a nadie,
+al final.
+
+**Lo único que movería:** **M2 sube al número 1** si lo de la edición gratuita
+le preocupa más que lo demás. Es la única pieza de la lista donde cada día que
+pasa cuesta dinero.
+
+---
+
+### LAS DOS RAMAS, PARA QUE NO SE MEZCLEN
+
+Acordado con Jose el 02/01:
+
+| | rama | qué es | qué lleva |
+|---|---|---|---|
+| **anterior** | `estable` | el aspecto de siempre, lo que OX usa | sólo arreglos de funcionamiento |
+| **nueva** | `apariencia` | menú lateral, Home del teléfono, barra de abajo | lo mismo, **más** el aspecto nuevo |
+
+**La nueva siempre lleva todo lo que lleva la anterior. Nunca al revés.** Cuando
+se arregle algo hay que decir a cuál pertenece, y si es de funcionamiento se
+entregan **las dos por separado**.
+
+Precedente de cómo se decide: de los 14 trozos que en `apariencia` tocaban
+código ya existente, **trece** eran apariencia o existían sólo porque existe la
+pantalla Home. El que sobraba —la caché— se portó a `estable` y se entregó
+aparte.
