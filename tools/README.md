@@ -183,6 +183,7 @@ node tools/test-no-saltar-al-cargar.js
 node tools/test-config-escritura.js
 node tools/test-pie-de-ventana.js
 node tools/test-barra-conexion.js
+node tools/test-cache-arranque.js
 node tools/test-revocar-acceso.js
 node tools/test-acceso-denegado.js
 node tools/test-enlace-pulsable.js
@@ -335,6 +336,8 @@ come back from — is invisible to both. Those get a browser test.
 - `test-modal-shield.js` — the window shield: one sync at startup and no loop,
   background frozen, front window live, stacking in both directions, everything
   released on close.
+- `test-cache-arranque.js` — **la caché de datos sobrevive al cierre, y no se la queda otro.** Jose, 02/01: *"al abrir la app cada vez, en especial la app instalada como ingreso directo en el teléfono, se actualiza o se hace refresh, siempre, no hay una sola vez que no lo haga"*. No era un refresco —no hay un solo `location.reload` automático en la app—: la caché vivía en `sessionStorage`, que muere con la pestaña, y un acceso directo abre una sesión nueva cada vez, así que estaba siempre vacía y la app hacía la carga fría entera. En una computadora con la pestaña abierta funcionaba, que es por qué ahí no se notaba. Mudarla a `localStorage` arregla eso y abre un agujero que `sessionStorage` tapaba gratis: **lo que sobrevive al cierre sobrevive también al cambio de cuenta**, y en un teléfono compartido el siguiente en entrar vería un instante el inventario del anterior. Por eso la mitad de la prueba no es «la caché funciona» sino «la caché NO se usa cuando no es tuya»: se escribe una caché, se cambia el dueño y se vuelve a leer. Comprueba además que una caché sin dueño —las que escribió la versión anterior— tampoco se usa, que cerrar sesión la borra de los dos sitios, y que sigue caducando a los 45 minutos. Se mide el comportamiento, no si el código llama a `removeItem` en algún sitio: acordarse de borrar es justo lo que falla, y lo que protege es la comprobación al LEER. Carga el archivo con `goto` y no con `setContent`, porque una página sin origen no tiene `localStorage`. Verificada al revés: sin la comprobación de dueño da 3 rojas
+
 - `test-button-states.js` — the busy/done helpers: a button always gets its
   label back, on success and on failure, and the callback never runs before the
   tick or gets lost when the button is missing.

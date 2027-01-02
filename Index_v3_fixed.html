@@ -7122,7 +7122,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.29';
+var APP_VERSION = '17.30';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -7147,7 +7147,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '27ebd92a';
+var APP_BUILD = '064bd51b';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -36156,6 +36156,12 @@ function _startGoogleLogin() {
 
 function _signOut() {
   try { localStorage.removeItem(_SESSION_KEY); } catch(e) {}
+  /* Y LA CACHÉ SE VA CON LA SESIÓN. Desde que vive en `localStorage` sobrevive
+   * al cierre del navegador, así que salir sin borrarla dejaría el inventario
+   * guardado en un teléfono que a lo mejor no es tuyo. Al leerla se comprueba
+   * además de quién es —ver `_loadCache`—, pero no guardar es mejor que
+   * guardar y no enseñar. */
+  _borrarCache();
   _sessionToken = '';
   // RUIDOSO A PROPÓSITO, el otro sitio. Al cerrar sesión la pantalla TIENE que
   // vaciarse: dejar el inventario de la empresa a la vista mientras se vuelve a
@@ -36504,20 +36510,74 @@ function _cargarCharts(alEstar){
 var _CACHE_KEY   = 'oxwms_data_v3';
 var _CACHE_MAX_MS = 45 * 60 * 1000; // 45 minutes
 
+/* ══ LA CACHÉ SOBREVIVE AL CIERRE, Y POR ESO LLEVA DUEÑO ═══════════════════
+ *
+ * Jose, 02/01: *"al abrir la app cada vez, en especial la app instalada como
+ * ingreso directo en el teléfono, se actualiza o se hace refresh, siempre, no
+ * hay una sola vez que no lo haga"*.
+ *
+ * No era un refresco. No hay un solo `location.reload` automático en la app:
+ * los tres que existen son botones que uno pulsa, o el final del acceso. Lo
+ * que pasaba es que esta caché vivía en `sessionStorage`, que muere con la
+ * pestaña. Un acceso directo del teléfono abre una SESIÓN NUEVA cada vez, así
+ * que la caché estaba siempre vacía y la app hacía la carga fría entera: por
+ * eso era siempre, sin una sola excepción. En una computadora con la pestaña
+ * abierta funcionaba perfectamente, que es por qué ahí no se notaba.
+ *
+ * Mudarla a `localStorage` la hace sobrevivir al cierre. Y ahí aparece el
+ * problema que `sessionStorage` tapaba gratis: lo que sobrevive al cierre
+ * sobrevive también al cambio de cuenta. En un teléfono compartido, el
+ * siguiente en entrar vería un instante el inventario del anterior antes de
+ * que llegaran sus datos.
+ *
+ * LA CACHÉ LLEVA DUEÑO, Y EL DUEÑO SE COMPRUEBA AL LEERLA. No se confía en
+ * acordarse de borrarla —acordarse es justo lo que falla— sino que se guarda
+ * con el identificador de sesión de quien la escribió y se descarta sola si
+ * quien abre no es el mismo. Borrarla al salir se hace también, porque un
+ * teléfono prestado no debería conservar el inventario ni aunque nadie lo
+ * llegue a ver; pero lo que PROTEGE es la comprobación, no el borrado.
+ */
+function _cacheDuenyo() {
+  /* El identificador de sesión, no el correo: el correo se sabe DESPUÉS de que
+   * el servidor conteste, y esto tiene que poder decidirse antes de pintar
+   * nada. El token ya está en `localStorage` desde el acceso. */
+  try { return localStorage.getItem(_SESSION_KEY) || ''; } catch (e) { return ''; }
+}
+
 function _saveCache(data) {
   try {
-    sessionStorage.setItem(_CACHE_KEY, JSON.stringify({ ts: Date.now(), d: data }));
-  } catch(e) {}
+    localStorage.setItem(_CACHE_KEY, JSON.stringify({
+      ts: Date.now(), quien: _cacheDuenyo(), d: data
+    }));
+  } catch(e) {
+    /* `localStorage` tiene tope —unos 5 MB— y una bodega grande puede pasarlo.
+     * Si no cabe, se borra lo que hubiera en vez de dejar una copia a medias:
+     * media caché es peor que ninguna, porque se pinta como si fuera entera. */
+    try { localStorage.removeItem(_CACHE_KEY); } catch(e2) {}
+  }
 }
 
 function _loadCache() {
   try {
-    var raw = sessionStorage.getItem(_CACHE_KEY);
+    var raw = localStorage.getItem(_CACHE_KEY);
     if (!raw) return null;
     var obj = JSON.parse(raw);
-    if (!obj || !obj.d || (Date.now() - obj.ts) > _CACHE_MAX_MS) return null;
+    if (!obj || !obj.d) return null;
+    if ((Date.now() - obj.ts) > _CACHE_MAX_MS) return null;
+    /* DE OTRA CUENTA, NO SE USA. Y `obj.quien` puede no existir si la caché la
+     * escribió una versión anterior de la app: eso también se descarta, porque
+     * una caché sin dueño es una caché de la que no se sabe de quién es. */
+    if (!obj.quien || obj.quien !== _cacheDuenyo()) return null;
     return obj.d;
   } catch(e) { return null; }
+}
+
+function _borrarCache() {
+  try { localStorage.removeItem(_CACHE_KEY); } catch(e) {}
+  /* Y la que pudiera quedar de antes de esta versión, en el sitio viejo. Sin
+   * esto se quedaría ahí para siempre: nadie volvería a leerla nunca, pero
+   * seguiría guardada en el navegador con el inventario dentro. */
+  try { sessionStorage.removeItem(_CACHE_KEY); } catch(e) {}
 }
 
 function _applyData(data) {
@@ -39575,6 +39635,16 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.30',
+    titulo: 'The app stops loading from scratch every time you open it',
+    puntos: [
+      '<b>Opened from a phone shortcut, the app used to load everything again on every single launch.</b> It was keeping its data somewhere the phone wipes when the app closes, and a shortcut opens a fresh one each time \u2014 so there was never anything there to reuse.',
+      '<b>Now it opens with what it last saw</b> and refreshes behind you, the way it already did on a computer with the tab left open. That is why you only ever noticed this on the phone.',
+      '<b>And your data does not follow you out.</b> What survives closing the app would also survive someone else signing in, so the app now checks whose data it is before using any of it, and signing out clears it.'
+    ],
+    antes:  'A full cold load every time the app was opened from a phone shortcut',
+    ahora:  'It opens with what it last saw, and never with somebody else\u2019s' },
+
   { ver: '17.29',
     titulo: 'The Warehouse Map takes you to add a location, instead of telling you where to look',
     puntos: [
@@ -39607,18 +39677,6 @@ var NOVEDADES = [
     ],
     antes:  'A new copy could not save anything, ever',
     ahora:  'It makes its own tabs the first time you open it' },
-
-  { ver: '17.26',
-    titulo: 'Acopio\u00a0Basic says no before you do the work, not after',
-    puntos: [
-      '<b>In Basic, adding a rack photo let you pick the file off your disk, wait for the upload, and only then said it was not included.</b> Every bit of that was your work, and all of it was thrown away.',
-      '<b>Now the button carries the padlock before you touch it</b>, hovering it says the photos are part of <span class="marca-pro">Acopio Pro</span>, and pressing it shows what Pro gives you — the file picker never opens.',
-      'The server still refuses, because that is the real boundary. What changed is that nothing lets you walk all the way up to it.',
-      'In <span class="marca-pro">Acopio Pro</span> nothing changed: the button has no padlock and opens the picker as it always did.'
-    ],
-    antes:  'Pick the file, wait, then “not included”',
-    ahora:  'The padlock is on the button before you press it' },
-
 
 ];
 

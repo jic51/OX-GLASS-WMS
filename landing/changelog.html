@@ -92,7 +92,25 @@
   <section class="month">
     <h2>December 2026</h2>
 
-    <!-- v17.29 . MU-56, el mapa vacio lleva a crear la locacion. Jose, 28/12. -->
+        <!-- v17.30 . La cache sobrevive al cierre. Jose, 02/01. -->
+    <div class="entry" id="v17-30">
+      <span class="ver">v17.30</span>
+      <span class="tag fix">Fixed</span>
+      <h3>The app stops loading from scratch every time you open it</h3>
+      <p><b>Opened from a phone shortcut, the app used to load everything again
+         on every single launch.</b> It was keeping its data somewhere the phone
+         wipes when the app closes, and a shortcut opens a fresh one every time
+         &mdash; so there was never anything there to reuse.</p>
+      <p><b>Now it opens with what it last saw</b> and refreshes behind you, the
+         way it already did on a computer with the tab left open. That is why
+         this only ever showed up on a phone.</p>
+      <p><b>And your data does not follow you out.</b> What survives closing the
+         app would also survive someone else signing in, so the app now checks
+         whose data it is before using any of it, and signing out clears it.</p>
+    </div>
+
+
+<!-- v17.29 . MU-56, el mapa vacio lleva a crear la locacion. Jose, 28/12. -->
     <div class="entry" id="v17-29">
       <span class="ver">v17.29</span>
       <span class="tag new">Better</span>
