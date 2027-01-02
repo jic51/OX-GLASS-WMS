@@ -126,8 +126,21 @@ function check(label, cond) {
           (-despues.y) + 'px, o sea fuera de la vista',
       // Igual que arriba: "en lo alto" es debajo de las barras de aviso, no y=0.
       Math.abs(despues.top - antes.tope) < 1);
-    check('y sigue calculando `sticky`, no `relative` (' + despues.pos + ')',
-      despues.pos === 'sticky');
+    /* A PARTIR DE 1024 px LA RESPUESTA CORRECTA YA NO ES `sticky`.
+     *
+     * Desde el menú lateral, la navegación es una columna `fixed` de alto
+     * completo. `sticky` y `fixed` prometen lo mismo aquí —que la barra no se
+     * vaya con el scroll— pero `fixed` lo promete más fuerte: `sticky` se
+     * despega cuando su contenedor se acaba, y `fixed` no tiene contenedor del
+     * que despegarse. La comprobación de arriba, que es la que importa, pasa
+     * con los dos; ésta es la que se había quedado atada a la palabra.
+     *
+     * No se acepta «uno de los dos» a secas: cada ancho tiene UNA respuesta
+     * buena, y un `fixed` apareciendo a 768 px sería un fallo de verdad. */
+    const esperado = w >= 1024 ? 'fixed' : 'sticky';
+    check('sigue sin poder irse con el scroll: calcula `' + esperado + '` y no ' +
+          '`relative` (' + despues.pos + ')',
+      despues.pos === esperado);
 
     // Lo que el `relative` estaba sosteniendo: row1 fuera de flujo. Si el
     // cambio hubiera roto su anclaje, el bloque de la marca se habría ido a

@@ -547,6 +547,31 @@
          ponerla, ver su comentario. Esta regla es el cinturón por si alguien
          la añade a mano. */
       .topbar.merged .topbar-row1{position:static;transform:none}
+
+      /* LO QUE VIVE ABAJO A LA IZQUIERDA SE APARTA DEL MENÚ.
+       *
+       * La tarjeta de «configura tu app» está fija en `left:22px`, que antes
+       * era pantalla vacía y ahora es exactamente donde está la cuenta. Lo
+       * cazó `test-bell-tooltip-collision`, que no pudo ni pasar el ratón por
+       * la campana: la tarjeta se lo comía. No es un fallo de la prueba — si
+       * el ratón no llega, el dedo de Jose tampoco.
+       *
+       * Se suma el ancho del menú en vez de darle un número nuevo, para que al
+       * plegar se mueva sola y no haya dos medidas que mantener iguales.
+       *
+       * `body .setup-nudge` y no `.setup-nudge`: su regla base está 490 líneas
+       * más abajo en esta misma hoja, y a igual especificidad gana la última.
+       * Es la tercera vez que me pasa en este bloque y la regla general es
+       * simple: TODO lo que este `@media` pise y esté definido más abajo
+       * necesita una clase de más.
+       *
+       * Y un aviso de algo peor que me pasó justo aquí: al añadir este párrafo
+       * dejé DOS cierres de comentario, y las líneas sueltas de en medio se
+       * comieron en silencio las dos reglas de debajo. El navegador no dice
+       * nada —el CSS no tiene errores, tiene reglas que no existen— y `left`
+       * seguía midiendo 22px. Lo encontré midiendo el elemento, no leyendo. */
+      body .setup-nudge{left:calc(var(--side-w) + 22px)}
+      body.side-mini .setup-nudge{left:calc(var(--side-w-mini) + 22px)}
       .container{max-width:1500px}
     }
 
@@ -7318,7 +7343,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = '83903ebe';
+var APP_BUILD = 'db769367';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -9934,12 +9959,6 @@ function _syncBrandWidth(){
   var brandEl = document.querySelector('.topbar-brand');
   var topbarEl = document.querySelector('.topbar');
   if (!brandEl || !topbarEl) return;
-  /* CON MENÚ LATERAL NO HAY NADA QUE FUNDIR. La variante «merged» junta la
-   * marca con las pestañas en una sola fila horizontal; en una columna eso no
-   * quiere decir nada, y su `position:absolute` sacaría la marca de su sitio.
-   * Se sale antes de medir: medir para nada cuesta un reflujo por cada cambio
-   * de tamaño de ventana. */
-  if (_sideOn()) { topbarEl.classList.remove('merged'); return; }
   var box = brandEl.getBoundingClientRect();
   document.documentElement.style.setProperty('--brand-w', box.width + 'px');
   // Height as well as width, and for the same reason: the merged bar reserves
@@ -9948,6 +9967,18 @@ function _syncBrandWidth(){
   // the logo's shape; now a tall logo makes this stack taller than any fixed
   // number, and a centred block inside too small a box spills out of both ends.
   document.documentElement.style.setProperty('--brand-h', box.height + 'px');
+
+  /* CON MENÚ LATERAL NO HAY NADA QUE FUNDIR. La variante «merged» junta la
+   * marca con las pestañas en una sola fila horizontal; en una columna eso no
+   * quiere decir nada, y su `position:absolute` sacaría la marca de su sitio.
+   *
+   * Pero la salida va AQUÍ, después de medir, y no antes. La puse antes para
+   * ahorrarme un reflujo y dejé `--brand-h` sin escribir: valía NaN, y la regla
+   * que reserva sitio para la marca se quedó con su valor de respaldo. Lo cazó
+   * `test-brand-corner`. La medida no sobra aunque no haya fusión: la variable
+   * la lee más CSS que el de la fusión, y ahorrarse un reflujo a cambio de una
+   * variable sin valor no es ahorrar nada. */
+  if (_sideOn()) { topbarEl.classList.remove('merged'); return; }
 
   if (window.innerWidth < 769) { topbarEl.classList.remove('merged'); return; }
   topbarEl.classList.add('merged');

@@ -112,10 +112,18 @@ const QUIEN_MANDA = `window.__quienManda = function (a, b) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
   const errores = [];
-  // Ancha y baja a propósito: es la forma de pantalla de las capturas de Jose
-  // (un iPad apaisado), y es la que hace que el menú y el mazo se pisen. En una
-  // pantalla alta no se tocan y el fallo no aparece.
-  const page = await browser.newPage({ viewport: { width: 1280, height: 760 } });
+  /* Ancha y baja a propósito: es la forma de pantalla de las capturas de Jose
+   * (un iPad apaisado), y es la que hace que el menú y el mazo se pisen. En una
+   * pantalla alta no se tocan y el fallo no aparece.
+   *
+   * 1000 y no 1280, desde el menú lateral. A partir de 1024 px el avatar baja a
+   * la esquina de abajo a la izquierda y el mazo se queda arriba a la derecha:
+   * no pueden pisarse, y esta prueba se quedaba sin nada que medir —su propia
+   * comprobación de «SE PISAN» se ponía roja, que es exactamente para lo que
+   * está puesta—. El solape sigue siendo posible por debajo del corte, así que
+   * la regla de quién se pinta delante se mide donde todavía significa algo, y
+   * al final se comprueba aparte que arriba del corte ya no se tocan. */
+  const page = await browser.newPage({ viewport: { width: 1000, height: 760 } });
   page.on('pageerror', e => errores.push(e.message));
   await page.goto('file://' + pagina());
   await page.waitForTimeout(800);
@@ -335,6 +343,38 @@ const QUIEN_MANDA = `window.__quienManda = function (a, b) {
         banner && banner[1]);
 
   check('y la página no tiró ningún error', errores.length === 0, errores);
+
+  /* ── Y ARRIBA DEL CORTE, EL PROBLEMA DEJA DE EXISTIR ──────────────────────
+   *
+   * Lo de arriba comprueba que cuando se pisan gana el menú. Esto comprueba
+   * algo mejor: con el menú lateral no llegan a pisarse, porque el avatar está
+   * abajo a la izquierda y el mazo arriba a la derecha. Se mide en vez de
+   * darlo por hecho — es justo la clase de cosa que un cambio de apariencia
+   * deshace sin avisar, y entonces la regla de z-index de arriba sería lo
+   * único que quedaría, probada a un ancho que ya nadie usa en el escritorio. */
+  console.log('\n═══ 5. Con el menú lateral ni siquiera se tocan ═══\n');
+
+  const ancha = await browser.newPage({ viewport: { width: 1280, height: 760 } });
+  await ancha.goto('file://' + pagina());
+  await ancha.waitForTimeout(800);
+  await ancha.evaluate(() => toggleAccountMenu(new MouseEvent('click')));
+  await ancha.waitForTimeout(300);
+  const lejos = await ancha.evaluate(() => {
+    const m = document.getElementById('acctMenu');
+    const d = document.getElementById('cornerDeck');
+    if (!m || !d) return { falta: true };
+    const a = m.getBoundingClientRect(), b = d.getBoundingClientRect();
+    return {
+      abierto: getComputedStyle(m).display !== 'none' && a.height > 20,
+      pisan: a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom,
+      menu: [Math.round(a.left), Math.round(a.top), Math.round(a.right), Math.round(a.bottom)],
+      mazo: [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]
+    };
+  });
+  check('a 1280px el menú de cuenta se abre de verdad', lejos.abierto === true, lejos);
+  check('...y NO toca las tarjetas: el menú lateral los separa solos',
+        lejos.pisan === false, lejos);
+  await ancha.close();
 
   await browser.close();
   console.log('\n' + (fail ? '✗ ' + fail + ' fallo(s), ' : '✓ ') + ok + ' comprobaciones');
