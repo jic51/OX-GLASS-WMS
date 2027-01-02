@@ -190,6 +190,83 @@ function geometria(pagina) {
   m.check('el mapa enseña estantes con algo dentro',
     g.celdas >= 4, g.celdas + ' estantes');
 
+  /* ── 2b · LA CÁMARA, PEGADA AL BUSCADOR ───────────────────────────────── */
+  m.seccion('2b · la cámara va al lado del buscador, y es el escáner de siempre');
+
+  const cam = await tel.evaluate(() => {
+    const c = document.getElementById('hmCam');
+    const s = document.querySelector('.hm-search');
+    if (!c || !s) return null;
+    const a = c.getBoundingClientRect(), b = s.getBoundingClientRect();
+    return { aLaDerecha: a.left >= b.right - 1,
+             mismaFila: Math.abs(a.top - b.top) <= 2,
+             mismoAlto: Math.abs(a.height - b.height) <= 2,
+             ancho: Math.round(a.width),
+             /* Que llame al escáner que ya existe y no a uno nuevo. Se lee el
+              * `onclick` porque es lo único que distingue «reusa» de «hay dos
+              * escáneres», y tener dos es el fallo que esto vigila. */
+             llama: (c.getAttribute('onclick') || '') };
+  });
+  m.check('la cámara está, a la derecha del buscador y en la misma fila',
+    cam && cam.aLaDerecha && cam.mismaFila, JSON.stringify(cam));
+  m.check('…del mismo alto: las dos cosas de esa fila pesan lo mismo',
+    cam && cam.mismoAlto && cam.ancho >= 40, JSON.stringify(cam));
+  m.check('…y abre el escáner que ya existe, no uno nuevo',
+    cam && /_escAbrir/.test(cam.llama), cam && cam.llama);
+
+  /* ── 2c · EL (+) PREGUNTA QUÉ MOVIMIENTO ──────────────────────────────── */
+  m.seccion('2c · el (+) pregunta primero, y los tipos salen de la barra real');
+
+  /* Antes de abrir nada: la hoja cerrada NO puede comerse los toques. Es el
+   * fallo que tuve escribiéndola —`hidden` pierde contra un `display` escrito
+   * en la hoja de estilos— y dejaba la app entera sin responder sin que se
+   * viera nada raro. */
+  const tapa = await tel.evaluate(() => {
+    const h = document.getElementById('hmTipos');
+    if (!h) return { falta: true };
+    const r = h.getBoundingClientRect();
+    if (getComputedStyle(h).display === 'none') return { tapa: false };
+    return { tapa: r.width > 0 && r.height > 0 };
+  });
+  m.check('con la hoja cerrada, nada invisible cubre la pantalla',
+    tapa && tapa.tapa === false, JSON.stringify(tapa));
+
+  await tel.click('#tb-add');
+  await tel.waitForTimeout(400);
+  const hoja = await tel.evaluate(() => {
+    const h = document.getElementById('hmTipos');
+    const barra = document.getElementById('moveTypeBar');
+    const enLaBarra = [].slice.call(barra.querySelectorAll('button[data-type]'))
+      .filter(b => getComputedStyle(b).display !== 'none')
+      .map(b => b.getAttribute('data-type'));
+    const enLaHoja = [].slice.call(document.querySelectorAll('.hm-tipo[data-type]'))
+      .map(b => b.getAttribute('data-type'));
+    const caja = document.querySelector('.hm-tipos-caja');
+    const altos = [].slice.call(document.querySelectorAll('.hm-tipo'))
+      .map(b => Math.round(b.getBoundingClientRect().height));
+    return { abierta: !!h && !h.hidden, enLaBarra: enLaBarra, enLaHoja: enLaHoja,
+             abajo: caja ? (caja.getBoundingClientRect().bottom >= window.innerHeight - 1) : false,
+             altoMin: altos.length ? Math.min.apply(null, altos) : 0 };
+  });
+  m.check('el (+) abre la hoja en vez de ir derecho a un formulario',
+    hoja.abierta === true, 'abierta: ' + hoja.abierta);
+  m.check('…con EXACTAMENTE los tipos de la barra de movimientos, ni uno más',
+    JSON.stringify(hoja.enLaHoja) === JSON.stringify(hoja.enLaBarra),
+    'barra ' + JSON.stringify(hoja.enLaBarra) + ' · hoja ' + JSON.stringify(hoja.enLaHoja));
+  m.check('…pegada abajo, donde llega el pulgar',
+    hoja.abajo === true, 'llega al borde de abajo: ' + hoja.abajo);
+  m.check('…y con botones que se pueden tocar con guantes',
+    hoja.altoMin >= 40, 'el más bajo mide ' + hoja.altoMin + 'px');
+
+  /* Y se cierra. Una hoja que se abre y no se cierra deja la app tapada. */
+  await tel.evaluate(() => _hmCerrarTipos());
+  await tel.waitForTimeout(400);
+  m.check('y se cierra del todo, sin dejar la capa puesta',
+    await tel.evaluate(() => {
+      const h = document.getElementById('hmTipos');
+      return !!h && (h.hidden === true || getComputedStyle(h).display === 'none');
+    }), 'cerrada');
+
   /* ── 3 · LA BARRA DE ABAJO ─────────────────────────────────────────────── */
   m.seccion('3 · la barra de abajo, con el (+) que eligió');
 

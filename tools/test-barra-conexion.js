@@ -113,11 +113,33 @@ function check(label, cond, extra) {
      * guardado. Se admite cualquier forma de decirlo y se seguiría cazando el
      * día que alguien deje sólo «You're offline», que es lo que de verdad
      * haría daño — un aviso que nombra el problema y se calla la consecuencia. */
-    check('...y LO QUE IMPORTA: que lo que escribas no se va a guardar',
-          b && /(not(hing)?|cannot|can't|won't)[^.]*\b(saved?|recorded)\b/i.test(b.txt),
+    /* ── LO QUE SE EXIGE CAMBIÓ EL 02/01, Y ESTO ES LO QUE SE EXIGE AHORA ──
+     *
+     * Jose pidió el aviso corto: *"haz el toast más corto, no quiero que ocupe
+     * media pantalla aunque sea importante"*. Tenía razón en lo que veía — en
+     * un teléfono las tres frases ocupaban 150 px, la mitad de lo que se ve de
+     * la pantalla Home. El texto pasó a «You're offline · Check your
+     * connection before using the app».
+     *
+     * Estas dos comprobaciones pedían dos frases concretas: que lo escrito no
+     * se guarda, y que la app reintenta sola. Ninguna de las dos está ya, y
+     * quitarlas a secas dejaría esta sección comprobando sólo que en algún
+     * sitio pone «offline» — que es exactamente el aviso inútil contra el que
+     * el comentario de arriba advierte: nombrar el problema y callar qué
+     * hacer.
+     *
+     * Así que lo que se exige ahora es LO QUE NO PUEDE FALTAR en ninguna
+     * versión del aviso: que además de nombrar el problema diga qué hacer o
+     * qué no hacer. Eso lo cumplen el texto de antes —«no muevas nada»— y el
+     * de ahora —«no la uses»—, y NO lo cumpliría un «You're offline» a secas.
+     * La prueba sigue sujetando la idea; lo que ha dejado de sujetar es una
+     * redacción concreta, que no era suya. */
+    check('...y LO QUE IMPORTA: no se queda en nombrar el problema, dice qué hacer',
+          b && /\b(check|don'?t|do not|avoid|wait|stop|before)\b/i.test(b.txt),
           b && b.txt);
-    check('...y que la app lo sigue intentando sola, para que nadie recargue a lo loco',
-          b && /retry|retrying/i.test(b.txt), b && b.txt);
+    check('...y el aviso es corto: dos renglones, no un párrafo',
+          b && b.txt.replace(/\s+/g, ' ').trim().length <= 90,
+          b && (b.txt.replace(/\s+/g, ' ').trim().length + ' caracteres'));
     /* ── CAMBIADA EN LA v12.69 ───────────────────────────────────────────
      * Decía «arriba del todo y ocupa el ancho entero», que era verdad cuando
      * la barra EMPUJABA la página. Jose pidió lo contrario: *"que aparezca

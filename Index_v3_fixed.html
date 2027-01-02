@@ -736,7 +736,54 @@
       .hm-del-q{font-size:var(--fs-xs);color:rgba(255,255,255,.85);margin-top:3px}
       .hm-today-none{font-size:var(--fs-md);color:rgba(255,255,255,.6)}
 
-      /* ── El buscador grande ── */
+      /* ── El buscador grande, con la cámara al lado ── */
+      .hm-search-row{display:flex;align-items:stretch;gap:var(--sp-3);
+                     margin-bottom:var(--sp-5)}
+      .hm-search-row .hm-search{flex:1;min-width:0;margin-bottom:0}
+      /* Cuadrada y del alto del buscador: las dos cosas de esta fila pesan lo
+       * mismo, y una cámara más baja que el campo se lee como un adorno. */
+      .hm-cam{flex:0 0 46px;width:46px;border:1px solid var(--border);
+              border-radius:12px;background:var(--card);cursor:pointer;
+              font-size:var(--fs-2xl);line-height:1;padding:0;
+              display:grid;place-items:center;box-shadow:var(--sh-1)}
+      .hm-cam:active{background:var(--bg)}
+
+      /* ── La hoja que pregunta qué movimiento ── */
+      .hm-tipos{position:fixed;inset:0;z-index:calc(var(--z-topbar) + 2);
+                background:rgba(16,21,31,.45);display:flex;align-items:flex-end;
+                opacity:0;transition:opacity .16s ease}
+      /* Y ESTO NO ES UN DETALLE: SIN ESTA LÍNEA LA APP NO SE PUEDE TOCAR.
+       *
+       * `hidden` esconde poniendo `display:none`, pero es el valor por omisión
+       * del navegador y pierde contra CUALQUIER `display` escrito en una hoja
+       * de estilos. La regla de arriba pone `display:flex`, así que la hoja
+       * —cerrada, invisible, con `opacity:0`— seguía siendo una capa fija que
+       * cubría la pantalla entera y se comía todos los toques. No se veía
+       * nada raro: simplemente nada respondía. Lo cazó la sonda del navegador
+       * al intentar pulsar el (+) y encontrarse esta capa delante. */
+      .hm-tipos[hidden]{display:none}
+      .hm-tipos.abierta{opacity:1}
+      .hm-tipos-caja{width:100%;background:var(--card);
+                     border-radius:16px 16px 0 0;padding:var(--sp-5) var(--sp-5)
+                     calc(var(--sp-5) + env(safe-area-inset-bottom,0px));
+                     display:flex;flex-direction:column;gap:var(--sp-3);
+                     transform:translateY(12px);transition:transform .16s ease;
+                     box-shadow:var(--sh-3)}
+      .hm-tipos.abierta .hm-tipos-caja{transform:none}
+      .hm-tipos-t{font-size:var(--fs-md);font-weight:700;color:var(--muted);
+                  letter-spacing:.06em;text-transform:uppercase}
+      /* Altos de botón de verdad: esto se toca con el pulgar y con guantes, y
+       * seis opciones juntas es donde más caro sale acertar la de al lado. */
+      .hm-tipo{min-height:var(--h-btn-lg);border:1px solid var(--border);
+               border-radius:10px;background:var(--card);color:var(--text);
+               font-size:var(--fs-lg);font-weight:650;cursor:pointer;
+               font-family:inherit;text-align:left;padding:0 var(--sp-5)}
+      .hm-tipo:active{background:var(--bg)}
+      .hm-tipo-x{text-align:center;color:var(--muted);border-style:dashed}
+      @media (prefers-reduced-motion:reduce){
+        .hm-tipos,.hm-tipos-caja{transition:none}
+      }
+
       .hm-search{display:flex;align-items:center;gap:.5rem;
                  background:var(--card);border:1px solid var(--border);
                  border-radius:12px;padding:0 .8rem;margin-bottom:var(--sp-5);
@@ -6028,10 +6075,32 @@
       <div class="hm-today-list" id="hmTodayList"></div>
     </div>
 
-    <div class="hm-search">
-      <span class="hm-search-ic">⌕</span>
-      <input autocomplete="off" type="search" id="hmSearch" class="hm-search-inp"
-             placeholder="Search material, rack, PO…" oninput="_hmBuscar()">
+    <!-- LA CÁMARA VA PEGADA AL BUSCADOR, y es el mismo escáner de Movements.
+         Jose, 02/01: *"un botón de cámara dentro o pegado a un lado de la
+         barra de búsqueda, para abrir la cámara; eso nos permitirá escanear un
+         código de barras y que la información de ese label nos lleve a la
+         información de ese material en la app, y podremos decidir qué
+         movimientos hacer con él"*.
+
+         Llama a `_escAbrir`, que es lo que ya hace el botón «Scan label» de
+         Movements: lee la etiqueta, enseña el material y ofrece qué hacer con
+         él —moverlo, sacarlo, ver qué hay en ese estante—. Un escáner nuevo
+         aquí sería un segundo sitio donde arreglar cada cosa, y el que ya
+         existe tiene dentro el trabajo de meses: la puerta del vídeo en vivo,
+         la de la foto para cuando el iframe de Apps Script bloquea la cámara,
+         y saber cuál de las dos está abierta.
+
+         Va al lado y no dentro: dentro, el dedo que busca la cámara toca el
+         campo de texto y levanta el teclado, que es justo lo que no se quiere
+         cuando se va a apuntar con la cámara. -->
+    <div class="hm-search-row">
+      <div class="hm-search">
+        <span class="hm-search-ic">⌕</span>
+        <input autocomplete="off" type="search" id="hmSearch" class="hm-search-inp"
+               placeholder="Search material, rack, PO…" oninput="_hmBuscar()">
+      </div>
+      <button class="hm-cam" id="hmCam" onclick="_escAbrir()" aria-label="Scan a label"
+              title="Scan a label">📷</button>
     </div>
     <div class="hm-res" id="hmRes" hidden></div>
 
@@ -6354,10 +6423,16 @@
        camino. -->
   <button class="tb-it" id="tb-home"     data-tab="home"      onclick="showTab('home')"><span class="tb-ic">▦</span><span class="tb-tx">Home</span></button>
   <button class="tb-it" id="tb-stock"    data-tab="dashboard" onclick="showTab('dashboard','btn-dashboard')"><span class="tb-ic">▣</span><span class="tb-tx">Stock</span></button>
-  <button class="tb-add" id="tb-add" onclick="_hmNuevo('ENTRY')" aria-label="New movement">+</button>
+  <button class="tb-add" id="tb-add" onclick="_hmAbrirTipos()" aria-label="New movement">+</button>
   <button class="tb-it" id="tb-map"      data-tab="warehouse" onclick="showTab('warehouse','btn-warehouse')"><span class="tb-ic">◉</span><span class="tb-tx">Map</span></button>
   <button class="tb-it" id="tb-incoming" data-tab="incoming"  onclick="showTab('incoming','btn-incoming')"><span class="tb-ic">↓</span><span class="tb-tx">Incoming</span></button>
 </nav>
+
+<!-- La hoja que pregunta qué movimiento. Vive fuera de la barra porque la
+     cubre entera cuando se abre, y dentro de ella heredaría su `position` y su
+     altura de 58 píxeles. Se llena leyendo los tipos de `#moveTypeBar` — ver
+     `_hmAbrirTipos`— así que no hay aquí ninguna lista que mantener. -->
+<div class="hm-tipos" id="hmTipos" hidden></div>
 
 <!-- ══ READ AN EMAIL INTO EXPECTED DELIVERIES ═══════════════════════════════
      Paste, read, check, save. Nothing is written until a person has looked at
@@ -7658,7 +7733,7 @@ var _MOV_PAGE_SZ = 75;   // rows per page in Movements tab
 var chartsReady = false;
 // Version handshake — must match APP_VERSION in Code.gs. If they differ, one
 // file was deployed without the other; loadDataFromGoogle shows a warning banner.
-var APP_VERSION = '17.29';
+var APP_VERSION = '17.30';
 
 /* MU-03 · Cuántos materiales van en UNA tanda. **Tiene que valer lo mismo que
  * `MOVE_CONTENTS_MAX` en Code.gs**, y ésta es exactamente la clase de pareja
@@ -7683,7 +7758,7 @@ var MOVE_CONTENTS_MAX = 300;
 // part that matters in docs/LICENCIA-E-INTEGRIDAD.md.
 //
 // Never edit this by hand. Run: node tools/build-fingerprint.js --stamp
-var APP_BUILD = 'a8526de2';
+var APP_BUILD = '38edd827';
 var userRole = 'WAREHOUSE';
 /* QUÉ EDICIÓN ES. La manda el servidor con los datos iniciales; el navegador
  * NO la declara por su cuenta a propósito. Si hubiera una constante aquí y otra
@@ -10344,6 +10419,71 @@ function _hmEsc(t){
 function _hmNuevo(tipo){
   try { openMoveModal(tipo); }
   catch (e) { showTab('movements', 'btn-movements'); }
+}
+
+/* ══ EL (+) PREGUNTA PRIMERO QUÉ MOVIMIENTO ════════════════════════════════
+ *
+ * Jose, 02/01: *"quiero que al tocar el botón más nos aparezca la barra de los
+ * movimientos, para elegir qué hacer"*, con la captura de la barra de Entry ·
+ * Exit · Transfer · Return · Waste · Adjust.
+ *
+ * Esa barra existe y vive DENTRO de la ventana de movimiento, así que al
+ * tocar el (+) lo primero que aparecía era el formulario de Entry ya montado,
+ * con la barra arriba como si fuera una pestaña que ya habías elegido. En un
+ * teléfono eso son seis botones pequeños encima de un formulario largo: la
+ * elección está, pero no es lo que se ve primero.
+ *
+ * LOS SEIS TIPOS SE LEEN DE ESA BARRA, NO SE VUELVEN A ESCRIBIR. Si mañana se
+ * añade un tipo, o uno se esconde por rol o por edición, esta hoja se entera
+ * sola. Escribir aquí la lista sería la séptima lista a mano de este archivo
+ * que nadie obliga a coincidir con la primera — y la que se quedaría vieja
+ * sería ésta, porque es la que nadie mira. */
+function _hmAbrirTipos(){
+  var barra = document.getElementById('moveTypeBar');
+  var hoja  = document.getElementById('hmTipos');
+  if (!barra || !hoja) { _hmNuevo('ENTRY'); return; }
+
+  var botones = [].slice.call(barra.querySelectorAll('button[data-type]'))
+    /* Los escondidos no se ofrecen. `offsetParent` es nulo en un elemento que
+     * no se dibuja; la ventana está cerrada, así que se mira el estilo. */
+    .filter(function(b){ return getComputedStyle(b).display !== 'none'; });
+
+  if (botones.length === 0) { _hmNuevo('ENTRY'); return; }
+
+  hoja.innerHTML =
+    '<div class="hm-tipos-caja" role="dialog" aria-label="New movement">' +
+    '<div class="hm-tipos-t">New movement</div>' +
+    botones.map(function(b){
+      var t = b.getAttribute('data-type');
+      return '<button class="hm-tipo" data-type="' + _hmEsc(t) + '">' +
+             _hmEsc(b.textContent.trim()) + '</button>';
+    }).join('') +
+    '<button class="hm-tipo hm-tipo-x">Cancel</button></div>';
+
+  hoja.hidden = false;
+  /* Un marco de tiempo antes de la clase que la anima: puesta en el mismo
+   * paso que `hidden = false`, el navegador no tiene ningún estado anterior
+   * desde el que animar y la hoja aparece de golpe. */
+  requestAnimationFrame(function(){ hoja.classList.add('abierta'); });
+
+  hoja.onclick = function(ev){
+    var b = ev.target.closest ? ev.target.closest('.hm-tipo') : null;
+    /* Tocar fuera de la caja cierra. Es lo que uno intenta primero, antes de
+     * buscar el botón de cancelar. */
+    if (!b) { if (!ev.target.closest('.hm-tipos-caja')) _hmCerrarTipos(); return; }
+    var t = b.getAttribute('data-type');
+    _hmCerrarTipos();
+    if (t) _hmNuevo(t);
+  };
+}
+
+function _hmCerrarTipos(){
+  var hoja = document.getElementById('hmTipos');
+  if (!hoja) return;
+  hoja.classList.remove('abierta');
+  /* Se esconde DESPUÉS de la animación, no a la vez: esconderla en el acto
+   * corta la salida a medias y la hoja desaparece de golpe. */
+  setTimeout(function(){ if (!hoja.classList.contains('abierta')) hoja.hidden = true; }, 180);
 }
 
 function _hmCampana(ev){
@@ -35317,6 +35457,14 @@ function _escPintarBoton(){
    * abierta es peor que no tener el botón: quita lo que sí se puede hacer. */
   var puede = (_escSePuede() !== 'sin-lector') && (userRole !== 'VIEWER');
   b.style.display = puede ? '' : 'none';
+
+  /* Y LA CÁMARA DE LA PANTALLA HOME, CON LA MISMA REGLA Y EN LA MISMA LÍNEA.
+   * Son dos botones que abren el mismo escáner, así que no pueden tener dos
+   * ideas distintas de cuándo se puede escanear. Escrita dos veces, la segunda
+   * se queda vieja el día que cambie la primera — y el fallo sería justo el
+   * que Jose vio en octubre: un botón a la vista que no puede hacer nada. */
+  var c = document.getElementById('hmCam');
+  if (c) c.style.display = puede ? '' : 'none';
 }
 
 function _escAbrir(){
@@ -37073,6 +37221,12 @@ function _startGoogleLogin() {
 
 function _signOut() {
   try { localStorage.removeItem(_SESSION_KEY); } catch(e) {}
+  /* Y LA CACHÉ SE VA CON LA SESIÓN. Desde que vive en `localStorage` sobrevive
+   * al cierre del navegador, así que salir sin borrarla dejaría el inventario
+   * guardado en un teléfono que a lo mejor no es tuyo. Al leerla se comprueba
+   * además de quién es —ver `_loadCache`—, pero no guardar es mejor que
+   * guardar y no enseñar. */
+  _borrarCache();
   _sessionToken = '';
   // RUIDOSO A PROPÓSITO, el otro sitio. Al cerrar sesión la pantalla TIENE que
   // vaciarse: dejar el inventario de la empresa a la vista mientras se vuelve a
@@ -37421,20 +37575,74 @@ function _cargarCharts(alEstar){
 var _CACHE_KEY   = 'oxwms_data_v3';
 var _CACHE_MAX_MS = 45 * 60 * 1000; // 45 minutes
 
+/* ══ LA CACHÉ SOBREVIVE AL CIERRE, Y POR ESO LLEVA DUEÑO ═══════════════════
+ *
+ * Jose, 02/01: *"al abrir la app cada vez, en especial la app instalada como
+ * ingreso directo en el teléfono, se actualiza o se hace refresh, siempre, no
+ * hay una sola vez que no lo haga"*.
+ *
+ * No era un refresco. No hay un solo `location.reload` automático en la app:
+ * los tres que existen son botones que uno pulsa, o el final del acceso. Lo
+ * que pasaba es que esta caché vivía en `sessionStorage`, que muere con la
+ * pestaña. Un acceso directo del teléfono abre una SESIÓN NUEVA cada vez, así
+ * que la caché estaba siempre vacía y la app hacía la carga fría entera: por
+ * eso era siempre, sin una sola excepción. En una computadora con la pestaña
+ * abierta funcionaba perfectamente, que es por qué ahí no se notaba.
+ *
+ * Mudarla a `localStorage` la hace sobrevivir al cierre. Y ahí aparece el
+ * problema que `sessionStorage` tapaba gratis: lo que sobrevive al cierre
+ * sobrevive también al cambio de cuenta. En un teléfono compartido, el
+ * siguiente en entrar vería un instante el inventario del anterior antes de
+ * que llegaran sus datos.
+ *
+ * LA CACHÉ LLEVA DUEÑO, Y EL DUEÑO SE COMPRUEBA AL LEERLA. No se confía en
+ * acordarse de borrarla —acordarse es justo lo que falla— sino que se guarda
+ * con el identificador de sesión de quien la escribió y se descarta sola si
+ * quien abre no es el mismo. Borrarla al salir se hace también, porque un
+ * teléfono prestado no debería conservar el inventario ni aunque nadie lo
+ * llegue a ver; pero lo que PROTEGE es la comprobación, no el borrado.
+ */
+function _cacheDuenyo() {
+  /* El identificador de sesión, no el correo: el correo se sabe DESPUÉS de que
+   * el servidor conteste, y esto tiene que poder decidirse antes de pintar
+   * nada. El token ya está en `localStorage` desde el acceso. */
+  try { return localStorage.getItem(_SESSION_KEY) || ''; } catch (e) { return ''; }
+}
+
 function _saveCache(data) {
   try {
-    sessionStorage.setItem(_CACHE_KEY, JSON.stringify({ ts: Date.now(), d: data }));
-  } catch(e) {}
+    localStorage.setItem(_CACHE_KEY, JSON.stringify({
+      ts: Date.now(), quien: _cacheDuenyo(), d: data
+    }));
+  } catch(e) {
+    /* `localStorage` tiene tope —unos 5 MB— y una bodega grande puede pasarlo.
+     * Si no cabe, se borra lo que hubiera en vez de dejar una copia a medias:
+     * media caché es peor que ninguna, porque se pinta como si fuera entera. */
+    try { localStorage.removeItem(_CACHE_KEY); } catch(e2) {}
+  }
 }
 
 function _loadCache() {
   try {
-    var raw = sessionStorage.getItem(_CACHE_KEY);
+    var raw = localStorage.getItem(_CACHE_KEY);
     if (!raw) return null;
     var obj = JSON.parse(raw);
-    if (!obj || !obj.d || (Date.now() - obj.ts) > _CACHE_MAX_MS) return null;
+    if (!obj || !obj.d) return null;
+    if ((Date.now() - obj.ts) > _CACHE_MAX_MS) return null;
+    /* DE OTRA CUENTA, NO SE USA. Y `obj.quien` puede no existir si la caché la
+     * escribió una versión anterior de la app: eso también se descarta, porque
+     * una caché sin dueño es una caché de la que no se sabe de quién es. */
+    if (!obj.quien || obj.quien !== _cacheDuenyo()) return null;
     return obj.d;
   } catch(e) { return null; }
+}
+
+function _borrarCache() {
+  try { localStorage.removeItem(_CACHE_KEY); } catch(e) {}
+  /* Y la que pudiera quedar de antes de esta versión, en el sitio viejo. Sin
+   * esto se quedaría ahí para siempre: nadie volvería a leerla nunca, pero
+   * seguiría guardada en el navegador con el inventario dentro. */
+  try { sessionStorage.removeItem(_CACHE_KEY); } catch(e) {}
 }
 
 function _applyData(data) {
@@ -40164,10 +40372,35 @@ function setConnStatus(status){
      * Es la segunda vez que la quito y la segunda que esta prueba la devuelve.
      * Queda dicho aquí para que no haya una tercera. */
     _connEsperandoDatos = false;   // una caída cancela cualquier promesa pendiente
+    /* ── EL TEXTO CORTO, PEDIDO EL 02/01 ──────────────────────────────────
+     *
+     * Jose, con dos capturas y el aviso rodeado: *"cambia el aviso de offline,
+     * quiero que diga 'YOU'RE OFFLINE — Check your connection before using the
+     * app', así como está ahora, el título arriba y las letras abajo, y haz el
+     * toast más corto, no quiero que ocupe media pantalla aunque sea
+     * importante; con que sea rojo y arriba está bien"*.
+     *
+     * Tenía razón en lo que se veía: en un teléfono de 390 px las tres frases
+     * ocupaban 150 px de alto, que es la mitad de lo que se ve de la pantalla
+     * Home, y tapaban el saludo entero.
+     *
+     * QUÉ SE PIERDE, DICHO AQUÍ PARA QUE NO SE PIERDA SIN QUE NADIE LO SEPA.
+     * El texto anterior decía tres cosas y ahora dice dos. Se va «the app
+     * keeps retrying on its own», que estaba puesta para que nadie recargue la
+     * página a lo loco —recargar sin conexión es como se pierde un formulario
+     * a medio llenar—. Se queda porque lo que pidió dice «antes de USAR la
+     * app», que es una instrucción más fuerte que la anterior: la anterior
+     * decía «no muevas nada» y ésta dice «no la uses». Quien no la usa tampoco
+     * la recarga.
+     *
+     * `your` y no `you're`, que es lo que escribió: el texto de la app va en
+     * inglés correcto, y ahí la palabra es el posesivo.
+     *
+     * Y SIGUE SIN PODERSE CERRAR. Mientras la conexión siga caída el aviso
+     * sigue siendo verdad. */
     _barraArriba('connBanner', 'bad',
       '<div class="tb-tit"><span class="tb-spin"></span>You\'re offline</div>' +
-      '<div class="tb-sub">Nothing you save will be recorded. Check your ' +
-      'connection before making any movement. The app keeps retrying on its own.</div>',
+      '<div class="tb-sub">Check your connection before using the app.</div>',
       0, true);
   } else if (status === 'online') {
     /* ── LA VUELTA, EN DOS TIEMPOS, Y ÉSTE ERA UN FALLO DE VERDAD ──────────
@@ -40497,6 +40730,19 @@ var LEGAL_DOCS = {
  */
 
 var NOVEDADES = [
+  { ver: '17.30',
+    titulo: 'A side menu on the computer, a home screen on the phone',
+    puntos: [
+      '<b>On a computer, the tabs are now a column down the left.</b> Your warehouse name sits at the top and your own name at the bottom, and the \u2630 button folds it down to icons \u2014 it stays folded next time you open the app. Below 1024px nothing changed.',
+      '<b>On a phone there is a new Home screen.</b> What is arriving today in one card you swipe sideways, a big search box, then what is in the warehouse with the quantity and the rack in plain sight, the latest movements, and the map. Every block has a See all.',
+      '<b>And a bar at the bottom of the phone:</b> Home, Stock, a (+) for a new movement, Map and Incoming. The (+) asks which kind of movement first instead of dropping you into a form.',
+      '<b>A camera button next to the search box</b>, which opens the same label scanner the Movements tab already had.',
+      '<b>The app no longer reloads from scratch every time you open it from a phone shortcut.</b> It kept its data in a place that is wiped when the app closes, so a shortcut always started cold. Now it opens with what it last saw and refreshes behind you \u2014 and a different account never sees the one before it.',
+      '<b>The offline notice is two lines instead of four.</b> It was taking up a sixth of a phone screen to say something you read in a second.'
+    ],
+    antes:  'Tabs across the top on every screen, and a cold start on the phone every single time',
+    ahora:  'A side menu on the computer, a Home screen on the phone, and it opens where it left off' },
+
   { ver: '17.29',
     titulo: 'The Warehouse Map takes you to add a location, instead of telling you where to look',
     puntos: [
@@ -40529,18 +40775,6 @@ var NOVEDADES = [
     ],
     antes:  'A new copy could not save anything, ever',
     ahora:  'It makes its own tabs the first time you open it' },
-
-  { ver: '17.26',
-    titulo: 'Acopio\u00a0Basic says no before you do the work, not after',
-    puntos: [
-      '<b>In Basic, adding a rack photo let you pick the file off your disk, wait for the upload, and only then said it was not included.</b> Every bit of that was your work, and all of it was thrown away.',
-      '<b>Now the button carries the padlock before you touch it</b>, hovering it says the photos are part of <span class="marca-pro">Acopio Pro</span>, and pressing it shows what Pro gives you — the file picker never opens.',
-      'The server still refuses, because that is the real boundary. What changed is that nothing lets you walk all the way up to it.',
-      'In <span class="marca-pro">Acopio Pro</span> nothing changed: the button has no padlock and opens the picker as it always did.'
-    ],
-    antes:  'Pick the file, wait, then “not included”',
-    ahora:  'The padlock is on the button before you press it' },
-
 
 ];
 
